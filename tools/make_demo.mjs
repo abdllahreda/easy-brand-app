@@ -135,10 +135,21 @@ const sumOf = (bn, admin) => {
     stag: fin(sx.stag), risk: fin(sx.risk), excess: fin(sx.excess), aband: fin(sx.aband), alerts: al, _q: ordQ };
 };
 const hideCost = B => ({ ...B, alerts: B.alerts.map(r => { const x = r.slice(); x[3] = null; return x; }), stag: B.stag.map(r => { const x = r.slice(); x[9] = null; return x; }) });
+// prices for «أرصدة الأصناف» (same shape as inv_app.mjs): [item, card price, cost|null, batches [[branch, batch no, expiry, qty, price]],
+//   policy [[name, price, discount %]], promotions [[code, title, type, qty needed, discount %, max qty, price, end, branches]]]
+let seed2 = 7310; const rnd2 = () => { seed2 = (seed2 * 1103515245 + 12345) % 2147483648; return seed2 / 2147483648; };
+const PXI = stock.map(([i]) => {
+  const bat = [];
+  BR.forEach((bn, j) => { const x = S[i][j]; if (!x.st) return; bat.push([bn, 'B' + (1000 + Math.floor(rnd2() * 9000)), addDays(TODAY, 30 + Math.floor(rnd2() * 800)), x.st, rnd2() < 0.15 ? Math.round(price[i] * 1.08 * 100) / 100 : price[i]]); });
+  const pol = rnd2() < 0.2 ? [['First', Math.round(price[i] * (rnd2() < 0.5 ? 1 : 0.95) * 100) / 100, Math.round(rnd2() * 300) / 10]] : [];
+  const pro = rnd2() < 0.18 ? [[String(100 + i), rnd2() < 0.5 ? 'عرض تجريبي خصم مباشر' : 'عرض تجريبي 1+1', rnd2() < 0.5 ? 1 : 3, rnd2() < 0.6 ? 1 : 2, [10, 15, 20, 25, 30, 50][Math.floor(rnd2() * 6)], 1000, 0, '2026-12-30', BR.filter(() => rnd2() < 0.7)]] : [];
+  return [i, bat, pol, pro];
+});
+const pxFor = (admin, only) => PXI.map(([i, bat, pol, pro]) => [i, price[i], admin ? cost[i] : null, only ? bat.filter(b => b[0] === only) : bat, pol, pro.filter(p => !only || !p[8].length || p[8].includes(only))]);
 const invBase = { generated: NOW, data_time: '2026-12-10 17:45', branches: BR, rules: { COVER_MIN, COVER_MAX, FAST_90: 30, MED_90: 9 }, stock, items };
-const invAll = { ...invBase, scope: 'all', b: Object.fromEntries(BR.map(n => [n, { ...b[n], sum: sumOf(n, true) }])), order, company: Object.values(company) };
+const invAll = { ...invBase, px: pxFor(true, null), scope: 'all', b: Object.fromEntries(BR.map(n => [n, { ...b[n], sum: sumOf(n, true) }])), order, company: Object.values(company) };
 const entries = [], partsDocs = {};
-const scopes = [['admin', invAll], ...BR.map(n => [n, { ...invBase, scope: 'branch', b: { [n]: { ...hideCost(b[n]), sum: sumOf(n, false) } } }])];
+const scopes = [['admin', invAll], ...BR.map(n => [n, { ...invBase, px: pxFor(false, n), scope: 'branch', b: { [n]: { ...hideCost(b[n]), sum: sumOf(n, false) } } }])];
 scopes.forEach(([who, data], si) => {
   const pw = PW[who], gz = zlib.gzipSync(Buffer.from(JSON.stringify(data)));
   const s = crypto.randomBytes(16), key = crypto.pbkdf2Sync(Buffer.from(pw, 'utf8'), s, ITER, 32, 'sha256');

@@ -12,7 +12,8 @@ const NAMES = { "index.html": "الرئيسية", "sales.html": "داشبورد 
   "attendance.html": "تسجيل الدوام", "admin.html": "إعدادات الدوام", "users.html": "المستخدمون والصلاحيات", "dev.html": "طلبات التطوير" };
 const file = location.pathname.split("/").pop() || "index.html";
 export async function whoAmI() { if (!ME) { try { ME = await getSession(); } catch (e) {} } return ME; }
-export const SCREEN = new URLSearchParams(location.search).get("s") === "trans" ? "تحويلات الفروع" : (NAMES[file] || document.title);
+const S_PARAM = new URLSearchParams(location.search).get("s");
+export const SCREEN = S_PARAM === "trans" ? "تحويلات الفروع" : S_PARAM === "stock" ? "أرصدة الأصناف" : (NAMES[file] || document.title);
 const PATH = file + (new URLSearchParams(location.search).get("s") ? "?s=" + new URLSearchParams(location.search).get("s") : "");
 
 // ---------- storage: Firestore, or this browser in demo mode ----------
