@@ -5,7 +5,7 @@
 //   the data passwords this user may use (to decrypt sales/inventory) in keys/{uid}.
 // Firestore rules enforce all of this on the server; hiding tiles is only the visible part.
 import { auth, db, fs, ADMIN_EMAIL, adminLogin, adminRedirectResult } from "./common.js";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence }
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // screens and the actions each one has (v = see, e = edit, a = approve)
@@ -63,7 +63,8 @@ export async function getSession() {
   return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || !!((p.perm || {})[m] || {})[a] };
 }
 
-export async function userLogin(username, pw) {
+// remember = stay signed in on this device after the browser is closed; otherwise the sign-in ends with the browser
+export async function userLogin(username, pw, remember = true) {
   const name = String(username || "").trim().toLowerCase();
   if (!name || !pw) throw new Error("اكتب اسم المستخدم وكلمة المرور.");
   if (window.EB_DEMO) {
@@ -74,7 +75,7 @@ export async function userLogin(username, pw) {
   let l = null;
   try { const d = await fs.getDoc(fs.doc(db, "logins", name)); l = d.exists() ? d.data() : null; } catch (e) { throw new Error("تعذّر الاتصال. تأكد من الإنترنت وحاول مرة أخرى."); }
   if (!l || !l.email) throw new Error("اسم المستخدم أو كلمة المرور غير صحيحة.");
-  await setPersistence(auth, browserLocalPersistence);
+  await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
   try { await signInWithEmailAndPassword(auth, l.email, pw); }
   catch (e) {
     if (e.code === "auth/too-many-requests") throw new Error("محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.");

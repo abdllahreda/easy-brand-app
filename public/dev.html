@@ -35,10 +35,11 @@ textarea{min-height:110px;resize:vertical}
 #msg{font-size:14px;min-height:20px;color:var(--ok)}
 </style>
 <script src="demo.js"></script>
+<script src="back.js"></script>
 </head>
 <body>
 <header><div class="wrap"><h1>طلبات التطوير</h1><p>ما تريد تغييره في البرنامج. Claude يفحص الطلبات الجديدة كل ساعة وينفّذها وينشرها تلقائيًا، ويكتب ردّه تحت كل طلب.</p>
- <div class="top"><a href="./" id="home">الرئيسية</a><a id="claude" target="_blank" rel="noopener">محادثة Claude</a></div></div></header>
+ <div class="top"><a href="./" data-back><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</a><a href="./" id="home">الرئيسية</a><a id="claude" target="_blank" rel="noopener">محادثة Claude</a></div></div></header>
 <main><div class="wrap" id="body"><div class="empty">جارٍ التحميل…</div></div></main>
 <script type="module">
 import { getSession } from "./auth.js";

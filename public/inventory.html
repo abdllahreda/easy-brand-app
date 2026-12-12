@@ -132,6 +132,7 @@ details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:8px;fon
 }
 </style>
 <script src="demo.js"></script>
+<script src="back.js"></script>
 <script src="scan.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="transfers.js"></script>
@@ -155,7 +156,7 @@ details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:8px;fon
 <div id="sug" role="listbox" aria-label="اقتراحات"></div>
 <div id="app">
  <header class="band"><div class="wrap">
-  <div class="top"><div class="meta" id="meta"></div><span><button class="out rf" id="rf" type="button" title="تحديث البيانات"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> تحديث</button> <a class="out" href="./">الرئيسية</a> <button class="out" id="out">خروج</button></span></div>
+  <div class="top"><div class="meta" id="meta"></div><span><button class="out" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button> <button class="out rf" id="rf" type="button" title="تحديث البيانات"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> تحديث</button> <a class="out" href="./">الرئيسية</a> <button class="out" id="out">خروج</button></span></div>
   <div class="tabs" id="btabs"></div>
   <h1 id="title"></h1><div id="sub" style="opacity:.9"></div>
  </div></header>

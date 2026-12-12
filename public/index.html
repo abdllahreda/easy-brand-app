@@ -44,6 +44,7 @@ input:focus{outline:3px solid #1d3c8f55;outline-offset:1px}
 .eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;font:inherit;font-size:14px;color:var(--g);background:#dde5f5;border:0;border-radius:10px;padding:6px 10px;min-height:36px;cursor:pointer}
 .eye svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 #err{color:var(--bad);min-height:22px;margin-top:10px;font-size:14px}
+.rem{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:14px;cursor:pointer;color:var(--ink)}.rem input{width:20px;height:20px;margin-top:2px;flex:none}.rem small{display:block;color:var(--mute);font-size:12px}
 .alt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
 .msg{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
@@ -65,6 +66,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
   <input type="text" id="un" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false">
   <label for="pw">كلمة المرور</label>
   <div class="pwrap"><input type="password" id="pw" dir="ltr" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>إظهار</span></button></div>
+  <label class="rem"><input type="checkbox" id="rem" checked><span>تذكّرني على هذا الجهاز<small>يبقى الدخول مفتوحًا ويُحفظ اسم المستخدم، ويعرض المتصفح حفظ كلمة المرور.</small></span></label>
   <button class="btn" id="go" type="submit">دخول</button>
   <div id="err" role="alert"></div>
   <div class="alt"><a href="attendance.html">تسجيل الدوام للموظفين</a></div>
@@ -91,9 +93,10 @@ const IC = {
 const tile = (href, ic, title, sub, cls = "", tag = "") => `<a class="tile ${cls}" href="${href}${window.EB_DEMO && !href.startsWith("#") ? (href.includes("?") ? "&" : "?") + "demo=1" : ""}"><div class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></div><b>${title}</b><span>${sub}</span>${tag ? `<i class="tag">${tag}</i>` : ""}</a>`;
 
 function showLogin() {
+  try { const u = localStorage.getItem("eb_user"); if (u && !$("un").value) $("un").value = u; } catch (e) {}
   $("hsub").textContent = "سجّل الدخول للمتابعة";
   $("login").hidden = false; $("tiles").hidden = true; $("who").hidden = true; $("blocked").hidden = true;
-  setTimeout(() => $("un").focus(), 50);
+  setTimeout(() => ($("un").value ? $("pw") : $("un")).focus(), 50);
 }
 function showHome(s) {
   $("login").hidden = true; $("who").hidden = false; $("wname").textContent = s.name || "";
@@ -120,7 +123,14 @@ async function boot() { const s = await getSession(); s ? showHome(s) : showLogi
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault(); $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "جارٍ الدخول…";
-  try { await userLogin($("un").value, $("pw").value); $("pw").value = ""; $("pw").type = "password"; await boot(); }
+  const rem = $("rem").checked, un = $("un").value, pw = $("pw").value;
+  try {
+    await userLogin(un, pw, rem);
+    try { rem ? localStorage.setItem("eb_user", un.trim().toLowerCase()) : localStorage.removeItem("eb_user"); } catch (e) {}
+    // offer the browser's own password manager to save the password (Chrome / Edge / Android); the app itself never stores it
+    if (rem && window.PasswordCredential && !window.EB_DEMO) { try { await navigator.credentials.store(new PasswordCredential({ id: un.trim().toLowerCase(), password: pw, name: un.trim() })); } catch (e) {} }
+    $("pw").value = ""; $("pw").type = "password"; await boot();
+  }
   catch (x) { $("err").textContent = x.message; }
   $("go").disabled = false; $("go").textContent = "دخول";
 });

@@ -53,12 +53,13 @@ td.pick{cursor:pointer}td.pick:hover{outline:2px solid var(--g);outline-offset:-
 @media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="demo.js"></script>
+<script src="back.js"></script>
 <script src="scan.js"></script>
 </head>
 <body>
 <header><div class="wrap">
  <div class="top"><div><small>ايزي براند · المشتريات</small><h1>المشتريات الذكية</h1><small id="meta"></small></div>
-  <div class="row"><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+  <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
  <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
 </div></header>
 <main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>

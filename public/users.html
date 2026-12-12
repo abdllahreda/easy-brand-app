@@ -54,11 +54,12 @@ input[type=text],input[type=password],select{font:inherit;font-size:15px;padding
 @media(max-width:640px){.row{grid-template-columns:1fr}}
 </style>
 <script src="demo.js"></script>
+<script src="back.js"></script>
 </head>
 <body>
 <header><div class="wrap top">
  <div><small>لوحة التحكم · المدير العام فقط</small><h1>المستخدمون والصلاحيات</h1></div>
- <div class="chips"><button class="btn" id="new" type="button" style="background:#fff;color:#10231e" hidden>+ إضافة مستخدم</button><a href="./">الرئيسية</a></div>
+ <div class="chips"><button class="btn" id="new" type="button" style="background:#fff;color:#10231e" hidden>+ إضافة مستخدم</button><a href="./" data-back><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</a><a href="./">الرئيسية</a></div>
 </div></header>
 <main><div class="wrap">
  <div class="card" id="gate">جارٍ التحقق…</div>
