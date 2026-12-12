@@ -17,12 +17,13 @@
     let m = t.match(/\/01\/(\d{14})/);                       // GS1 Digital Link URL
     if (!m) m = t.match(/\(01\)(\d{14})/);                  // human-readable GS1: (01)GTIN(17)…
     if (!m) m = t.match(/(?:^|\x1d|\]d2|\]Q3|\]C1|\(|\D)01(\d{14})/);  // GS1 element string, with or without brackets
+    if (!m && /^\D{0,3}01\d{14}/.test(t)) m = t.match(/01(\d{14})/);
     if (m) return m[1][0] === '0' ? m[1].slice(1) : m[1];   // GTIN-14 with a leading 0 is the EAN-13 on the box
     if (/^\d{8,14}$/.test(t)) return t;                      // EAN-8 / EAN-13 / UPC-A / GTIN-14
     return t;
   }
   function has(barcodes, q) {
-    const d = strip0(digits(q)); if (d.length < 6) return false;
+    const d = strip0(digits(code(q))); if (d.length < 6) return false;   // a handheld scanner types the QR / DataMatrix text: take the GTIN out of it
     return String(barcodes || '').split('|').some(b => { const x = strip0(digits(b)); return x && (x === d || (d.length >= 8 && x.endsWith(d))); });
   }
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>';

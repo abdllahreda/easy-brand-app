@@ -1,5 +1,5 @@
 // network-first: always the latest version when online, cached copy when offline
-const C = 'eb-v36';
+const C = 'eb-v37';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
