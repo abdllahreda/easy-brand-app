@@ -94,6 +94,7 @@ details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:8px;fon
 .rqf label,.rq .act label{display:block;font-size:13px;color:var(--mute)}
 .rqf input,.rqf select,.rqf textarea,.rq textarea,.rq input{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
 .rq input[type=number]{width:9em}
+.srow{display:flex;gap:6px;align-items:stretch}.srow input{flex:1}.tools .ebscan-b{min-height:44px}
 .rqls{margin-top:10px;display:grid;gap:10px}.rql{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.rql.sur{border-color:var(--ok);background:light-dark(#f2fbf6,#10241c)}
 .rql .row{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.rql input[type=text]{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
 .rqh{display:flex;gap:10px;align-items:flex-start}.rqh .no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--g2);color:var(--g);display:grid;place-items:center;font-size:13px;font-weight:700}.rqh .grow{flex:1}.rqh .nm{display:block;direction:ltr;unicode-bidi:isolate;text-align:right;font-weight:700}.rqh .cd{display:block;font-size:12px;color:var(--mute)}
@@ -128,6 +129,7 @@ details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:8px;fon
 }
 </style>
 <script src="demo.js"></script>
+<script src="scan.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="transfers.js"></script>
 </head>
@@ -232,20 +234,21 @@ $('rf').addEventListener('click', async () => {
 setInterval(async () => { if (!PW || document.hidden) return; try { const f = await getDoc('inv_index'); if ((f.stamp && f.stamp.stringValue) !== STAMP) { IDX = null; await loadIndex(); const d = await unlock(PW); if (d) { D = d; render(); } } } catch (e) {} }, 10 * 60 * 1000);
 
 // ---------- helpers ----------
-const it = i => D.items[i];                      // [code, name, category]
+const it = i => D.items[i];                      // [code, name, category, barcodes "a|b"]
 const tag = s => `<span class="tag t-${esc(String(s).split(' ')[0].replace('تشغيلة', 'متروكة'))}">${esc(s)}</span>`;
 const itemCell = i => `<span class="nm">${esc(it(i)[1])}</span><span class="cd">${esc(it(i)[0])} · ${esc(it(i)[2])}</span>`;
 const admin = () => D.scope === 'all';
 const hasCost = () => D.scope === 'all' && D.cost !== false;
 const money = (p, c) => `<span class="num">${fm(p)}</span>${hasCost() && c != null ? `<small class="mute"> · تكلفة <span class="num">${fm(c)}</span></small>` : ''}`;
 const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
-const match = i => { const x = it(i), w = nrm(Q.q).trim().split(' ').filter(Boolean), h = nrm(x[1]) + ' ' + x[0]; return w.every(t => h.includes(t)) && (!Q.cat || x[2] === Q.cat); };
+const match = i => { const x = it(i); if (Q.cat && x[2] !== Q.cat) return false; if (EB_SCAN.has(x[3], Q.q)) return true; const w = nrm(Q.q).trim().split(' ').filter(Boolean), h = nrm(x[1]) + ' ' + x[0]; return w.every(t => h.includes(t)); };
+const byBarcode = v => { const r = []; for (let i = 0; i < D.items.length; i++) if (EB_SCAN.has(D.items[i][3], v)) r.push(i); return r; };
 const bks = () => view === 'all' ? Object.keys(D.b) : [view];
 const cats = () => [...new Set(D.items.map(x => x[2]))].sort();
 function more(key, total) { const n = LIMIT[key] || 100; return total > n ? `<button class="more" data-more="${key}">عرض المزيد (${fm(total - n)} متبقٍ)</button>` : ''; }
 const lim = (key, arr) => arr.slice(0, LIMIT[key] || 100);
 function tools(opts = {}) {
-  return `<div class="tools"><input type="search" id="q" placeholder="ابحث باسم الصنف أو الكود" value="${esc(Q.q)}" aria-label="بحث">
+  return `<div class="tools"><input type="search" id="q" placeholder="ابحث باسم الصنف أو الكود أو الباركود" value="${esc(Q.q)}" aria-label="بحث">${EB_SCAN.button('scan_q')}
    <select id="cat" aria-label="التصنيف"><option value="">كل التصنيفات</option>${cats().map(c => `<option ${c === Q.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
    ${opts.st ? `<select id="st" aria-label="الحالة"><option value="">كل الحالات</option>${opts.st.map(c => `<option ${c === Q.st ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
    ${opts.ty ? `<select id="ty" aria-label="نوع المورد"><option value="">كل أنواع الموردين</option>${opts.ty.map(c => `<option ${c === Q.ty ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
@@ -265,7 +268,7 @@ function suggest() {
   const cand = [];
   for (let i = 0; i < D.items.length; i++) {
     const x = D.items[i]; if (SUGT === 'q' && Q.cat && x[2] !== Q.cat) continue;
-    const h = nrm(x[1]) + ' ' + x[0]; if (!w.every(k => h.includes(k))) continue;
+    const h = nrm(x[1]) + ' ' + x[0]; if (!w.every(k => h.includes(k)) && !EB_SCAN.has(x[3], q.value)) continue;
     cand.push([i, (nrm(x[1]).startsWith(w[0]) || String(x[0]).startsWith(w[0]) ? 0 : 1), -(tot.get(i) || 0)]);
   }
   cand.sort((a, b) => a[1] - b[1] || a[2] - b[2]);
@@ -315,6 +318,7 @@ function render() {
     q.onfocus = () => { SUGT = sid; suggest(); };
     q.onblur = () => setTimeout(() => { if (document.activeElement !== $(sid)) hideSug(); }, 150);
     q.onkeydown = e => {
+      if (e.key === 'Enter' && (SUGI < 0 || !$('sug').classList.contains('on'))) { const h = byBarcode(q.value); if (h.length === 1) { e.preventDefault(); SUGT = sid; pickSug(h[0]); return; } }
       const box = $('sug'), it_ = [...box.children];
       if (!box.classList.contains('on') || !it_.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); SUGI = (SUGI + (e.key === 'ArrowDown' ? 1 : -1) + it_.length) % it_.length; it_.forEach((x, j) => x.setAttribute('aria-selected', j === SUGI)); it_[SUGI].scrollIntoView({block: 'nearest'}); }
@@ -324,6 +328,9 @@ function render() {
   }
   for (const k of ['cat', 'st', 'ty', 'kind', 'ob', 'dir']) if ($(k)) $(k).onchange = e => { Q[k] = e.target.value; re(); };
   $('body').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { LIMIT[b.dataset.more] = (LIMIT[b.dataset.more] || 100) + 200; render(); });
+  // camera scan: the search box (all sections) and the transfer request list
+  if ($('scan_q')) $('scan_q').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) toast('لا يوجد صنف بهذا الباركود: ' + v); Q.q = h.length === 1 ? it(h[0])[1] : v; LIMIT = {}; render(); });
+  if ($('scan_rq')) $('scan_rq').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) return toast('لا يوجد صنف بهذا الباركود: ' + v); rqAdd(h[0]); render(); toast('أُضيف: ' + it(h[0])[1]); });
   // طلبات الفروع
   if ($('rq_for')) $('rq_for').onchange = e => { RQ.for = e.target.value; keepFocus(); };
   if ($('rq_clear')) $('rq_clear').onclick = () => { if (RQ.lines.length > 1 && !confirm('تفريغ كل الأصناف من القائمة؟')) return; RQ.lines = []; render(); $('rq_q') && $('rq_q').focus(); };
@@ -487,7 +494,7 @@ function rqForm(forB) {
   };
   return `<div class="card rqf"><h2>① طلب تحويل جديد${forB ? ' لصيدلية ' + esc(forB) : ''}</h2><div class="note">اكتب اسم الصنف واختره، فينزل سطرًا في القائمة. أضف ما تشاء من الأصناف، واختر لكل صنف الفرع الذي تطلب منه (★ = عنده فائض، ويظهر رصيد كل فرع وبيعه الشهري)، ثم أرسل الكل مرة واحدة.</div>
    ${view === 'all' ? `<div class="row"><label>الفرع الطالب<select id="rq_for"><option value="">اختر الفرع</option>${BN.map(b => `<option ${b === RQ.for ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label></div>` : ''}
-   <div class="row"><label>أضف صنفًا<input type="search" id="rq_q" placeholder="اكتب اسم الصنف أو الكود ثم اختر من القائمة" value="${esc(RQ.txt)}"></label></div>
+   <div class="row"><label>أضف صنفًا<span class="srow"><input type="search" id="rq_q" placeholder="اسم الصنف أو الكود أو الباركود، ثم اختر من القائمة" value="${esc(RQ.txt)}">${EB_SCAN.button('scan_rq')}</span></label></div>
    ${RQ.lines.length ? `<div class="rqls">${RQ.lines.map(line).join('')}</div>` : '<div class="empty small">لم تُضف أصنافًا بعد.</div>'}
    <div class="row"><label>ملاحظة عامة لكل الأصناف (اختياري)<textarea id="rq_note" rows="2" maxlength="190" placeholder="مثلًا: مطلوب اليوم لمريض">${esc(dv('rq_note'))}</textarea></label></div>
    <div class="act"><button type="button" class="b2" id="rq_send" ${RQ.lines.length ? '' : 'disabled'}>إرسال ${RQ.lines.length > 1 ? fm(RQ.lines.length) + ' طلبات' : 'الطلب'}</button>${RQ.lines.length ? '<button type="button" class="b2 gh" id="rq_clear">تفريغ القائمة</button>' : ''}</div></div>`;

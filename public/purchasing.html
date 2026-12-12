@@ -53,6 +53,7 @@ td.pick{cursor:pointer}td.pick:hover{outline:2px solid var(--g);outline-offset:-
 @media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="demo.js"></script>
+<script src="scan.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -233,7 +234,7 @@ async function rOrder() {
   const cats = [...new Set(P.order.map(o => it(o[0])[2]))].sort((a, b) => a.localeCompare(b, "ar"));
   if (!CAT && cats.length) CAT = cats.includes("دواء") ? "دواء" : cats[0];
   const d = ensureDraft();
-  const rows = P.order.filter(o => it(o[0])[2] === CAT && (!Q || (it(o[0])[1] + " " + it(o[0])[0]).toLowerCase().includes(Q.toLowerCase())));
+  const rows = P.order.filter(o => it(o[0])[2] === CAT && (!Q || EB_SCAN.has(it(o[0])[3], Q) || (it(o[0])[1] + " " + it(o[0])[0]).toLowerCase().includes(Q.toLowerCase())));
   const val = Object.entries(d.q).reduce((a, [i, q]) => a + q * ((P.order.find(o => o[0] === +i) || [])[3] || 0), 0);
   const supList = [...d.cnt].sort((a, b) => b[1] - a[1]).slice(0, 16);
   RFQS = await store.list("po_rfq").catch(() => []);
@@ -241,7 +242,7 @@ async function rOrder() {
   const ed = can("po_rfq", "e");
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">① الطلبية المقترحة</h2><span class="small">${fm(Object.keys(d.q).length)} صنف · قيمة تقديرية بالتكلفة <b class="num">${fm(val)}</b></span></div>
    <div class="note">من برنامج المخزون: النواقص حتى الحد الأعلى بعد خصم ما يغطيه التحويل بين الفروع. عدّل الكمية (صفر = حذف) ثم اختر الموردين.</div>
-   <div class="row" style="margin-bottom:10px">${cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === CAT}">${esc(c)}</button>`).join("")}<input type="search" id="oq" placeholder="ابحث في الطلبية" value="${esc(Q)}" aria-label="بحث"></div>
+   <div class="row" style="margin-bottom:10px">${cats.map(c => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === CAT}">${esc(c)}</button>`).join("")}<input type="search" id="oq" placeholder="ابحث في الطلبية: الاسم أو الكود أو الباركود" value="${esc(Q)}" aria-label="بحث">${EB_SCAN.button("scan_oq")}</div>
    <div class="scroll" style="max-height:520px"><table><thead><tr><th>الصنف</th><th class="n">بيع شهري (الشركة)</th><th class="n">رصيد الشركة</th><th class="n">مقترح</th><th class="n">المطلوب</th><th class="n">آخر سعر صافٍ</th><th>آخر مورد</th></tr></thead><tbody>
    ${rows.map(o => { const l = last(o[0]); return `<tr><td>${itemCell(o[0])}</td><td class="n num">${fm(o[7])}</td><td class="n num">${fm(o[6])}</td><td class="n num">${fm(o[1])}</td>
      <td class="n"><input class="q" type="number" min="0" step="1" data-q="${o[0]}" value="${d.q[o[0]] ?? 0}" ${ed ? "" : "disabled"} aria-label="الكمية"></td><td class="n num">${l ? f2(l[2]) : "—"}</td><td class="small">${l ? esc(sp(l[0])[1]) : "—"}</td></tr>`; }).join("") || '<tr><td colspan="7" class="empty">لا توجد نواقص في هذا التصنيف.</td></tr>'}
@@ -257,6 +258,7 @@ async function rOrder() {
 const stTag = s => ({ draft: '<span class="tag t-info">مسودة</span>', sent: '<span class="tag t-warn">بانتظار العروض</span>', awarded: '<span class="tag t-ok">تمت الترسية</span>' }[s] || '<span class="tag t-info">' + esc(s || "") + "</span>");
 wire.order = () => {
   document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { CAT = b.dataset.cat; Q = ""; render(); });
+  if ($("scan_oq")) $("scan_oq").onclick = () => EB_SCAN.open(v => { const o = P.order.find(x => EB_SCAN.has(it(x[0])[3], v)); if (o) CAT = it(o[0])[2]; Q = v; render(); });
   let t; if ($("oq")) $("oq").oninput = e => { Q = e.target.value; clearTimeout(t); t = setTimeout(async () => { const p = e.target.selectionStart; await render(); $("oq").focus(); $("oq").setSelectionRange(p, p); }, 350); };
   document.querySelectorAll("[data-q]").forEach(x => x.onchange = () => { const v = Math.max(0, Math.round(+x.value || 0)); if (v) DRAFT.q[x.dataset.q] = v; else delete DRAFT.q[x.dataset.q]; });
   document.querySelectorAll("[data-sup]").forEach(x => x.onchange = () => { const s = +x.dataset.sup; x.checked ? DRAFT.sups.add(s) : DRAFT.sups.delete(s); });

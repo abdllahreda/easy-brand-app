@@ -40,11 +40,13 @@ const FORM = ['TAB', 'CAP', 'SYRUP', 'CREAM', 'DROPS', 'SACHETS', 'GEL', 'SPRAY'
 const SUP = [['شركة تجريبية للأدوية', 'شركة رئيسية'], ['شركة النموذج الطبية', 'شركة رئيسية'], ['مؤسسة المثال للتجميل', 'تحت التصريف'],
   ['شركة العينة للمستلزمات', 'تحت التصريف'], ['مستودع الاختبار الأول', 'مستودع'], ['مستودع الاختبار الثاني', 'مستودع'], ['مستودع التدريب', 'مستودع']];
 const items = [], N = 320;
+const demoBc = i => '628' + String(1000000000 + i * 37);   // [code, name, category, barcodes "a|b"] like inv_app.mjs
 for (let i = 0; i < N; i++) {
   const nm = 'DEMO ' + pick(SYL) + pick(SYL).toLowerCase() + ' ' + pick(['', '5 MG ', '50 MG ', '100 MG ', '250 MG ', '500 MG ', '1 G ']) + ri(1, 6) * 10 + ' ' + pick(FORM);
   items.push([String(9000000 + i * 7), nm.replace(/\s+/g, ' ').trim(), pick(CATS)]);
+  items[i].push(demoBc(i));   // invented barcode (same one the purchasing demo uses)
 }
-items.push(['9999999', 'DEMO PANADOL-LIKE EXTRA 24 TAB', 'دواء']);   // a fixed item to search for in tests
+items.push(['9999999', 'DEMO PANADOL-LIKE EXTRA 24 TAB', 'دواء', '6280000099999']);   // a fixed item (and barcode) to search for in tests
 const price = items.map(() => ri(8, 180)), cost = price.map(p => Math.round(p * (0.6 + rnd() * 0.2) * 100) / 100);
 const COVER_MIN = { 'سريع': 30, 'متوسط': 22.5, 'بطيء': 15 }, COVER_MAX = { 'سريع': 60, 'متوسط': 45, 'بطيء': 30 };
 const clsOf = (mo, idle) => mo * 3 >= 30 ? 'سريع' : mo * 3 >= 9 ? 'متوسط' : mo > 0 ? 'بطيء' : idle == null ? '' : idle <= 30 ? 'جديد' : idle < 180 ? 'مهدد بالركود' : 'راكد';
@@ -153,7 +155,7 @@ write('inv_index', { vault: JSON.stringify({ iter: ITER, entries: entries.sort((
 // =====================================================================
 {
   const PS = SUP.map(([n, t], k) => [String(9100 + k), n, t, [30, 60, 90][k % 3], 1]);
-  const poItems = items.map((x, i) => [x[0], x[1], x[2], '628' + String(1000000000 + i * 37), '']);
+  const poItems = items.map((x, i) => [x[0], x[1], x[2], x[3], '']);
   const sIx = () => ri(0, PS.length - 1);
   const poOrder = order.map(([cat, sn, i, qs, t, v]) => [i, t, qs, cost[i], price[i], sIx(), S[i].reduce((a, x) => a + x.st, 0), r1(S[i].reduce((a, x) => a + x.mo, 0))]);
   const hist = [];
