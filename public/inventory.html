@@ -301,7 +301,7 @@ function render() {
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
   $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; render(); });
   $('title').textContent = STOCK ? (view === 'all' ? 'أرصدة الأصناف: كل الصيدليات' : 'أرصدة الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
-  $('sub').textContent = STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم سياسة البيع ثم العرض، والسعر النهائي' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
+  $('sub').textContent = STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
   const cnt = f => S.reduce((a, x) => a + f(x), 0);
   const secs = [['sum', 'الملخص'], ['stock', 'الأرصدة'], ['short', 'النواقص', cnt(x => x.short.length)], ['trans', 'التحويلات', view === 'all' ? cnt(x => x.tout.length) : cnt(x => x.tout.length + x.tin.length)],
@@ -589,28 +589,27 @@ const f2 = v => v == null || v === '' ? '—' : (Math.round(v * 100) / 100).toLo
 function pxOf(i) { if (!D.px) return null; if (!D._px || D._px.d !== D) D._px = {d: D, m: new Map(D.px.map(r => [r[0], r]))}; return D._px.m.get(i); }
 function priceChain(i) {
   const r = pxOf(i); if (!r) return null;
-  const [, card, cst, bat, pol, pro] = r;
+  const [, card, cst0, bat, , pro] = r;
   const here = (view === 'all' ? bat : bat.filter(b => b[0] === view)).slice().sort((x, y) => String(x[2] || '9999').localeCompare(String(y[2] || '9999')));
   const priced = here.filter(b => b[4] > 0), prices = [...new Set(priced.map(b => b[4]))].sort((x, y) => x - y);
   const base = priced.length ? priced[0][4] : card;                 // the first batch to expire is sold first
-  const pols = pol.filter(x => x[1] > 0), polP = pols.length ? pols[0][1] : null;
-  const p1 = polP != null ? polP : base;
+  const p1 = base;   // the sales policy is not part of the price (owner's decision)
+  const cst = priced.length && priced[0][5] != null ? priced[0][5] : (here.find(b => b[5] != null) || [])[5] ?? cst0;   // cost of the batch sold first, else the last purchase
   const promos = pro.filter(x => view === 'all' || !x[8].length || x[8].includes(view))
     .map(x => ({code: x[0], t: x[1], tq: x[3], d: x[4], aq: x[5], end: x[7], br: x[8], after: x[6] > 0 ? x[6] : Math.round(p1 * (1 - x[4] / 100) * 100) / 100}))
     .sort((x, y) => x.after - y.after);
-  return {card, cst, base, fromBatch: priced.length > 0, prices, batches: here, pols, polP, p1, promos, final: promos.length ? promos[0].after : p1};
+  return {card, cst: hasCost() ? cst : null, base, fromBatch: priced.length > 0, prices, batches: here, p1, promos, final: promos.length ? promos[0].after : p1};
 }
 function priceCell(i) {
   const c = priceChain(i); if (!c) return '<span class="mute small">لا توجد بيانات أسعار</span>';
   const prm = c.promos.map(x => `<div class="pp pro"><span>العرض${x.t ? ': ' + esc(x.t) : ''}${x.tq > 1 ? ` <small>(عند شراء ${fq(x.tq)})</small>` : ''}</span><b class="num">−${fq(x.d)}% = ${f2(x.after)}</b><small class="mute">حتى ${esc(x.end)}${view === 'all' && x.br.length && x.br.length < D.branches.length ? ' · ' + x.br.map(esc).join('، ') : ''}</small></div>`).join('');
   return `<div class="pc">
    <div class="pp"><span>${c.fromBatch ? 'سعر التشغيلة' : 'سعر الصنف'}</span><b class="num">${f2(c.base)}</b>${c.prices.length > 1 ? `<small class="mute">التشغيلات: ${c.prices.map(f2).join(' / ')}</small>` : ''}</div>
-   ${c.pols.map(x => `<div class="pp pol"><span>سياسة البيع (${esc(x[0])})</span><b class="num">${f2(x[1])}</b>${x[2] ? `<small class="mute">نسبة خصم السياسة ${fq(x[2])}%</small>` : ''}</div>`).join('')}
    ${prm}
    <div class="pp fin"><span>السعر النهائي</span><b class="num">${f2(c.final)}</b></div>
-   ${c.cst != null ? `<div class="pp cst"><span>التكلفة <span class="adm">للإدارة</span></span><b class="num">${f2(c.cst)}</b></div>` : ''}
-   ${c.batches.length ? `<details><summary>التشغيلات (${fm(c.batches.length)})</summary><table class="bt"><thead><tr>${view === 'all' ? '<th>الفرع</th>' : ''}<th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">السعر</th></tr></thead><tbody>
-     ${c.batches.map(b => `<tr>${view === 'all' ? `<td>${esc(b[0])}</td>` : ''}<td class="num">${esc(b[1] || 'بدون رقم')}</td><td class="num">${esc(b[2])}</td><td class="n">${fq(b[3])}</td><td class="n">${f2(b[4])}</td></tr>`).join('')}</tbody></table></details>` : ''}
+   ${c.cst != null ? `<div class="pp cst"><span>التكلفة <span class="adm">للإدارة</span></span><b class="num">${f2(c.cst)}</b>${c.final > 0 ? `<small class="mute">الربح ${fq((1 - c.cst / c.final) * 100)}% من السعر النهائي</small>` : ''}</div>` : ''}
+   ${c.batches.length ? `<details><summary>التشغيلات (${fm(c.batches.length)})</summary><table class="bt"><thead><tr>${view === 'all' ? '<th>الفرع</th>' : ''}<th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">السعر</th>${c.cst != null ? '<th class="n">التكلفة</th>' : ''}</tr></thead><tbody>
+     ${c.batches.map(b => `<tr>${view === 'all' ? `<td>${esc(b[0])}</td>` : ''}<td class="num">${esc(b[1] || 'بدون رقم')}</td><td class="num">${esc(b[2])}</td><td class="n">${fq(b[3])}</td><td class="n">${f2(b[4])}</td>${c.cst != null ? `<td class="n">${f2(b[5])}</td>` : ''}</tr>`).join('')}</tbody></table></details>` : ''}
   </div>`;
 }
 function rStock() {
@@ -619,7 +618,7 @@ function rStock() {
   const tot = r => r[1].reduce((a, x) => a + x, 0);
   rows.sort((x, y) => tot(y) - tot(x));
   const me = view === 'all' ? -1 : BN.indexOf(view);
-  return tools() + `<div class="card"><h2>أرصدة الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم سعر سياسة البيع إن وُجدت، ثم العرض الساري، ثم السعر النهائي${hasCost() ? '، وبجانبه التكلفة' : ''}.</div>
+  return tools() + `<div class="card"><h2>أرصدة الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم السعر النهائي${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
   ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;
@@ -687,8 +686,8 @@ function sheetsFor() {
     }
   } else if (sec === 'stock') {
     const BN = D.branches;
-    const pc = i => { const c = priceChain(i); return c ? [c.base, c.polP ?? '', c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.final, ...(hasCost() ? [c.cst ?? ''] : [])] : ['', '', '', '', '', ...(hasCost() ? [''] : [])]; };
-    add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'سعر سياسة البيع', 'السعر بعد العرض', 'العرض', 'السعر النهائي', ...(hasCost() ? ['التكلفة'] : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
+    const pc = i => { const c = priceChain(i); return c ? [c.base, c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.final, ...(hasCost() ? [c.cst ?? ''] : [])] : ['', '', '', '', ...(hasCost() ? [''] : [])]; };
+    add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'السعر بعد العرض', 'العرض', 'السعر النهائي', ...(hasCost() ? ['التكلفة'] : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
       D.stock.filter(r => match(r[0])).map(([i, st, mo]) => [...I3(i), ...pc(i), ...st, st.reduce((a, x) => a + x, 0), ...mo, mo.reduce((a, x) => a + x, 0)]));
   } else if (sec === 'alerts') {
     const head = ['المستوى', 'الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'الحالة', 'رقم التشغيلة', 'تاريخ الانتهاء', 'أيام حتى الانتهاء', 'الكمية (علبة)', 'القيمة (جمهور)', ...(ad ? ['القيمة (تكلفة)'] : []), 'بيع شهري', 'آخر بيع', 'آخر وصول', 'فترة الركود (يوم)', 'المورد', 'نوع المورد', 'معرّض للانتهاء', 'التحليل والتوصية'];
