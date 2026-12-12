@@ -209,7 +209,7 @@ async function login(pw, typed, fromSession) {
   if (!d) { if (typed && !$('err').textContent) $('err').textContent = 'كلمة المرور غير صحيحة.'; return false; }
   PW = pw; if (!fromSession) try { $('rem').checked ? localStorage.setItem(EB_LS, pw) : 0; } catch (e) {}
   D = d; $('pw').value = ''; $('lock').style.display = 'none'; $('app').style.display = 'block';
-  view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0]; render(); trStart();
+  view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0]; render(); trStart(); liveCheck();
   if (fromSession && window.EB_LOG) EB_LOG('فتح المخزون');
   return true;
 }
@@ -233,11 +233,67 @@ $('rf').addEventListener('click', async () => {
   try {
     const f = await getDoc('inv_index'), st = f.stamp ? f.stamp.stringValue : '';
     if (st && st !== STAMP) { IDX = null; await loadIndex(); const d = await unlock(PW); if (d) { D = d; render(); toast('تم التحديث: بيانات المخزون حتى ' + D.data_time); } else toast('تعذّر فك البيانات الجديدة. اخرج وادخل مرة أخرى.'); }
-    else toast('البيانات محدّثة. آخر سحب من ICP: ' + D.data_time + ' (يتحدث المخزون كل 3 ساعات)');
+    else { await liveCheck(true); toast('البيانات محدّثة. الأرصدة حتى ' + (LIVE_T || D.data_time) + ' (تتحدث كل 5 دقائق تقريبًا، والنواقص والتحليل كل 3 ساعات)'); }
   } catch (e) { toast('تعذّر التحديث. تأكد من الاتصال بالإنترنت.'); }
   b.classList.remove('spin');
 });
 setInterval(async () => { if (!PW || document.hidden) return; try { const f = await getDoc('inv_index'); if ((f.stamp && f.stamp.stringValue) !== STAMP) { IDX = null; await loadIndex(); const d = await unlock(PW); if (d) { D = d; render(); } } } catch (e) {} }, 10 * 60 * 1000);
+
+// ---------- live stock: every ~5 minutes the management PC uploads only the items whose stock changed since the last
+// full upload (dash/inv_live, encrypted per password like the rest); they are shown on top of the full data ----------
+let LIVE = '', LIVE_T = '', LIVE_D = null, LIVE_WAIT = false, LKPW = null;
+const ORIG = new Map(), LK = new Map();
+async function getStamp(id) {
+  const u = EB_URL(FS, id, KEY);
+  let f; try { const r = await fetch(window.EB_DEMO ? u : u + '&mask.fieldPaths=stamp&mask.fieldPaths=base', {cache: 'no-store', headers: await EB_HDR()}); if (!r.ok) throw 0; f = (await r.json()).fields || {}; }
+  catch (e) { f = await getDoc(id); }   // on any problem: the whole document
+  return [f.stamp ? f.stamp.stringValue : '', f.base ? f.base.stringValue : ''];
+}
+async function openLive(v) {
+  if (LKPW !== PW) { LK.clear(); LKPW = PW; }
+  for (const e of v.entries) {
+    let key = LK.get(e.s); if (key === null) continue;
+    if (!key) {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(PW), 'PBKDF2', false, ['deriveKey']);
+      key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.s), iterations: v.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.ci)}, key, b64(e.cc)); } catch (x) { LK.set(e.s, null); continue; }
+      LK.set(e.s, key);
+    }
+    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.i)}, key, b64(e.c));
+    return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  return null;
+}
+function liveReset() {
+  if (LIVE_D === D) for (const [i, o] of ORIG) { const r = stockRow(i), p = pxOf(i); if (r && o.st) r[1] = o.st; if (p && o.bat) p[3] = o.bat; }
+  ORIG.clear(); LIVE = ''; LIVE_T = ''; LIVE_D = D;
+}
+function liveApply(L) {
+  liveReset();
+  for (const [i, st] of L.s) { const r = stockRow(i); if (!r) continue; const o = ORIG.get(i) || {}; if (!o.st) o.st = r[1]; ORIG.set(i, o); r[1] = st; }
+  for (const [i, b] of L.b) { const p = pxOf(i); if (!p) continue; const o = ORIG.get(i) || {}; if (!o.bat) o.bat = p[3]; ORIG.set(i, o); p[3] = b; }
+  LIVE_T = L.data_time;
+}
+// redraw only when it does not disturb the user (typing, an open «التشغيلات» list); otherwise at the next check
+function liveRender(now) {
+  const busy = !now && ($('app').contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || $('body').querySelector('details[open]'));
+  if (busy) { LIVE_WAIT = true; return; }
+  LIVE_WAIT = false; render();
+}
+async function liveCheck(now) {
+  if (!PW || !D) return;
+  if (LIVE_D !== D) { ORIG.clear(); LIVE = ''; LIVE_T = ''; LIVE_D = D; }
+  try {
+    const [st, base] = await getStamp('inv_live');
+    if (base !== STAMP) { if (LIVE) { liveReset(); liveRender(now); } return; }
+    if (st === LIVE) { if (LIVE_WAIT) liveRender(now); return; }
+    const g = await getDoc('inv_live'); if (!g.base || g.base.stringValue !== STAMP || !g.vault) return;
+    const L = await openLive(JSON.parse(g.vault.stringValue)); if (!L || L.base !== STAMP || LIVE_D !== D) return;
+    liveApply(L); LIVE = g.stamp.stringValue; liveRender(now);
+  } catch (e) {}
+}
+setInterval(() => { if (!document.hidden) liveCheck(); }, 2 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) liveCheck(); });
 
 // ---------- helpers ----------
 const it = i => D.items[i];                      // [code, name, category, barcodes "a|b"]
@@ -296,7 +352,7 @@ addEventListener('resize', () => hideSug());
 // ---------- render ----------
 function render() {
   const names = Object.keys(D.b);
-  $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>`;
+  $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
   $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; render(); });
@@ -618,7 +674,7 @@ function rStock() {
   const tot = r => r[1].reduce((a, x) => a + x, 0);
   rows.sort((x, y) => tot(y) - tot(x));
   const me = view === 'all' ? -1 : BN.indexOf(view);
-  return tools() + `<div class="card"><h2>أرصدة الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم السعر النهائي${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
+  return tools() + `<div class="card"><h2>أرصدة الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم السعر النهائي${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
   ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;

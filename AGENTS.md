@@ -3,7 +3,7 @@
 Easy Brand pharmacies web app (Firebase Hosting, plain HTML/CSS/JS, Arabic, RTL). Every change goes through a pull request and is reviewed before it is published.
 
 ## How the data works (do not break this)
-- `sales.html` and `inventory.html` read encrypted documents from Firestore collection `dash` (`current`, `arch_*`, `inv_index`, `inv_p*`).
+- `sales.html` and `inventory.html` read encrypted documents from Firestore collection `dash` (`current`, `arch_*`, `inv_index`, `inv_p*`, and `inv_live`: the items whose stock changed since the last full inventory upload, sent every ~5 minutes and shown on top of it).
 - The data is encrypted on the management PC with AES-256-GCM, key = PBKDF2-SHA256 (250000 iterations) of a branch or management password. The page decrypts it in the browser with WebCrypto; inventory data is also gzip-compressed (DecompressionStream).
 - Management password -> all branches, cost values included. Branch password -> that branch only, public prices only (cost fields are null).
 - The remembered password is kept in `localStorage` key `eb_dash`, shared by both pages (old fallback).

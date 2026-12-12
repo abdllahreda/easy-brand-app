@@ -154,6 +154,12 @@ async function fetchDoc(id) {
   const f = (await r.json()).fields || {};
   return {vault: JSON.parse(f.vault.stringValue), stamp: f.stamp ? f.stamp.stringValue : ''};
 }
+// only the stamp field (a few bytes): the full data is downloaded only when it changed
+async function fetchStamp(id) {
+  const u = EB_URL(FS, id, KEY), r = await fetch(window.EB_DEMO ? u : u + '&mask.fieldPaths=stamp', {cache: 'no-store', headers: await EB_HDR()});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const f = (await r.json()).fields || {}; return f.stamp ? f.stamp.stringValue : '';
+}
 async function loadVault() {
   const d = await fetchDoc('current'); VAULT = d.vault; STAMP = d.stamp;
   document.getElementById('stamp').textContent = STAMP;
@@ -202,17 +208,19 @@ async function login(pw, typed, fromSession) {
   if (fromSession && window.EB_LOG) EB_LOG('فتح المبيعات');
   return true;
 }
-// تحديث تلقائي: كل 5 دقائق نتحقق من وجود بيانات أحدث (التحديث نفسه يصل كل نصف ساعة)
+// تحديث تلقائي: كل دقيقة نتحقق من ختم البيانات فقط، ونحمّل البيانات عند تغيّرها (تصل من جهاز الإدارة كل 5 دقائق تقريبًا)
 async function refresh() {
   if (!PW || document.hidden) return;
   try {
+    let s0 = null; try { s0 = await fetchStamp('current'); } catch (e) {}   // on any problem: the full check below
+    if (s0 === STAMP) return;
     const d0 = await fetchDoc('current'); if (d0.stamp === STAMP) return;
     const d = await unlock(PW, d0.vault); if (!d) return;
     VAULT = d0.vault; STAMP = d0.stamp; $('stamp').textContent = STAMP;
     const onCur = D === CUR; CUR = d; if (onCur) { D = d; if (view !== 'all' && !D.branches.some(b => b.key === view)) view = D.scope === 'all' ? 'all' : D.branches[0].key; render(); }
   } catch (e) {}
 }
-setInterval(refresh, 5 * 60 * 1000);
+setInterval(refresh, 60 * 1000);
 let tt; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 4000); };
 $('rf').addEventListener('click', async () => {
   const b = $('rf'); if (b.classList.contains('spin') || !PW) return; b.classList.add('spin');
@@ -222,7 +230,7 @@ $('rf').addEventListener('click', async () => {
       const d = await unlock(PW, d0.vault);
       if (d) { VAULT = d0.vault; STAMP = d0.stamp; $('stamp').textContent = STAMP; const onCur = D === CUR; CUR = d; if (onCur) { D = d; if (view !== 'all' && !D.branches.some(x => x.key === view)) view = D.scope === 'all' ? 'all' : D.branches[0].key; } render(); toast('تم التحديث: البيانات حتى ' + d.data_time); }
       else toast('تعذّر فك البيانات الجديدة. اخرج وادخل مرة أخرى.');
-    } else toast('البيانات محدّثة. آخر سحب من ICP: ' + CUR.data_time + ' (يتحدث كل نصف ساعة)');
+    } else toast('البيانات محدّثة. آخر سحب من ICP: ' + CUR.data_time + ' (يتحدث كل 5 دقائق تقريبًا)');
   } catch (e) { toast('تعذّر التحديث. تأكد من الاتصال بالإنترنت.'); }
   b.classList.remove('spin');
 });
