@@ -46,12 +46,16 @@ jobs:
           SITES = {'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'firestore.googleapis.com',
                    'identitytoolkit.googleapis.com', 'easy-brand-pharmacy.web.app', 'easy-brand-pharmacy.firebaseapp.com',
                    'www.w3.org', 'github.com', 'claude.ai'}
-          # code that touches passwords, keys, encryption, sessions, permissions, cost / profit, or sends data out
-          SENSITIVE = re.compile(r'cost|profit|\.margin\b|\bmargin\s*=|hascost|admin\(\)|التكلفة|تكلفة|الربح|ربح|هامش|passw|\bpw\b|\bpws?\b|EB_LS|'
-                                 r'localStorage|sessionStorage|\bkeys?\b|unlock|derivekey|pbkdf2|crypto\.subtle|decrypt|encrypt|'
-                                 r'EB_TOKEN|EB_HDR|EB_SESS|getIdToken|signin|signout|logout|\.can\(|\bperm\b|\bscope\b|secure/|'
-                                 r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function|document\.cookie|'
-                                 r'import\(|<script[^>]*\bsrc|<iframe|<form|postMessage|setDoc|updateDoc|deleteDoc|addDoc|writeBatch|runTransaction', re.I)
+          # code that touches passwords, keys, encryption, sign-in, user permissions, cost / profit, or sends data out.
+          # Owner's decision 2026-12-13: the screens' own working data (e.g. branch transfers, their approval steps, who acts
+          # for which branch) is the developer's to change; Firestore's server rules (firestore.rules, owner only) still decide
+          # what each user may read or write, so only the protected collections below need the owner.
+          SENSITIVE = re.compile(r'cost|profit|\.margin\b|\bmargin\s*=|hascost|admin\(\)|التكلفة|تكلفة|الربح|ربح|هامش|passw|\bpws?\b|EB_LS|'
+                                 r'localStorage|sessionStorage|SESS\.keys|\bS\.keys\b|\.keys\b(?!\s*\()|unlock|derivekey|pbkdf2|'
+                                 r'crypto\.subtle|decrypt|encrypt|EB_TOKEN|EB_HDR|EB_SESS|getIdToken|signin|signout|logout|\bperm\b|'
+                                 r'secure/|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function|document\.cookie|'
+                                 r'import\(|<script[^>]*\bsrc|<iframe|<form|postMessage|'
+                                 r'["\'`/](users|keys|logins|secure|dash|activity)["\'`/]', re.I)   # users, data keys, sign-in, encrypted data, login log
 
           def api(method, path, body=None):
               req = urllib.request.Request('https://api.github.com' + path, method=method,
