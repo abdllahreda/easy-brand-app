@@ -13,7 +13,8 @@
 <body>
 <div class="top"><a href="./" aria-label="رجوع">→</a><h1>الإدارة · الدوامات</h1><span style="flex:1"></span><button id="out" class="sec" style="min-height:38px;font-size:14px;padding:0 12px;display:none">خروج</button></div>
 <div class="wrap">
- <div class="card" id="login">
+ <div class="card" id="loading">جارٍ التحقق…</div>
+ <div class="card" id="login" style="display:none">
   <h2>دخول الإدارة</h2>
   <p class="mute">هذا القسم لحساب الإدارة فقط: dr.moh.saqr.gh@gmail.com</p>
   <label for="apw">كلمة مرور الإدارة</label>
@@ -94,6 +95,7 @@ $("apw").onkeydown = e => { if (e.key === "Enter") $("elogin").click(); };
 $("reset").onclick = async () => { try { await adminResetEmail(); msg("lmsg", "أرسلنا رابطاً إلى بريد dr.moh.saqr.gh@gmail.com. افتحه واختر كلمة مرور جديدة، ثم ارجع وادخل بها. (إن لم تجده، افحص مجلد Spam)", "ok"); } catch (e) { msg("lmsg", "تعذّر الإرسال: " + (e.code || e.message), "err"); } };
 $("out").onclick = () => logout();
 currentAdmin(u => {
+  $("loading").style.display = "none";
   if (!u && auth.currentUser && !auth.currentUser.isAnonymous) msg("lmsg", `أنت داخل بحساب ${auth.currentUser.email}، وهو ليس حساب الإدارة.`, "err");
   $("login").style.display = u ? "none" : ""; $("panel").style.display = u ? "" : "none"; $("out").style.display = u ? "" : "none";
   if (u) { loadStaff(); loadBranches(); }
