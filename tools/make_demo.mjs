@@ -253,7 +253,7 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
 // =====================================================================
 {
   const from = addDays(TODAY, -365), sups = SUP.map(s => s[0]);
-  const citems = items.map((x, i) => [x[0], x[1], x[2], x[3], price[i], cost[i], i % 9 === 8 ? -1 : ri(0, sups.length - 1), rnd() < 0.5 ? 1 : 0, 'b', BR.map((_, b) => S[i][b].st ? Math.round(price[i] * (0.95 + rnd() * 0.1) * 100) / 100 : null)]);
+  const citems = items.map((x, i) => [x[0], x[1], x[2], x[3], price[i], cost[i], i % 9 === 8 ? -1 : ri(0, sups.length - 1), rnd() < 0.5 ? 1 : 0, 'b', BR.map((_, b) => S[i][b].st ? Math.round(price[i] * (0.95 + rnd() * 0.1) * 100) / 100 : null), x[2] === 'دواء' ? 0 : 15]);
   const cur = items.map((_, i) => BR.map((_, b) => S[i][b].st));
   const mv = items.map((_, i) => {
     const a = [];
