@@ -222,7 +222,7 @@ function readForm(base) {
   const perm = {};
   $("ed").querySelectorAll("input[data-m]:checked").forEach(c => { (perm[c.dataset.m] ||= {})[c.dataset.a] = true; });
   // screens on by default for managers keep an explicit «off», so turning them off sticks
-  for (const m of MODS.filter(x => x.mgr)) if (!perm[m.id]) perm[m.id] = { v: false };
+  for (const m of MODS.filter(x => x.mgr || x.all)) if (!perm[m.id]) perm[m.id] = { v: false };
   const scope = (document.querySelector('input[name=scope]:checked') || {}).value;
   return { ...base, name: $("fname").value.trim(), kind: document.querySelector('input[name=kind]:checked').value, scope, cost: scope === "all" && $("fcost").checked, perm };
 }

@@ -119,7 +119,7 @@ function showHome(s) {
   if (s.owner) {
     t.push(tile("users.html", "users", "المستخدمون والصلاحيات", "إضافة الفروع والمديرين وتحديد ما يراه كل واحد", "own"));
     t.push(tile("admin.html", "gear", "إعدادات الدوام", "الفروع ومواقعها والموظفون وأرقامهم السرية", "own"));
-    t.push(tile("dev.html", "dev", "طلبات التطوير", "اكتب ما تريد تغييره في البرنامج، وتابع ما نفّذه Claude", "own"));
+    t.push(tile("dev.html", "dev", "طلبات التطوير", "اكتب ما تريد تغييره في البرنامج، وتابع ما نفّذه Claude، واقرأ اقتراحات المستخدمين", "own"));
   }
   $("tiles").innerHTML = t.length ? t.join("") : '<div class="msg" style="grid-column:1/-1">لا توجد شاشات مفتوحة لهذا الحساب بعد. راجع الإدارة.</div>';
   $("tiles").hidden = false;

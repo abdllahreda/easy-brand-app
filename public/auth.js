@@ -21,10 +21,13 @@ export const MODS = [
   { id: "attendance", name: "الدوام", acts: ["v"], page: "attendance.html" },
   { id: "dev", name: "مطوّر: طلبات التطوير (تُنفَّذ عبر Jules في GitHub)", acts: ["v"], page: "dev.html" },
   { id: "reports", name: "التقارير (تقارير إضافية من ICP)", acts: ["v"], page: "reports.html", mgr: true },
+  { id: "suggest", name: "اقتراح تطوير (زر في كل الشاشات يرسل اقتراحًا للمالك)", acts: ["v"], all: true },
 ];
 // screens shown to managers until the owner turns them off for that user (never to branches unless he turns them on)
 export const MGR_DEFAULT = MODS.filter(m => m.mgr).map(m => m.id);
-export const allowed = (perm, kind, m, a = "v") => { const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && kind !== "branch" && MGR_DEFAULT.includes(m); };
+// shown to every user until the owner turns them off for that user
+export const ALL_DEFAULT = MODS.filter(m => m.all).map(m => m.id);
+export const allowed = (perm, kind, m, a = "v") => { const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && (ALL_DEFAULT.includes(m) || (kind !== "branch" && MGR_DEFAULT.includes(m))); };
 export const ACT_NAME = { v: "عرض", e: "تعديل", a: "اعتماد" };
 export const KEY_ALL = "الإدارة (كل الفروع)", KEY_NOCOST = "الإدارة بدون تكلفة", KEY_PO = "المشتريات";
 export const PO_MODS = ["po_rfq", "po_match", "po_award", "payables"];

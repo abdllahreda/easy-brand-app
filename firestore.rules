@@ -151,6 +151,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- اقتراحات التطوير (زر «اقتراح تطوير» لكل المستخدمين؛ يغلقه المالك لأي مستخدم من لوحة المستخدمين) ----------
+    // المستخدم: يكتب اقتراحًا باسمه فقط ويقرأ اقتراحاته وردود المالك. المالك: يقرأ الكل ويرد ويغيّر الحالة ويحذف.
+    function canSuggest() { return activeUser() && profile().get('perm', {}).get('suggest', {}).get('v', true) == true; }
+    match /suggest/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid);
+      allow create: if canSuggest()
+        && request.resource.data.keys().hasOnly(['text','screen','path','status','by','byName','at'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.status == 'new'
+        && request.resource.data.at == request.time
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && trText(request.resource.data, 'screen', 80) && trText(request.resource.data, 'path', 120) && trText(request.resource.data, 'byName', 80);
+      allow update, delete: if isAdmin();
+    }
     // ---------- طلبات التطوير (dev.html وزر «طلب تطوير») ----------
     // المالك: كل شيء. المطوّر (صلاحية dev): يكتب طلبات باسمه فقط، ويقرأ طلباته فقط، ويلغيها أو يعيد فتحها.
     match /dev_req/{id} {

@@ -42,6 +42,29 @@ export const DEV = {
   },
 };
 
+// ---------- «اقتراح تطوير»: every user (permission «suggest», on unless the owner turns it off) sends ideas to the owner ----------
+// Saved in Firestore «suggest» (firestore.rules): a user writes and reads his own; the owner reads all, replies, sets the status.
+export const SUG_ST = { new: "جديد", seen: "قيد الدراسة", planned: "سيُنفَّذ", done: "نُفِّذ", rejected: "لن يُنفَّذ" };
+const SK = "eb_demo_sug";
+const sLoad = () => { try { return JSON.parse(localStorage.getItem(SK)) || []; } catch (e) { return []; } };
+const sSave = a => { try { localStorage.setItem(SK, JSON.stringify(a)); } catch (e) {} };
+export const SUG = {
+  async add(text, screen = SCREEN, path = PATH) {
+    const d = { text: String(text).slice(0, 2000), screen: String(screen).slice(0, 80), path: String(path).slice(0, 120), status: "new", by: myId(), byName: String(ME && ME.name || "").slice(0, 80) };
+    if (window.EB_DEMO) { const a = sLoad(); a.push({ ...d, id: "s" + Date.now(), at: Date.now() }); sSave(a); return; }
+    await fs.addDoc(fs.collection(db, "suggest"), { ...d, at: fs.serverTimestamp() });
+  },
+  async list(all) {   // all: the owner's view; otherwise the user's own
+    if (window.EB_DEMO) return (all ? sLoad() : sLoad().filter(r => r.by === myId())).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const c = fs.collection(db, "suggest"), s = await fs.getDocs(all ? c : fs.query(c, fs.where("by", "==", myId())));
+    return s.docs.map(x => ({ ...x.data(), id: x.id, at: toMs(x.data().at), upd: toMs(x.data().upd) })).sort((a, b) => (b.at || 0) - (a.at || 0));
+  },
+  async set(id, patch) {
+    if (window.EB_DEMO) { const a = sLoad(), r = a.find(x => x.id === id); if (r) Object.assign(r, patch, { upd: Date.now() }); sSave(a); return; }
+    await fs.updateDoc(fs.doc(db, "suggest", id), { ...patch, upd: fs.serverTimestamp() });
+  },
+};
+
 // ---------- voice: speak the request in Arabic (the browser's own speech recognition) ----------
 // Chrome / Edge / Safari turn speech into text with their own speech service; Firefox has none, so the
 // microphone button is hidden there. Only the owner sees it. Text is added where the cursor is.
@@ -116,14 +139,48 @@ function mount() {
   };
 }
 
-// only for the owner (also the demo management login), never for branches or managers
+// «اقتراح تطوير» for every other user who has the permission
+const IC_SUG = '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+function mountSuggest() {
+  const st = document.createElement("style"); st.textContent = CSS + "#ebdev-w .ls{margin-top:12px;border-top:1px solid #dfe8e5;padding-top:8px;font-size:13px}#ebdev-w .ls div{padding:6px 0;border-bottom:1px dashed #dfe8e5}#ebdev-w .ls b{color:#1d3c8f}#ebdev-w .ls .rp{color:#0c5a3f}"; document.head.appendChild(st);
+  document.body.insertAdjacentHTML("beforeend", `<button id="ebdev-b" type="button" aria-haspopup="dialog">${IC_SUG} اقتراح تطوير</button>
+   <div id="ebdev-w" role="dialog" aria-modal="true" aria-labelledby="ebdev-t"><div class="p">
+    <div class="r"><h2 id="ebdev-t">اقتراح تطوير</h2><button type="button" class="x" id="ebdev-x" aria-label="إغلاق">إغلاق</button></div>
+    <div class="m">الشاشة: <b id="ebdev-sc"></b> · يصل اقتراحك لمالك البرنامج، ويظهر لك رده هنا.</div>
+    <textarea id="ebdev-q" maxlength="2000" placeholder="اكتب أو اضغط «تحدّث» وقل فكرتك، مثلًا: أريد أن أرى تاريخ آخر بيع بجانب كل صنف"></textarea>
+    <div class="r">${micButton("ebdev-m")}<button type="button" class="s" id="ebdev-s">إرسال الاقتراح</button></div>
+    <div class="ok" id="ebdev-ok" role="status" aria-live="polite"></div>
+    <div class="ls" id="ebdev-ls"></div>
+   </div></div>`);
+  const $ = id => document.getElementById(id), w = $("ebdev-w");
+  const dt = ms => ms ? new Date(ms).toLocaleDateString("en-GB") : "";
+  const mine = async () => { try { const a = (await SUG.list(false)).slice(0, 8); $("ebdev-ls").innerHTML = a.length ? "<b>اقتراحاتك</b>" + a.map(r => `<div><b>${SUG_ST[r.status] || r.status}</b> · ${dt(r.at)} · ${esc(r.text.slice(0, 120))}${r.reply ? `<br><span class="rp">رد المالك: ${esc(r.reply)}</span>` : ""}</div>`).join("") : ""; } catch (e) { $("ebdev-ls").innerHTML = ""; } };
+  const open = () => { $("ebdev-sc").textContent = SCREEN; $("ebdev-ok").textContent = ""; w.classList.add("on"); mine(); setTimeout(() => $("ebdev-q").focus(), 50); };
+  const close = () => { w.classList.remove("on"); $("ebdev-b").focus(); };
+  $("ebdev-b").onclick = open; $("ebdev-x").onclick = () => { if ($("ebdev-m") && $("ebdev-m").classList.contains("on")) $("ebdev-m").click(); close(); };
+  wireMic($("ebdev-m"), $("ebdev-q"), t => { $("ebdev-ok").textContent = t; });
+  w.addEventListener("click", e => { if (e.target === w) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && w.classList.contains("on")) close(); });
+  $("ebdev-s").onclick = async () => {
+    const t = $("ebdev-q").value.trim(); if (!t) { $("ebdev-ok").textContent = "اكتب الاقتراح أولًا."; return; }
+    const b = $("ebdev-s"); b.disabled = true; b.textContent = "جارٍ الإرسال…";
+    try { await SUG.add(t); $("ebdev-q").value = ""; $("ebdev-ok").textContent = "✓ وصل اقتراحك للمالك. شكرًا لك."; mine(); }
+    catch (e) { $("ebdev-ok").textContent = "تعذّر الإرسال. تأكد من الاتصال بالإنترنت، أو أن الاقتراحات مفعّلة لحسابك."; }
+    b.disabled = false; b.textContent = "إرسال الاقتراح";
+  };
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// «طلب تطوير» for the owner (also the demo management login) and developers; «اقتراح تطوير» for everyone else allowed
 async function check() {
   let s = null;
   // pages that load session.js already have the session; elsewhere ask auth.js directly
   try { s = document.querySelector('script[src="session.js"]') && window.EB_SESS ? await window.EB_SESS() : null; if (!s) s = await getSession(); } catch (e) {}
-  if (!s || !(s.owner || s.can("dev")) || document.getElementById("ebdev-b")) return;
+  if (!s || s.kind === "blocked" || document.getElementById("ebdev-b")) return;
+  const m = s.owner || s.can("dev") ? mount : s.can("suggest") ? mountSuggest : null;
+  if (!m) return;
   ME = s;
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", m); else m();
 }
 check();
 addEventListener("eb-session", check);   // index.html signals a sign-in without reloading
