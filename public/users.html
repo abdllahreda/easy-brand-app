@@ -73,7 +73,7 @@ input[type=text],input[type=password],select{font:inherit;font-size:15px;padding
 <script type="module">
 import { app, auth, db, fs } from "./common.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { getSession, MODS, ACT_NAME, TEMPLATES, KEY_ALL, KEY_NOCOST, KEY_PO, PO_MODS } from "./auth.js";
+import { getSession, MODS, ACT_NAME, TEMPLATES, KEY_ALL, KEY_NOCOST, KEY_PO, PO_MODS, allowed } from "./auth.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signOut, inMemoryPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -142,7 +142,7 @@ function edit(u) {
   SEL = u; renderList();
   const isNew = !u.uid;
   const perm = u.perm || {};
-  const box = (m, a) => m.acts.includes(a) ? `<input type="checkbox" data-m="${m.id}" data-a="${a}" ${perm[m.id] && perm[m.id][a] ? "checked" : ""} aria-label="${ACT_NAME[a]}: ${esc(m.name)}">` : '<span class="na">—</span>';
+  const box = (m, a) => m.acts.includes(a) ? `<input type="checkbox" data-m="${m.id}" data-a="${a}" ${allowed(perm, u.kind || "branch", m.id, a) ? "checked" : ""} aria-label="${ACT_NAME[a]}: ${esc(m.name)}">` : '<span class="na">—</span>';
   $("ed").innerHTML = `
   ${PW_SHOWN ? `<div class="pwbox" role="status"><b>كلمة المرور لـ <span dir="ltr">${esc(PW_SHOWN.user)}</span>: تظهر الآن فقط، انسخها وسلّمها لصاحبها</b><code>${esc(PW_SHOWN.pw)}</code><div class="chips"><button class="btn okb" type="button" id="cp">نسخ اسم المستخدم وكلمة المرور</button><span class="note">لن تظهر مرة أخرى. إذا ضاعت، ولّد كلمة مرور جديدة.</span></div></div>` : ""}
   <div class="card">
@@ -221,6 +221,8 @@ const confirmBox = m => window.confirm(m);
 function readForm(base) {
   const perm = {};
   $("ed").querySelectorAll("input[data-m]:checked").forEach(c => { (perm[c.dataset.m] ||= {})[c.dataset.a] = true; });
+  // screens on by default for managers keep an explicit «off», so turning them off sticks
+  for (const m of MODS.filter(x => x.mgr)) if (!perm[m.id]) perm[m.id] = { v: false };
   const scope = (document.querySelector('input[name=scope]:checked') || {}).value;
   return { ...base, name: $("fname").value.trim(), kind: document.querySelector('input[name=kind]:checked').value, scope, cost: scope === "all" && $("fcost").checked, perm };
 }

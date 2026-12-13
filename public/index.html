@@ -111,7 +111,7 @@ function showHome(s) {
   if (s.can("inventory")) t.push(tile("inventory.html?s=stock", "box", "أرصدة الأصناف", "رصيد كل صنف في الفروع (يتحدث كل 5 دقائق تقريبًا)، وسعره من التشغيلة والعروض والسعر النهائي"));
   if (s.can("inventory")) t.push(tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية · الأرصدة كل 5 دقائق تقريبًا"));
   if (s.can("inventory") && s.scope === "all") t.push(tile("count.html", "count", "جرد الأصناف", "المباع والرصيد لأي فترة خلال 12 شهرًا: لقائمة أصناف دفعة واحدة أو لأصناف مورد كاملة"));
-  if (s.can("sales") || s.can("inventory")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP، كل مستخدم يرى ما يخصه فقط"));
+  if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP، كل مستخدم يرى ما يخصه فقط"));
   if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "اقتراحات التحويل، وطلب التحويل من الفروع واعتماده"));
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "دخول وخروج بالموقع"));
   if (["po_rfq", "po_match", "po_award", "payables"].some(m => s.can(m))) t.push(tile("purchasing.html", "cart", "المشتريات والمستحقات", "الطلبية وعروض الأسعار ومطابقتها والمقارنة والسداد · يتحدث كل 3 ساعات"));

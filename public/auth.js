@@ -20,15 +20,19 @@ export const MODS = [
   { id: "payables", name: "المستحقات والسداد", acts: ["v", "e"], page: "purchasing.html" },
   { id: "attendance", name: "الدوام", acts: ["v"], page: "attendance.html" },
   { id: "dev", name: "مطوّر: طلبات التطوير (تُنفَّذ عبر Jules في GitHub)", acts: ["v"], page: "dev.html" },
+  { id: "reports", name: "التقارير (تقارير إضافية من ICP)", acts: ["v"], page: "reports.html", mgr: true },
 ];
+// screens shown to managers until the owner turns them off for that user (never to branches unless he turns them on)
+export const MGR_DEFAULT = MODS.filter(m => m.mgr).map(m => m.id);
+export const allowed = (perm, kind, m, a = "v") => { const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && kind !== "branch" && MGR_DEFAULT.includes(m); };
 export const ACT_NAME = { v: "عرض", e: "تعديل", a: "اعتماد" };
 export const KEY_ALL = "الإدارة (كل الفروع)", KEY_NOCOST = "الإدارة بدون تكلفة", KEY_PO = "المشتريات";
 export const PO_MODS = ["po_rfq", "po_match", "po_award", "payables"];
 export const TEMPLATES = {
-  branch: { name: "فرع (نقطة بيع)", perm: { sales: { v: true }, inventory: { v: true }, transfers: { v: true }, attendance: { v: true } } },
-  po: { name: "مدير مشتريات", perm: { inventory: { v: true }, transfers: { v: true }, po_rfq: { v: true, e: true }, po_match: { v: true, e: true }, po_award: { v: true, e: true } } },
-  dev: { name: "مطوّر", perm: { dev: { v: true } } },
-  acc: { name: "محاسب", perm: { sales: { v: true }, payables: { v: true, e: true } } },
+  branch: { name: "فرع (نقطة بيع)", perm: { sales: { v: true }, inventory: { v: true }, transfers: { v: true }, attendance: { v: true }, reports: { v: false } } },
+  po: { name: "مدير مشتريات", perm: { inventory: { v: true }, transfers: { v: true }, po_rfq: { v: true, e: true }, po_match: { v: true, e: true }, po_award: { v: true, e: true }, reports: { v: true } } },
+  dev: { name: "مطوّر", perm: { dev: { v: true }, reports: { v: false } } },
+  acc: { name: "محاسب", perm: { sales: { v: true }, payables: { v: true, e: true }, reports: { v: true } } },
 };
 
 const waitUser = () => new Promise(r => { const off = onAuthStateChanged(auth, u => { off(); r(u); }); });
@@ -40,7 +44,7 @@ function demoSession() {
   let n = null; try { n = sessionStorage.getItem("eb_demo_user"); } catch (e) {}
   if (!n) return null;
   if (n === "demo") return { kind: "owner", owner: true, name: "الإدارة (تجريبي)", scope: "all", uid: "demo", keys: ["demo"], can: () => true };
-  return { kind: "branch", name: "فرع " + DEMO_BR[n] + " (تجريبي)", scope: DEMO_BR[n], uid: n, keys: [n], can: (m, a = "v") => OPEN.includes(m) || !!(TEMPLATES.branch.perm[m] || {})[a] };
+  return { kind: "branch", name: "فرع " + DEMO_BR[n] + " (تجريبي)", scope: DEMO_BR[n], uid: n, keys: [n], can: (m, a = "v") => OPEN.includes(m) || allowed(TEMPLATES.branch.perm, "branch", m, a) };
 }
 
 // the signed-in user, or null. kind: owner | branch | manager | blocked
@@ -60,7 +64,7 @@ export async function getSession() {
   if (!p || !p.active) return { kind: "blocked", name: p ? p.name : "", user: u, keys: [], can: () => false };
   let keys = [];
   try { const k = await fs.getDoc(fs.doc(db, "keys", u.uid)); keys = k.exists() ? (k.data().k || []) : []; } catch (e) {}
-  return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || !!((p.perm || {})[m] || {})[a] };
+  return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || allowed(p.perm, p.kind, m, a) };
 }
 
 // remember = stay signed in on this device after the browser is closed; otherwise the sign-in ends with the browser

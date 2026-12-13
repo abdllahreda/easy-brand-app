@@ -146,6 +146,7 @@ helpers.excel = (cols, rows, r) => excel(cols, rows, r);
   S = await getSession();
   if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (!S.can("reports")) { $("body").innerHTML = '<div class="card empty">التقارير غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
   try { R = await unlockAll(S.keys); } catch (e) { R = null; }
   if (!R || !R.reports.length) { $("body").innerHTML = '<div class="card empty">لا توجد تقارير متاحة لحسابك بعد. تُحدَّث التقارير كل نصف ساعة من جهاز الإدارة.</div>'; return; }
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(R.data_time)}</span>`;
