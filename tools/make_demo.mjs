@@ -145,7 +145,7 @@ const PXI = stock.map(([i]) => {
   const pro = rnd2() < 0.18 ? [[String(100 + i), rnd2() < 0.5 ? 'عرض تجريبي خصم مباشر' : 'عرض تجريبي 1+1', rnd2() < 0.5 ? 1 : 3, rnd2() < 0.6 ? 1 : 2, [10, 15, 20, 25, 30, 50][Math.floor(rnd2() * 6)], 1000, 0, '2026-12-30', BR.filter(() => rnd2() < 0.7)]] : [];
   return [i, bat, pol, pro];
 });
-const pxFor = (admin, only) => PXI.map(([i, bat, pol, pro]) => [i, price[i], admin ? cost[i] : null, (only ? bat.filter(b => b[0] === only) : bat).map(b => admin ? b : [...b.slice(0, 5), null]), pol, pro.filter(p => !only || !p[8].length || p[8].includes(only))]);
+const pxFor = (admin, only) => PXI.map(([i, bat, pol, pro]) => [i, price[i], admin ? cost[i] : null, (only ? bat.filter(b => b[0] === only) : bat).map(b => admin ? b : [...b.slice(0, 5), null]), pol, pro.filter(p => !only || !p[8].length || p[8].includes(only)), items[i][2] === 'دواء' ? 0 : 15]);   // VAT %: medicines exempt, others 15
 const invBase = { generated: NOW, data_time: '2026-12-10 17:45', branches: BR, rules: { COVER_MIN, COVER_MAX, FAST_90: 30, MED_90: 9 }, stock, items };
 const invAll = { ...invBase, px: pxFor(true, null), scope: 'all', b: Object.fromEntries(BR.map(n => [n, { ...b[n], sum: sumOf(n, true) }])), order, company: Object.values(company) };
 const entries = [], partsDocs = {};
