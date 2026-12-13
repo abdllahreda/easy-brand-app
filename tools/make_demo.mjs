@@ -247,4 +247,32 @@ const cur = salesMonth('2026-12', 31, 9.74, false), prev = salesMonth('2026-11',
 const blobs = [seal({ ...cur, scope: 'all', archive_months: [prev.month] }, PW.admin), ...cur.branches.map(br => seal(strip({ ...cur, scope: 'branch', branches: [br] }), PW[br.name]))];
 write('current', { vault: JSON.stringify({ iter: ITER, blobs: blobs.sort(() => rnd() - 0.5) }), stamp: NOW, data_time: cur.data_time, month: cur.month });
 write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({ ...prev, scope: 'all' }, PW.admin)] }), stamp: NOW, month: prev.month });
+
+// =====================================================================
+// Item count «جرد الأصناف» (same shape as count_app.mjs on the management PC; management password only)
+// =====================================================================
+{
+  const from = addDays(TODAY, -365), sups = SUP.map(s => s[0]);
+  const citems = items.map((x, i) => [x[0], x[1], x[2], x[3], price[i], cost[i], i % 9 === 8 ? -1 : ri(0, sups.length - 1), rnd() < 0.5 ? 1 : 0]);
+  const cur = items.map((_, i) => BR.map((_, b) => S[i][b].st));
+  const mv = items.map((_, i) => {
+    const a = [];
+    BR.forEach((_, b) => {
+      const mo = S[i][b].mo; if (!mo) return;
+      for (let d = 0; d <= 365; d++) {
+        if (rnd() > Math.min(0.8, mo / 30)) continue;
+        const so = ri(1, 2), re = rnd() < 0.05 ? 1 : 0; let net = re - so;
+        if (rnd() < 0.04) net += ri(5, 20);
+        a.push(d, b, so, re, net);
+      }
+    });
+    return a;
+  });
+  const CNT = { data_time: NOW, from, to: TODAY, branches: BR, sups, cost: true, items: citems, cur, mv };
+  const gz = zlib.gzipSync(Buffer.from(JSON.stringify(CNT))), s0 = crypto.randomBytes(16), key = crypto.pbkdf2Sync(Buffer.from(PW.admin, 'utf8'), s0, ITER, 32, 'sha256');
+  const enc = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return [iv.toString('base64'), Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]).toString('base64')]; };
+  const [ci, cc] = enc(Buffer.from('ok')), [iv, ct] = enc(gz);
+  write('cnt_p0_0', { part: ct });
+  write('cnt_index', { vault: JSON.stringify({ iter: ITER, entries: [{ s: s0.toString('base64'), ci, cc, i: iv, parts: ['cnt_p0_0'] }] }), stamp: NOW, data_time: NOW });
+}
 console.log('demo written to', OUT, fs.readdirSync(OUT).join(' '));

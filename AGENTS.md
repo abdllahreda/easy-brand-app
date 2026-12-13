@@ -8,6 +8,8 @@ Easy Brand pharmacies web app (Firebase Hosting, plain HTML/CSS/JS, Arabic, RTL)
 - Management password -> all branches, cost values included. Branch password -> that branch only, public prices only (cost fields are null).
 - The remembered password is kept in `localStorage` key `eb_dash`, shared by both pages (old fallback).
 
+- `count.html` («جرد الأصناف», management keys only) reads `dash/cnt_index` + `cnt_p*`: per item the daily sold / returned / net stock movement of the last 12 months and the current balance per pharmacy, built on the management PC from ICP's own stock view.
+
 ## Users and permissions (do not break this)
 - `index.html` is the sign-in + home page. Branches and managers sign in with a username + password created by the owner in `users.html`; the owner signs in with username `admin` (his Google-verified account `dr.moh.saqr.gh@gmail.com` with a password).
 - `auth.js` holds the session, the screens list (`MODS`) and permission checks; `session.js` hands the session to `sales.html` / `inventory.html`, which open with the data keys of that user (`keys/{uid}`).

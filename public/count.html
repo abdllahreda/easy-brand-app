@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جرد الأصناف</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{background:var(--g);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 14px}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px}h2{margin:0 0 8px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:4px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+nav.tabs button{font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:18px 14px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;cursor:pointer;color:inherit}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pri{background:var(--g);color:#fff}.sec{background:var(--g2);color:var(--g)}
+input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:120px;resize:vertical}
+select{max-width:100%}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.miss{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.adm{font-size:11px;background:#f3d36b;color:#5a4300;border-radius:999px;padding:0 6px;margin-inline-start:4px}
+.more{display:block;margin:10px auto 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:21px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+ .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
+@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}}
+</style>
+<script src="demo.js"></script>
+<script src="back.js"></script>
+<script src="scan.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>جرد الأصناف</h1><small id="meta"></small></div>
+  <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+ <nav class="tabs" id="btabs" aria-label="الفرع"></nav>
+</div></header>
+<main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { getSession, logoutAll, logAct } from "./auth.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fm = v => v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("en-US");
+const fq = v => v == null || !isFinite(v) ? "—" : (Math.round(v * 10) / 10).toLocaleString("en-US");
+const f2 = v => v == null || !isFinite(v) ? "—" : (Math.round(v * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 3800); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+
+// ---------- load the encrypted count data (management keys only) ----------
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+async function unlock(keys) {
+  const f = await getDoc("cnt_index"), idx = JSON.parse(f.vault.stringValue);
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    for (const e of idx.entries) {
+      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    }
+  }
+  return null;
+}
+
+// C = { data_time, from, to, branches: [names], sups: [name], cost: bool,
+//       items: [[code, name, category, barcodes "a|b", public price per box, cost per box (management) | null, main supplier index | -1, only from that supplier 0/1]],
+//       cur: [[current stock per branch (boxes)] per item], mv: [[day, branch, sold, returned, net movement, ...] per item] }  (day = days after `from`)
+let S = null, C = null, BR = -1, RES = null, LIM = 100;
+const F = { from: "", to: "", mode: "list", list: "", sup: "", excl: false, supq: "" };
+const DAY = 864e5, dn = s => Math.round(Date.parse(s + "T00:00:00Z") / DAY), ds = n => new Date(n * DAY).toISOString().slice(0, 10);
+const hasCost = () => !!C.cost;
+
+// ---------- pick the items ----------
+function pickList(text) {
+  const lines = text.split(/[\n\r;؛]+/).map(s => s.trim()).filter(Boolean), got = new Set(), miss = [];
+  for (const line of lines) {
+    const q = nrm(line); let hit = [];
+    for (let i = 0; i < C.items.length; i++) { const x = C.items[i]; if (nrm(x[0]) === q || EB_SCAN.has(x[3], line)) hit.push(i); }
+    if (!hit.length) { const w = q.split(" ").filter(Boolean); for (let i = 0; i < C.items.length; i++) { const h = nrm(C.items[i][1]) + " " + nrm(C.items[i][0]); if (w.every(t => h.includes(t))) hit.push(i); } }
+    if (hit.length) hit.forEach(i => got.add(i)); else miss.push(line);
+  }
+  return { items: [...got], miss, lines: lines.length };
+}
+function pickSup(si, excl) { const r = []; for (let i = 0; i < C.items.length; i++) { const x = C.items[i]; if (x[6] === si && (!excl || x[7])) r.push(i); } return { items: r, miss: [], lines: 0 }; }
+
+// ---------- the count: opening, sold, other movements, closing, current ----------
+function count(items, d0, d1) {
+  const a = dn(C.from), s = dn(d0) - a, e = dn(d1) - a, nb = C.branches.length, bs = BR < 0 ? [...Array(nb).keys()] : [BR];
+  return items.map(i => {
+    const mv = C.mv[i] || [], cur = C.cur[i] || [];
+    let now = 0, after = 0, inPer = 0, sold = 0, ret = 0;
+    for (const b of bs) now += cur[b] || 0;
+    for (let k = 0; k < mv.length; k += 5) {
+      const [d, b, so, re, net] = [mv[k], mv[k + 1], mv[k + 2], mv[k + 3], mv[k + 4]]; if (!bs.includes(b)) continue;
+      if (d > e) after += net; else if (d >= s) { inPer += net; sold += so; ret += re; }
+    }
+    const close = now - after, open = close - inPer, x = C.items[i];
+    return { i, code: x[0], name: x[1], cat: x[2], price: x[4], cost: x[5], open, sold: sold - ret, gross: sold, ret, other: inPer + (sold - ret), close, now };
+  }).sort((p, q) => q.sold - p.sold || q.now - p.now || (p.name < q.name ? -1 : 1));
+}
+
+// ---------- screen ----------
+function tabs() {
+  $("btabs").innerHTML = [["-1", "كل الفروع"], ...C.branches.map((b, j) => [String(j), b])].map(([v, t]) => `<button type="button" data-br="${v}" aria-pressed="${String(BR) === v}">${esc(t)}</button>`).join("");
+  document.querySelectorAll("[data-br]").forEach(b => b.onclick = () => { BR = +b.dataset.br; tabs(); if (RES) run(); });
+}
+function supOptions() {
+  const cnt = new Map(); for (const x of C.items) if (x[6] >= 0) cnt.set(x[6], (cnt.get(x[6]) || 0) + 1);
+  const q = nrm(F.supq);
+  return [...cnt].map(([s, n]) => [s, C.sups[s], n]).filter(r => !q || nrm(r[1]).includes(q)).sort((p, q2) => p[1].localeCompare(q2[1], "ar"))
+    .map(([s, name, n]) => `<option value="${s}" ${String(s) === F.sup ? "selected" : ""}>${esc(name)} (${n} صنف)</option>`).join("");
+}
+function form() {
+  return `<div class="card sel">
+   <div class="row" style="margin-bottom:12px">
+    <label class="fld">من تاريخ<input type="date" id="d0" value="${F.from}" min="${C.from}" max="${C.to}"></label>
+    <label class="fld">إلى تاريخ<input type="date" id="d1" value="${F.to}" min="${C.from}" max="${C.to}"></label>
+    <div class="row" role="group" aria-label="طريقة اختيار الأصناف" style="align-items:center">
+     <button type="button" class="chip" data-mode="list" aria-pressed="${F.mode === "list"}">قائمة أصناف</button>
+     <button type="button" class="chip" data-mode="sup" aria-pressed="${F.mode === "sup"}">أصناف مورد</button></div>
+   </div>
+   ${F.mode === "list" ? `<label class="fld">اكتب أو الصق أسماء الأصناف أو أكوادها أو باركوداتها، كل صنف في سطر
+     <textarea id="list" placeholder="مثال:&#10;PANADOL 500&#10;9000014&#10;6281086011131">${esc(F.list)}</textarea></label>`
+   : `<div class="row"><label class="fld" style="flex:1 1 220px">بحث عن مورد<input type="search" id="supq" value="${esc(F.supq)}" placeholder="اكتب جزءًا من اسم المورد"></label>
+     <label class="fld" style="flex:2 1 280px">المورد<select id="sup"><option value="">اختر المورد</option>${supOptions()}</select></label></div>
+     <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px;min-height:42px"><input type="checkbox" id="excl" ${F.excl ? "checked" : ""} style="width:20px;height:20px"> الأصناف التي لا تأتي إلا من هذا المورد فقط</label>
+     <div class="note">أصناف المورد = الأصناف التي اشتُري معظمها منه (من كل فواتير الشراء). مع الخيار أعلاه: التي لم تُشترَ من أي مورد آخر.</div>`}
+   <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="go">جرد</button>${RES ? `<button type="button" class="btn sec" id="xl">تنزيل Excel</button><button type="button" class="btn sec" id="pr">طباعة / PDF</button>` : ""}</div>
+  </div>`;
+}
+function result() {
+  if (!RES) return "";
+  const r = RES.rows, sum = k => r.reduce((a, x) => a + (x[k] || 0), 0), val = (k, p) => r.reduce((a, x) => a + (x[k] || 0) * (x[p] || 0), 0);
+  const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
+  const head = `<tr><th>الصنف</th><th class="n">السعر</th>${hasCost() ? '<th class="n">التكلفة</th>' : ""}<th class="n">رصيد أول الفترة</th><th class="n">المباع</th><th class="n">وارد وتحويلات وتسويات</th><th class="n">رصيد آخر الفترة</th><th class="n">الرصيد الحالي</th><th class="n">قيمة المباع</th></tr>`;
+  const line = x => `<tr><td data-l="الصنف"><span class="nm">${esc(x.name)}</span><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
+    <td class="n num" data-l="السعر">${f2(x.price)}</td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
+    <td class="n num" data-l="رصيد أول الفترة">${fq(x.open)}</td><td class="n num" data-l="المباع"><b>${fq(x.sold)}</b>${x.ret ? `<span class="cd">بيع ${fq(x.gross)} − مرتجع ${fq(x.ret)}</span>` : ""}</td>
+    <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b></td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}</td>
+    <td class="n num" data-l="قيمة المباع">${fm(x.sold * (x.price || 0))}</td></tr>`;
+  return `<div class="kp"><div class="k"><b class="num">${fm(r.length)}</b><span>صنف في الجرد</span></div><div class="k"><b class="num">${fq(sum("sold"))}</b><span>علبة مباعة في الفترة</span></div>
+   <div class="k"><b class="num">${fq(sum("close"))}</b><span>رصيد آخر الفترة (علبة)</span></div><div class="k"><b class="num">${fm(val("sold", "price"))}</b><span>قيمة المباع بسعر الجمهور</span></div></div>
+   <div class="card"><h2>جرد ${esc(brn)} من <span class="num">${esc(RES.d0)}</span> إلى <span class="num">${esc(RES.d1)}</span></h2>
+   <div class="note">الكميات بالعلبة. المباع = البيع ناقص مرتجع البيع. «وارد وتحويلات وتسويات» = المشتريات والتحويلات الواردة والصادرة ومرتجع الشراء والتسويات خلال الفترة. رصيد آخر الفترة محسوب من الرصيد الحالي وكل الحركات بعد الفترة. السعر سعر الجمهور للعلبة من بطاقة الصنف${hasCost() ? "، والتكلفة آخر تكلفة شراء" : ""}.</div>
+   ${RES.miss.length ? `<div class="miss">لم يُعثر على: ${RES.miss.map(esc).join("، ")}</div>` : ""}
+   ${r.length ? `<div class="scroll"><table class="stack"><thead>${head}</thead><tbody>${r.slice(0, LIM).map(line).join("")}</tbody>
+    <tfoot><tr><td data-l="الإجمالي">الإجمالي (${fm(r.length)} صنف)</td><td></td>${hasCost() ? "<td></td>" : ""}<td class="n num" data-l="رصيد أول الفترة">${fq(sum("open"))}</td><td class="n num" data-l="المباع">${fq(sum("sold"))}</td><td class="n num" data-l="وارد وتحويلات وتسويات">${fq(sum("other"))}</td><td class="n num" data-l="رصيد آخر الفترة">${fq(sum("close"))}</td><td class="n num" data-l="الرصيد الحالي">${fq(sum("now"))}</td><td class="n num" data-l="قيمة المباع">${fm(val("sold", "price"))}</td></tr></tfoot></table></div>
+    ${r.length > LIM ? `<button type="button" class="btn sec more" id="more">عرض المزيد (${fm(r.length - LIM)} متبقٍ)</button>` : ""}` : '<div class="empty">لا توجد أصناف مطابقة.</div>'}</div>`;
+}
+function render() {
+  $("body").innerHTML = form() + result();
+  const keep = (id, k, ev = "input") => { const el = $(id); if (el) el.addEventListener(ev, () => { F[k] = el.type === "checkbox" ? el.checked : el.value; }); };
+  keep("d0", "from", "change"); keep("d1", "to", "change"); keep("list", "list"); keep("sup", "sup", "change"); keep("excl", "excl", "change");
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { F.mode = b.dataset.mode; render(); });
+  let t; if ($("supq")) $("supq").oninput = e => { F.supq = e.target.value; clearTimeout(t); t = setTimeout(() => { $("sup").innerHTML = '<option value="">اختر المورد</option>' + supOptions(); }, 250); };
+  $("go").onclick = () => { LIM = 100; run(true); };
+  if ($("more")) $("more").onclick = () => { LIM += 200; render(); };
+  if ($("xl")) $("xl").onclick = excel;
+  if ($("pr")) $("pr").onclick = () => { LIM = 1e9; render(); setTimeout(() => print(), 100); };
+}
+function run(fromButton) {
+  let d0 = F.from, d1 = F.to;
+  if (!d0 || !d1) return toast("اختر تاريخ البداية والنهاية.");
+  if (d0 > d1) [d0, d1] = [d1, d0];
+  if (d0 < C.from) { d0 = C.from; toast("أقدم تاريخ متاح " + C.from); }
+  if (d1 > C.to) d1 = C.to;
+  let p;
+  if (F.mode === "list") { if (!F.list.trim()) return toast("اكتب أسماء أو أكواد الأصناف أولًا."); p = pickList(F.list); }
+  else { if (F.sup === "") return toast("اختر المورد أولًا."); p = pickSup(+F.sup, F.excl); }
+  RES = { d0, d1, miss: p.miss, rows: count(p.items, d0, d1) };
+  render();
+  if (fromButton) { logAct("جرد " + RES.rows.length + " صنف"); document.querySelector(".kp")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+}
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+async function excel() {
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
+  const head = ["كود الصنف", "الصنف", "التصنيف", "السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
+  const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.price, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
+    .map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v));
+  const ws = X.utils.aoa_to_sheet([["جرد الأصناف: " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", C.data_time], [], head, ...rows]);
+  ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 14 }));
+  const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, "الجرد");
+  X.writeFile(wb, `جرد ${brn} ${RES.d0} إلى ${RES.d1}.xlsx`);
+}
+
+// ---------- start ----------
+(async () => {
+  S = await getSession();
+  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (!S.can("inventory") || S.scope !== "all") { $("body").innerHTML = '<div class="card empty">جرد الأصناف للإدارة فقط.</div>'; return; }
+  try { C = await unlock(S.keys); } catch (e) { C = null; }
+  if (!C) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(C.data_time)}</span> · الجرد متاح من <span class="num">${esc(C.from)}</span>`;
+  const t = C.to; F.to = t; F.from = t.slice(0, 8) + "01"; if (F.from < C.from) F.from = C.from;
+  logAct("فتح جرد الأصناف");
+  tabs(); render();
+})();
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+</script>
+<script type="module" src="devbox.js"></script>
+</body>
+</html>

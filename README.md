@@ -11,6 +11,7 @@
 | `public/attendance.html` | تسجيل الدوام |
 | `public/admin.html` | صفحة الإدارة |
 | `public/style.css` و `public/common.js` | تنسيقات وأدوات مشتركة |
+| `public/count.html` | جرد الأصناف (للإدارة): المباع والرصيد لأي فترة خلال 12 شهرًا، لقائمة أصناف أو لأصناف مورد |
 | `public/dev.html` و `public/devbox.js` | طلبات التطوير: زر «طلب تطوير» للمالك في كل شاشة، وصفحة متابعة الطلبات |
 | `firestore.rules` | قواعد حماية قاعدة بيانات التطبيق |
 
