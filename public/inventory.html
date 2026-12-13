@@ -24,6 +24,9 @@ h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}.num{font-variant-numeric:ta
 .btn:disabled{opacity:.6;cursor:wait}
 .rem{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px;cursor:pointer}.home{display:inline-block;margin-top:12px;color:var(--g);font-size:14px}
 #err{color:var(--bad);min-height:24px;margin-top:10px;font-size:14px}
+#lock.loading .pform,#lock.denied .pform,#lock:not(.loading) .ld,#lock.loading .home{display:none}
+.ld{display:flex;align-items:center;gap:10px;margin:18px 0 6px;color:var(--mute);font-size:15px}
+.ld .spin{width:20px;height:20px;border:2.5px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:rfs .8s linear infinite;flex:none}
 input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid #1d3c8f66;outline-offset:2px}
 #app{display:none}
 .sbar{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:8px max(4vw,14px);box-shadow:0 2px 10px #0002}
@@ -144,17 +147,20 @@ details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:8px;fon
 <script type="module" src="transfers.js"></script>
 </head>
 <body>
-<section id="lock">
+<section id="lock" class="loading">
  <form class="lk" id="lf">
   <img src="icons/logo-v2.png" alt="">
   <h1>المخزون والنواقص</h1>
-  <div class="mute">أدخل كلمة مرور الفرع أو الإدارة (نفس كلمة مرور داشبورد المبيعات).</div>
-  <input id="pw" type="password" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور">
-  <button class="btn" id="go" type="submit">دخول</button>
+  <div class="ld"><span class="spin" aria-hidden="true"></span><span>جارٍ فتح الشاشة…</span></div>
+  <div class="pform">
+   <div class="mute">أدخل كلمة مرور الفرع أو الإدارة (نفس كلمة مرور داشبورد المبيعات).</div>
+   <input id="pw" type="password" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور">
+   <button class="btn" id="go" type="submit">دخول</button>
+   <label class="rem"><input type="checkbox" id="rem" checked> تذكّر كلمة المرور على هذا الجهاز</label>
+   <div class="mute small" style="margin-top:6px">آخر تحديث للبيانات: <span class="num" id="stamp">…</span></div>
+   <div class="mute small" style="margin-top:10px">لديك اسم مستخدم؟ <a href="./">ادخل من الرئيسية</a></div>
+  </div>
   <div id="err" role="alert"></div>
-  <label class="rem"><input type="checkbox" id="rem" checked> تذكّر كلمة المرور على هذا الجهاز</label>
-  <div class="mute small" style="margin-top:6px">آخر تحديث للبيانات: <span class="num" id="stamp">…</span></div>
-  <div class="mute small" style="margin-top:10px">لديك اسم مستخدم؟ <a href="./">ادخل من الرئيسية</a></div>
   <a class="home" href="./">← الرئيسية</a>
  </form>
 </section>
@@ -217,24 +223,28 @@ async function login(pw, typed, fromSession) {
   $('go').disabled = false; $('go').textContent = 'دخول';
   if (!d) { if (typed && !$('err').textContent) $('err').textContent = 'كلمة المرور غير صحيحة.'; return false; }
   PW = pw; if (!fromSession) try { $('rem').checked ? localStorage.setItem(EB_LS, pw) : 0; } catch (e) {}
-  D = d; $('pw').value = ''; $('lock').style.display = 'none'; $('app').style.display = 'block';
+  D = d; $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
   view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0]; render(); trStart(); liveCheck();
   if (fromSession && window.EB_LOG) EB_LOG('فتح المخزون');
   return true;
 }
 $('lf').addEventListener('submit', e => { e.preventDefault(); const pw = $('pw').value.trim(); if (pw) login(pw, true); });
-$('out').addEventListener('click', async () => { D = null; PW = null; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('app').style.display = 'none'; $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
+$('out').addEventListener('click', async () => { D = null; PW = null; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
 (async () => {
-  try { await loadIndex(); } catch (e) { $('stamp').textContent = 'لا توجد بيانات بعد'; }
-  // signed in (username or the owner's Google account): open with this user's own data keys
-  SESS = await EB_SESS();
+  const [, s] = await Promise.all([
+    loadIndex().catch(() => { $('stamp').textContent = 'لا توجد بيانات بعد'; }),
+    EB_SESS()
+  ]);
+  SESS = s;
   if (SESS && IDX) {
-    if (!SESS.can(ONLY ? 'transfers' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; return; }
+    if (!SESS.can(ONLY ? 'transfers' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
     for (const k of SESS.keys) if (await login(k, false, true)) return;
-    if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; return; }
+    if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   }
+  if (SESS && !IDX) { $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   let saved = null; try { saved = localStorage.getItem(EB_LS); } catch (e) {}
-  if (saved && IDX) login(saved, false);
+  if (saved && IDX && await login(saved, false)) return;
+  $('lock').classList.remove('loading');
 })();
 let tt; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 4000); };
 $('rf').addEventListener('click', async () => {
