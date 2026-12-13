@@ -1,0 +1,130 @@
+# Instant approval for the approved developer's changes (owner's decision, 2026-12-13).
+# When abdllahreda opens or updates a pull request:
+#   - a change to the screens only (public/, no sign-in / permission / password / encryption / cost-profit code, no new external
+#     site) is merged and published at once;
+#   - anything else waits for the owner: the pull request gets the label «يحتاج اعتماد المالك» and a comment that mentions him
+#     (GitHub sends him an e-mail / app notification); he approves by pressing «Merge», which publishes it (deploy.yml).
+# Safety: this runs from the main branch (pull_request_target) and never checks out or runs the developer's code; it only reads
+# the list of changed files and lines through the GitHub API. Pull requests of anyone else are left alone.
+name: Developer changes (instant approval)
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to check again
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+concurrency:
+  group: dev-approve-${{ github.event.pull_request.number || inputs.pr }}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the change, then publish it or ask the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+          REPO, PR, TOKEN = os.environ['REPO'], int(os.environ['PR']), os.environ['GH_TOKEN']
+          DEVS = {'abdllahreda'}                      # approved developers (instant approval)
+          OWNER = 'drmohsaqrgh-cell'
+          LABEL = 'يحتاج اعتماد المالك'
+          # files that always need the owner: sign-in, sessions, users & permissions, keys, demo keys, Firebase set-up,
+          # the development-requests module, third-party code
+          PROTECTED = {'public/auth.js', 'public/session.js', 'public/users.html', 'public/demo.js', 'public/firebase-config.js',
+                       'public/common.js', 'public/devbox.js', 'public/admin.html'}
+          PROTECTED_DIRS = ('public/vendor/',)
+          SITES = {'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'firestore.googleapis.com',
+                   'identitytoolkit.googleapis.com', 'easy-brand-pharmacy.web.app', 'easy-brand-pharmacy.firebaseapp.com',
+                   'www.w3.org', 'github.com', 'claude.ai'}
+          # code that touches passwords, keys, encryption, sessions, permissions, cost / profit, or sends data out
+          SENSITIVE = re.compile(r'cost|profit|\.margin\b|\bmargin\s*=|hascost|admin\(\)|التكلفة|تكلفة|الربح|ربح|هامش|passw|\bpw\b|\bpws?\b|EB_LS|'
+                                 r'localStorage|sessionStorage|\bkeys?\b|unlock|derivekey|pbkdf2|crypto\.subtle|decrypt|encrypt|'
+                                 r'EB_TOKEN|EB_HDR|EB_SESS|getIdToken|signin|signout|logout|\.can\(|\bperm\b|\bscope\b|secure/|'
+                                 r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function|document\.cookie|'
+                                 r'import\(|<script[^>]*\bsrc|<iframe|<form|postMessage', re.I)
+
+          def api(method, path, body=None):
+              req = urllib.request.Request('https://api.github.com' + path, method=method,
+                  data=None if body is None else json.dumps(body).encode(),
+                  headers={'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      t = r.read(); return r.status, (json.loads(t) if t else None)
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode()[:500]
+
+          st, pr = api('GET', f'/repos/{REPO}/pulls/{PR}')
+          if st != 200 or pr['state'] != 'open' or pr.get('draft'):
+              print('nothing to do', st); raise SystemExit(0)
+          author = pr['user']['login']
+          if author not in DEVS:
+              print('not an approved developer:', author); raise SystemExit(0)
+          sha = pr['head']['sha']
+
+          files, page = [], 1
+          while True:
+              st, chunk = api('GET', f'/repos/{REPO}/pulls/{PR}/files?per_page=100&page={page}')
+              if st != 200: raise SystemExit(f'files: {st} {chunk}')
+              files += chunk
+              if len(chunk) < 100: break
+              page += 1
+
+          why = []
+          def add(t):
+              if t not in why: why.append(t)
+          for f in files:
+              n = f['filename']; prev = f.get('previous_filename') or n
+              if not n.startswith('public/') or not prev.startswith('public/'):
+                  add(f'ملف خارج شاشات البرنامج: `{n}`'); continue
+              if n in PROTECTED or prev in PROTECTED or n.startswith(PROTECTED_DIRS):
+                  add(f'ملف خاص بالدخول أو الصلاحيات أو المفاتيح: `{n}`'); continue
+              if f['status'] == 'removed':
+                  add(f'حذف ملف: `{n}`'); continue
+              patch = f.get('patch')
+              if patch is None:
+                  if n.startswith('public/demo/') and n.endswith('.json'): continue   # invented demo data
+                  add(f'تعديل كبير أو ملف غير نصي لا يمكن فحصه آليًا: `{n}`'); continue
+              for line in patch.splitlines():
+                  if not line or line[0] not in '+-' or line.startswith(('+++', '---')): continue
+                  code = line[1:]
+                  for host, path in re.findall(r'https?://([^/\s\'"`)<>]+)([^\s\'"`)<>]*)', code):
+                      host = host.lower()
+                      if host == 'cdn.jsdelivr.net' and path.startswith('/npm/xlsx@0.18.5/'): continue
+                      if host not in SITES: add(f'رابط لموقع خارجي جديد `{host}` في `{n}`')
+                  m = SENSITIVE.search(code)
+                  if m: add(f'سطر يخص كلمات المرور أو الصلاحيات أو التكلفة أو إرسال البيانات (`{m.group(0)}`) في `{n}`')
+          if not files: add('لا توجد ملفات في الطلب')
+
+          if not why:
+              st, r = api('PUT', f'/repos/{REPO}/pulls/{PR}/merge', {'merge_method': 'squash', 'sha': sha,
+                          'commit_title': f"{pr['title']} (#{PR})"})
+              if st != 200:
+                  add(f'تعذّر الدمج التلقائي ({st})')
+              else:
+                  st2, _ = api('POST', f'/repos/{REPO}/actions/workflows/deploy.yml/dispatches', {'ref': 'main'})
+                  api('POST', f'/repos/{REPO}/issues/{PR}/comments', {'body':
+                      '✅ اعتُمد هذا التعديل تلقائيًا (تعديل في الشاشات فقط) ودُمج' +
+                      ('، والنشر على التطبيق بدأ ويظهر خلال دقيقتين تقريبًا.' if st2 == 204 else f'. تعذّر بدء النشر ({st2})؛ سيُنشر مع التحديث التالي.') +
+                      '\n\n---\n_اعتماد آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_'})
+                  print('merged and deploy dispatched', st2); raise SystemExit(0)
+
+          api('POST', f'/repos/{REPO}/labels', {'name': LABEL, 'color': 'd93f0b', 'description': 'تعديل من المطوّر يحتاج اعتماد المالك قبل النشر'})
+          api('POST', f'/repos/{REPO}/issues/{PR}/labels', {'labels': [LABEL]})
+          body = (f'@{OWNER} هذا التعديل من المطوّر @{author} **يحتاج اعتمادك** قبل النشر، للأسباب التالية:\n\n' +
+                  '\n'.join('- ' + w for w in why[:20]) + ('\n- …' if len(why) > 20 else '') +
+                  f'\n\nللاعتماد: راجع التعديل ثم اضغط **Merge pull request** (أو Squash and merge)، فيُنشر على التطبيق تلقائيًا.'
+                  f'\nللرفض: اترك تعليقًا للمطوّر أو أغلق الطلب.\n\nآخر نسخة فُحصت: `{sha[:7]}`'
+                  '\n\n---\n_فحص آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_')
+          api('POST', f'/repos/{REPO}/issues/{PR}/comments', {'body': body})
+          print('needs the owner:', why)
+          PY
