@@ -60,12 +60,16 @@ h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}.num{font-variant-numeric:t
 .rf.spin svg{animation:rfs 1s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
 #toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 8px 30px #0004;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
 #toast.on{opacity:1;transform:none}
-@media print{.rf,#toast{display:none!important}}
+@media print{.rf,#toast{display:none!important}.sbar{position:static;box-shadow:none}.scroll{max-height:none;overflow:visible}th{position:static}}
 
-header.band{background:var(--g);color:#fff}
-.top{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;margin-bottom:18px}
-.meta{font-size:14px;opacity:.85}
-.out{background:#ffffff22;border:0;color:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.sbar{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:8px max(5vw,16px);box-shadow:0 2px 10px #0002}
+.sbar .top{margin-bottom:0;justify-content:flex-end}.sbar .tabs{margin:6px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sbar .tabs::-webkit-scrollbar{display:none}.sbar .tabs:empty{display:none;margin:0}
+.sbar .tab{flex:none;white-space:nowrap;padding:5px 13px;min-height:34px;font-size:14px}
+.sbar .tab.mon{font-size:13px;padding:4px 12px;min-height:30px}
+header.band{background:var(--g);color:#fff;padding-top:10px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.meta{font-size:13px;opacity:.85;margin-bottom:6px}
+.out{background:#ffffff22;border:0;color:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .tab{border:1.5px solid #ffffff55;background:none;color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;min-height:42px}
 .tab.mon{font-size:14px;padding:6px 14px;min-height:38px;border-style:dashed}
@@ -91,10 +95,13 @@ header.band{background:var(--g);color:#fff}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="app">
-<header class="band"><div class="wrap">
- <div class="top"><div class="meta" id="meta"></div><span><button class="out" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button> <button class="out rf" id="rf" type="button" title="تحديث البيانات"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> تحديث</button> <a class="out" href="./" style="text-decoration:none;display:inline-block">الرئيسية</a> <button class="out" id="out">خروج</button></span></div>
+<div class="sbar" id="sbar"><div class="wrap">
+ <div class="top"><span><button class="out" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button> <button class="out rf" id="rf" type="button" title="تحديث البيانات"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> تحديث</button> <a class="out" href="./" style="text-decoration:none;display:inline-block">الرئيسية</a> <button class="out" id="out">خروج</button></span></div>
  <div class="tabs" id="months"></div>
  <div class="tabs" id="tabs"></div>
+</div></div>
+<header class="band"><div class="wrap">
+ <div class="meta" id="meta"></div>
  <h1 id="title"></h1><div id="sub"></div>
  <div class="td" id="td"></div>
  <div class="tg" id="tg"></div>
@@ -129,7 +136,8 @@ header.band{background:var(--g);color:#fff}
 details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:12px;min-height:32px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
-th{font-size:13px;color:var(--mute);font-weight:500}
+th{font-size:13px;color:var(--mute);font-weight:500;position:sticky;top:var(--sh,0px);z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
+.scroll th{top:0}
 td.n{text-align:end}
 .rowbtn{background:none;border:0;color:var(--g);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 .note{font-size:13px;color:var(--mute);margin-top:18px}
@@ -137,8 +145,8 @@ td.n{text-align:end}
 .adm{display:inline-block;font-size:12px;background:#f4c34a;color:#2b1d00;border-radius:999px;padding:1px 10px;margin-inline-start:8px;vertical-align:middle;font-weight:700}
 .dbar{display:inline-block;height:10px;border-radius:4px;vertical-align:middle;margin-inline-end:8px}
 .warn{background:light-dark(#fff4e5,#3a2a10);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
-.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.scroll{overflow:auto;max-height:75vh}
+@media(max-width:600px){.sbar{padding:8px 12px}.sbar .meta{font-size:11px}.sbar .out{padding:5px 9px;font-size:13px;min-height:34px}.scroll{max-height:none;overflow-y:visible}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 </div>
 
@@ -267,7 +275,16 @@ function render() {
   $('tabs').innerHTML = tabs.length > 1 ? tabs.map(t => `<button class="tab" data-k="${esc(t.key)}" aria-pressed="${t.key === view}">${esc(t.name)}</button>`).join('') : '';
   $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.k; render(); scrollTo({top:0}); });
   view === 'all' ? renderAll(live) : renderBranch(D.branches.find(b => b.key === view));
+  syncSticky();
 }
+function syncSticky() {
+  const dm = window.EB_DEMO ? document.querySelector('body>div[style*="sticky"]') : null;
+  const dh = dm ? Math.round(dm.getBoundingClientRect().height) : 0;
+  const s = $('sbar'), sh = s ? Math.round(s.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty('--dh', dh + 'px');
+  document.documentElement.style.setProperty('--sh', (dh + sh) + 'px');
+}
+addEventListener('resize', syncSticky);
 
 function sumK(bs) {
   const s = {net:0, target:0, list_net:0, list_target:0};
