@@ -98,7 +98,8 @@ async function unlock(keys) {
 }
 
 // C = { data_time, from, to, branches: [names], sups: [name], cost: bool,
-//       items: [[code, name, category, barcodes "a|b", public price per box, cost per box (management) | null, main supplier index | -1, only from that supplier 0/1]],
+//       items: [[code, name, category, barcodes "a|b", price per box of the last purchase invoice's batch, cost per box (management) | null, main supplier index | -1,
+//                only from that supplier 0/1, price source "b" batch / "c" item card, [price per box of the batch in stock that expires first, per branch | null]]],
 //       cur: [[current stock per branch (boxes)] per item], mv: [[day, branch, sold, returned, net movement, ...] per item] }  (day = days after `from`)
 let S = null, C = null, BR = -1, RES = null, LIM = 100;
 const F = { from: "", to: "", mode: "list", list: "", sup: "", excl: false, supq: "" };
@@ -129,8 +130,9 @@ function count(items, d0, d1) {
       const [d, b, so, re, net] = [mv[k], mv[k + 1], mv[k + 2], mv[k + 3], mv[k + 4]]; if (!bs.includes(b)) continue;
       if (d > e) after += net; else if (d >= s) { inPer += net; sold += so; ret += re; }
     }
-    const close = now - after, open = close - inPer, x = C.items[i];
-    return { i, code: x[0], name: x[1], cat: x[2], price: x[4], cost: x[5], open, sold: sold - ret, gross: sold, ret, other: inPer + (sold - ret), close, now };
+    const close = now - after, open = close - inPer, x = C.items[i], bp = BR >= 0 && x[9] ? x[9][BR] : null;
+    const price = bp ?? x[4], psrc = bp != null ? "سعر التشغيلة في الفرع" : x[8] === "c" ? "من بطاقة الصنف" : "آخر فاتورة شراء";
+    return { i, code: x[0], name: x[1], cat: x[2], price, psrc, cost: x[5], open, sold: sold - ret, gross: sold, ret, other: inPer + (sold - ret), close, now };
   }).sort((p, q) => q.sold - p.sold || q.now - p.now || (p.name < q.name ? -1 : 1));
 }
 
@@ -169,14 +171,14 @@ function result() {
   const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
   const head = `<tr><th>الصنف</th><th class="n">السعر</th>${hasCost() ? '<th class="n">التكلفة</th>' : ""}<th class="n">رصيد أول الفترة</th><th class="n">المباع</th><th class="n">وارد وتحويلات وتسويات</th><th class="n">رصيد آخر الفترة</th><th class="n">الرصيد الحالي</th><th class="n">قيمة المباع</th></tr>`;
   const line = x => `<tr><td data-l="الصنف"><span class="nm">${esc(x.name)}</span><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
-    <td class="n num" data-l="السعر">${f2(x.price)}</td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
+    <td class="n" data-l="السعر"><span class="num">${f2(x.price)}</span><span class="cd">${esc(x.psrc)}</span></td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
     <td class="n num" data-l="رصيد أول الفترة">${fq(x.open)}</td><td class="n num" data-l="المباع"><b>${fq(x.sold)}</b>${x.ret ? `<span class="cd">بيع ${fq(x.gross)} − مرتجع ${fq(x.ret)}</span>` : ""}</td>
     <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b></td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}</td>
     <td class="n num" data-l="قيمة المباع">${fm(x.sold * (x.price || 0))}</td></tr>`;
   return `<div class="kp"><div class="k"><b class="num">${fm(r.length)}</b><span>صنف في الجرد</span></div><div class="k"><b class="num">${fq(sum("sold"))}</b><span>علبة مباعة في الفترة</span></div>
    <div class="k"><b class="num">${fq(sum("close"))}</b><span>رصيد آخر الفترة (علبة)</span></div><div class="k"><b class="num">${fm(val("sold", "price"))}</b><span>قيمة المباع بسعر الجمهور</span></div></div>
    <div class="card"><h2>جرد ${esc(brn)} من <span class="num">${esc(RES.d0)}</span> إلى <span class="num">${esc(RES.d1)}</span></h2>
-   <div class="note">الكميات بالعلبة. المباع = البيع ناقص مرتجع البيع. «وارد وتحويلات وتسويات» = المشتريات والتحويلات الواردة والصادرة ومرتجع الشراء والتسويات خلال الفترة. رصيد آخر الفترة محسوب من الرصيد الحالي وكل الحركات بعد الفترة. السعر سعر الجمهور للعلبة من بطاقة الصنف${hasCost() ? "، والتكلفة آخر تكلفة شراء" : ""}.</div>
+   <div class="note">الكميات بالعلبة. المباع = البيع ناقص مرتجع البيع. «وارد وتحويلات وتسويات» = المشتريات والتحويلات الواردة والصادرة ومرتجع الشراء والتسويات خلال الفترة. رصيد آخر الفترة محسوب من الرصيد الحالي وكل الحركات بعد الفترة. السعر للعلبة من التشغيلة (سعر البيع المسجّل في فاتورة الشراء): في الفرع الواحد التشغيلة الموجودة الأقرب انتهاءً، وفي كل الفروع تشغيلة آخر فاتورة شراء${hasCost() ? "، والتكلفة آخر تكلفة شراء بعد الخصم والبونص" : ""}.</div>
    ${RES.miss.length ? `<div class="miss">لم يُعثر على: ${RES.miss.map(esc).join("، ")}</div>` : ""}
    ${r.length ? `<div class="scroll"><table class="stack"><thead>${head}</thead><tbody>${r.slice(0, LIM).map(line).join("")}</tbody>
     <tfoot><tr><td data-l="الإجمالي">الإجمالي (${fm(r.length)} صنف)</td><td></td>${hasCost() ? "<td></td>" : ""}<td class="n num" data-l="رصيد أول الفترة">${fq(sum("open"))}</td><td class="n num" data-l="المباع">${fq(sum("sold"))}</td><td class="n num" data-l="وارد وتحويلات وتسويات">${fq(sum("other"))}</td><td class="n num" data-l="رصيد آخر الفترة">${fq(sum("close"))}</td><td class="n num" data-l="الرصيد الحالي">${fq(sum("now"))}</td><td class="n num" data-l="قيمة المباع">${fm(val("sold", "price"))}</td></tr></tfoot></table></div>
@@ -211,8 +213,8 @@ const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.
 async function excel() {
   let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
   const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
-  const head = ["كود الصنف", "الصنف", "التصنيف", "السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
-  const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.price, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
+  const head = ["كود الصنف", "الصنف", "التصنيف", "السعر", "مصدر السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
+  const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.price, x.psrc, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
     .map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v));
   const ws = X.utils.aoa_to_sheet([["جرد الأصناف: " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", C.data_time], [], head, ...rows]);
   ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 14 }));
