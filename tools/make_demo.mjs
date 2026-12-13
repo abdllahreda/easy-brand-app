@@ -80,7 +80,7 @@ BR.forEach((bn, j) => {
 for (const [i, qs] of Object.entries(orderBy)) { const t = qs.reduce((a, q) => a + q, 0); order.push([items[i][2], pick(SUP)[0], +i, qs, t, Math.round(t * cost[i])]); }
 
 // batches, alerts, stagnant
-const stock = items.map((_, i) => [i, S[i].map(x => x.st), S[i].map(x => x.mo), S[i].map(x => x.cls)]).filter(r => r[1].some(v => v) || r[2].some(v => v));
+const stock = items.map((_, i) => [i, S[i].map(x => x.st), S[i].map(x => x.mo), S[i].map(x => x.cls), S[i].map(x => x.mo ? Math.max(1, Math.ceil(x.mo / 30 * ({ 'سريع': 30, 'متوسط': 22.5, 'بطيء': 15 }[x.cls] || 0))) : 0)]).filter(r => r[1].some(v => v) || r[2].some(v => v));   // [item, stock, monthly sales, class, minimum] per pharmacy
 const company = {};
 BR.forEach((bn, j) => {
   items.forEach((it, i) => {
@@ -294,5 +294,22 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
     write(`rep_p${n}_0`, { part: ct }); entries.push({ s: s0.toString('base64'), ci, cc, i: iv, parts: [`rep_p${n}_0`] });
   });
   write('rep_index', { vault: JSON.stringify({ iter: ITER, entries }), stamp: NOW, data_time: NOW });
+}
+
+// =====================================================================
+// Live stock «تحويلات عاجلة» (same shape as inv_live.mjs): no stock changes, only the last 7 days of sales, invented
+// from the monthly sales; for "demo" all pharmacies, for "demo1".."demo5" their own sales
+// =====================================================================
+{
+  const rs = [];
+  stock.forEach(([i, st, mo]) => { const a = []; BR.forEach((_, j) => { for (let d = 0; d < 7; d++) if (mo[j] && rnd() < Math.min(0.9, mo[j] / 30)) a.push([d, j, ri(1, 2)]); }); if (a.length) rs.push([i, a]); });
+  const live = bs => ({ base: NOW, data_time: NOW, day: TODAY, s: [], b: [], rs: rs.map(([i, a]) => [i, a.filter(v => bs.includes(v[1]))]).filter(r => r[1].length) });
+  const entries = [[PW.admin, live(BR.map((_, j) => j))], ...BR.map((b, j) => [PW[b], live([j])])].map(([pw, obj]) => {
+    const s0 = crypto.randomBytes(16), key = crypto.pbkdf2Sync(Buffer.from(pw, 'utf8'), s0, ITER, 32, 'sha256');
+    const enc = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return [iv.toString('base64'), Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]).toString('base64')]; };
+    const [ci, cc] = enc(Buffer.from('ok')), [iv, ct] = enc(zlib.gzipSync(Buffer.from(JSON.stringify(obj))));
+    return { s: s0.toString('base64'), ci, cc, i: iv, c: ct };
+  });
+  write('inv_live', { vault: JSON.stringify({ iter: ITER, entries }), stamp: NOW + ' demo', base: NOW, data_time: NOW });
 }
 console.log('demo written to', OUT, fs.readdirSync(OUT).join(' '));

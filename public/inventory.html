@@ -193,7 +193,7 @@ const STOCK = new URLSearchParams(location.search).get('s') === 'stock';   // «
 if (ONLY) { document.title = 'تحويلات الفروع'; document.querySelector('.lk h1').textContent = 'تحويلات الفروع'; }
 if (STOCK) { document.title = 'أرصدة وأسعار الأصناف'; document.querySelector('.lk h1').textContent = 'أرصدة وأسعار الأصناف'; document.querySelector('nav.sub').style.display = 'none'; }
 const TRANS_URL = 'inventory.html?s=trans' + (window.EB_DEMO ? '&demo=1' : '');
-let SESS = null, IDX = null, STAMP = '', PW = null, D = null, view = null, sec = ONLY ? 'trans' : STOCK ? 'stock' : 'sum', LIMIT = {}, Q = {q: '', cat: '', st: '', ty: '', kind: '', ob: '', dir: ''};
+let SESS = null, IDX = null, STAMP = '', PW = null, D = null, view = null, sec = ONLY ? 'req' : STOCK ? 'stock' : 'sum', LIMIT = {}, Q = {q: '', cat: '', st: '', ty: '', kind: '', ob: '', dir: ''};
 
 async function getDoc(id) {
   const r = await fetch(EB_URL(FS, id, KEY), {cache: 'no-store', headers: await EB_HDR()});
@@ -260,7 +260,7 @@ setInterval(async () => { if (!PW || document.hidden) return; try { const f = aw
 
 // ---------- live stock: every ~5 minutes the management PC uploads only the items whose stock changed since the last
 // full upload (dash/inv_live, encrypted per password like the rest); they are shown on top of the full data ----------
-let LIVE = '', LIVE_T = '', LIVE_D = null, LIVE_WAIT = false, LKPW = null;
+let LIVE = '', LIVE_T = '', LIVE_D = null, LIVE_WAIT = false, LKPW = null, LIVE_RS = null, LIVE_DAY = '';
 const ORIG = new Map(), LK = new Map();
 async function getStamp(id) {
   const u = EB_URL(FS, id, KEY);
@@ -291,7 +291,7 @@ function liveApply(L) {
   liveReset();
   for (const [i, st] of L.s) { const r = stockRow(i); if (!r) continue; const o = ORIG.get(i) || {}; if (!o.st) o.st = r[1]; ORIG.set(i, o); r[1] = st; }
   for (const [i, b] of L.b) { const p = pxOf(i); if (!p) continue; const o = ORIG.get(i) || {}; if (!o.bat) o.bat = p[3]; ORIG.set(i, o); p[3] = b; }
-  LIVE_T = L.data_time;
+  LIVE_T = L.data_time; LIVE_RS = L.rs || null; LIVE_DAY = L.day || '';
 }
 // redraw only when it does not disturb the user (typing, an open «التشغيلات» list); otherwise at the next check
 function liveRender(now) {
@@ -393,14 +393,14 @@ function render() {
     ['alerts', 'التحليل الذكي', cnt(x => x.alerts.length)], ['stag', 'الرواكد والإرجاع', cnt(x => x.stag.length)]];
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
-  if (ONLY) { secs.splice(0, secs.length, ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['req', 'طلبات الفروع', TR.length ? trWaiting() : null]); if (sec !== 'req') sec = 'trans'; }
+  if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null]); if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req'; }
   else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
   else { for (const k of ['trans', 'stock']) { const j = secs.findIndex(s => s[0] === k); if (j >= 0) secs.splice(j, 1); } }   // both have their own screens
   if (ONLY && SESS && !SESS.can('transfers')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.</div>'; return; }
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
   $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}" aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('');
   $('stabs').querySelectorAll('button').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
-  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, short: rShort, trans: rTrans, req: rReq, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S);
+  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, short: rShort, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S);
   syncSticky();
   $('xl').onclick = () => exportXlsx(); $('pd').onclick = () => exportPdf();
   const re = () => { LIMIT = {}; const el = document.activeElement && document.activeElement.id; const pos = el === 'q' ? $('q').selectionStart : null; render(); if (el && $(el)) { $(el).focus(); if (pos != null) $(el).setSelectionRange(pos, pos); } };
@@ -436,6 +436,7 @@ function render() {
   if ($('rqs')) $('rqs').oninput = e => { RQS = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 350); };
   $('body').querySelectorAll('.rqf textarea, .rqf input[type=number], .rq textarea, .rq input[type=number]').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
   $('body').querySelectorAll('[data-act]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct(b.dataset.act, b.dataset.id); b.disabled = false; });
+  if ($('urgd')) $('urgd').onchange = e => { URG_DAYS = +e.target.value || 1; try { localStorage.setItem('eb_urg_days', URG_DAYS); } catch (x) {} LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { sec = 'req'; rqAdd(+b.dataset.ask, b.dataset.o, +b.dataset.q); toast('أُضيف إلى قائمة الطلب: ' + it(+b.dataset.ask)[1]); render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
   $('body').querySelectorAll('[data-link]').forEach(b => b.onclick = () => { location.href = b.dataset.link; });
   $('body').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sec = b.dataset.go; if (b.dataset.kind) Q.kind = b.dataset.kind; if (b.dataset.st) Q.st = b.dataset.st; render(); });
@@ -534,6 +535,44 @@ function rTrans(S) {
     group(tin, 'i', o => 'طلب تحويل من ' + esc(o)) +
     `<h2 style="font-size:20px;margin:18px 0 4px">② أرسل تحويلًا إلى الفروع <small class="mute">(${fm(tout.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف عندك فائضة أو راكدة، وتحتاجها الفروع الأخرى.</div>` +
     group(tout, 'o', o => 'تحويل إلى ' + esc(o));
+}
+
+// ---------- تحويلات عاجلة: items a pharmacy sold in the last days whose stock is now 0 or under its minimum ----------
+// sales come from the live update (every ~5 minutes, last 7 days, dash/inv_live «rs»), stock from the live stock
+let URG_DAYS = 1; try { URG_DAYS = +localStorage.getItem('eb_urg_days') || 1; } catch (e) {}
+const URG_LBL = {1: 'اليوم', 2: 'آخر يومين', 3: 'آخر 3 أيام', 4: 'آخر 4 أيام', 5: 'آخر 5 أيام', 6: 'آخر 6 أيام', 7: 'آخر أسبوع'};
+function urgentRows() {   // -> [{b, i, sold, st, mn, zero, from: [[branch, stock]], ask}]
+  if (!LIVE_RS) return [];
+  const BN = D.branches, rows = [];
+  for (const [i, a] of LIVE_RS) {
+    if (!match(i)) continue;
+    const row = stockRow(i);
+    for (const b of bks()) {
+      const j = BN.indexOf(b), sold = a.reduce((x, [d, k, q]) => x + (k === j && d < URG_DAYS ? q : 0), 0);
+      if (!(sold > 0)) continue;
+      const st = row ? row[1][j] || 0 : 0, mn = row && row[4] ? row[4][j] || 0 : 0;
+      if (st > 0 && !(st < mn)) continue;
+      const from = BN.map((o, k) => [o, row ? row[1][k] || 0 : 0]).filter(([o, q]) => o !== b && q > 0).sort((x, y) => y[1] - x[1]);
+      rows.push({b, i, sold, st, mn, zero: st <= 0, from, ask: Math.max(1, Math.ceil(Math.max(mn - st, sold)))});
+    }
+  }
+  return rows.sort((x, y) => (y.zero - x.zero) || (y.sold - x.sold));
+}
+function rUrgent() {
+  const all = view === 'all';
+  const sel = `<label class="small" style="display:inline-flex;gap:8px;align-items:center">الفترة <select id="urgd" aria-label="فترة البيع">${Object.entries(URG_LBL).map(([d, l]) => `<option value="${d}" ${+d === URG_DAYS ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  if (!LIVE_RS) return tools() + `<div class="card empty">تظهر التحويلات العاجلة مع أول تحديث للأرصدة من جهاز الإدارة (كل 5 دقائق تقريبًا). حدّث الصفحة بعد قليل.</div>`;
+  const rows = urgentRows(), zero = rows.filter(r => r.zero).length;
+  const canAsk = r => ONLY && !all && trMe() && trCan(r.b) && r.from.length;
+  return tools() + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">تحويلات عاجلة <small class="mute">${fm(rows.length)} صنف${zero ? ` · <span style="color:var(--bad)">${fm(zero)} نفد رصيده</span>` : ''}</small></h2>${sel}</div>
+   <div class="note">أصناف بِيعت ${all ? 'في الصيدليات' : 'في صيدلية ' + esc(view)} خلال ${URG_LBL[URG_DAYS]}، ورصيدها الآن صفر (باللون الأحمر) أو أقل من الحد الأدنى. الرصيد والمبيعات حتى <span class="num">${esc(LIVE_T)}</span>، وتتحدث كل 5 دقائق تقريبًا.</div>
+   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الصنف</th>${all ? '<th>الفرع</th>' : ''}<th class="n">بيع ${URG_LBL[URG_DAYS]}</th><th class="n">الرصيد الآن</th><th class="n">الحد الأدنى</th><th>متوفر عند</th>${rows.some(canAsk) ? '<th></th>' : ''}</tr></thead><tbody>
+   ${lim('urg', rows).map(r => `<tr${r.zero ? ' style="background:light-dark(#fdecea,#3a1a16)"' : ''}><td data-l="الصنف">${itemCell(r.i)}</td>${all ? `<td data-l="الفرع">${esc(r.b)}</td>` : ''}<td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
+     <td class="n" data-l="الرصيد الآن">${r.zero ? '<span class="tag" style="background:#b3402c;color:#fff">نفد · 0</span>' : `<b>${fq(r.st)}</b> <span class="tag t-مهدد">أقل من الحد</span>`}</td>
+     <td class="n" data-l="الحد الأدنى">${r.mn ? fm(r.mn) : '—'}</td>
+     <td data-l="متوفر عند" class="small">${r.from.length ? r.from.slice(0, 4).map(([o, q]) => `${esc(o)} <b class="num">${fq(q)}</b>`).join(' · ') : '<span class="mute">غير متوفر في الفروع</span>'}</td>
+     ${rows.some(canAsk) ? `<td data-l="">${canAsk(r) ? `<button type="button" class="b2 gh sm" data-ask="${r.i}" data-o="${esc(r.from[0][0])}" data-q="${Math.min(r.ask, Math.floor(r.from[0][1]) || r.ask)}">اطلب من ${esc(r.from[0][0])}</button>` : ''}</td>` : ''}</tr>`).join('')}
+   </tbody></table></div>${more('urg', rows.length)}` : `<div class="empty">لا توجد أصناف بِيعت خلال ${URG_LBL[URG_DAYS]} ورصيدها صفر أو أقل من الحد الأدنى.</div>`}</div>`;
 }
 
 // ---------- طلبات الفروع: a branch asks another branch for an item; the other side approves (with a note) ----------
@@ -743,7 +782,7 @@ function rStag(S) {
 }
 
 // ---------- export: Excel and PDF (same filters as the screen; cost only for management) ----------
-const SEC_NAME = {sum: 'الملخص', stock: 'الأرصدة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
+const SEC_NAME = {urgent: 'تحويلات عاجلة', sum: 'الملخص', stock: 'الأرصدة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
 const IC_XL = '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/></svg>';
 const IC_PD = '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>';
 function xbar() { return `<div class="xbar"><button class="xl" id="xl" type="button">${IC_XL} تنزيل Excel</button><button class="pd" id="pd" type="button">${IC_PD} PDF / طباعة</button></div>`; }
@@ -795,6 +834,9 @@ function sheetsFor() {
       if (match(i) && (!Q.st || st === Q.st) && (!Q.ty || ty === Q.ty)) rows.push([b, st, ...I3(i), no || 'بدون رقم', exp, dx ?? '', q, vp, ...(ad ? [vc] : []), sn, ty, src, dead ? 'نعم' : 'لا', buy, ls, idle ?? '']);
     rows.sort((x, y) => (x[ad ? 11 : 10] < y[ad ? 11 : 10] ? -1 : x[ad ? 11 : 10] > y[ad ? 11 : 10] ? 1 : 0) || y[9] - x[9]);
     add('الرواكد والإرجاع', head, rows);
+  } else if (sec === 'urgent') {
+    add('تحويلات عاجلة', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'البيع (' + URG_LBL[URG_DAYS] + ')', 'الرصيد الآن', 'الحد الأدنى', 'الحالة', 'متوفر عند'],
+      urgentRows().map(r => [r.b, ...I3(r.i), r.sold, r.st, r.mn || '', r.zero ? 'نفد' : 'أقل من الحد الأدنى', r.from.map(([o, q]) => o + ' ' + q).join(' · ')]));
   } else if (sec === 'req') {
     add('طلبات الفروع', ['الحالة', 'الفرع الطالب', 'من فرع', 'كود الصنف', 'الصنف', 'الكمية المطلوبة', 'الكمية المعتمدة', 'ملاحظة الطالب', 'ملاحظة المرسل', 'تاريخ الطلب', 'طلبه', 'اعتمد/رفض', 'تاريخ الاعتماد', 'تاريخ الاستلام'],
       trRows().map(r => [RS[r.status] || r.status, r.from, r.to, r.code, r.name, r.qty, r.okQty ?? '', r.note || '', r.reply || '', dt(r.at), r.byName || '', r.okByName || '', dt(r.okAt), dt(r.recAt)]));
