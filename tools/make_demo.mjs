@@ -275,4 +275,24 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
   write('cnt_p0_0', { part: ct });
   write('cnt_index', { vault: JSON.stringify({ iter: ITER, entries: [{ s: s0.toString('base64'), ci, cc, i: iv, parts: ['cnt_p0_0'] }] }), stamp: NOW, data_time: NOW });
 }
+
+// =====================================================================
+// Reports «التقارير» (same shape as reports.mjs on the management PC): one invented report, all branches for "demo",
+// each branch its own rows for "demo1".."demo5"
+// =====================================================================
+{
+  const cols = [['BranchId', 'الفرع'], ['hour_of_day', 'الساعة'], ['invoices', 'عدد الفواتير'], ['net_with_vat', 'صافي المبيعات'], ['avg_invoice', 'متوسط الفاتورة']];
+  const rows = [];
+  for (const b of BR) for (let h = 8; h <= 23; h++) { const n = ri(5, 60), v = Math.round(n * (40 + rnd() * 60) * 100) / 100; rows.push([b, h, n, v, Math.round(v / n * 100) / 100]); }
+  const rep = r => ({ id: 'sales_by_hour', title: 'المبيعات حسب ساعات اليوم', description: 'بيانات تجريبية مخترعة.', audience: 'branch', screen: false, data_time: NOW, columns: cols, totals: ['invoices', 'net_with_vat'], rows: r });
+  const scopes = [[PW.admin, rows], ...BR.map(b => [PW[b], rows.filter(r => r[0] === b)])];
+  const entries = [];
+  scopes.forEach(([pw, r], n) => {
+    const gz = zlib.gzipSync(Buffer.from(JSON.stringify({ data_time: NOW, reports: [rep(r)] }))), s0 = crypto.randomBytes(16), key = crypto.pbkdf2Sync(Buffer.from(pw, 'utf8'), s0, ITER, 32, 'sha256');
+    const enc = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return [iv.toString('base64'), Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]).toString('base64')]; };
+    const [ci, cc] = enc(Buffer.from('ok')), [iv, ct] = enc(gz);
+    write(`rep_p${n}_0`, { part: ct }); entries.push({ s: s0.toString('base64'), ci, cc, i: iv, parts: [`rep_p${n}_0`] });
+  });
+  write('rep_index', { vault: JSON.stringify({ iter: ITER, entries }), stamp: NOW, data_time: NOW });
+}
 console.log('demo written to', OUT, fs.readdirSync(OUT).join(' '));

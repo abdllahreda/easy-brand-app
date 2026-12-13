@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>التقارير</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px}h2{margin:0 0 6px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+nav.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs:empty{display:none;margin:0}
+nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:18px 14px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}.note{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;min-height:42px;cursor:pointer;background:var(--g2);color:var(--g)}
+input[type=search],select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0;cursor:pointer;user-select:none;white-space:nowrap}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.more{display:block;margin:10px auto 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media print{header,.row,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}}
+</style>
+<script src="demo.js"></script>
+<script src="back.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند</small><h1>التقارير</h1><small id="meta"></small></div>
+  <div class="row" style="margin:0"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+ <nav class="tabs" id="tabs" aria-label="التقارير"></nav>
+</div></header>
+<script>if(window.EB_DEMO){const s=()=>{const d=document.querySelector('body>div[style*="sticky"]');document.documentElement.style.setProperty('--dh',(d?Math.round(d.getBoundingClientRect().height):0)+'px');};addEventListener('DOMContentLoaded',s);addEventListener('resize',s);}</script>
+<main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+// Reports written by the developer (reports/<id>/ in the repository: query.sql + report.json), run READ-ONLY on the
+// management PC after the owner approved them, encrypted per password and uploaded to dash/rep_index + rep_p*.
+// This page shows each user only the reports (and, for branch reports, only the rows) his data keys open.
+// A report may ship its own screen: public/reports/<id>.js exporting render(el, report, h); otherwise a table is shown.
+import { getSession, logoutAll, logAct } from "./auth.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isNum = v => typeof v === "number" && isFinite(v);
+const fmt = v => isNum(v) ? (Number.isInteger(v) ? v.toLocaleString("en-US") : (Math.round(v * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })) : v == null ? "" : String(v);
+const nrm = t => String(t ?? "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 3800); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+// every key of this user may open a different part (e.g. a manager: all branches without cost); the reports are merged
+async function unlockAll(keys) {
+  const f = await getDoc("rep_index"), idx = JSON.parse(f.vault.stringValue), out = [];
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    for (const e of idx.entries) {
+      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      out.push(JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()));
+      break;
+    }
+  }
+  if (!out.length) return null;
+  const by = new Map();   // the widest copy of each report wins (management rows over a branch's own rows)
+  for (const d of out) for (const r of d.reports) { const o = by.get(r.id); if (!o || r.rows.length > o.rows.length) by.set(r.id, r); }
+  return { data_time: out[0].data_time, reports: [...by.values()].sort((a, b) => a.title.localeCompare(b.title, "ar")) };
+}
+
+// R = { data_time, reports: [{ id, title, description, audience, screen, data_time, columns: [[key, Arabic label]], totals: [keys], rows: [[...]] }] }
+let S = null, R = null, CUR = null, Q = "", SORT = null, LIM = 200;
+const helpers = { esc, fmt, toast, nrm };
+function tabs() {
+  $("tabs").innerHTML = R.reports.map(r => `<button type="button" data-r="${esc(r.id)}" aria-pressed="${CUR && CUR.id === r.id}">${esc(r.title)}</button>`).join("");
+  document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { CUR = R.reports.find(r => r.id === b.dataset.r); Q = ""; SORT = null; LIM = 200; tabs(); show(); try { history.replaceState(null, "", "?r=" + encodeURIComponent(CUR.id) + (window.EB_DEMO ? "&demo=1" : "")); } catch (e) {} });
+}
+async function show() {
+  const r = CUR, el = $("body");
+  if (!r) { el.innerHTML = '<div class="card empty">اختر تقريرًا من الأعلى.</div>'; return; }
+  logAct("فتح تقرير: " + r.title);
+  if (r.screen) {
+    try { const m = await import("./reports/" + encodeURIComponent(r.id) + ".js"); el.innerHTML = ""; await m.render(el, r, helpers); return; }
+    catch (e) { console.error(e); toast("تعذّر فتح شاشة التقرير الخاصة، يظهر كجدول."); }
+  }
+  table();
+}
+function table() {
+  const r = CUR, cols = r.columns;
+  const numeric = cols.map((_, j) => r.rows.length > 0 && r.rows.every(x => x[j] == null || isNum(x[j])));
+  let rows = r.rows;
+  if (Q) { const w = nrm(Q).split(/\s+/).filter(Boolean); rows = rows.filter(x => { const h = nrm(x.join(" ")); return w.every(t => h.includes(t)); }); }
+  if (SORT) { const [j, d] = SORT; rows = [...rows].sort((a, b) => { const p = a[j], q = b[j]; return (p == null) - (q == null) || (isNum(p) && isNum(q) ? p - q : String(p).localeCompare(String(q), "ar")) * d; }); }
+  const tot = new Set(r.totals || []), sums = cols.map(([k], j) => numeric[j] && tot.has(k) ? rows.reduce((a, x) => a + (x[j] || 0), 0) : null);   // only the columns the report sums
+  $("body").innerHTML = `<div class="card"><h2>${esc(r.title)}</h2>${r.description ? `<div class="note">${esc(r.description)}</div>` : ""}
+   <div class="note">بيانات حتى <span class="num">${esc(r.data_time || R.data_time)}</span> · ${r.rows.length.toLocaleString("en-US")} سطر</div>
+   <div class="row"><input type="search" id="q" placeholder="بحث في التقرير" value="${esc(Q)}" aria-label="بحث"><select id="so" aria-label="ترتيب"><option value="">الترتيب الأصلي</option>${cols.map(([k, l], j) => `<option value="${j}" ${SORT && SORT[0] === j ? "selected" : ""}>ترتيب حسب ${esc(l)}</option>`).join("")}</select><button type="button" class="btn" id="xl">تنزيل Excel</button><button type="button" class="btn" id="pr">طباعة / PDF</button></div>
+   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${cols.map(([k, l], j) => `<th class="${numeric[j] ? "n" : ""}" data-s="${j}">${esc(l)}${SORT && SORT[0] === j ? (SORT[1] > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
+    <tbody>${rows.slice(0, LIM).map(x => `<tr>${x.map((v, j) => `<td class="${numeric[j] ? "n num" : ""}" data-l="${esc(cols[j][1])}">${esc(fmt(v))}</td>`).join("")}</tr>`).join("")}</tbody>
+    ${sums.some(v => v != null) ? `<tfoot><tr>${sums.map((v, j) => `<td class="${numeric[j] ? "n num" : ""}" data-l="${esc(cols[j][1])}">${j === 0 && v == null ? "الإجمالي" : v == null ? "" : esc(fmt(v))}</td>`).join("")}</tr></tfoot>` : ""}</table></div>
+    ${rows.length > LIM ? `<button type="button" class="btn more" id="more">عرض المزيد (${(rows.length - LIM).toLocaleString("en-US")} متبقٍ)</button>` : ""}` : '<div class="empty">لا توجد بيانات مطابقة.</div>'}</div>`;
+  let t; $("q").oninput = e => { Q = e.target.value; clearTimeout(t); t = setTimeout(() => { LIM = 200; table(); const q = $("q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 300); };
+  document.querySelectorAll("[data-s]").forEach(th => th.onclick = () => { const j = +th.dataset.s; SORT = SORT && SORT[0] === j ? [j, -SORT[1]] : [j, numeric[j] ? -1 : 1]; table(); });
+  $("so").onchange = e => { const v = e.target.value; SORT = v === "" ? null : [+v, numeric[+v] ? -1 : 1]; table(); };
+  if ($("more")) $("more").onclick = () => { LIM += 500; table(); };
+  $("xl").onclick = () => excel(cols, rows, r);
+  $("pr").onclick = () => { LIM = 1e9; table(); setTimeout(() => print(), 100); };
+}
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+async function excel(cols, rows, r) {
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const ws = X.utils.aoa_to_sheet([[r.title], ["بيانات حتى", r.data_time || R.data_time], [], cols.map(c => c[1]), ...rows]);
+  const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, "التقرير");
+  X.writeFile(wb, `${r.title}.xlsx`.replace(/[\\/:*?"<>|]/g, " "));
+}
+helpers.excel = (cols, rows, r) => excel(cols, rows, r);
+
+(async () => {
+  S = await getSession();
+  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  try { R = await unlockAll(S.keys); } catch (e) { R = null; }
+  if (!R || !R.reports.length) { $("body").innerHTML = '<div class="card empty">لا توجد تقارير متاحة لحسابك بعد. تُحدَّث التقارير كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(R.data_time)}</span>`;
+  const want = new URLSearchParams(location.search).get("r");
+  CUR = R.reports.find(r => r.id === want) || R.reports[0];
+  tabs(); show();
+})();
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+</script>
+<script type="module" src="devbox.js"></script>
+</body>
+</html>

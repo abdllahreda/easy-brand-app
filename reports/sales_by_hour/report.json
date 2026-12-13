@@ -1,0 +1,18 @@
+{
+  "title": "المبيعات حسب ساعات اليوم",
+  "description": "عدد الفواتير وصافي المبيعات (شامل الضريبة) لكل ساعة من اليوم في آخر 30 يومًا. يفيد في توزيع الصيادلة على الورديات.",
+  "audience": "branch",
+  "branch_column": "BranchId",
+  "cost": false,
+  "days": 30,
+  "timeout": 60,
+  "max_rows": 5000,
+  "totals": ["invoices", "net_with_vat"],
+  "columns": {
+    "BranchId": "الفرع",
+    "hour_of_day": "الساعة",
+    "invoices": "عدد الفواتير",
+    "net_with_vat": "صافي المبيعات",
+    "avg_invoice": "متوسط الفاتورة"
+  }
+}

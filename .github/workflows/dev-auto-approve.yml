@@ -21,7 +21,7 @@ permissions:
   issues: write
   actions: write
 concurrency:
-  group: dev-approve-${{ github.event.pull_request.number || inputs.pr }}
+  group: dev-approve-${{ github.event.pull_request.number || github.run_id }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -83,11 +83,17 @@ jobs:
               if len(chunk) < 100: break
               page += 1
 
-          why = []
+          why, sqls = [], []
           def add(t):
               if t not in why: why.append(t)
           for f in files:
               n = f['filename']; prev = f.get('previous_filename') or n
+              if n.startswith('reports/') and f['status'] != 'removed':
+                  # a report query runs on the management PC: always the owner's decision; show him what it reads
+                  add(f'تقرير جديد أو معدّل يقرأ من ICP: `{n}`')
+                  if n.endswith('.sql'):
+                      sqls.append((n, '\n'.join(l[1:] for l in (f.get('patch') or '').splitlines() if l.startswith('+') and not l.startswith('+++'))[:3000]))
+                  continue
               if not n.startswith('public/') or not prev.startswith('public/'):
                   add(f'ملف خارج شاشات البرنامج: `{n}`'); continue
               if n in PROTECTED or prev in PROTECTED or n.startswith(PROTECTED_DIRS):
@@ -126,6 +132,7 @@ jobs:
           api('POST', f'/repos/{REPO}/issues/{PR}/labels', {'labels': [LABEL]})
           body = (f'@{OWNER} هذا التعديل من المطوّر @{author} **يحتاج اعتمادك** قبل النشر، للأسباب التالية:\n\n' +
                   '\n'.join('- ' + w for w in why[:20]) + ('\n- …' if len(why) > 20 else '') +
+                  ''.join(f'\n\n**الاستعلام في `{n}`** (يعمل على جهازك للقراءة فقط بعد اعتمادك):\n```sql\n{q}\n```' for n, q in sqls[:5]) +
                   f'\n\nللاعتماد: راجع التعديل ثم اضغط **Merge pull request** (أو Squash and merge)، فيُنشر على التطبيق تلقائيًا.'
                   f'\nللرفض: اترك تعليقًا للمطوّر أو أغلق الطلب.\n\nآخر نسخة فُحصت: `{sha[:7]}`'
                   '\n\n---\n_فحص آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_')
