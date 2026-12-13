@@ -25,7 +25,7 @@ Easy Brand pharmacies web app (Firebase Hosting, plain HTML/CSS/JS, Arabic, RTL)
 
 ## Never
 1. Send decrypted data, passwords or anything typed by the user to any server, URL, analytics, logging or third-party service.
-2. Add scripts, fonts, images or libraries from a new external domain. Allowed today: `fonts.googleapis.com`, `fonts.gstatic.com`, `www.gstatic.com` (Firebase SDK), `cdn.jsdelivr.net/npm/xlsx@0.18.5` (Excel export), `firestore.googleapis.com`, `identitytoolkit.googleapis.com`.
+2. Add scripts, fonts, images or libraries from a new external domain. Allowed today: `fonts.googleapis.com`, `fonts.gstatic.com`, `www.gstatic.com` (Firebase SDK), `cdn.jsdelivr.net/npm/xlsx@0.18.5` (Excel export), `firestore.googleapis.com`, `identitytoolkit.googleapis.com`. Libraries the app needs are copied into `public/vendor/` instead (today: `vendor/barcode`, the camera barcode reader for iPhone / Safari, loaded by `scan.js` only where the browser has no BarcodeDetector).
 3. Show cost / profit / margin to a branch login, or show a branch data of another branch beyond what it shows today.
 4. Weaken the encryption, the password check, or `firestore.rules`.
 5. Commit passwords, keys, tokens, credential files or real exported data.

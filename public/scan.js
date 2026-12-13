@@ -1,14 +1,28 @@
 // Barcode / QR scanning with the device camera, for every item search in the app.
-// Uses only the browser's own BarcodeDetector (Chrome / Edge on Android, ChromeOS, macOS); nothing is downloaded
-// and nothing leaves the device. Where the browser has no BarcodeDetector (iPhone Safari, Firefox) the scan
-// button is not shown; a USB / Bluetooth barcode scanner still works there, because it types into the search box.
+// Uses the browser's own BarcodeDetector (Chrome / Edge on Android, ChromeOS, macOS). Where the browser has none
+// (iPhone / iPad: every browser there is Safari inside, and Firefox), it loads the same reader from this app's own files
+// (vendor/barcode: barcode-detector + zxing-wasm, MIT) on the first scan only. Nothing comes from another site and
+// nothing leaves the device. A USB / Bluetooth barcode scanner also works everywhere, because it types into the search box.
 //   EB_SCAN.ok                 -> true when the camera scanner can be offered
 //   EB_SCAN.button(id)         -> HTML of a «مسح» button (empty string when not supported)
 //   EB_SCAN.open(cb)           -> opens the camera; cb(code) gets the item barcode (GTIN) or the raw text
 //   EB_SCAN.code(text)         -> the barcode inside a scanned text (GS1 / QR / Digital Link), else the text
 //   EB_SCAN.has(barcodes, q)   -> true when q (digits) is one of the item's barcodes ("a|b|c")
 (function () {
-  const ok = 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const native = 'BarcodeDetector' in window;
+  const ok = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && (native || typeof WebAssembly === 'object');
+  const BASE = new URL('vendor/barcode/', (document.currentScript && document.currentScript.src) || location.href).href;
+  let LIB = null;   // the app's own copy of the reader, loaded once when the browser has no BarcodeDetector
+  const reader = () => native ? Promise.resolve(window.BarcodeDetector) : (LIB ||= new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = BASE + 'ponyfill.js';
+    sc.onload = () => { try {
+      const api = window.BarcodeDetectionAPI;
+      api.prepareZXingModule({ overrides: { locateFile: (p, pre) => p.endsWith('.wasm') ? BASE + 'zxing_reader.wasm' : pre + p }, fireImmediately: true });
+      res(api.BarcodeDetector);
+    } catch (e) { rej(e); } };
+    sc.onerror = () => { LIB = null; rej(new Error('load')); };
+    document.head.appendChild(sc);
+  }));
   const digits = s => String(s || '').replace(/\D/g, '');
   const strip0 = s => s.replace(/^0+/, '');
   // GS1 element strings (DataMatrix / QR on medicine packs): (01) GTIN-14, often after FNC1 (\x1d) or "]d2"/"]Q3"
@@ -41,25 +55,28 @@
   let busy = false;
   async function open(cb) {
     if (!ok || busy) return; busy = true;
-    let stream = null, done = false, det;
-    try {
-      const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
-      const have = BarcodeDetector.getSupportedFormats ? await BarcodeDetector.getSupportedFormats() : want;
-      det = new BarcodeDetector({ formats: want.filter(f => have.includes(f)) });
-    } catch (e) { busy = false; alert('قارئ الباركود غير متاح في هذا المتصفح.'); return; }
+    let stream = null, done = false, det = null;
     document.body.insertAdjacentHTML('beforeend', `<div id="ebscan" role="dialog" aria-modal="true" aria-label="مسح الباركود"><div>وجّه الكاميرا إلى الباركود أو رمز QR</div><div class="v"><video playsinline muted></video><div class="f"></div></div><div id="ebscan-m" role="status"></div><button type="button" id="ebscan-x">إلغاء</button></div>`);
-    const box = document.getElementById('ebscan'), video = box.querySelector('video');
+    const box = document.getElementById('ebscan'), video = box.querySelector('video'), msg = t => { const m = document.getElementById('ebscan-m'); if (m) m.textContent = t; };
     const close = () => { done = true; busy = false; if (stream) stream.getTracks().forEach(t => t.stop()); box.remove(); document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
     document.getElementById('ebscan-x').onclick = close;
+    if (!native && !LIB) msg('جارٍ تجهيز قارئ الباركود (أول مرة فقط)…');
+    // the camera starts right away (on the tap), while the reader gets ready
+    const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code', 'data_matrix'];
+    const detP = reader().then(async BD => { const have = BD.getSupportedFormats ? await BD.getSupportedFormats() : want; return new BD({ formats: want.filter(f => have.includes(f)) }); });
+    detP.catch(() => {});
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+      if (done) { stream.getTracks().forEach(t => t.stop()); return; }
       video.srcObject = stream; await video.play();
     } catch (e) {
-      document.getElementById('ebscan-m').textContent = e && e.name === 'NotAllowedError' ? 'اسمح للمتصفح باستخدام الكاميرا ثم حاول مرة أخرى.' : 'تعذّر تشغيل الكاميرا.';
+      msg(e && e.name === 'NotAllowedError' ? 'اسمح للمتصفح باستخدام الكاميرا ثم حاول مرة أخرى.' : 'تعذّر تشغيل الكاميرا.');
       return;
     }
+    try { det = await detP; } catch (e) { msg(native ? 'قارئ الباركود غير متاح في هذا المتصفح.' : 'تعذّر تحميل قارئ الباركود. تأكد من الإنترنت وحاول مرة أخرى.'); return; }
+    msg('');
     const tick = async () => {
       if (done) return;
       try {
