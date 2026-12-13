@@ -1,0 +1,10 @@
+# temporary: finds why pull_request_target runs fail to start (to be removed)
+name: probe c
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
