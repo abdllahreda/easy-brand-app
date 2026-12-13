@@ -38,10 +38,10 @@ jobs:
           DEVS = {'abdllahreda'}                      # approved developers (instant approval)
           OWNER = 'drmohsaqrgh-cell'
           LABEL = 'يحتاج اعتماد المالك'
-          # files that always need the owner: sign-in, sessions, users & permissions, keys, demo keys, Firebase set-up,
-          # the development-requests module, third-party code
-          PROTECTED = {'public/auth.js', 'public/session.js', 'public/users.html', 'public/demo.js', 'public/firebase-config.js',
-                       'public/common.js', 'public/devbox.js', 'public/admin.html'}
+          # files whose every line is sign-in / session / key / Firebase code: any change needs the owner.
+          # Other screens (users.html and admin.html included) are judged by the changed lines (owner's decision 2026-12-13:
+          # a layout change there, like a fixed header, is not a security change).
+          PROTECTED = {'public/auth.js', 'public/session.js', 'public/demo.js', 'public/firebase-config.js', 'public/common.js'}
           PROTECTED_DIRS = ('public/vendor/',)
           SITES = {'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'firestore.googleapis.com',
                    'identitytoolkit.googleapis.com', 'easy-brand-pharmacy.web.app', 'easy-brand-pharmacy.firebaseapp.com',
@@ -51,7 +51,7 @@ jobs:
                                  r'localStorage|sessionStorage|\bkeys?\b|unlock|derivekey|pbkdf2|crypto\.subtle|decrypt|encrypt|'
                                  r'EB_TOKEN|EB_HDR|EB_SESS|getIdToken|signin|signout|logout|\.can\(|\bperm\b|\bscope\b|secure/|'
                                  r'fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function|document\.cookie|'
-                                 r'import\(|<script[^>]*\bsrc|<iframe|<form|postMessage', re.I)
+                                 r'import\(|<script[^>]*\bsrc|<iframe|<form|postMessage|setDoc|updateDoc|deleteDoc|addDoc|writeBatch|runTransaction', re.I)
 
           def api(method, path, body=None):
               req = urllib.request.Request('https://api.github.com' + path, method=method,
@@ -87,7 +87,7 @@ jobs:
               if not n.startswith('public/') or not prev.startswith('public/'):
                   add(f'ملف خارج شاشات البرنامج: `{n}`'); continue
               if n in PROTECTED or prev in PROTECTED or n.startswith(PROTECTED_DIRS):
-                  add(f'ملف خاص بالدخول أو الصلاحيات أو المفاتيح: `{n}`'); continue
+                  add(f'ملف الدخول أو الجلسات أو المفاتيح: `{n}`'); continue
               if f['status'] == 'removed':
                   add(f'حذف ملف: `{n}`'); continue
               patch = f.get('patch')
