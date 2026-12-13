@@ -189,9 +189,9 @@ const fq = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('en
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // ?s=trans: the «تحويلات الفروع» screen (its own home tile); otherwise the stock screen, without transfers
 const ONLY = new URLSearchParams(location.search).get('s') === 'trans';
-const STOCK = new URLSearchParams(location.search).get('s') === 'stock';   // «أرصدة الأصناف» opened from its own home tile
+const STOCK = new URLSearchParams(location.search).get('s') === 'stock';   // «أرصدة وأسعار الأصناف» opened from its own home tile
 if (ONLY) { document.title = 'تحويلات الفروع'; document.querySelector('.lk h1').textContent = 'تحويلات الفروع'; }
-if (STOCK) { document.title = 'أرصدة الأصناف'; document.querySelector('.lk h1').textContent = 'أرصدة الأصناف'; document.querySelector('nav.sub').style.display = 'none'; }
+if (STOCK) { document.title = 'أرصدة وأسعار الأصناف'; document.querySelector('.lk h1').textContent = 'أرصدة وأسعار الأصناف'; document.querySelector('nav.sub').style.display = 'none'; }
 const TRANS_URL = 'inventory.html?s=trans' + (window.EB_DEMO ? '&demo=1' : '');
 let SESS = null, IDX = null, STAMP = '', PW = null, D = null, view = null, sec = ONLY ? 'trans' : STOCK ? 'stock' : 'sum', LIMIT = {}, Q = {q: '', cat: '', st: '', ty: '', kind: '', ob: '', dir: ''};
 
@@ -385,7 +385,7 @@ function render() {
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
   $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; render(); });
-  $('title').textContent = STOCK ? (view === 'all' ? 'أرصدة الأصناف: كل الصيدليات' : 'أرصدة الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
+  $('title').textContent = STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
   $('sub').textContent = STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
   const cnt = f => S.reduce((a, x) => a + f(x), 0);
@@ -394,7 +394,7 @@ function render() {
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
   if (ONLY) { secs.splice(0, secs.length, ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['req', 'طلبات الفروع', TR.length ? trWaiting() : null]); if (sec !== 'req') sec = 'trans'; }
-  else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة الأصناف']); sec = 'stock'; }
+  else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
   else { for (const k of ['trans', 'stock']) { const j = secs.findIndex(s => s[0] === k); if (j >= 0) secs.splice(j, 1); } }   // both have their own screens
   if (ONLY && SESS && !SESS.can('transfers')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.</div>'; return; }
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
@@ -709,7 +709,7 @@ function rStock() {
   const tot = r => r[1].reduce((a, x) => a + x, 0);
   rows.sort((x, y) => tot(y) - tot(x));
   const me = view === 'all' ? -1 : BN.indexOf(view);
-  return tools() + `<div class="card"><h2>أرصدة الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
+  return tools() + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
   ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;

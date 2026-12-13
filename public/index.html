@@ -108,7 +108,7 @@ function showHome(s) {
   $("hsub").textContent = s.owner ? "كل الصلاحيات" : s.kind === "branch" ? "واجهة الفرع" : "واجهة المدير";
   const t = [];
   if (s.can("sales")) t.push(tile("sales.html", "sales", "داشبورد المبيعات", "المبيعات والليستة اليوم ومن أول الشهر · يتحدث كل 5 دقائق تقريبًا"));
-  if (s.can("inventory")) t.push(tile("inventory.html?s=stock", "box", "أرصدة الأصناف", "رصيد كل صنف في الفروع (يتحدث كل 5 دقائق تقريبًا)، وسعره من التشغيلة والعروض والسعر النهائي"));
+  if (s.can("inventory")) t.push(tile("inventory.html?s=stock", "box", "أرصدة وأسعار الأصناف", "رصيد كل صنف في الفروع (يتحدث كل 5 دقائق تقريبًا)، وسعره من التشغيلة والعروض والسعر النهائي"));
   if (s.can("inventory")) t.push(tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية · الأرصدة كل 5 دقائق تقريبًا"));
   if (s.can("inventory") && s.scope === "all") t.push(tile("count.html", "count", "جرد الأصناف", "المباع والرصيد لأي فترة خلال 12 شهرًا: لقائمة أصناف دفعة واحدة أو لأصناف مورد كاملة"));
   if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP، كل مستخدم يرى ما يخصه فقط"));
