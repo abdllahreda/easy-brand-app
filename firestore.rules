@@ -128,18 +128,26 @@ service cloud.firestore {
         && request.resource.data.at == request.time && request.resource.data.upd == request.time
         && request.resource.data.status == 'pending';
       allow update: if request.resource.data.upd == request.time && (
-        // المرسل يعتمد أو يرفض الطلب المعلّق
-        (trSide(resource.data.to) && resource.data.status == 'pending'
+        // المرسل يعتمد (كليًا أو جزئيًا) أو يرفض أو يغيّر قراره قبل تأكيد الاستلام
+        (trSide(resource.data.to) && resource.data.status in ['pending', 'approved', 'rejected']
           && trChanged().hasOnly(['status','okQty','reply','okBy','okByName','okAt','upd'])
           && request.resource.data.okBy == request.auth.uid && request.resource.data.okAt == request.time
           && trText(request.resource.data, 'reply', 500) && trText(request.resource.data, 'okByName', 80)
-          && (request.resource.data.status == 'rejected'
+          && (request.resource.data.status in ['rejected', 'pending']
               || (request.resource.data.status == 'approved' && request.resource.data.okQty is int
                   && request.resource.data.okQty > 0 && request.resource.data.okQty <= resource.data.qty)))
         // المرسل يعدّل ملاحظته في أي وقت
         || (trSide(resource.data.to) && trChanged().hasOnly(['reply','upd']) && trText(request.resource.data, 'reply', 500))
         // الطالب يعدّل ملاحظته في أي وقت
         || (trSide(resource.data.from) && trChanged().hasOnly(['note','upd']) && trText(request.resource.data, 'note', 500))
+        // الطالب يعدّل الكمية المطلوبة للطلب النشط (ومع عدم تجاوز الكمية المعتمدة للكمية المطلوبة)
+        || (trSide(resource.data.from) && resource.data.status in ['pending', 'approved', 'rejected']
+            && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.qty <= 100000
+            && ((trChanged().hasOnly(['qty','upd'])
+                 && (resource.data.status != 'approved' || request.resource.data.qty >= resource.data.get('okQty', resource.data.qty)))
+                || (resource.data.status == 'approved' && trChanged().hasOnly(['qty','okQty','upd'])
+                    && request.resource.data.qty < resource.data.get('okQty', resource.data.qty)
+                    && request.resource.data.okQty == request.resource.data.qty)))
         // الطالب يلغي طلبه وهو معلّق
         || (trSide(resource.data.from) && resource.data.status == 'pending' && request.resource.data.status == 'cancelled'
             && trChanged().hasOnly(['status','upd']))
@@ -147,8 +155,16 @@ service cloud.firestore {
         || (trSide(resource.data.from) && resource.data.status == 'approved' && request.resource.data.status == 'received'
             && trChanged().hasOnly(['status','recBy','recAt','upd'])
             && request.resource.data.recBy == request.auth.uid && request.resource.data.recAt == request.time)
+        // الطالب يزيل الطلب المرفوض من قائمته النشطة بعد مراجعته (يبقى في السجل)
+        || (trSide(resource.data.from) && resource.data.status == 'rejected' && request.resource.data.status == 'dismissed'
+            && trChanged().hasOnly(['status','upd']))
       );
       allow delete: if isAdmin();
+    }
+    // إعلامات وتنبيهات تحويلات الفروع: يقرؤها كل مستخدم نشط، ويكتبها المالك أو مدير «كل الفروع»
+    match /tr_cfg/{id} {
+      allow read: if isAdmin() || activeUser();
+      allow write: if isAdmin() || (activeUser() && trScope() == 'all');
     }
 
     // ---------- اقتراحات التطوير (زر «اقتراح تطوير» لكل المستخدمين؛ يغلقه المالك لأي مستخدم من لوحة المستخدمين) ----------

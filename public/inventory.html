@@ -121,7 +121,89 @@ details summary{cursor:pointer;color:var(--g);font-weight:500;margin-top:8px;fon
 .rs{display:inline-block;font-size:12px;border-radius:999px;padding:1px 10px;font-weight:700;white-space:nowrap}
 .rs-pending{background:#fff4e0;color:#8a5a00}.rs-approved{background:#e6eefb;color:#1d3c8f}.rs-received{background:#e3f5ec;color:#0c5a3f}.rs-rejected{background:#fdecea;color:#9b2c1e}.rs-cancelled{background:#eef1f0;color:#4b5d58}
 .nt{background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px;white-space:pre-wrap}
-@media print{.act{display:none!important}}
+/* لوحة طلبات التحويلات اليومية الموحدة */
+.tbw{--br:var(--g)}
+.tb-info{background:light-dark(#eef4ff,#15243d);border:1.5px solid var(--br);border-radius:14px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;font-size:13px;line-height:1.55}
+.tb-info p{margin:0;font-weight:500;flex:1 1 220px}
+.tb-info-act{display:flex;align-items:center;gap:6px;flex:none}
+.tb-mode{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:12px}
+.tb-seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tb-seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:9px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb-seg button[aria-pressed=true]{background:var(--br);color:#fff}
+.tb-seg i{font-style:normal;font-size:12px;background:#00000018;border-radius:999px;padding:0 7px}
+.tb-seg button[aria-pressed=true] i{background:#ffffff33;color:#fff}
+.tb-alert{border-radius:14px;border:2px solid;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.tb-alert.red{background:light-dark(#fdecea,#351816);border-color:light-dark(#f5b7b1,#7a2e28);color:light-dark(#9b2c1e,#ffb4ab)}
+.tb-alert.amb{background:light-dark(#fff7e0,#33270d);border-color:light-dark(#f3d36b,#7a5c14);color:light-dark(#8a5a00,#ffd97d)}
+.tb-alert b{display:block;font-size:14px}.tb-alert small{display:block;font-size:12px;opacity:.9}
+.tb-apills{display:flex;flex-wrap:wrap;gap:6px}
+.tb-apill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.tb-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.rqf.tbf{border-inline:4px solid var(--br);background:color-mix(in srgb,var(--br) 7%,var(--card));padding:14px 16px}
+.rqf.tbf h2{font-size:14px;color:var(--br);margin-bottom:8px;letter-spacing:.2px}
+.tbf-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.tbf-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tbf-f label{font-size:12px;font-weight:700;color:var(--mute);margin:0}
+.tbf-f input,.tbf-f select{margin-top:0;min-height:42px;height:42px;padding:7px 11px;font-size:14px}
+.tbf-br{flex:0 0 185px}.tbf-it{flex:1 1 250px}.tbf-qt{flex:0 0 82px}.tbf-nt{flex:0 0 215px;position:relative}
+.tbf-go{flex:none;height:42px;min-height:42px;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tbf-nt-pop{display:none;position:absolute;inset-inline-end:0;top:100%;padding-top:6px;z-index:45;width:min(295px,88vw)}
+.tbf-nt:hover .tbf-nt-pop,.tbf-nt:focus-within .tbf-nt-pop{display:block}
+.tbf-nt-box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0003;padding:8px;display:flex;flex-wrap:wrap;gap:5px}
+.tbf-nt-box .tb-qc{background:color-mix(in srgb,var(--br) 12%,var(--card));color:var(--br)}
+.tbf-nt-box .tb-qc.on{background:var(--br);color:#fff}
+@media(max-width:640px){.tbf-br,.tbf-it,.tbf-nt,.tbf-go{flex:1 1 100%}.tbf-qt{flex:0 0 96px}.tbf-nt-pop{inset-inline-start:0;inset-inline-end:auto}}
+.tb-bar{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.tb-bar-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.tb-rate{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--g2);color:var(--g)}
+.tb-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tb-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb-pill[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--pc,var(--br))}
+.tb-pill[aria-pressed=true] .tb-dot{background:#fff!important}
+.tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.tb-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tb-gh-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.tb-tbl tr.tb-done{background:light-dark(#ecfdf3,#10291e)}
+.tb-tbl tr.tb-part{background:light-dark(#fffbeb,#2b2210)}
+.tb-tbl tr.tb-rej{background:light-dark(#fff5f5,#2c1616)}
+.tb-tbl tr.tb-f-done{background:light-dark(#f0faf4,#10241b);opacity:.62;transition:opacity .15s}
+.tb-tbl tr.tb-f-part{background:light-dark(#fef9eb,#261f10);opacity:.74;transition:opacity .15s}
+.tb-tbl tr.tb-f-rej{background:light-dark(#f1f3f4,#1a2120);opacity:.5;transition:opacity .15s}
+.tb-tbl tr.tb-f-rej .nm{text-decoration:line-through;color:var(--mute)}
+.tb-tbl tr.tb-f-done:hover,.tb-tbl tr.tb-f-part:hover,.tb-tbl tr.tb-f-rej:hover,.tb-tbl tr.tb-f-done:focus-within,.tb-tbl tr.tb-f-part:focus-within,.tb-tbl tr.tb-f-rej:focus-within{opacity:1}
+.tb-okv{display:inline-block;padding:2px 8px;border-radius:8px;font-weight:700;font-size:13px;white-space:nowrap}
+.tb-okv.full{background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4)}
+.tb-okv.part{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.tb-okv.rej{background:light-dark(#fee2e2,#3a1b19);color:light-dark(#991b1b,#ffb4ab)}
+.tb-reask{border:1px solid var(--br);background:var(--card);color:var(--br);border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:4px;display:inline-flex;align-items:center;gap:4px}
+.tb-reask:hover{background:var(--br);color:#fff}
+.tb-chk{width:34px;height:34px;border-radius:10px;border:2px solid #dc2626;background:var(--card);color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;font-weight:700;transition:.15s}
+.tb-chk.on{background:#13865f;border-color:#13865f;color:#fff}.tb-chk:disabled{cursor:default;opacity:.85}
+.tb-del{border:0;background:light-dark(#fdecea,#3a1b19);color:var(--bad);border-radius:9px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px}
+.tb-md{position:relative;display:inline-block;margin-inline-start:6px}
+.tb-mdb{border:1px solid #f3d36b;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-radius:999px;padding:2px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tb-mdp{margin-top:6px;min-width:210px;max-width:290px;background:var(--card);border:1.5px solid #f3d36b;border-radius:10px;box-shadow:0 4px 14px #0001;padding:7px 10px;font-size:12px}
+.tb-mdp-r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.tb-mdp-r:first-child{border-top:0}
+.tb-qbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+.tb-qbtn:hover{border-color:var(--br);color:var(--br)}
+.tb-qe{font-size:11px;opacity:.55}
+.tb-cell{cursor:pointer;padding:4px 7px;border-radius:8px;min-height:30px;display:inline-block;min-width:36px}.tb-cell:hover{background:var(--bg)}
+.tb-qchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tb-qc{border:0;background:var(--g2);color:var(--g);border-radius:7px;padding:4px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;min-height:28px}
+.tb-qc.on{background:var(--br);color:#fff}
+.tb-ied{display:flex;gap:4px;align-items:center}.tb-ied input{min-height:34px;padding:4px 8px;font-size:13px;margin:0}
+.tb-ied button{min-height:32px;padding:0 9px;border-radius:8px;border:0;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tb-fab{position:fixed;inset-inline-start:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;border:0;border-radius:999px;background:var(--br,var(--g));color:#fff;font:inherit;font-size:14px;font-weight:700;padding:10px 18px;box-shadow:0 8px 24px #0004;cursor:pointer;display:none}
+.tb-fab.on{display:inline-flex;align-items:center;gap:6px}
+.tb-mod{position:fixed;inset:0;z-index:105;background:#0006;display:grid;place-items:center;padding:14px}
+.tb-mp{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;width:min(560px,100%);max-height:86vh;overflow:auto;box-shadow:0 20px 50px #0005}
+.tb-mp h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.tb-inst{display:grid;gap:8px;margin:12px 0;font-size:14px;line-height:1.6}
+.tb-inst div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.tb-clean{border:1.5px solid #9fd4bd;background:light-dark(#e3f5ec,#133326);color:light-dark(#0c5a3f,#7ee0b4);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+@media(min-width:641px){.tb-span2{grid-column:span 2}}
+@media(max-width:640px){.tb-tbl.stack tr{padding:10px 12px}.tb-tbl.stack td{padding-inline-end:4px;text-align:start!important}}
+@media print{.act,.tb-info,.tb-mode,.tb-alert,.tb-bar,.tb-fab,.tb-mod,.tb-qchips,.tb-del,.rqf{display:none!important}}
 
 @media print{
  @page{size:A4;margin:12mm}
@@ -362,7 +444,12 @@ function suggest() {
 }
 function pickSug(i) {
   hideSug();
-  if (SUGT === 'rq_q') { RQ.txt = ''; rqAdd(i); render(); if ($('rq_q')) $('rq_q').focus(); return; }
+  if (SUGT === 'rq_q') {
+    const forB = view !== 'all' ? view : RQ.for;
+    RQ.pick = i; RQ.txt = D.items[i][1];
+    if (!RQ.defTo || RQ.defTo === forB) { const best = branchOpts(i, forB).find(o => o.surplus); if (best) RQ.defTo = best.b; }
+    render(); if ($('rq_def_qty')) $('rq_def_qty').focus(); return;
+  }
   Q.q = D.items[i][1]; LIMIT = {}; render();
 }
 function syncSticky() {
@@ -384,7 +471,7 @@ function render() {
   $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
-  $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; render(); });
+  $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.ed = null; TR_UI.pop = null; render(); });
   $('title').textContent = STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
   $('sub').textContent = STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
@@ -407,7 +494,7 @@ function render() {
   let t; for (const sid of ['q', 'rq_q']) if ($(sid)) {
     const q = $(sid); q.setAttribute('autocomplete', 'off'); q.setAttribute('role', 'combobox'); q.setAttribute('aria-controls', 'sug'); q.setAttribute('aria-autocomplete', 'list');
     q.oninput = sid === 'q' ? e => { SUGT = 'q'; Q.q = e.target.value; suggest(); clearTimeout(t); t = setTimeout(() => { re(); suggest(); }, 350); }
-      : e => { SUGT = sid; RQ.txt = e.target.value; suggest(); };
+      : e => { SUGT = sid; RQ.txt = e.target.value; RQ.pick = null; suggest(); };
     q.onfocus = () => { SUGT = sid; suggest(); };
     q.onblur = () => setTimeout(() => { if (document.activeElement !== $(sid)) hideSug(); }, 150);
     q.onkeydown = e => {
@@ -423,21 +510,59 @@ function render() {
   $('body').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { LIMIT[b.dataset.more] = (LIMIT[b.dataset.more] || 100) + 200; render(); });
   // camera scan: the search box (all sections) and the transfer request list
   if ($('scan_q')) $('scan_q').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) toast('لا يوجد صنف بهذا الباركود: ' + v); Q.q = h.length === 1 ? it(h[0])[1] : v; LIMIT = {}; render(); });
-  if ($('scan_rq')) $('scan_rq').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) return toast('لا يوجد صنف بهذا الباركود: ' + v); rqAdd(h[0]); render(); toast('أُضيف: ' + it(h[0])[1]); });
-  // طلبات الفروع
+  if ($('scan_rq')) $('scan_rq').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) return toast('لا يوجد صنف بهذا الباركود: ' + v); SUGT = 'rq_q'; pickSug(h[0]); toast('تم اختيار: ' + it(h[0])[1]); });
+  // طلبات الفروع (لوحة التحويلات اليومية الموحدة)
   if ($('rq_for')) $('rq_for').onchange = e => { RQ.for = e.target.value; keepFocus(); };
+  if ($('rq_def_to')) $('rq_def_to').onchange = e => { RQ.defTo = e.target.value; if (RQ.pick != null) render(); };
+  if ($('rq_def_qty')) { $('rq_def_qty').oninput = e => { RQ.defQty = e.target.value; }; $('rq_def_qty').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trSend(); } }; }
+  if ($('rq_def_note')) { $('rq_def_note').oninput = e => { RQ.defNote = e.target.value; }; $('rq_def_note').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trSend(); } }; }
+  $('body').querySelectorAll('[data-rq-qn]').forEach(b => b.onmousedown = e => { e.preventDefault(); const v = b.dataset.rqQn; RQ.defNote = RQ.defNote === v ? '' : v; if ($('rq_def_note')) $('rq_def_note').value = RQ.defNote; render(); });
   if ($('rq_clear')) $('rq_clear').onclick = () => { if (RQ.lines.length > 1 && !confirm('تفريغ كل الأصناف من القائمة؟')) return; RQ.lines = []; render(); $('rq_q') && $('rq_q').focus(); };
   $('body').querySelectorAll('[data-lto]').forEach(el => el.onchange = () => { RQ.lines[+el.dataset.lto].to = el.value; keepFocus(); });
   $('body').querySelectorAll('[data-lqty]').forEach(el => el.oninput = () => { RQ.lines[+el.dataset.lqty].qty = el.value; });
   $('body').querySelectorAll('[data-lnote]').forEach(el => el.oninput = () => { RQ.lines[+el.dataset.lnote].note = el.value; });
+  $('body').querySelectorAll('[data-lqn]').forEach(b => b.onclick = () => { const n = +b.dataset.lqn, v = b.dataset.v; RQ.lines[n].note = RQ.lines[n].note === v ? '' : v; render(); });
   $('body').querySelectorAll('[data-rmline]').forEach(el => el.onclick = () => { RQ.lines.splice(+el.dataset.rmline, 1); render(); });
   if ($('rq_send')) $('rq_send').onclick = () => trSend();
-  if ($('rqf')) $('rqf').onchange = e => { RQF = e.target.value; LIMIT = {}; keepFocus(); };
-  if ($('rqs')) $('rqs').oninput = e => { RQS = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 350); };
-  $('body').querySelectorAll('.rqf textarea, .rqf input[type=number], .rq textarea, .rq input[type=number]').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
-  $('body').querySelectorAll('[data-act]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct(b.dataset.act, b.dataset.id); b.disabled = false; });
+  if ($('rqs')) $('rqs').oninput = e => { RQS = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 300); };
+  $('body').querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { TR_UI.mode = b.dataset.tmode; TR_UI.cp = 'all'; TR_UI.st = 'all'; TR_UI.ed = null; TR_UI.pop = null; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-tst]').forEach(b => b.onclick = () => { TR_UI.st = b.dataset.tst; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-tcp]').forEach(b => b.onclick = () => { TR_UI.cp = b.dataset.tcp; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-jump-urg]').forEach(b => b.onclick = () => { TR_UI.mode = 'fulfill'; TR_UI.cp = b.dataset.jumpUrg; TR_UI.st = 'pending'; TR_UI.ed = null; RQS = ''; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-jump-cln]').forEach(b => b.onclick = () => { TR_UI.mode = 'track'; TR_UI.cp = b.dataset.jumpCln; TR_UI.st = 'all'; TR_UI.ed = null; RQS = ''; LIMIT = {}; render(); });
+  if ($('tb_info_x')) $('tb_info_x').onclick = () => { TR_UI.infoOff = true; render(); };
+  $('body').querySelectorAll('[data-tb-inst]').forEach(b => b.onclick = () => { TR_UI.inst = true; render(); });
+  if ($('tb_inst_x')) $('tb_inst_x').onclick = () => { TR_UI.inst = false; render(); };
+  $('body').querySelectorAll('[data-tb-ban]').forEach(b => b.onclick = () => { TR_UI.banEd = true; render(); setTimeout(() => $('tb_ban_txt') && $('tb_ban_txt').focus(), 20); });
+  if ($('tb_ban_x')) $('tb_ban_x').onclick = () => { TR_UI.banEd = false; render(); };
+  if ($('tb_ban_save')) $('tb_ban_save').onclick = async () => { $('tb_ban_save').disabled = true; await trSaveBanner(($('tb_ban_txt') || {}).value || ''); };
+  if ($('tb_ban_clr')) $('tb_ban_clr').onclick = async () => { $('tb_ban_clr').disabled = true; await trSaveBanner(''); };
+  if ($('tb_clean_open')) $('tb_clean_open').onclick = () => { TR_UI.clean = true; render(); };
+  if ($('tb_clean_x')) $('tb_clean_x').onclick = () => { TR_UI.clean = false; render(); };
+  if ($('tb_clean_go')) $('tb_clean_go').onclick = async () => { $('tb_clean_go').disabled = true; await trCleanDone(); };
+  if ($('tb_warn_x')) $('tb_warn_x').onclick = () => { TR_UI.warn = null; render(); };
+  if ($('tb_warn_go')) $('tb_warn_go').onclick = async () => { TR_UI.warn = null; await trSend(true); };
+  $('body').querySelectorAll('[data-tb-bg]').forEach(el => el.onclick = e => { if (e.target === el) { TR_UI.inst = false; TR_UI.clean = false; TR_UI.warn = null; TR_UI.banEd = false; render(); } });
+  $('body').querySelectorAll('[data-tpop]').forEach(b => b.onclick = e => { e.stopPropagation(); TR_UI.pop = TR_UI.pop === b.dataset.tpop ? null : b.dataset.tpop; render(); });
+  $('body').querySelectorAll('[data-ted]').forEach(el => el.onclick = e => { e.stopPropagation(); TR_UI.ed = {id: el.dataset.ted, field: el.dataset.tf, val: el.dataset.tv || ''}; render(); const inp = $('tb_ed_inp'); if (inp) { inp.focus(); inp.select && inp.select(); } });
+  if ($('tb_ed_inp')) {
+    $('tb_ed_inp').oninput = e => { if (TR_UI.ed) TR_UI.ed.val = e.target.value; };
+    $('tb_ed_inp').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trSaveEd(); } else if (e.key === 'Escape') { TR_UI.ed = null; render(); } };
+  }
+  if ($('tb_ed_ok')) $('tb_ed_ok').onclick = () => trSaveEd();
+  if ($('tb_ed_no')) $('tb_ed_no').onclick = () => { TR_UI.ed = null; render(); };
+  $('body').querySelectorAll('[data-tqc]').forEach(b => b.onclick = () => { if (TR_UI.ed) { TR_UI.ed.val = b.dataset.tqc; trSaveEd(); } });
+  $('body').querySelectorAll('[data-tchk]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct('approveFull', b.dataset.tchk); });
+  $('body').querySelectorAll('[data-tpart-ok]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct('approvePart', b.dataset.tpartOk); });
+  $('body').querySelectorAll('[data-trej]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct('rejectQuick', b.dataset.trej); });
+  $('body').querySelectorAll('[data-tpend]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct('reopen', b.dataset.tpend); });
+  $('body').querySelectorAll('[data-tdel]').forEach(b => b.onclick = async () => { b.disabled = true; await trAct(b.dataset.tdelAct, b.dataset.tdel); b.disabled = false; });
+  $('body').querySelectorAll('[data-reask]').forEach(b => b.onclick = () => trReask(b.dataset.reask));
+  if ($('tb_fab')) $('tb_fab').onclick = () => { const c = document.querySelector('.rqf'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => $('rq_q') && $('rq_q').focus(), 250); };
+  tbFabSync();
+  $('body').querySelectorAll('.rqf textarea').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
   if ($('urgd')) $('urgd').onchange = e => { URG_DAYS = +e.target.value || 1; try { localStorage.setItem('eb_urg_days', URG_DAYS); } catch (x) {} LIMIT = {}; render(); };
-  $('body').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { sec = 'req'; rqAdd(+b.dataset.ask, b.dataset.o, +b.dataset.q); toast('أُضيف إلى قائمة الطلب: ' + it(+b.dataset.ask)[1]); render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  $('body').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => { sec = 'req'; TR_UI.mode = 'track'; rqAdd(+b.dataset.ask, b.dataset.o, +b.dataset.q); toast('أُضيف إلى قائمة الطلب: ' + it(+b.dataset.ask)[1]); render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
   $('body').querySelectorAll('[data-link]').forEach(b => b.onclick = () => { location.href = b.dataset.link; });
   $('body').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sec = b.dataset.go; if (b.dataset.kind) Q.kind = b.dataset.kind; if (b.dataset.st) Q.st = b.dataset.st; render(); });
 }
@@ -575,26 +700,103 @@ function rUrgent() {
    </tbody></table></div>${more('urg', rows.length)}` : `<div class="empty">لا توجد أصناف بِيعت خلال ${URG_LBL[URG_DAYS]} ورصيدها صفر أو أقل من الحد الأدنى.</div>`}</div>`;
 }
 
-// ---------- طلبات الفروع: a branch asks another branch for an item; the other side approves (with a note) ----------
-const RS = {pending: 'بانتظار الموافقة', approved: 'معتمد', rejected: 'مرفوض', cancelled: 'ملغي', received: 'تم الاستلام'};
-let TR = [], TR_OFF = null, TR_ERR = '', RQ = {lines: [], txt: '', for: ''}, DRAFT = {}, RQF = 'open', RQS = '';
+// ---------- طلبات الفروع (لوحة التحويلات اليومية الموحدة + السلة + السجل + التنبيهات الذكية) ----------
+const RS = {pending: 'قيد الانتظار', approved: 'مكتمل', rejected: 'مرفوض', dismissed: 'مرفوض', cancelled: 'ملغي', received: 'مؤرشف (تم الاستلام)'};
+const isPartial = r => r.status === 'approved' && r.okQty != null && r.okQty < r.qty;
+const isFullOk = r => r.status === 'approved' && (r.okQty == null || r.okQty >= r.qty);
+const BR_META = {'الزاهر': {c: 'EB1', col: '#006876'}, 'جعرانة': {c: 'EB2', col: '#B61B1B'}, 'الشرايع': {c: 'EB3', col: '#009587'}, 'العمرة': {c: 'EB4', col: '#FF5621'}, 'بطحاء': {c: 'EB5', col: '#8E4856'}};
+const brLbl = b => BR_META[b] ? `${b} - ${BR_META[b].c}` : b;
+const brCol = b => (BR_META[b] && BR_META[b].col) || '#1d3c8f';
+const Q_NOTES = ['مهم جدا', 'لعميل', 'مباع', 'لو مش محتاجه', 'لو متاح', 'تاريخ بعيد فقط', 'غير متوفر في الفروع الأخرى'];
+const Q_REPLIES = ['تم التجهيز', 'تم الإرسال', 'غير متوفر', 'تاريخ قريب', 'الرصيد غير صحيح', 'صنف مهم سريع الحركة', 'الرصيد لا يسمح', 'الرصيد أعلى في الفروع الأخرى'];
+const TR_DUAA = '«اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ: أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي».';
+const TR_INST = [
+  '1. اختيار الفرع: افتح شاشة «تحويلات الفروع»؛ يفتح فرعك تلقائيًا (وللإدارة اختيار أي فرع أو كل الفروع من الأعلى).',
+  '2. تسجيل الطلب: من قسم «+ تسجيل طلب جديد»، ابحث باسم الصنف أو الكود أو امسح الباركود بالكاميرا، ويظهر رصيد كل فرع ومبيعاته الشهرية والفائض ★، ويمكنك إرسال صنف واحد أو عدة أصناف دفعة واحدة.',
+  '3. منع التكرار وتنبيه آخر 7 أيام: يمنع النظام تكرار طلب نفس الصنف من نفس الفرع ما دام الطلب قائماً، كما يعرض تنبيهاً إذا تم تحويل الصنف لك خلال آخر 7 أيام.',
+  '4. تنبيه تعدد الطلبات: عند طلب نفس الصنف من أكثر من فرع، تظهر شارة تنبيه بذلك؛ يُرجى من الفرع المُحوّل مراجعة رصيده وتقسيم الكميات بتوازن وعدالة بين الفروع الطالبة قبل التنفيذ.',
+  '5. متابعة «المطلوب مني»: يجب على كل فرع متابعة قسم «المطلوب مني» للاطلاع على الطلبات الموجهة إليه لحظياً وتنفيذها.',
+  '6. التنفيذ والردود السريعة: عند إتمام التحويل اضغط مربع «تم التنفيذ؟» للتأكيد الفوري، وفي حال عدم التوفر أو التعذر استخدم الردود السريعة أو أضف تعليقاً يوضح السبب.',
+  '7. التحويل الجزئي: يمكنك اعتماد كمية أقل عبر زر «جزئي / رفض» مع توضيح السبب في الرد السريع حتى يتمكن الفرع الطالب من التصرف في الكمية المتبقية.',
+  '8. الصلاحية القريبة: يُمنع تحويل أي صنف تاريخ انتهائه أقل من ستة أشهر إلا بعد كتابة تعليق يفيد بذلك وانتظار موافقة الفرع الطالب قبل التنفيذ.',
+  '9. طباعة التحويل: يُرجى طباعة كل تحويل يتم تنفيذه وإرسال الورقة مع البضاعة لتسهيل مراجعتها عند الاستلام.',
+  '10. مراجعة «السجل»: يمكنك الاطلاع على كافة التحويلات المنفذة وحالاتها وتوقيتها خلال آخر 7 أيام في أي وقت عبر قسم «السجل».',
+  '11. «تنظيف المكتمل»: استخدم زر «تنظيف المكتمل» في «طلباتي» لتأكيد استلام الطلبات المنتهية وأرشفتها في السجل، مع إبقاء الطلبات المعلقة للمتابعة.'
+];
+let TR = [], TR_OFF = null, TR_BOFF = null, TR_BAN = null, TR_ERR = '', RQ = {lines: [], txt: '', pick: null, for: '', defTo: '', defQty: '1', defNote: ''}, DRAFT = {}, RQS = '';
+let TR_UI = {mode: 'track', st: 'all', cp: 'all', infoOff: false, inst: false, banEd: false, clean: false, warn: null, ed: null, pop: null};
 const trMe = () => SESS && SESS.scope ? SESS.scope : '';
 const trCan = b => trMe() === 'all' || trMe() === b;
+const trBannerText = () => TR_BAN === null ? TR_DUAA : String(TR_BAN.text || '').trim();
 function trStart() {
   if (TR_OFF || !ONLY || !trMe() || !window.EB_TR) return;
   TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_ERR = ''; if (D) keepFocus(); },
     () => { TR_ERR = 'تعذّر تحميل طلبات التحويل. تأكد من الاتصال بالإنترنت ثم اضغط «تحديث».'; if (D) keepFocus(); });
+  if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (b && b.text) TR_UI.infoOff = false; if (D) keepFocus(); });
 }
 const dt = ms => ms ? new Date(ms).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
 const dv = (id, def = '') => DRAFT[id] ?? def;
-const RQF_OPTS = [['open', 'المفتوحة (بانتظار الموافقة والمعتمدة)'], ['pending', RS.pending], ['approved', RS.approved], ['received', RS.received], ['rejected', RS.rejected], ['cancelled', RS.cancelled], ['all', 'كل الطلبات']];
-function trRows() {   // requests of the branch on screen (both directions), or all of them
-  const w = nrm(RQS).trim();
-  return TR.filter(r => (view === 'all' || r.from === view || r.to === view)
-    && (RQF === 'all' || (RQF === 'open' ? ['pending', 'approved'].includes(r.status) : r.status === RQF))
-    && (!w || nrm(r.name + ' ' + r.code).includes(w)));
-}
+const itemIdxByCode = code => { if (!D || !D.items) return -1; if (!D._cm || D._cm.d !== D) D._cm = {d: D, m: new Map(D.items.map((x, idx) => [String(x[0]), idx]))}; const j = D._cm.m.get(String(code)); return j == null ? -1 : j; };
+const barcodeOfCode = code => { const j = itemIdxByCode(code); return j >= 0 ? String(D.items[j][3] || '').split('|')[0] : ''; };
+const stockNoteFor = (code, b) => { const j = itemIdxByCode(code); if (j < 0) return ''; const r = stockRow(j), bi = D.branches.indexOf(b); if (!r || bi < 0) return ''; return `رصيد ${b}: ${fq(r[1][bi] || 0)} · بيع ${fq(r[2][bi] || 0)}/شهر`; };
 const trWaiting = () => TR.filter(r => r.status === 'pending' && (view === 'all' ? trCan(r.to) : r.to === view)).length;
+const trTrackOpen = () => TR.filter(r => ['pending', 'approved', 'rejected'].includes(r.status) && (view === 'all' ? true : r.from === view)).length;
+
+// active transfer rows matching current mode (track / fulfill / log), counterpart filter, status filter & search
+function trScoped(mode) {
+  const w = nrm(RQS).trim(), all = view === 'all', seven = 7 * 86400000, now = Date.now();
+  return TR.filter(r => {
+    if (mode === 'log') {
+      if (!['approved', 'received', 'rejected', 'dismissed'].includes(r.status)) return false;
+      const ts = r.okAt || r.recAt || r.at || 0;
+      if (ts && now - ts > seven) return false;
+      if (!all && r.from !== view && r.to !== view) return false;
+    } else if (mode === 'track') {
+      if (!all && r.from !== view) return false;
+      if (['cancelled', 'received', 'dismissed'].includes(r.status)) return false;
+    } else if (mode === 'fulfill') {
+      if (!all && r.to !== view) return false;
+      if (['cancelled', 'received', 'dismissed'].includes(r.status)) return false;
+    }
+    if (mode !== 'log' && TR_UI.cp !== 'all') {
+      const cp = mode === 'track' ? r.to : r.from;
+      if (all ? (r.from !== TR_UI.cp && r.to !== TR_UI.cp) : cp !== TR_UI.cp) return false;
+    }
+    if (w) {
+      const bc = barcodeOfCode(r.code);
+      if (!nrm(r.name + ' ' + r.code + ' ' + bc).includes(w) && !EB_SCAN.has(bc, RQS)) return false;
+    }
+    return true;
+  });
+}
+function trRows() {
+  const base = trScoped(TR_UI.mode);
+  if (TR_UI.mode === 'log') return base.sort((a, b) => ((b.okAt || b.recAt || b.at || 0) - (a.okAt || a.recAt || a.at || 0)));
+  const list = base.filter(r => {
+    if (TR_UI.st === 'pending') return r.status === 'pending';
+    if (TR_UI.st === 'done') return isFullOk(r);
+    if (TR_UI.st === 'part') return isPartial(r);
+    if (TR_UI.st === 'rej') return r.status === 'rejected';
+    return ['pending', 'approved', 'rejected'].includes(r.status);
+  });
+  if (TR_UI.mode === 'fulfill') {
+    const ord = r => r.status === 'pending' ? 0 : isPartial(r) ? 1 : isFullOk(r) ? 2 : 3;
+    return list.sort((a, b) => ord(a) - ord(b) || (b.at || 0) - (a.at || 0));
+  }
+  return list;
+}
+function trMultiDemand() {
+  const m = new Map();
+  for (const r of TR) {
+    if (r.status !== 'pending') continue;
+    const k = r.to + '__' + String(r.code || r.name).toLowerCase();
+    let e = m.get(k); if (!e) { e = {tot: 0, by: new Map()}; m.set(k, e); }
+    e.tot += r.qty; e.by.set(r.from, (e.by.get(r.from) || 0) + r.qty);
+  }
+  const out = new Map();
+  for (const [k, e] of m) if (e.by.size > 1) out.set(k, {n: e.by.size, tot: e.tot, list: [...e.by.entries()]});
+  return out;
+}
 
 // the request form is a basket: each item picked from the search drops in as a line below,
 // with its own «from branch» list showing every branch's stock and monthly sales; branches with a surplus come first and are marked.
@@ -606,103 +808,395 @@ function branchOpts(i, forB) {   // [{b, st, mo, extra, surplus}] for the branch
     return {b, st, mo, extra, surplus: st > 0 && extra > 0}; })
     .filter(o => o.b !== forB).sort((x, y) => (y.surplus - x.surplus) || (x.surplus ? y.extra - x.extra : y.st - x.st));
 }
-function rqAdd(i, to, qty) {
+function rqResolvePick() {
+  if (RQ.pick != null && D.items[RQ.pick]) return RQ.pick;
+  const q = String(RQ.txt || '').trim(); if (!q) return null;
+  const byBc = byBarcode(q); if (byBc.length === 1) return byBc[0];
+  const nq = nrm(q);
+  const exact = D.items.findIndex(x => String(x[0]) === q || nrm(x[1]) === nq);
+  return exact >= 0 ? exact : null;
+}
+function rqAdd(i, to, qty, note) {
   const forB = view !== 'all' ? view : RQ.for;
-  if (RQ.lines.some(l => l.i === i)) { toast('الصنف موجود في القائمة.'); return; }
+  if (RQ.lines.some(l => l.i === i)) { toast('الصنف موجود بالفعل في القائمة.'); return; }
   const opts = branchOpts(i, forB), best = opts.find(o => o.surplus), row = stockRow(i), me = D.branches.indexOf(forB);
   const myMo = row && me >= 0 ? row[2][me] || 0 : 0, mySt = row && me >= 0 ? row[1][me] || 0 : 0;
   const need = Math.max(1, Math.ceil(myMo - mySt));
-  RQ.lines.push({i, to: to || (best ? best.b : ''), qty: qty || (best ? Math.min(need, Math.floor(best.extra)) || need : need)});
+  const chosenTo = to || (RQ.defTo && RQ.defTo !== forB ? RQ.defTo : (best ? best.b : ''));
+  RQ.lines.push({i, to: chosenTo, qty: qty || (best && chosenTo === best.b ? Math.min(need, Math.floor(best.extra)) || need : need), note: String(note || '').trim()});
 }
 function rqForm(forB) {
-  const BN = D.branches, me = BN.indexOf(forB);
+  const BN = D.branches, me = BN.indexOf(forB), pi = RQ.pick != null && D.items[RQ.pick] ? RQ.pick : null;
+  const pOpts = pi != null ? branchOpts(pi, forB) : BN.filter(b => b !== forB).map(b => ({b}));
+  const effTo = (RQ.defTo && RQ.defTo !== forB) ? RQ.defTo : (pi != null ? ((pOpts.find(o => o.surplus) || {}).b || '') : '');
+  const pSel = pi != null ? pOpts.find(o => o.b === effTo) : null;
+  const pOther = pi != null && effTo ? TR.filter(r => r.status === 'pending' && r.to === effTo && r.from !== forB && String(r.code) === String(it(pi)[0])) : [];
+  const pMine = pi != null && forB ? TR.filter(r => ['pending', 'approved', 'rejected'].includes(r.status) && r.from === forB && String(r.code) === String(it(pi)[0])) : [];
+  const pSame = effTo ? pMine.find(r => r.to === effTo) : null;
+  const pDiff = pMine.filter(r => r.to !== effTo);
+  const pRow = pi != null ? stockRow(pi) : null;
   const line = (l, n) => {
     const opts = branchOpts(l.i, forB), row = stockRow(l.i), sel = opts.find(o => o.b === l.to);
+    const otherDem = l.to ? TR.filter(r => r.status === 'pending' && r.to === l.to && r.from !== forB && String(r.code) === String(it(l.i)[0])) : [];
     return `<div class="rql${sel && sel.surplus ? ' sur' : ''}"><div class="rqh"><span class="no">${n + 1}</span><div class="grow"><span class="nm">${esc(it(l.i)[1])}</span><span class="cd">${esc(it(l.i)[0])} · ${esc(it(l.i)[2])}${me >= 0 ? ` · عندك ${row ? fq(row[1][me]) : '0'}، تبيع ${row ? fq(row[2][me]) : '0'}/شهر` : ''}</span></div><button type="button" class="lnk" data-rmline="${n}" aria-label="حذف ${esc(it(l.i)[1])}">حذف</button></div>
-     <div class="row"><label>من فرع<select id="lt_${n}" data-lto="${n}"><option value="">اختر الفرع</option>${opts.map(o => `<option value="${esc(o.b)}" ${o.b === l.to ? 'selected' : ''}>${o.surplus ? '★ ' : ''}${esc(o.b)} · رصيد ${fq(o.st)} · يبيع ${fq(o.mo)}/شهر${o.surplus ? ' · فائض ' + fq(o.extra) : ''}</option>`).join('')}</select></label>
+     <div class="row"><label>الفرع الراسل (من فرع)<select id="lt_${n}" data-lto="${n}"><option value="">اختر الفرع</option>${opts.map(o => `<option value="${esc(o.b)}" ${o.b === l.to ? 'selected' : ''}>${o.surplus ? '★ ' : ''}${esc(brLbl(o.b))} · رصيد ${fq(o.st)} · يبيع ${fq(o.mo)}/شهر${o.surplus ? ' · فائض ' + fq(o.extra) : ''}</option>`).join('')}</select></label>
       <label>الكمية (علبة)<input type="number" id="lq_${n}" data-lqty="${n}" min="1" step="1" inputmode="numeric" value="${esc(l.qty ?? '')}"></label>
-      <label>ملاحظة لهذا الصنف (يراها الفرع الآخر)<input type="text" id="ln_${n}" data-lnote="${n}" maxlength="300" placeholder="مثلًا: أرسل الأحدث انتهاءً" value="${esc(l.note || '')}"></label></div>
-     ${sel ? `<div class="small ${sel.surplus ? 'oktx' : 'mute'}">${sel.surplus ? '★ عند ' + esc(sel.b) + ' فائض ' + fq(sel.extra) + ' علبة (أكثر من بيع شهرين)' : esc(sel.b) + ' ليس عنده فائض من هذا الصنف'}</div>` : (opts.some(o => o.surplus) ? '<div class="small oktx">★ = فرع عنده فائض من هذا الصنف</div>' : '<div class="small mute">لا يوجد فرع عنده فائض من هذا الصنف.</div>')}</div>`;
+      <label>ملاحظة / كومنت (يراها الفرع الآخر)<input type="text" id="ln_${n}" data-lnote="${n}" maxlength="300" placeholder="اختياري..." value="${esc(l.note || '')}"></label></div>
+     <div class="tb-qchips">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${l.note === qn ? ' on' : ''}" data-lqn="${n}" data-v="${esc(qn)}">${esc(qn)}</button>`).join('')}</div>
+     ${sel ? `<div class="small ${sel.surplus ? 'oktx' : 'mute'}">${sel.surplus ? '★ عند ' + esc(brLbl(sel.b)) + ' فائض ' + fq(sel.extra) + ' علبة (أكثر من بيع شهرين)' : esc(brLbl(sel.b)) + ' ليس عنده فائض من هذا الصنف'}</div>` : (opts.some(o => o.surplus) ? '<div class="small oktx">★ = فرع عنده فائض من هذا الصنف</div>' : '<div class="small mute">لا يوجد فرع عنده فائض من هذا الصنف.</div>')}
+     ${otherDem.length ? `<div class="small" style="color:var(--warn);margin-top:4px">⚠ ملحوظة: هذا الصنف مطلوب حاليًا من ${esc(brLbl(l.to))} بواسطة: ${otherDem.map(x => `${esc(brLbl(x.from))} (${fm(x.qty)})`).join('، ')}</div>` : ''}</div>`;
   };
-  return `<div class="card rqf"><h2>① طلب تحويل جديد${forB ? ' لصيدلية ' + esc(forB) : ''}</h2><div class="note">اكتب اسم الصنف واختره، فينزل سطرًا في القائمة. أضف ما تشاء من الأصناف، واختر لكل صنف الفرع الذي تطلب منه (★ = عنده فائض، ويظهر رصيد كل فرع وبيعه الشهري)، ثم أرسل الكل مرة واحدة.</div>
-   ${view === 'all' ? `<div class="row"><label>الفرع الطالب<select id="rq_for"><option value="">اختر الفرع</option>${BN.map(b => `<option ${b === RQ.for ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label></div>` : ''}
-   <div class="row"><label>أضف صنفًا<span class="srow"><input type="search" id="rq_q" placeholder="اسم الصنف أو الكود أو الباركود، ثم اختر من القائمة" value="${esc(RQ.txt)}">${EB_SCAN.button('scan_rq')}</span></label></div>
-   ${RQ.lines.length ? `<div class="rqls">${RQ.lines.map(line).join('')}</div>` : '<div class="empty small">لم تُضف أصنافًا بعد.</div>'}
-   <div class="row"><label>ملاحظة عامة لكل الأصناف (اختياري)<textarea id="rq_note" rows="2" maxlength="190" placeholder="مثلًا: مطلوب اليوم لمريض">${esc(dv('rq_note'))}</textarea></label></div>
-   <div class="act"><button type="button" class="b2" id="rq_send" ${RQ.lines.length ? '' : 'disabled'}>إرسال ${RQ.lines.length > 1 ? fm(RQ.lines.length) + ' طلبات' : 'الطلب'}</button>${RQ.lines.length ? '<button type="button" class="b2 gh" id="rq_clear">تفريغ القائمة</button>' : ''}</div></div>`;
+  const sendCnt = RQ.lines.length + (pi != null ? 1 : 0);
+  return `<div class="card rqf tbf"><h2>+ تسجيل طلب جديد${forB ? ' · ' + esc(brLbl(forB)) : ''}</h2>
+   <div class="tbf-row">
+    ${view === 'all' ? `<div class="tbf-f tbf-br"><label for="rq_for">الفرع الطالب</label><select id="rq_for"><option value="">اختر الفرع الطالب</option>${BN.map(b => `<option value="${esc(b)}" ${b === RQ.for ? 'selected' : ''}>${esc(brLbl(b))}</option>`).join('')}</select></div>` : ''}
+    <div class="tbf-f tbf-br"><label for="rq_def_to">اختر الفرع الراسل</label><select id="rq_def_to"><option value="">${pi != null ? 'اختر الفرع...' : 'تلقائي (الأفضل فائضًا ★)'}</option>${pOpts.map(o => `<option value="${esc(o.b)}" ${o.b === RQ.defTo ? 'selected' : ''}>${o.surplus ? '★ ' : ''}${esc(brLbl(o.b))}${o.st != null ? ` · رصيد ${fq(o.st)} · بيع ${fq(o.mo)}/شهر${o.surplus ? ' · فائض ' + fq(o.extra) : ''}` : ''}</option>`).join('')}</select></div>
+    <div class="tbf-f tbf-it"><label for="rq_q">كود الصنف أو الباركود أو اسمه</label><span class="srow"><input type="search" id="rq_q" placeholder="اكتب كود الصنف أو الباركود أو اسمه..." value="${esc(RQ.txt)}">${EB_SCAN.button('scan_rq')}</span></div>
+    <div class="tbf-f tbf-qt"><label for="rq_def_qty">الكمية</label><input type="number" id="rq_def_qty" min="1" step="1" inputmode="numeric" value="${esc(RQ.defQty)}" style="text-align:center;font-weight:700"></div>
+    <div class="tbf-f tbf-nt"><label for="rq_def_note">ملاحظة / كومنت</label><input type="text" id="rq_def_note" maxlength="300" placeholder="اختياري..." autocomplete="off" value="${esc(RQ.defNote)}"><div class="tbf-nt-pop" aria-label="ملاحظات سريعة"><div class="tbf-nt-box">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${RQ.defNote === qn ? ' on' : ''}" data-rq-qn="${esc(qn)}">${esc(qn)}</button>`).join('')}</div></div></div>
+    <button type="button" class="b2 tbf-go" style="background:var(--br)" id="rq_send">+ تسجيل ${sendCnt > 1 ? fm(sendCnt) + ' طلبات' : 'الطلب'}</button>
+   </div>
+   ${pi != null ? `<div class="small ${pSel && pSel.surplus ? 'oktx' : 'mute'}" style="margin-top:8px">${esc(it(pi)[0])} · ${esc(it(pi)[2])}${me >= 0 ? ` · عندك ${pRow ? fq(pRow[1][me]) : '0'}، تبيع ${pRow ? fq(pRow[2][me]) : '0'}/شهر` : ''}${pSel ? (pSel.surplus ? ` · ★ عند ${esc(brLbl(pSel.b))} فائض ${fq(pSel.extra)} علبة` : ` · ${esc(brLbl(pSel.b))} ليس عنده فائض`) : ''}</div>` : ''}
+   ${pSame ? `<div class="small" style="color:var(--bad);margin-top:4px;font-weight:700">⛔ تكرار: هذا الصنف موجود بالفعل في طلباتك من ${esc(brLbl(effTo))} (${RS[pSame.status]} · المطلوب: ${fm(pSame.qty)})</div>` : ''}
+   ${pDiff.length ? `<div class="small" style="color:var(--warn);margin-top:4px">ℹ ملحوظة: فرعك طالب هذا الصنف بالفعل من فرع آخر: ${pDiff.map(x => `${esc(brLbl(x.to))} (${fm(x.qty)} · ${RS[x.status]})`).join('، ')}</div>` : ''}
+   ${pOther.length ? `<div class="small" style="color:var(--warn);margin-top:4px">⚠ تقاطع طلبات: هذا الصنف مطلوب حاليًا من ${esc(brLbl(effTo))} بواسطة: ${pOther.map(x => `${esc(brLbl(x.from))} (${fm(x.qty)})`).join('، ')}</div>` : ''}
+   ${RQ.lines.length ? `<div class="rqls">${RQ.lines.map(line).join('')}</div><div class="row"><label>ملاحظة عامة لأصناف القائمة (اختياري)<textarea id="rq_note" rows="2" maxlength="190" placeholder="مثلًا: مطلوب اليوم لمريض">${esc(dv('rq_note'))}</textarea></label></div><div class="act"><button type="button" class="b2 gh sm" id="rq_clear">تفريغ القائمة</button></div>` : ''}</div>`;
 }
-function rqCard(r) {
-  const sup = trCan(r.to), ask = trCan(r.from), id = esc(r.id), st = r.status;
-  let a = '';
-  if (sup && st === 'pending') a += `<div class="act"><label>الكمية التي سترسلها<input type="number" id="ok_${id}" min="1" max="${r.qty}" step="1" inputmode="numeric" value="${esc(dv('ok_' + r.id, r.qty))}"></label>
-     <label class="grow">ملاحظتك للفرع الطالب (اختياري)<textarea id="rp_${id}" rows="2" maxlength="500" placeholder="مثلًا: أرسلت أقل لأن الباقي قريب الانتهاء">${esc(dv('rp_' + r.id, r.reply || ''))}</textarea></label></div>
-     <div class="act"><button type="button" class="b2 ok" data-act="approve" data-id="${id}">✓ اعتماد</button><button type="button" class="b2 no" data-act="reject" data-id="${id}">رفض</button></div>`;
-  else if (sup && st !== 'cancelled') a += `<div class="act"><label class="grow">ملاحظتك للفرع الطالب<textarea id="rp_${id}" rows="2" maxlength="500">${esc(dv('rp_' + r.id, r.reply || ''))}</textarea></label><button type="button" class="b2 gh" data-act="reply" data-id="${id}">حفظ الملاحظة</button></div>`;
-  if (ask && (st === 'pending' || st === 'approved')) a += `<div class="act"><label class="grow">ملاحظتك للفرع المرسل<textarea id="nt_${id}" rows="2" maxlength="500">${esc(dv('nt_' + r.id, r.note || ''))}</textarea></label><button type="button" class="b2 gh" data-act="note" data-id="${id}">حفظ الملاحظة</button></div>
-     <div class="act">${st === 'pending' ? `<button type="button" class="b2 gh" data-act="cancel" data-id="${id}">إلغاء الطلب</button>` : `<button type="button" class="b2 ok" data-act="received" data-id="${id}">✓ تم الاستلام</button>`}</div>`;
-  return `<div class="al rq"><h3><span class="nm">${esc(r.name)}</span><span class="rs rs-${esc(st)}">${RS[st] || esc(st)}</span></h3>
-   <div class="fx"><span>${esc(r.code)}</span><span><b>${esc(r.from)}</b> يطلب من <b>${esc(r.to)}</b></span><span>المطلوب: <b class="num">${fm(r.qty)}</b></span>${r.okQty != null && st !== 'rejected' ? `<span>المعتمد: <b class="num">${fm(r.okQty)}</b></span>` : ''}<span><span class="num">${dt(r.at)}</span>${r.byName ? ' · ' + esc(r.byName) : ''}</span></div>
-   ${r.note ? `<div class="nt"><b>ملاحظة ${esc(r.from)}:</b> ${esc(r.note)}</div>` : ''}
-   ${r.reply ? `<div class="nt"><b>ملاحظة ${esc(r.to)}:</b> ${esc(r.reply)}</div>` : ''}
-   ${r.okAt ? `<div class="small mute" style="margin-top:6px">${st === 'rejected' ? 'رُفض' : 'اعتُمد'} ${r.okByName ? 'بواسطة ' + esc(r.okByName) + ' ' : ''}في <span class="num">${dt(r.okAt)}</span>${r.recAt ? ` · استُلم في <span class="num">${dt(r.recAt)}</span>` : ''}</div>` : ''}
-   ${a}</div>`;
+
+function rReqRow(r, mode, mdMap) {
+  const id = esc(r.id), st = r.status, fullOk = isFullOk(r), partOk = isPartial(r), isRej = st === 'rejected', isPen = st === 'pending';
+  const sup = trCan(r.to), ask = trCan(r.from);
+  const canEditNote = mode === 'track' && ask && (isPen || fullOk || partOk || isRej);
+  const canEditQty = canEditNote;
+  const canEditReply = mode === 'fulfill' && sup && (isPen || fullOk || partOk || isRej);
+  const bc = barcodeOfCode(r.code);
+  const mdKey = r.to + '__' + String(r.code || r.name).toLowerCase();
+  const md = isPen ? mdMap.get(mdKey) : null;
+  const stNote = stockNoteFor(r.code, mode === 'fulfill' ? r.to : r.from);
+  const ed = TR_UI.ed && TR_UI.ed.id === r.id ? TR_UI.ed : null;
+  // Distinct dimming ONLY on sender side (fulfill); receiver side (track) stays vivid & full clarity
+  const rowCls = mode === 'fulfill'
+    ? (fullOk ? 'tb-f-done' : partOk ? 'tb-f-part' : isRej ? 'tb-f-rej' : '')
+    : (fullOk ? 'tb-done' : partOk ? 'tb-part' : isRej ? 'tb-rej' : '');
+  const delAct = isPen ? 'cancel' : isRej ? 'dismiss' : 'received';
+  const delTitle = isPen ? 'إلغاء الطلب' : isRej ? 'إزالة من القائمة (يبقى في السجل)' : 'تأكيد الاستلام وإزالة من القائمة';
+  const delCell = mode === 'track' ? `<td data-l="حذف" style="text-align:center">${ask ? `<button type="button" class="tb-del" data-tdel="${id}" data-tdel-act="${delAct}" title="${delTitle}">🗑</button>` : ''}</td>` : '';
+
+  // Action / Status cell
+  let actHtml = '';
+  if (mode === 'fulfill' && sup) {
+    if (isPen) {
+      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">
+        <button type="button" class="tb-chk" data-tchk="${id}" title="قبول وتنفيذ كامل (${fm(r.qty)})" aria-checked="false">✓</button>
+        <div style="display:inline-flex;gap:6px"><button type="button" class="lnk" style="font-size:11px;padding:0" data-ted="${id}" data-tf="part" data-tv="${r.qty}">جزئي</button><button type="button" class="lnk" style="font-size:11px;padding:0;color:var(--bad)" data-trej="${id}">رفض</button></div></div>`;
+    } else {
+      const badge = fullOk ? '<span class="rs rs-received">✓ مكتمل</span>' : partOk ? '<span class="rs rs-pending">⚡ جزئي</span>' : '<span class="rs rs-rejected">✕ مرفوض</span>';
+      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">${badge}<button type="button" class="lnk" style="font-size:11px;padding:0" data-ted="${id}" data-tf="part" data-tv="${r.okQty != null && !isRej ? r.okQty : r.qty}">تغيير القرار</button></div>`;
+    }
+    if (ed && ed.field === 'part') {
+      actHtml += `<div style="margin-top:6px;text-align:start;min-width:165px"><div class="tb-ied" style="flex-wrap:wrap;gap:4px"><input type="number" id="tb_ed_inp" min="1" max="${r.qty}" step="1" value="${esc(ed.val)}" style="width:62px;text-align:center" title="الكمية المقبول تحويلها"><button type="button" style="background:var(--ok);color:#fff" data-tpart-ok="${id}">✓ اعتماد</button>${!isRej ? `<button type="button" style="background:var(--bad);color:#fff" data-trej="${id}">رفض</button>` : ''}${!isPen ? `<button type="button" style="background:var(--g2);color:var(--g)" data-tpend="${id}" title="إرجاع لقيد الانتظار">↺</button>` : ''}<button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div></div>`;
+    }
+  } else {
+    const badge = fullOk ? '<span class="rs rs-received">✓ مكتمل</span>' : partOk ? '<span class="rs rs-pending">⚡ مقبول جزئيًا</span>' : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>' : '<span class="rs rs-pending">قيد الانتظار</span>';
+    const reaskBtn = mode === 'track' && ask && (isRej || partOk) ? `<br><button type="button" class="tb-reask" data-reask="${id}">${isRej ? '🔄 فرع آخر' : `🔄 طلب المتبقي (${fm(r.qty - r.okQty)})`}</button>` : '';
+    actHtml = badge + reaskBtn;
+  }
+  const chkCell = `<td data-l="${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}" style="text-align:center">${actHtml}</td>`;
+
+  const mdHtml = md ? `<span class="tb-md"><button type="button" class="tb-mdb" data-tpop="${id}">⚠ مطلوب من ${fm(md.n)} فروع · إجمالي ${fm(md.tot)}</button>${TR_UI.pop === r.id ? `<div class="tb-mdp"><div style="font-weight:700;margin-bottom:4px;color:var(--mute)">الفروع الطالبة (قيد الانتظار)</div>${md.list.map(([fb, fq_]) => `<div class="tb-mdp-r"><span><i class="tb-dot" style="background:${brCol(fb)}"></i> ${esc(brLbl(fb))}</span><b class="num">${fm(fq_)}</b></div>`).join('')}</div>` : ''}</span>` : '';
+
+  // Original requested quantity (always preserved; receiver can edit it anytime while active)
+  const qtyCell = `<td data-l="المطلوب" class="n">
+    ${ed && ed.field === 'qty' ? `<div class="tb-ied"><input type="number" id="tb_ed_inp" min="1" step="1" value="${esc(ed.val)}" style="width:68px;text-align:center"><button type="button" id="tb_ed_ok" style="background:var(--br);color:#fff">✓</button><button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div>`
+    : canEditQty ? `<button type="button" class="tb-qbtn" data-ted="${id}" data-tf="qty" data-tv="${r.qty}" title="اضغط لتعديل الكمية المطلوبة"><span class="num">${fm(r.qty)}</span><span class="tb-qe" aria-hidden="true">✎</span></button>` : `<b class="num">${fm(r.qty)}</b>`}
+  </td>`;
+
+  // Separate dedicated Approved Quantity column (shown at BOTH sides!)
+  const okQtyVal = fullOk ? `<span class="tb-okv full">✓ <span class="num">${fm(r.okQty ?? r.qty)}</span></span>`
+    : partOk ? `<span class="tb-okv part"><span class="num">${fm(r.okQty)}</span> من <span class="num">${fm(r.qty)}</span></span><br><small class="mute">متبقي <span class="num">${fm(r.qty - r.okQty)}</span></small>`
+    : isRej ? `<span class="tb-okv rej"><span class="num">0</span> · مرفوض</span>`
+    : (mode === 'fulfill' && sup ? `<button type="button" class="tb-qbtn small mute" data-ted="${id}" data-tf="part" data-tv="${r.qty}" title="اكتب الكمية المقبول تحويلها">—</button>` : '<span class="mute">—</span>');
+  const okQtyCell = `<td data-l="المقبول تحويله" class="n">${okQtyVal}</td>`;
+
+  const noteCell = `<td data-l="الملاحظات" style="min-width:130px">
+    ${ed && ed.field === 'note' ? `<div class="tb-ied"><input type="text" id="tb_ed_inp" maxlength="500" placeholder="اكتب ملاحظة..." value="${esc(ed.val)}"><button type="button" id="tb_ed_ok" style="background:var(--br);color:#fff">✓</button><button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div>
+      <div class="tb-qchips">${Q_NOTES.map(qn => `<button type="button" class="tb-qc" data-tqc="${esc(qn)}">${esc(qn)}</button>`).join('')}</div>`
+    : canEditNote ? `<span class="tb-cell" data-ted="${id}" data-tf="note" data-tv="${esc(r.note || '')}" title="اضغط لتعديل الملاحظة">${r.note ? esc(r.note) : '<span class="mute small">+ ملاحظة</span>'}</span>`
+    : `<span class="small">${r.note ? esc(r.note) : '<span class="mute">—</span>'}</span>`}
+  </td>`;
+  const replyCell = `<td data-l="الردود" style="min-width:140px">
+    ${ed && ed.field === 'reply' ? `<div class="tb-ied"><input type="text" id="tb_ed_inp" maxlength="500" placeholder="اكتب ردًا..." value="${esc(ed.val)}"><button type="button" id="tb_ed_ok" style="background:var(--br);color:#fff">✓</button><button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div>
+      <div class="tb-qchips">${Q_REPLIES.map(qr => `<button type="button" class="tb-qc" data-tqc="${esc(qr)}">${esc(qr)}</button>`).join('')}</div>`
+    : canEditReply ? `<span class="tb-cell" data-ted="${id}" data-tf="reply" data-tv="${esc(r.reply || '')}" title="اضغط للرد السريع">${r.reply ? esc(r.reply) : '<span class="mute small">+ رد سريع</span>'}</span>`
+    : `<span class="small">${r.reply ? esc(r.reply) : '<span class="mute">—</span>'}</span>`}
+  </td>`;
+  return `<tr class="${rowCls}">${delCell}${chkCell}
+    <td data-l="الصنف"><span class="nm">${esc(r.name)}</span>${mdHtml}<span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}${stNote ? ' · ' + esc(stNote) : ''} · <span class="num">${dt(r.at)}</span></span></td>
+    ${qtyCell}${okQtyCell}${noteCell}${replyCell}</tr>`;
 }
-function rqList(rows, key, title, note) {
-  return `<h2 style="font-size:20px;margin:18px 0 4px">${title} <small class="mute">(${fm(rows.length)})</small></h2><div class="note" style="margin:0 0 10px">${note}</div>` +
-    (rows.length ? lim(key, rows).map(rqCard).join('') + more(key, rows.length) : '<div class="empty">لا يوجد.</div>');
+
+function rReqLog(rows) {
+  const all = view === 'all';
+  return `<div class="tb-grp"><div class="tb-gh"><div class="tb-gh-t"><span>سجل التحويلات (آخر 7 أيام)</span></div><span class="tb-rate">${fm(rows.length)} عملية</span></div>
+   ${rows.length ? `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>النوع</th><th>التاريخ والوقت</th><th>الفرع</th><th>الصنف</th><th class="n">المطلوب</th><th class="n">المقبول</th><th>الحالة</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
+   ${lim('tlog', rows).map(r => {
+     const inc = all ? false : r.from === view, bc = barcodeOfCode(r.code), ts = r.okAt || r.recAt || r.at;
+     const isRej = r.status === 'rejected' || r.status === 'dismissed';
+     const badge = all ? `${esc(brLbl(r.to))} ← ${esc(brLbl(r.from))}` : inc ? '<span class="rs rs-received">↙ وارد لك</span>' : '<span class="rs rs-pending">↗ صادر منك</span>';
+     const other = all ? '' : brLbl(inc ? r.to : r.from);
+     return `<tr><td data-l="النوع">${badge}</td><td data-l="التاريخ" class="small num">${dt(ts)}</td><td data-l="الفرع"><b>${esc(other || (r.from + ' ← ' + r.to))}</b></td>
+      <td data-l="الصنف"><span class="nm">${esc(r.name)}</span><span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}</span></td>
+      <td data-l="المطلوب" class="n num">${fm(r.qty)}</td>
+      <td data-l="المقبول" class="n"><b>${isRej ? '0' : fm(r.okQty ?? r.qty)}</b></td>
+      <td data-l="الحالة"><span class="rs rs-${isRej ? 'rejected' : esc(r.status)}">${RS[r.status] || esc(r.status)}</span></td>
+      <td data-l="الملاحظات" class="small">${esc(r.note || '—')}</td><td data-l="الردود" class="small">${esc(r.reply || '—')}</td></tr>`;
+   }).join('')}</tbody></table></div>${more('tlog', rows.length)}` : '<div class="empty">لا توجد تحويلات مسجلة خلال آخر 7 أيام.</div>'}</div>`;
 }
+
 function rReq() {
   if (!trMe()) return `<div class="card empty">طلب التحويل واعتماده يحتاجان الدخول باسم المستخدم. <a href="./${EB_DEMO ? '?demo=1' : ''}">ادخل من الرئيسية</a></div>`;
-  const forB = view !== 'all' ? view : RQ.for, canAsk = view !== 'all' ? trCan(view) : trMe() === 'all';
-  let h = canAsk ? rqForm(forB) : '';
+  const all = view === 'all', forB = all ? RQ.for : view, canAsk = all ? trMe() === 'all' : trCan(view), canEditBan = trMe() === 'all';
+  const accent = all ? '#1d3c8f' : brCol(view), mode = TR_UI.mode, banTxt = trBannerText();
+  let h = `<div class="tbw" style="--br:${accent}">`;
+  if (banTxt && !TR_UI.infoOff) {
+    h += `<div class="tb-info"><p>📢 ${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban title="تعديل أو تغيير الإعلام للجميع">✎ تعديل</button>' : ''}<button type="button" class="b2 gh sm" data-tb-inst>📖 التعليمات</button><button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق مؤقت">×</button></div></div>`;
+  }
+  const waitCnt = trWaiting(), trkCnt = trTrackOpen();
+  h += `<div class="tb-mode"><div class="tb-seg" role="tablist">
+    <button type="button" data-tmode="track" aria-pressed="${mode === 'track'}">↙ طلباتي${trkCnt ? `<i>${fm(trkCnt)}</i>` : ''}</button>
+    <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">↗ المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
+    <button type="button" data-tmode="log" aria-pressed="${mode === 'log'}">🕘 السجل (7 أيام)</button>
+   </div><div class="tb-info-act">${canEditBan && (!banTxt || TR_UI.infoOff) ? '<button type="button" class="b2 gh sm" data-tb-ban>📢 إعلام جديد</button>' : ''}${!banTxt || TR_UI.infoOff ? '<button type="button" class="b2 gh sm" data-tb-inst>📖 التعليمات</button>' : ''}</div></div>`;
+
+  // Smart urgent pending (>=20) & heavy cleanup (>=70) banners for branch view
+  if (!all) {
+    const urgM = new Map(), clnM = new Map();
+    for (const r of TR) {
+      if (r.to === view && r.status === 'pending') urgM.set(r.from, (urgM.get(r.from) || 0) + 1);
+      if (r.from === view && ['pending', 'approved', 'rejected'].includes(r.status)) {
+        const s = clnM.get(r.to) || {t: 0, d: 0}; s.t++; if (r.status === 'approved' || r.status === 'rejected') s.d++; clnM.set(r.to, s);
+      }
+    }
+    const urgs = [...urgM.entries()].filter(([, n]) => n >= 20).sort((a, b) => b[1] - a[1]);
+    const clns = [...clnM.entries()].filter(([, s]) => s.t >= 70).sort((a, b) => b[1].t - a[1].t);
+    if (urgs.length) h += `<div class="tb-alert red"><div><b>⚠ تنبيه هام: يرجى التعجيل في تنفيذ الطلبات المعلقة!</b><small>توجد فروع وصلت إلى 20 صنفًا قيد الانتظار أو أكثر من فرعك — اضغط للانتقال مباشرة:</small></div><div class="tb-apills">${urgs.map(([b, n]) => `<button type="button" class="tb-apill" data-jump-urg="${esc(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(brLbl(b))} <span class="rs rs-rejected">${fm(n)} صنف</span></button>`).join('')}</div></div>`;
+    if (clns.length) h += `<div class="tb-alert amb"><div><b>✨ تنبيه: يُنصح بتنظيف الأصناف المكتملة!</b><small>توجد فروع وصل إجمالي طلباتك منها إلى 70 صنفًا أو أكثر — اضغط للانتقال وتنظيف المكتمل:</small></div><div class="tb-apills">${clns.map(([b, s]) => `<button type="button" class="tb-apill" data-jump-cln="${esc(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(brLbl(b))} <span>إجمالي: ${fm(s.t)}</span> <span class="rs rs-received">مكتمل: ${fm(s.d)}</span></button>`).join('')}</div></div>`;
+  }
   if (TR_ERR) h += `<div class="card empty" style="color:var(--bad)">${esc(TR_ERR)}</div>`;
-  h += `<div class="tools"><input type="search" id="rqs" placeholder="ابحث في الطلبات باسم الصنف أو الكود" value="${esc(RQS)}" aria-label="بحث في الطلبات">
-   <select id="rqf" aria-label="حالة الطلب">${RQF_OPTS.map(([k, l]) => `<option value="${k}" ${k === RQF ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
-  const rows = trRows();
-  if (view === 'all') h += rqList(rows, 'rqa', 'طلبات التحويل بين الفروع', 'كل الطلبات بين الصيدليات. تستطيع الاعتماد أو الرفض عن أي فرع.');
-  else h += rqList(rows.filter(r => r.to === view), 'rqi', `② طلبات واردة إلى ${esc(view)}`, 'فروع تطلب منك أصنافًا: اكتب الكمية التي سترسلها واعتمد، أو ارفض، ويمكنك كتابة ملاحظة يراها الفرع الطالب (مثلًا: الكمية أقل، أو التشغيلة قريبة الانتهاء).')
-    + rqList(rows.filter(r => r.from === view), 'rqo', '③ طلباتك من الفروع', `ما طلبته صيدلية ${esc(view)} من الفروع الأخرى، وحالة كل طلب. بعد وصول البضاعة اضغط «تم الاستلام».`);
+  if (mode === 'track' && canAsk) h += rqForm(forB);
+
+  const scoped = trScoped(mode), rows = trRows();
+  if (mode === 'log') {
+    h += `<div class="tools"><input type="search" id="rqs" placeholder="ابحث في السجل باسم الصنف أو الكود أو الباركود" value="${esc(RQS)}" aria-label="بحث في السجل"></div>` + rReqLog(rows);
+  } else {
+    const cPen = scoped.filter(r => r.status === 'pending').length;
+    const cDone = scoped.filter(isFullOk).length;
+    const cPart = scoped.filter(isPartial).length;
+    const cRej = scoped.filter(r => r.status === 'rejected').length;
+    const cAll = cPen + cDone + cPart + cRej;
+    const rate = cAll ? Math.round((cDone + cPart) * 100 / cAll) : 0;
+    const doneVisible = mode === 'track' ? rows.filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from)) : [];
+    const others = all ? D.branches : D.branches.filter(b => b !== view);
+    h += `<div class="tb-bar">
+      <div class="tb-bar-top">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <h2 style="margin:0;font-size:17px">${mode === 'track' ? 'طلباتي من الفروع' : 'الطلبات المطلوبة مني'}</h2>
+          <span class="tb-rate">نسبة الإنجاز ${rate}%</span>
+          <div class="tb-pills">
+            <button type="button" class="tb-pill" data-tst="all" aria-pressed="${TR_UI.st === 'all'}">الكل (${fm(cAll)})</button>
+            <button type="button" class="tb-pill" data-tst="pending" aria-pressed="${TR_UI.st === 'pending'}" style="--pc:#d97706"><i class="tb-dot" style="background:#d97706"></i>قيد الانتظار (${fm(cPen)})</button>
+            <button type="button" class="tb-pill" data-tst="done" aria-pressed="${TR_UI.st === 'done'}" style="--pc:#13865f"><i class="tb-dot" style="background:#13865f"></i>مكتمل (${fm(cDone)})</button>
+            ${cPart ? `<button type="button" class="tb-pill" data-tst="part" aria-pressed="${TR_UI.st === 'part'}" style="--pc:#c98a00"><i class="tb-dot" style="background:#c98a00"></i>جزئي (${fm(cPart)})</button>` : ''}
+            ${cRej ? `<button type="button" class="tb-pill" data-tst="rej" aria-pressed="${TR_UI.st === 'rej'}" style="--pc:#b3402c"><i class="tb-dot" style="background:#b3402c"></i>مرفوض (${fm(cRej)})</button>` : ''}
+          </div>
+        </div>
+        ${doneVisible.length ? `<button type="button" class="tb-clean" id="tb_clean_open">✨ تنظيف المنتهي (${fm(doneVisible.length)})</button>` : ''}
+      </div>
+      <div class="tb-bar-top">
+        <div class="tb-pills">
+          <button type="button" class="tb-pill" data-tcp="all" aria-pressed="${TR_UI.cp === 'all'}">كل الفروع</button>
+          ${others.map(b => `<button type="button" class="tb-pill" data-tcp="${esc(b)}" aria-pressed="${TR_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(brLbl(b))}</button>`).join('')}
+        </div>
+        <input type="search" id="rqs" placeholder="ابحث باسم الصنف أو الكود أو الباركود..." value="${esc(RQS)}" aria-label="بحث في الطلبات" style="flex:1 1 210px;max-width:340px;font:inherit;font-size:14px;padding:7px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:38px">
+      </div>
+    </div>`;
+
+    if (!rows.length) {
+      h += '<div class="card empty">لا توجد تحويلات مطابقة لمعايير العرض الحالية.</div>';
+    } else {
+      const mdMap = trMultiDemand(), groups = new Map();
+      for (const r of rows) {
+        const gk = all ? `${r.to} ← ${r.from}` : (mode === 'track' ? r.to : r.from);
+        if (!groups.has(gk)) groups.set(gk, {k: gk, col: brCol(all ? r.to : gk), title: all ? `من ${brLbl(r.to)} إلى ${brLbl(r.from)}` : brLbl(gk), items: []});
+        groups.get(gk).items.push(r);
+      }
+      for (const g of groups.values()) {
+        const gKey = 'tg_' + g.k;
+        h += `<section class="tb-grp"><div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:${g.col};width:11px;height:11px"></i><span style="color:${g.col}">${esc(g.title)}</span></div><span class="small mute">${fm(g.items.length)} صنف</span></div>
+          <div class="scroll"><table class="stack tb-tbl"><thead><tr>${mode === 'track' ? '<th style="text-align:center;width:50px">حذف</th>' : ''}<th style="text-align:center;width:115px">${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}</th><th>الصنف</th><th class="n" style="width:76px">المطلوب</th><th class="n" style="width:105px">المقبول تحويله</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
+          ${lim(gKey, g.items).map(r => rReqRow(r, mode, mdMap)).join('')}</tbody></table></div>${more(gKey, g.items.length)}</section>`;
+      }
+    }
+    if (mode === 'track' && canAsk) h += `<button type="button" class="tb-fab" id="tb_fab">+ تسجيل طلب جديد</button>`;
+  }
+
+  // Modals: Announcement Editor, Instructions, Clean Completed, 7-day Repeat Warning
+  if (TR_UI.banEd) h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3><span>📢 تعديل شريط الإعلامات</span><button type="button" class="b2 gh sm" id="tb_ban_x">إغلاق</button></h3><p class="note">أي نص تكتبه هنا يظهر فورًا في أعلى شاشة التحويلات لجميع الفروع. اتركه فارغًا أو اضغط «مسح الإعلام» لإخفاء الشريط.</p><textarea id="tb_ban_txt" rows="4" maxlength="600" placeholder="اكتب إعلامًا أو تنبيهًا للفروع..." style="width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">${esc(banTxt)}</textarea><div class="act"><button type="button" class="b2" id="tb_ban_save">حفظ ونشر للجميع</button><button type="button" class="b2 no" id="tb_ban_clr">مسح الإعلام</button></div></div></div>`;
+  if (TR_UI.inst) h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3><span>📖 تعليمات تحويلات الفروع</span><button type="button" class="b2 gh sm" id="tb_inst_x">إغلاق</button></h3><div class="tb-inst">${TR_INST.map(x => `<div>${esc(x)}</div>`).join('')}</div></div></div>`;
+  if (TR_UI.clean) {
+    const cntC = trRows().filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from)).length;
+    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>تأكيد تنظيف الطلبات المنتهية</h3><p class="mute">سيتم إزالة <b>${fm(cntC)}</b> صنف (مكتمل أو مرفوض) من قائمتك ومن قائمة الفرع الراسل مع بقائها محفوظة بالكامل في «السجل».</p><div class="act"><button type="button" class="b2 ok" id="tb_clean_go">✓ تأكيد التنظيف</button><button type="button" class="b2 gh" id="tb_clean_x">إلغاء</button></div></div></div>`;
+  }
+  if (TR_UI.warn) {
+    const w = TR_UI.warn;
+    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>⚠ تنبيه تكرار تحويل حديث</h3><p>تم تحويل <b>${esc(w.name)}</b> لفرعك من <b>${esc(brLbl(w.to))}</b> منذ <b>${esc(w.dur)}</b> بكمية (<b>${fm(w.qty)}</b>). هل تريد المتابعة وتسجيل الطلب؟</p><div class="act"><button type="button" class="b2" id="tb_warn_go">نعم، متابعة</button><button type="button" class="b2 gh" id="tb_warn_x">إلغاء</button></div></div></div>`;
+  }
+  h += '</div>';
   return h;
 }
-async function trSend() {
-  const forB = view !== 'all' ? view : RQ.for, gen = $('rq_note').value.trim().slice(0, 190), nm = String(SESS.name || '').slice(0, 80);
+
+function tbFabSync() {
+  const fab = $('tb_fab'), card = document.querySelector('.rqf');
+  if (!fab || !card) return;
+  const r = card.getBoundingClientRect();
+  fab.classList.toggle('on', r.bottom < 80);
+}
+addEventListener('scroll', tbFabSync, {passive: true});
+
+async function trSaveBanner(txt) {
+  try {
+    await EB_TR.saveBanner(txt, String(SESS.name || '').slice(0, 80));
+    TR_UI.banEd = false; TR_UI.infoOff = false;
+    toast(String(txt || '').trim() ? 'تم نشر الإعلام لجميع الفروع.' : 'تم مسح الإعلام.');
+  } catch (e) { toast('تعذّر حفظ الإعلام. تأكد من الصلاحية أو تحديث قواعد Firebase.'); }
+  render();
+}
+
+async function trSend(skipRecent) {
+  const forB = view !== 'all' ? view : RQ.for, gen = ($('rq_note') ? $('rq_note').value : '').trim().slice(0, 190), nm = String(SESS.name || '').slice(0, 80);
   if (!forB) return toast('اختر الفرع الطالب.');
-  if (!RQ.lines.length) return toast('أضف صنفًا واحدًا على الأقل.');
-  for (const [n, l] of RQ.lines.entries()) {
-    if (!l.to) return toast('السطر ' + (n + 1) + ': اختر الفرع الذي تطلب منه.');
-    if (!(Math.floor(+l.qty) > 0 && +l.qty <= 100000)) return toast('السطر ' + (n + 1) + ': اكتب الكمية.');
+  // Build the combined list (current quick-bar item + basket lines) without losing inputs if validation fails
+  const quickIdx = rqResolvePick();
+  const hasQuick = quickIdx != null && !RQ.lines.some(l => l.i === quickIdx);
+  let quickLine = null;
+  if (hasQuick) {
+    const opts = branchOpts(quickIdx, forB), best = opts.find(o => o.surplus);
+    const chosenTo = (RQ.defTo && RQ.defTo !== forB) ? RQ.defTo : (best ? best.b : '');
+    if (!chosenTo) { toast('اختر الفرع الراسل أولًا.'); if ($('rq_def_to')) $('rq_def_to').focus(); return; }
+    const qVal = Math.floor(+RQ.defQty);
+    if (!(qVal > 0 && qVal <= 100000)) { toast('اكتب كمية صحيحة.'); if ($('rq_def_qty')) $('rq_def_qty').focus(); return; }
+    quickLine = {i: quickIdx, to: chosenTo, qty: qVal, note: String(RQ.defNote || '').trim()};
   }
-  const dup = RQ.lines.filter(l => TR.some(r => r.from === forB && r.to === l.to && r.code === String(it(l.i)[0]) && r.status === 'pending'));
-  if (dup.length && !confirm('يوجد طلب معلّق لنفس الصنف من نفس الفرع: ' + dup.map(l => it(l.i)[1]).join('، ') + '. هل ترسل مرة أخرى؟')) return;
-  const b = $('rq_send'); b.disabled = true; b.textContent = 'جارٍ الإرسال…';
+  const toSend = quickLine ? [quickLine, ...RQ.lines] : RQ.lines.slice();
+  if (!toSend.length) return toast('اختر صنفًا واحدًا على الأقل من البحث أو الباركود.');
+  for (const [n, l] of toSend.entries()) {
+    if (!l.to) return toast('السطر ' + (n + 1) + ': اختر الفرع الراسل.');
+    if (!(Math.floor(+l.qty) > 0 && +l.qty <= 100000)) return toast('السطر ' + (n + 1) + ': اكتب كمية صحيحة.');
+  }
+  // Strict duplicate protection (pending, uncleaned completed, or uncleaned rejected)
+  for (const l of toSend) {
+    const cd = String(it(l.i)[0]);
+    const dup = TR.find(r => r.from === forB && r.to === l.to && String(r.code) === cd && ['pending', 'approved', 'rejected'].includes(r.status));
+    if (dup) {
+      return toast(dup.status === 'approved'
+        ? `تنبيه: "${dup.name}" مكتمل بالفعل من ${brLbl(l.to)} وموجود في القائمة؛ استخدم «تنظيف المنتهي» أولًا.`
+        : dup.status === 'rejected'
+        ? `تنبيه: "${dup.name}" مرفوض حاليًا من ${brLbl(l.to)}؛ استخدم زر «🔄 فرع آخر» أو احذفه من القائمة أولًا.`
+        : `تنبيه: "${dup.name}" مطلوب بالفعل من ${brLbl(l.to)} وقيد الانتظار حاليًا (الكمية: ${fm(dup.qty)}).`);
+    }
+  }
+  // 7-day repeat warning against transfer history
+  if (!skipRecent) {
+    const now = Date.now(), seven = 7 * 86400000;
+    for (const l of toSend) {
+      const cd = String(it(l.i)[0]);
+      const rec = TR.filter(r => r.from === forB && r.to === l.to && String(r.code) === cd && ['approved', 'received'].includes(r.status) && (r.okAt || r.at) && (now - (r.okAt || r.at)) <= seven)
+        .sort((a, b) => (b.okAt || b.at || 0) - (a.okAt || a.at || 0))[0];
+      if (rec) {
+        const d = Math.floor((now - (rec.okAt || rec.at)) / 86400000);
+        TR_UI.warn = {name: it(l.i)[1], to: l.to, qty: rec.okQty || rec.qty, dur: d <= 0 ? 'اليوم' : d === 1 ? 'أمس' : `${d} أيام`};
+        render(); return;
+      }
+    }
+  }
+  const b = $('rq_send'); if (b) { b.disabled = true; b.textContent = 'جارٍ الإرسال…'; }
   let ok = 0; const left = [];
-  for (const l of RQ.lines) {
+  for (const l of toSend) {
     try { await EB_TR.create({from: forB, to: l.to, code: String(it(l.i)[0]).slice(0, 40), name: String(it(l.i)[1]).slice(0, 200), qty: Math.floor(+l.qty), note: [String(l.note || '').trim().slice(0, 300), gen].filter(Boolean).join(' — '), byName: nm}); ok++; }
     catch (e) { left.push(l); }
   }
-  RQ.lines = left; if (!left.length) delete DRAFT.rq_note;
+  if (quickLine && !left.includes(quickLine)) { RQ.pick = null; RQ.txt = ''; RQ.defQty = '1'; RQ.defNote = ''; }
+  RQ.lines = left.filter(x => x !== quickLine); if (!RQ.lines.length) delete DRAFT.rq_note;
   if (ok && window.EB_LOG) EB_LOG('طلبات تحويل: ' + ok);
-  toast(left.length ? `أُرسل ${ok} وتعذّر ${left.length} (بقيت في القائمة). تأكد من الاتصال وأعد الإرسال.` : (ok > 1 ? `أُرسلت ${ok} طلبات تحويل.` : 'أُرسل طلب التحويل.'));
+  toast(left.length ? `أُرسل ${ok} وتعذّر ${left.length} (بقيت في القائمة). تأكد من الاتصال وأعد الإرسال.` : (ok > 1 ? `تم تسجيل ${ok} طلبات تحويل.` : 'تم تسجيل طلب التحويل.'));
+  render();
+}
+async function trSaveEd() {
+  const ed = TR_UI.ed; if (!ed) return;
+  if (ed.field === 'part') return trAct('approvePart', ed.id);
+  const r = TR.find(x => x.id === ed.id); TR_UI.ed = null; if (!r) return render();
+  try {
+    if (ed.field === 'note') { await EB_TR.update(r.id, {note: String(ed.val || '').trim().slice(0, 500)}); toast('تم حفظ الملاحظة.'); }
+    else if (ed.field === 'reply') { await EB_TR.update(r.id, {reply: String(ed.val || '').trim().slice(0, 500)}); toast('تم حفظ الرد.'); }
+    else if (ed.field === 'qty') {
+      const q = Math.floor(+ed.val); if (!(q > 0 && q <= 100000)) { toast('اكتب كمية صحيحة.'); return render(); }
+      if (q === r.qty) return render();
+      const patch = {qty: q};
+      if (r.status === 'approved' && (r.okQty ?? r.qty) > q) patch.okQty = q;
+      await EB_TR.update(r.id, patch);
+      toast(`تم تعديل الكمية المطلوبة إلى ${fm(q)}.`);
+    }
+  } catch (e) { toast('تعذّر الحفظ. تأكد من الاتصال وحاول مرة أخرى.'); }
+  render();
+}
+function trReask(id) {
+  const r = TR.find(x => x.id === id); if (!r) return;
+  const i = itemIdxByCode(r.code); if (i < 0) return toast('تعذّر إيجاد الصنف في القائمة الحالية.');
+  const forB = view !== 'all' ? view : r.from;
+  if (view === 'all') RQ.for = forB;
+  const rem = r.status === 'rejected' ? r.qty : Math.max(1, r.qty - (r.okQty || 0));
+  const alts = branchOpts(i, forB).filter(o => o.b !== r.to);
+  const best = alts.find(o => o.surplus) || alts.find(o => o.st > 0);
+  RQ.pick = i; RQ.txt = it(i)[1]; RQ.defQty = String(rem); RQ.defNote = r.note || ''; RQ.defTo = best ? best.b : '';
+  TR_UI.mode = 'track'; render();
+  const c = document.querySelector('.rqf'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'center'});
+  toast(`جاهز لطلب ${fm(rem)} علبة من فرع آخر (تم استبعاد ${brLbl(r.to)})`);
+}
+async function trCleanDone() {
+  const list = trRows().filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from));
+  TR_UI.clean = false; let ok = 0;
+  for (const r of list) {
+    try {
+      await EB_TR.update(r.id, r.status === 'approved' ? {status: 'received', recBy: '@uid', recAt: '@now'} : {status: 'dismissed'});
+      ok++;
+    } catch (e) {}
+  }
+  toast(ok ? `تم تنظيف وأرشفة ${fm(ok)} طلب في السجل.` : 'لم يتم تنظيف أي طلب.');
   render();
 }
 async function trAct(act, id) {
   const r = TR.find(x => x.id === id); if (!r) return;
-  const val = k => (($(k + id) || {}).value || '').trim().slice(0, 500), nm = String(SESS.name || '').slice(0, 80);
+  const nm = String(SESS.name || '').slice(0, 80);
   let p;
-  if (act === 'approve') { const q = Math.floor(+(($('ok_' + id) || {}).value)); if (!(q > 0 && q <= r.qty)) return toast('اكتب كمية بين 1 و' + r.qty + '.'); p = {status: 'approved', okQty: q, reply: val('rp_'), okBy: '@uid', okByName: nm, okAt: '@now'}; }
-  else if (act === 'reject') p = {status: 'rejected', reply: val('rp_'), okBy: '@uid', okByName: nm, okAt: '@now'};
-  else if (act === 'reply') p = {reply: val('rp_')};
-  else if (act === 'note') p = {note: val('nt_')};
-  else if (act === 'cancel') { if (!confirm('إلغاء طلب ' + r.name + '؟')) return; p = {status: 'cancelled'}; }
+  if (act === 'approveFull') p = {status: 'approved', okQty: r.qty, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'};
+  else if (act === 'approvePart') {
+    const q = Math.floor(+(($('tb_ed_inp') || {}).value));
+    if (!(q > 0 && q <= r.qty)) return toast('اكتب كمية بين 1 و' + r.qty + '.');
+    TR_UI.ed = null; p = {status: 'approved', okQty: q, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'};
+  } else if (act === 'rejectQuick') { TR_UI.ed = null; p = {status: 'rejected', okQty: 0, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'}; }
+  else if (act === 'reopen') { TR_UI.ed = null; p = {status: 'pending', okQty: null, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'}; }
+  else if (act === 'cancel') { if (!confirm('إلغاء طلب "' + r.name + '"؟')) return; p = {status: 'cancelled'}; }
+  else if (act === 'dismiss') { p = {status: 'dismissed'}; }
   else if (act === 'received') p = {status: 'received', recBy: '@uid', recAt: '@now'};
   else return;
   try {
-    await EB_TR.update(id, p); for (const k of ['ok_', 'rp_', 'nt_']) delete DRAFT[k + id];
-    toast({approve: 'تم اعتماد الطلب.', reject: 'تم رفض الطلب.', cancel: 'تم إلغاء الطلب.', received: 'تم تأكيد الاستلام.'}[act] || 'تم حفظ الملاحظة.');
+    await EB_TR.update(id, p);
+    toast({approveFull: `تم قبول وتنفيذ "${r.name}" (${fm(r.qty)}).`, approvePart: `تم حفظ الكمية المقبولة لـ "${r.name}".`, rejectQuick: `تم رفض "${r.name}".`, reopen: `تم إرجاع "${r.name}" لقيد الانتظار.`, cancel: `تم إلغاء "${r.name}".`, dismiss: `تمت إزالة "${r.name}" (يبقى في السجل).`, received: `تم تأكيد استلام "${r.name}" وأرشفته في السجل.`}[act] || 'تم الحفظ.');
     if (window.EB_LOG) EB_LOG('تحويل ' + act + ' ' + r.code);
   } catch (e) { toast('تعذّر الحفظ. ربما تغيّرت حالة الطلب أو انقطع الاتصال.'); }
 }
 function keepFocus() {   // re-render (new data) without losing what the user is typing
+  if (TR_UI.ed && $('tb_ed_inp') && document.activeElement === $('tb_ed_inp')) return;
   const a = document.activeElement, id = a && a.id && $('body').contains(a) ? a.id : null; let s = null;
   try { s = id ? [a.selectionStart, a.selectionEnd] : null; } catch (e) {}
   render(); if (id && $(id)) { $(id).focus(); try { if (s && s[0] != null) $(id).setSelectionRange(s[0], s[1]); } catch (e) {} }

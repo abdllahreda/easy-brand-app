@@ -9,7 +9,7 @@ const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : 
 const fix = (id, d) => ({ ...d, id, at: toMs(d.at), okAt: toMs(d.okAt), recAt: toMs(d.recAt), upd: toMs(d.upd) });
 
 // ---------- demo: this browser only ----------
-const DK = "eb_demo_tr";
+const DK = "eb_demo_tr", DBK = "eb_demo_tr_banner";
 const dLoad = () => { try { return JSON.parse(localStorage.getItem(DK)) || []; } catch (e) { return []; } };
 const dSave = a => { try { localStorage.setItem(DK, JSON.stringify(a)); } catch (e) {} dispatchEvent(new Event("eb_tr")); };
 const demoUid = () => { try { return sessionStorage.getItem("eb_demo_user") || "demo"; } catch (e) { return "demo"; } };
@@ -19,16 +19,26 @@ const DEMO = {
     addEventListener("eb_tr", go); addEventListener("storage", go); setTimeout(go);
     return () => { removeEventListener("eb_tr", go); removeEventListener("storage", go); };
   },
-  async create(d) { const a = dLoad(), now = Date.now(); a.push({ ...d, id: "d" + now, by: demoUid(), at: now, upd: now, status: "pending" }); dSave(a); },
+  async create(d) { const a = dLoad(), now = Date.now(); a.push({ ...d, id: "d" + now + "_" + Math.random().toString(36).slice(2, 6), by: demoUid(), at: now, upd: now, status: "pending" }); dSave(a); },
   async update(id, patch) {
     const a = dLoad(), r = a.find(x => x.id === id); if (!r) throw new Error("not found");
     for (const [k, v] of Object.entries(patch)) r[k] = v === "@now" ? Date.now() : v === "@uid" ? demoUid() : v;
     r.upd = Date.now(); dSave(a);
   },
+  watchBanner(cb) {
+    const go = () => { let v = null; try { v = JSON.parse(localStorage.getItem(DBK)); } catch (e) {} cb(v); };
+    addEventListener("eb_tr_b", go); addEventListener("storage", go); setTimeout(go);
+    return () => { removeEventListener("eb_tr_b", go); removeEventListener("storage", go); };
+  },
+  async saveBanner(text, byName) {
+    try { localStorage.setItem(DBK, JSON.stringify({ text: String(text || "").trim(), byName: byName || "", at: Date.now() })); } catch (e) {}
+    dispatchEvent(new Event("eb_tr_b"));
+  },
 };
 
 // ---------- live: Firestore ----------
 const col = () => fs.collection(db, "tr_req");
+const bDoc = () => fs.doc(db, "tr_cfg", "banner");
 const LIVE = {
   // all-branches users see every request; a branch sees the ones it asked for and the ones asked from it
   watch(scope, cb, onErr) {
@@ -46,6 +56,13 @@ const LIVE = {
     const p = { upd: fs.serverTimestamp() };
     for (const [k, v] of Object.entries(patch)) p[k] = v === "@now" ? fs.serverTimestamp() : v === "@uid" ? u.uid : v;
     await fs.updateDoc(fs.doc(db, "tr_req", id), p);
+  },
+  watchBanner(cb) {
+    return onSnapshot(bDoc(), s => { cb(s.exists() ? { ...s.data(), at: toMs(s.data().at) } : null); }, () => {});
+  },
+  async saveBanner(text, byName) {
+    const u = auth.currentUser; if (!u) throw new Error("no user");
+    await fs.setDoc(bDoc(), { text: String(text || "").trim().slice(0, 600), by: u.uid, byName: String(byName || "").slice(0, 80), at: fs.serverTimestamp() });
   },
 };
 
