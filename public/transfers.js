@@ -30,8 +30,12 @@ const DEMO = {
     addEventListener("eb_tr_b", go); addEventListener("storage", go); setTimeout(go);
     return () => { removeEventListener("eb_tr_b", go); removeEventListener("storage", go); };
   },
-  async saveBanner(text, byName) {
-    try { localStorage.setItem(DBK, JSON.stringify({ text: String(text || "").trim(), byName: byName || "", at: Date.now() })); } catch (e) {}
+  async saveBanner(text, byName, opts) {
+    const o = opts || {};
+    const d = { text: String(text || "").trim(), byName: byName || "", at: Date.now() };
+    if (o.urgLimit > 0) d.urgLimit = Math.min(500, Math.floor(+o.urgLimit));
+    if (o.clnLimit > 0) d.clnLimit = Math.min(1000, Math.floor(+o.clnLimit));
+    try { localStorage.setItem(DBK, JSON.stringify(d)); } catch (e) {}
     dispatchEvent(new Event("eb_tr_b"));
   },
 };
@@ -60,9 +64,13 @@ const LIVE = {
   watchBanner(cb) {
     return onSnapshot(bDoc(), s => { cb(s.exists() ? { ...s.data(), at: toMs(s.data().at) } : null); }, () => {});
   },
-  async saveBanner(text, byName) {
+  async saveBanner(text, byName, opts) {
     const u = auth.currentUser; if (!u) throw new Error("no user");
-    await fs.setDoc(bDoc(), { text: String(text || "").trim().slice(0, 600), by: u.uid, byName: String(byName || "").slice(0, 80), at: fs.serverTimestamp() });
+    const o = opts || {};
+    const d = { text: String(text || "").trim().slice(0, 600), by: u.uid, byName: String(byName || "").slice(0, 80), at: fs.serverTimestamp() };
+    if (o.urgLimit > 0) d.urgLimit = Math.min(500, Math.floor(+o.urgLimit));
+    if (o.clnLimit > 0) d.clnLimit = Math.min(1000, Math.floor(+o.clnLimit));
+    await fs.setDoc(bDoc(), d);
   },
 };
 
