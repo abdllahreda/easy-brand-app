@@ -4,24 +4,28 @@
 #     site) is merged and published at once;
 #   - anything else waits for the owner: the pull request gets the label «يحتاج اعتماد المالك» and a comment that mentions him
 #     (GitHub sends him an e-mail / app notification); he approves by pressing «Merge», which publishes it (deploy.yml).
-# Safety: this runs from the main branch (pull_request_target) and never checks out or runs the developer's code; it only reads
-# the list of changed files and lines through the GitHub API. Pull requests of anyone else are left alone.
+# Safety: this runs from the main branch (started by «Developer change signal» through workflow_run, every hour as a safety
+# net, or by hand) and never checks out or runs the developer's code; it only reads the list of changed files and lines
+# through the GitHub API. Pull requests of anyone else are left alone. Each version (head commit) is judged once.
 name: Developer changes (instant approval)
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [Developer change signal]
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       pr:
-        description: Pull request number to check again
-        required: true
+        description: Pull request number to check (empty = all open ones of the developer)
+        required: false
 permissions:
   contents: write
   pull-requests: write
   issues: write
   actions: write
 concurrency:
-  group: dev-approve-${{ github.event.pull_request.number || github.run_id }}
+  group: dev-approve
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -30,11 +34,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           python3 - <<'PY'
           import json, os, re, urllib.request, urllib.error
-          REPO, PR, TOKEN = os.environ['REPO'], int(os.environ['PR']), os.environ['GH_TOKEN']
+          REPO, TOKEN, HEAD_SHA = os.environ['REPO'], os.environ['GH_TOKEN'], os.environ.get('HEAD_SHA', '')
           DEVS = {'abdllahreda'}                      # approved developers (instant approval)
           OWNER = 'drmohsaqrgh-cell'
           LABEL = 'يحتاج اعتماد المالك'
@@ -67,75 +72,86 @@ jobs:
               except urllib.error.HTTPError as e:
                   return e.code, e.read().decode()[:500]
 
-          st, pr = api('GET', f'/repos/{REPO}/pulls/{PR}')
-          if st != 200 or pr['state'] != 'open' or pr.get('draft'):
-              print('nothing to do', st); raise SystemExit(0)
-          author = pr['user']['login']
-          if author not in DEVS:
-              print('not an approved developer:', author); raise SystemExit(0)
-          sha = pr['head']['sha']
+          def process(PR):
+              st, pr = api('GET', f'/repos/{REPO}/pulls/{PR}')
+              if st != 200 or pr['state'] != 'open' or pr.get('draft'):
+                  print('nothing to do', PR, st); return
+              if pr['user']['login'] not in DEVS:
+                  print('not an approved developer:', pr['user']['login']); return
+              sha, author = pr['head']['sha'], pr['user']['login']
+              st, cm = api('GET', f'/repos/{REPO}/issues/{PR}/comments?per_page=100')
+              if st == 200 and any(f'<!-- checked:{sha} -->' in (c.get('body') or '') for c in cm):
+                  print('already checked', PR, sha[:7]); return
 
-          files, page = [], 1
-          while True:
-              st, chunk = api('GET', f'/repos/{REPO}/pulls/{PR}/files?per_page=100&page={page}')
-              if st != 200: raise SystemExit(f'files: {st} {chunk}')
-              files += chunk
-              if len(chunk) < 100: break
-              page += 1
+              files, page = [], 1
+              while True:
+                  st, chunk = api('GET', f'/repos/{REPO}/pulls/{PR}/files?per_page=100&page={page}')
+                  if st != 200: print('files', st); return
+                  files += chunk
+                  if len(chunk) < 100: break
+                  page += 1
 
-          why, sqls = [], []
-          def add(t):
-              if t not in why: why.append(t)
-          for f in files:
-              n = f['filename']; prev = f.get('previous_filename') or n
-              if n.startswith('reports/') and f['status'] != 'removed':
-                  # a report query runs on the management PC: always the owner's decision; show him what it reads
-                  add(f'تقرير جديد أو معدّل يقرأ من ICP: `{n}`')
-                  if n.endswith('.sql'):
-                      sqls.append((n, '\n'.join(l[1:] for l in (f.get('patch') or '').splitlines() if l.startswith('+') and not l.startswith('+++'))[:3000]))
-                  continue
-              if not n.startswith('public/') or not prev.startswith('public/'):
-                  add(f'ملف خارج شاشات البرنامج: `{n}`'); continue
-              if n in PROTECTED or prev in PROTECTED or n.startswith(PROTECTED_DIRS):
-                  add(f'ملف الدخول أو الجلسات أو المفاتيح: `{n}`'); continue
-              if f['status'] == 'removed':
-                  add(f'حذف ملف: `{n}`'); continue
-              patch = f.get('patch')
-              if patch is None:
-                  if n.startswith('public/demo/') and n.endswith('.json'): continue   # invented demo data
-                  add(f'تعديل كبير أو ملف غير نصي لا يمكن فحصه آليًا: `{n}`'); continue
-              for line in patch.splitlines():
-                  if not line or line[0] not in '+-' or line.startswith(('+++', '---')): continue
-                  code = line[1:]
-                  for host, path in re.findall(r'https?://([^/\s\'"`)<>]+)([^\s\'"`)<>]*)', code):
-                      host = host.lower()
-                      if host == 'cdn.jsdelivr.net' and path.startswith('/npm/xlsx@0.18.5/'): continue
-                      if host not in SITES: add(f'رابط لموقع خارجي جديد `{host}` في `{n}`')
-                  m = SENSITIVE.search(code)
-                  if m: add(f'سطر يخص كلمات المرور أو الصلاحيات أو التكلفة أو إرسال البيانات (`{m.group(0)}`) في `{n}`')
-          if not files: add('لا توجد ملفات في الطلب')
+              why, sqls = [], []
+              def add(t):
+                  if t not in why: why.append(t)
+              for f in files:
+                  n = f['filename']; prev = f.get('previous_filename') or n
+                  if n.startswith('reports/') and f['status'] != 'removed':
+                      # a report query runs on the management PC: always the owner's decision; show him what it reads
+                      add(f'تقرير جديد أو معدّل يقرأ من ICP: `{n}`')
+                      if n.endswith('.sql'):
+                          sqls.append((n, '\n'.join(l[1:] for l in (f.get('patch') or '').splitlines() if l.startswith('+') and not l.startswith('+++'))[:3000]))
+                      continue
+                  if not n.startswith('public/') or not prev.startswith('public/'):
+                      add(f'ملف خارج شاشات البرنامج: `{n}`'); continue
+                  if n in PROTECTED or prev in PROTECTED or n.startswith(PROTECTED_DIRS):
+                      add(f'ملف الدخول أو الجلسات أو المفاتيح: `{n}`'); continue
+                  if f['status'] == 'removed':
+                      add(f'حذف ملف: `{n}`'); continue
+                  patch = f.get('patch')
+                  if patch is None:
+                      if n.startswith('public/demo/') and n.endswith('.json'): continue   # invented demo data
+                      add(f'تعديل كبير أو ملف غير نصي لا يمكن فحصه آليًا: `{n}`'); continue
+                  for line in patch.splitlines():
+                      if not line or line[0] not in '+-' or line.startswith(('+++', '---')): continue
+                      code = line[1:]
+                      for host, path in re.findall(r'https?://([^/\s\'"`)<>]+)([^\s\'"`)<>]*)', code):
+                          host = host.lower()
+                          if host == 'cdn.jsdelivr.net' and path.startswith('/npm/xlsx@0.18.5/'): continue
+                          if host not in SITES: add(f'رابط لموقع خارجي جديد `{host}` في `{n}`')
+                      m = SENSITIVE.search(code)
+                      if m: add(f'سطر يخص كلمات المرور أو الصلاحيات أو التكلفة أو إرسال البيانات (`{m.group(0)}`) في `{n}`')
+              if not files: add('لا توجد ملفات في الطلب')
 
-          if not why:
-              st, r = api('PUT', f'/repos/{REPO}/pulls/{PR}/merge', {'merge_method': 'squash', 'sha': sha,
-                          'commit_title': f"{pr['title']} (#{PR})"})
-              if st != 200:
-                  add(f'تعذّر الدمج التلقائي ({st})')
-              else:
-                  st2, _ = api('POST', f'/repos/{REPO}/actions/workflows/deploy.yml/dispatches', {'ref': 'main'})
-                  api('POST', f'/repos/{REPO}/issues/{PR}/comments', {'body':
-                      '✅ اعتُمد هذا التعديل تلقائيًا (تعديل في الشاشات فقط) ودُمج' +
-                      ('، والنشر على التطبيق بدأ ويظهر خلال دقيقتين تقريبًا.' if st2 == 204 else f'. تعذّر بدء النشر ({st2})؛ سيُنشر مع التحديث التالي.') +
-                      '\n\n---\n_اعتماد آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_'})
-                  print('merged and deploy dispatched', st2); raise SystemExit(0)
+              if not why:
+                  st, r = api('PUT', f'/repos/{REPO}/pulls/{PR}/merge', {'merge_method': 'squash', 'sha': sha,
+                              'commit_title': f"{pr['title']} (#{PR})"})
+                  if st != 200:
+                      add(f'تعذّر الدمج التلقائي ({st})')
+                  else:
+                      st2, _ = api('POST', f'/repos/{REPO}/actions/workflows/deploy.yml/dispatches', {'ref': 'main'})
+                      api('POST', f'/repos/{REPO}/issues/{PR}/comments', {'body':
+                          '✅ اعتُمد هذا التعديل تلقائيًا (تعديل في الشاشات فقط) ودُمج' +
+                          ('، والنشر على التطبيق بدأ ويظهر خلال دقيقتين تقريبًا.' if st2 == 204 else f'. تعذّر بدء النشر ({st2})؛ سيُنشر مع التحديث التالي.') +
+                          '\n\n---\n_اعتماد آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_' + f'\n<!-- checked:{sha} -->'})
+                      print('merged and deploy dispatched', st2); return
 
-          api('POST', f'/repos/{REPO}/labels', {'name': LABEL, 'color': 'd93f0b', 'description': 'تعديل من المطوّر يحتاج اعتماد المالك قبل النشر'})
-          api('POST', f'/repos/{REPO}/issues/{PR}/labels', {'labels': [LABEL]})
-          body = (f'@{OWNER} هذا التعديل من المطوّر @{author} **يحتاج اعتمادك** قبل النشر، للأسباب التالية:\n\n' +
-                  '\n'.join('- ' + w for w in why[:20]) + ('\n- …' if len(why) > 20 else '') +
-                  ''.join(f'\n\n**الاستعلام في `{n}`** (يعمل على جهازك للقراءة فقط بعد اعتمادك):\n```sql\n{q}\n```' for n, q in sqls[:5]) +
-                  f'\n\nللاعتماد: راجع التعديل ثم اضغط **Merge pull request** (أو Squash and merge)، فيُنشر على التطبيق تلقائيًا.'
-                  f'\nللرفض: اترك تعليقًا للمطوّر أو أغلق الطلب.\n\nآخر نسخة فُحصت: `{sha[:7]}`'
-                  '\n\n---\n_فحص آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_')
-          api('POST', f'/repos/{REPO}/issues/{PR}/comments', {'body': body})
-          print('needs the owner:', why)
+              api('POST', f'/repos/{REPO}/labels', {'name': LABEL, 'color': 'd93f0b', 'description': 'تعديل من المطوّر يحتاج اعتماد المالك قبل النشر'})
+              api('POST', f'/repos/{REPO}/issues/{PR}/labels', {'labels': [LABEL]})
+              body = (f'@{OWNER} هذا التعديل من المطوّر @{author} **يحتاج اعتمادك** قبل النشر، للأسباب التالية:\n\n' +
+                      '\n'.join('- ' + w for w in why[:20]) + ('\n- …' if len(why) > 20 else '') +
+                      ''.join(f'\n\n**الاستعلام في `{n}`** (يعمل على جهازك للقراءة فقط بعد اعتمادك):\n```sql\n{q}\n```' for n, q in sqls[:5]) +
+                      f'\n\nللاعتماد: راجع التعديل ثم اضغط **Merge pull request** (أو Squash and merge)، فيُنشر على التطبيق تلقائيًا.'
+                      f'\nللرفض: اترك تعليقًا للمطوّر أو أغلق الطلب.\n\nآخر نسخة فُحصت: `{sha[:7]}`'
+                      '\n\n---\n_فحص آلي حسب قواعد المالك للمطوّر المعتمد (dev-auto-approve.yml)_' + f'\n<!-- checked:{sha} -->')
+              api('POST', f'/repos/{REPO}/issues/{PR}/comments', {'body': body})
+              print('needs the owner:', why)
+
+          prs = []
+          if os.environ.get('PR'): prs = [int(os.environ['PR'])]
+          else:
+              st, op = api('GET', f'/repos/{REPO}/pulls?state=open&per_page=100')
+              op = op if st == 200 else []
+              prs = [p['number'] for p in op if p['user']['login'] in DEVS and (not HEAD_SHA or p['head']['sha'] == HEAD_SHA)]
+          for n in prs: process(n)
           PY

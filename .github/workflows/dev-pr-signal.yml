@@ -1,0 +1,13 @@
+# Signals that a pull request was opened or updated, so «dev-auto-approve.yml» (which runs from the main branch with
+# the rights to merge) checks it. It does nothing else: no rights, no code of the pull request is run.
+# (pull_request_target does not start in this repository, so the check is started through workflow_run.)
+name: Developer change signal
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "pull request ${{ github.event.pull_request.number }} at ${{ github.event.pull_request.head.sha }}"
