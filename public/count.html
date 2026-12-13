@@ -11,13 +11,16 @@
 :root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif}
-header{background:var(--g);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 14px}
+header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002}
 .wrap{max-width:1240px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h1{margin:0;font-size:24px}h2{margin:0 0 8px;font-size:18px}
-header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:4px}
-nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-nav.tabs button{font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.subbar{background:var(--g);color:#dde5f5;font-size:12px;padding:0 18px 8px}.subbar:empty{display:none}
+nav.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs:empty{display:none;margin:0}
+nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
 nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
 main{padding:18px 14px 50px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -34,10 +37,10 @@ main{padding:18px 14px 50px}
 input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
 textarea{width:100%;min-height:120px;resize:vertical}
 select{max-width:100%}
-.scroll{overflow-x:auto}
+.scroll{overflow:auto;max-height:72vh}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}
 td.n,th.n{text-align:end}
 tfoot td{font-weight:700;background:var(--bg)}
 .nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
@@ -49,11 +52,11 @@ tfoot td{font-weight:700;background:var(--bg)}
 #toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
 #toast.on{display:block}
 [hidden]{display:none!important}
-@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:21px}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:18px}header a,header button.l{padding:4px 10px;font-size:13px;min-height:32px}nav.tabs{margin-top:6px}nav.tabs button{padding:4px 11px;min-height:32px;font-size:13px}.subbar{padding:0 12px 6px}.scroll{max-height:none;overflow-y:visible}
  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
  .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
  .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
-@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}}
+@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
 </style>
 <script src="demo.js"></script>
 <script src="back.js"></script>
@@ -61,10 +64,12 @@ tfoot td{font-weight:700;background:var(--bg)}
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><div><small>ايزي براند · الإدارة</small><h1>جرد الأصناف</h1><small id="meta"></small></div>
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>جرد الأصناف</h1></div>
   <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
  <nav class="tabs" id="btabs" aria-label="الفرع"></nav>
 </div></header>
+<div class="subbar"><div class="wrap" id="meta"></div></div>
+<script>if(window.EB_DEMO){const s=()=>{const d=document.querySelector('body>div[style*="sticky"]');document.documentElement.style.setProperty('--dh',(d?Math.round(d.getBoundingClientRect().height):0)+'px');};addEventListener('DOMContentLoaded',s);addEventListener('resize',s);}</script>
 <main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
