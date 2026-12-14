@@ -138,3 +138,44 @@ input[type=text],input[type=password],input[type=search],input[type=number],inpu
   -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
   border-color:var(--gl-edge)!important;
 }
+
+/* ---------- transfers board («طلباتي» / «المطلوب مني») and other in-page buttons ---------- */
+/* coloured buttons: keep their colour, add the glass shine */
+.b2:not(.gh),.tb-fab,.tb-seg button[aria-pressed=true],.tb-pill[aria-pressed=true],.tb-qc.on,.tb-chk.on,
+nav.sub button[aria-pressed=true]{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 58%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.08),0 5px 14px color-mix(in srgb,var(--br,var(--g,#1d3c8f)) 28%,transparent);
+}
+/* light buttons: frosted glass pills */
+.b2.gh,.more,.tb-apill,.tb-pill:not([aria-pressed=true]),.tb-sbtn,.tb-scls,.tb-qbtn,.tb-reask,.tb-chk:not(.on){
+  background:color-mix(in srgb,var(--card,#fff) 60%,transparent)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
+  border-color:color-mix(in srgb,var(--line,#dfe8e5) 55%,rgba(255,255,255,.7));
+  box-shadow:inset 0 1px 0 var(--gl-hi),0 3px 10px rgba(29,60,143,.08);
+}
+.tb-chk:not(.on){border-color:#dc2626}
+/* tinted buttons (green clean, red delete, yellow badge, blue quick chips): keep tint, add glass */
+.tb-clean,.tb-del,.tb-mdb,.tb-qc:not(.on){
+  background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 60%);
+  box-shadow:inset 0 1px 0 var(--gl-hi),0 3px 10px rgba(29,60,143,.08);
+}
+/* segmented switch (طلباتي / المطلوب مني / السجل) */
+.tb-seg{
+  background:color-mix(in srgb,var(--bg,#f4f7f6) 55%,transparent)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
+  border-color:var(--gl-edge)!important;
+  box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 1px 3px rgba(16,35,30,.06);
+}
+.b2,.more,.tb-apill,.tb-pill,.tb-sbtn,.tb-qbtn,.tb-reask,.tb-clean,.tb-del,.tb-qc,.tb-chk,.tb-fab,.tb-seg button{transition:transform .15s ease,filter .15s ease}
+.b2:active,.more:active,.tb-apill:active,.tb-pill:active,.tb-sbtn:active,.tb-qbtn:active,.tb-clean:active,.tb-del:active,.tb-qc:active,.tb-chk:active,.tb-fab:active,.tb-seg button:active{transform:scale(.96)}
+@media (prefers-reduced-transparency:reduce){
+  .b2.gh,.more,.tb-apill,.tb-pill,.tb-sbtn,.tb-scls,.tb-qbtn,.tb-reask,.tb-seg{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card,#fff)!important}
+}
+@media print{.b2,.tb-pill,.tb-seg{background-image:none!important;box-shadow:none!important}}
+/* camera scan button («مسح») */
+button.ebscan-b{
+  background:color-mix(in srgb,var(--card,#fff) 60%,transparent)!important;color:var(--gt,var(--g,#1d3c8f))!important;
+  -webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
+  border-color:color-mix(in srgb,var(--line,#dfe8e5) 55%,rgba(255,255,255,.7))!important;
+  box-shadow:inset 0 1px 0 var(--gl-hi),0 3px 10px rgba(29,60,143,.08);
+}
