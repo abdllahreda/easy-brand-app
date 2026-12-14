@@ -1,0 +1,140 @@
+/* ============================================================
+   Easy Brand — «زجاج سائل» (Liquid Glass) visual layer
+   Loaded LAST on every page, after the page's own <style>.
+   Visual only: background, borders, shadows, highlights.
+   No layout changes (no sizes, paddings, display, positions).
+   Big content cards are translucent WITHOUT backdrop blur (the page
+   background is already a soft gradient, so it looks the same and
+   stays fast on phones); only sticky bars, tiles and small chrome blur.
+   ============================================================ */
+:root{
+  --gl-tint:#1d3c8f;
+  --gl-hi:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));      /* top specular highlight */
+  --gl-edge:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12));    /* glass edge */
+  --gl-shadow:0 10px 30px light-dark(rgba(29,60,143,.12),rgba(0,0,0,.35)),0 1px 2px rgba(16,35,30,.06);
+  --gl-card:color-mix(in srgb,var(--card,#fff) 70%,transparent);
+  --gl-card-solid:color-mix(in srgb,var(--card,#fff) 86%,transparent);
+  --gl-blur:blur(22px) saturate(180%);
+}
+/* ---------- page background: soft colour light behind the glass ---------- */
+body{
+  background:
+    radial-gradient(60vmax 45vmax at 100% -5%,color-mix(in srgb,#5b8cff 34%,transparent),transparent 70%),
+    radial-gradient(55vmax 40vmax at -10% 35%,color-mix(in srgb,#2fc6a8 26%,transparent),transparent 70%),
+    radial-gradient(50vmax 40vmax at 90% 100%,color-mix(in srgb,#b28dff 24%,transparent),transparent 70%),
+    var(--bg,#f4f7f6);
+  background-attachment:fixed;
+}
+
+/* ---------- top bars: tinted glass ---------- */
+header,.top{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g,#1d3c8f) 90%,#6f9bff),color-mix(in srgb,var(--g,#1d3c8f) 88%,transparent))!important;
+  -webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.18),0 8px 24px rgba(29,60,143,.22)!important;
+}
+nav.sub{
+  background:color-mix(in srgb,var(--bg,#f4f7f6) 62%,transparent)!important;
+  -webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);
+  border-bottom-color:var(--gl-edge)!important;
+}
+
+/* ---------- glass surfaces ---------- */
+.card,.msg:not(.ok):not(.err):not(.info),.tile:not(.own){
+  background:linear-gradient(180deg,var(--gl-card-solid),var(--gl-card))!important;
+  border:1px solid var(--gl-edge)!important;
+  box-shadow:inset 0 1px 0 var(--gl-hi),var(--gl-shadow)!important;
+}
+.tile{
+  -webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);
+  border-radius:24px!important;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.tile:active{transform:scale(.97)}
+@media (hover:hover){.tile:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--gl-hi),0 16px 36px rgba(29,60,143,.18)!important}}
+.tile.own{
+  background:linear-gradient(160deg,rgba(16,35,30,.92),rgba(16,35,30,.78))!important;
+  border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 30px rgba(16,35,30,.28)!important;
+}
+
+/* ---------- icons: glossy glass bubble ---------- */
+.ic{
+  position:relative;overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--g,#1d3c8f) 22%,#fff 70%),color-mix(in srgb,var(--g,#1d3c8f) 10%,#fff 55%))!important;
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -6px 12px color-mix(in srgb,var(--g,#1d3c8f) 14%,transparent),0 6px 14px color-mix(in srgb,var(--g,#1d3c8f) 22%,transparent);
+  border-radius:16px!important;
+}
+.ic::before{ /* specular highlight */
+  content:"";position:absolute;inset:1px 1px 52% 1px;border-radius:15px 15px 40% 40%;
+  background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none;
+}
+.ic svg{position:relative}
+.own .ic{
+  background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.06))!important;
+  border-color:rgba(255,255,255,.25);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25);
+}
+.own .ic::before{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+
+/* ---------- buttons ---------- */
+.btn,button.pri,.pri{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.08),0 6px 16px color-mix(in srgb,var(--g,#1d3c8f) 28%,transparent);
+  transition:transform .15s ease,filter .15s ease;
+}
+.btn:active,button.pri:active{transform:scale(.97)}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+/* light (secondary) buttons and chips become frosted pills */
+.chip,.eye,.link-btn,button.sec,.sec{
+  background:color-mix(in srgb,var(--card,#fff) 58%,transparent)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
+  border-color:var(--gl-edge)!important;
+  box-shadow:inset 0 1px 0 var(--gl-hi),0 3px 10px rgba(29,60,143,.08);
+}
+.chip[aria-pressed=true],.chip.on,.chip.act{
+  background:color-mix(in srgb,var(--g,#1d3c8f) 86%,transparent)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px color-mix(in srgb,var(--g,#1d3c8f) 30%,transparent);
+}
+/* buttons sitting on the blue bar */
+header button,.who button,.tab{
+  background:rgba(255,255,255,.16)!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+header button[aria-pressed=true],nav.tabs button[aria-pressed=true],.tab[aria-pressed=true],.tab.on{
+  background:rgba(255,255,255,.92)!important;color:var(--g,#1d3c8f)!important;
+  box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(0,0,0,.18);
+}
+nav.sub button[aria-pressed=true]{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 60%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px color-mix(in srgb,var(--g,#1d3c8f) 30%,transparent);
+}
+
+/* ---------- inputs ---------- */
+input[type=text],input[type=password],input[type=search],input[type=number],input[type=date],select,textarea{
+  background-color:color-mix(in srgb,var(--card,#fff) 80%,transparent);
+  box-shadow:inset 0 1px 2px rgba(16,35,30,.06);
+}
+
+/* ---------- accessibility & fallbacks ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .tile:not(.own),.card{background:var(--card,#fff)!important}
+}
+@media (prefers-reduced-transparency:reduce){
+  .tile:not(.own),.card,nav.sub,.chip{background:var(--card,#fff)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  header,.top{background:var(--g,#1d3c8f)!important}
+}
+@media (prefers-reduced-motion:reduce){.tile,.btn{transition:none}.tile:hover,.tile:active,.btn:active{transform:none}}
+@media print{
+  body{background:#fff!important}
+  header,.top,nav.sub,.card,.tile{background:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+
+/* floating Excel / print buttons: frosted */
+.xbar button{
+  background:color-mix(in srgb,var(--card,#fff) 66%,transparent)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  border-color:var(--gl-edge)!important;
+}

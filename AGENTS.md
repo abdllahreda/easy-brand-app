@@ -38,3 +38,4 @@ Easy Brand pharmacies web app (Firebase Hosting, plain HTML/CSS/JS, Arabic, RTL)
 - Keep Arabic text and right-to-left layout; test on a phone-width screen (390px).
 - Keep the service worker cache name in `public/sw.js` (`eb-vNN`) increasing by 1 when pages change, so phones get the new version.
 - One focused change per pull request, with a short Arabic description of what the user should see.
+- Look: every page loads `public/glass.css` last («زجاج سائل»: translucent cards, frosted bars, glossy icon bubbles). It changes colours, borders and shadows only, never layout. Keep new pages linking it before `</head>`, and keep big content cards without `backdrop-filter` (speed on phones).
