@@ -196,8 +196,12 @@ write('inv_index', { vault: JSON.stringify({ iter: ITER, entries: entries.sort((
     for (const o of open) { const age = Math.round((Date.parse(ad) - Date.parse(o[3])) / 864e5), k = age < 30 ? 0 : age < 60 ? 1 : age < 90 ? 2 : age < 120 ? 3 : 4; const a = m.get(o[0]) || [0, 0, 0, 0, 0, 0]; a[0] += o[6]; a[k + 1] += o[6]; m.set(o[0], a); }
     agRows[ad] = [...m].map(([k, a]) => [k, ...a]);
   }
+  // ICP supplier ledger (what the app ages for any date): invoice credit on its date (unpaid part as q), payments as debits
+  const trsM = new Map();
+  for (const o of open) { const a = trsM.get(o[0]) || []; a.push([o[3], o[5], o[6]]); if (o[5] > o[6]) a.push([addDays(o[3], 20) > TODAY ? TODAY : addDays(o[3], 20), -(o[5] - o[6]), 0]); trsM.set(o[0], a); }
+  const trs = [...trsM].map(([k, a]) => [k, a.sort((x, y) => x[0].localeCompare(y[0]))]);
   const terms = PS.map((_, k) => [k, ['60', '30', '90', 'ت', 'م', '45', 'ت', '60'][k % 8]]).filter(([k]) => k % 9 !== 4);
-  const PO = { generated: NOW, data_time: '2026-12-10 17:45', inv_time: '2026-12-10 17:45', branches: BR, items: poItems, sups: PS, order: poOrder, hist, supstat, bal, open, ag: { dates: agDates, rows: agRows }, terms };
+  const PO = { generated: NOW, data_time: '2026-12-10 17:45', inv_time: '2026-12-10 17:45', branches: BR, items: poItems, sups: PS, order: poOrder, hist, supstat, bal, open, ag: { dates: agDates, rows: agRows }, trs, terms };
   const gz = zlib.gzipSync(Buffer.from(JSON.stringify(PO))), s0 = crypto.randomBytes(16), key = crypto.pbkdf2Sync(Buffer.from(PW.admin, 'utf8'), s0, ITER, 32, 'sha256');
   const enc = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return [iv.toString('base64'), Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]).toString('base64')]; };
   const [ci, cc] = enc(Buffer.from('ok')), [iv, ct] = enc(gz);

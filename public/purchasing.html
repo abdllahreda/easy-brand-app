@@ -463,8 +463,21 @@ const stLabel = st => /^\d+$/.test(String(st)) ? `${st} يوم` : st === "ت" ? 
 const dueOf = (b, st) => { const t = +st; return /^\d+$/.test(String(st)) ? b.reduce((a, v, k) => a + (BOUNDS[k] >= t ? v : 0), 0) : 0; };
 const monthEnd = d => { const x = new Date(d + "T12:00:00"); const last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return `${d.slice(0, 7)}-${String(Math.min(30, last)).padStart(2, "0")}`; };
 // ageing rows {supIx: [total, b0..b4]} for the chosen date; ICP's ageing if exported, else from the open invoices
+// ICP's GL.getSupplierDebits rule: balance = credit - debit up to the date; then the unpaid purchase credits of the
+// last 30 days fill «أقل من 30» (never more than the balance left), the 30 before fill «30-60», … and the rest «أكثر من 120».
+const dn = d => Math.round(Date.parse(d + "T00:00:00Z") / 864e5);
+function ageLedger(rows, asof) {
+  const E = dn(asof), R = rows.filter(x => dn(x[0]) <= E); if (!R.length) return null;
+  const r2 = v => Math.round(v * 100) / 100;
+  let bal = r2(R.reduce((a, x) => a + x[1], 0)); const tot = bal, b = [];
+  let next = E;
+  for (let k = 0; k < 4; k++) { const start = next - 30, d = r2(R.reduce((a, x) => { const t = dn(x[0]); return a + (t <= next && t > start ? x[2] : 0); }, 0)); const res = d < bal ? d : bal; bal = d < bal ? r2(bal - d) : 0; b.push(res); next = start; }
+  const d = r2(R.reduce((a, x) => a + (dn(x[0]) <= next ? x[2] : 0), 0)); b.push(d < bal ? d : bal);
+  return [tot, b];
+}
 function ageing(asof) {
   const out = new Map();
+  if (P.trs) { for (const [j, rows] of P.trs) { const a = ageLedger(rows, asof); if (a && Math.abs(a[0]) > 0.5) out.set(j, a); } return out; }
   if (P.ag && P.ag.rows && P.ag.rows[asof]) { for (const r of P.ag.rows[asof]) out.set(r[0], [r[1], r.slice(2, 7)]); return out; }
   const t = Date.parse(asof + "T12:00:00");
   for (const o of P.open) {
@@ -480,20 +493,25 @@ async function loadPayCfg() {
 }
 // owner's status for a supplier: in-app change > the sheet uploaded in the app > the sheet on the management PC
 const statusOf = j => { const id = String(sp(j)[0]); const m = PCFG && PCFG.map || {}; if (id in m) return m[id]; const d = P._terms ||= new Map((P.terms || []).map(([k, s]) => [k, s])); return d.has(j) ? d.get(j) : ""; };
+// «المسدد» is kept per month (the month of the chosen date); older entries were saved per date of that month
+const pMonth = () => ASOF.slice(0, 7);
+const paidOf = x => { const p = x.paid || {}; if (pMonth() in p) return +p[pMonth()] || 0; return Object.entries(p).filter(([k]) => k.startsWith(pMonth())).reduce((a, [, v]) => a + (+v || 0), 0); };
 function payRows() {
   const A = ageing(ASOF), rows = [];
   const ids = new Set([...A.keys(), ...(P.terms || []).map(t => t[0])]);
   for (const j of ids) {
     const a = A.get(j) || [0, [0, 0, 0, 0, 0]]; if (a[0] <= 0.5 && Math.abs(a[0]) <= 0.5) continue;
-    const st = statusOf(j), cat = catOf(st), x = PST[String(sp(j)[0])] || {}, paid = +((x.paid || {})[ASOF] || 0), due = dueOf(a[1], st);
+    const st = statusOf(j), cat = catOf(st), x = PST[String(sp(j)[0])] || {}, paid = paidOf(x), due = dueOf(a[1], st);
     rows.push({ j, name: sp(j)[1], st, cat, tot: a[0], b: a[1], due, paid, rest: Math.max(0, due - paid), note: x.note || "" });
   }
   return rows.sort((u, v) => v.tot - u.tot);
 }
 async function rPay() {
   if (!PCFG) await loadPayCfg();
-  const dates = P.ag && P.ag.dates && P.ag.dates.length ? P.ag.dates : [P.data_time.slice(0, 10), monthEnd(P.data_time.slice(0, 10))];
-  if (!ASOF || !dates.includes(ASOF)) ASOF = dates.find(d => d === monthEnd(P.data_time.slice(0, 10))) || dates[dates.length - 1];
+  const today0 = P.data_time.slice(0, 10), nm = (() => { const x = new Date(today0 + "T12:00:00Z"); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + 1); return x.toISOString().slice(0, 10); })();
+  const quick = [["اليوم", today0], ["30 هذا الشهر", monthEnd(today0)], ["30 الشهر القادم", monthEnd(nm)]];
+  const anyDate = !!P.trs, dates = anyDate ? quick.map(q => q[1]) : P.ag && P.ag.dates && P.ag.dates.length ? P.ag.dates : [today0, monthEnd(today0)];
+  if (!ASOF || (!anyDate && !dates.includes(ASOF))) ASOF = monthEnd(today0);
   const ed = can("payables", "e"), all = payRows();
   const T = c => all.filter(r => r.cat === c);
   const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
@@ -510,11 +528,11 @@ async function rPay() {
   <div class="card">
    <div class="row" style="justify-content:space-between">
     <div class="row" role="tablist" aria-label="تقارير المستحقات">${PCATS.map(([k, l]) => `<button type="button" class="chip" data-pc="${k}" aria-pressed="${k === PCAT}">${l} <span class="mute small num">${fm(T(k).length)}</span></button>`).join("")}</div>
-    <div class="row"><label class="small mute" for="asof">المستحق حتى</label><select id="asof">${dates.map(d => `<option value="${d}" ${d === ASOF ? "selected" : ""}>${d}${d === dates[0] ? " (اليوم)" : ""}</option>`).join("")}</select>
+    <div class="row"><label class="small mute" for="asof">المستحق حتى</label>${anyDate ? `<input type="date" id="asof" value="${ASOF}" min="2020-01-01" max="2030-12-31" style="font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:var(--card);color:var(--ink)">${quick.map(([l, d]) => `<button type="button" class="chip" style="min-height:36px;padding:4px 12px;font-size:13px" data-qd="${d}" aria-pressed="${d === ASOF}">${l}</button>`).join("")}` : `<select id="asof">${dates.map(d => `<option value="${d}" ${d === ASOF ? "selected" : ""}>${d}${d === dates[0] ? " (اليوم)" : ""}</option>`).join("")}</select>`}
      <input type="search" id="pq" placeholder="ابحث باسم المورد" value="${esc(PAYQ)}" aria-label="بحث">
      <button type="button" class="btn sec" id="pxl">تنزيل Excel (4 شيتات)</button>
      ${ed ? `<label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">رفع شيت أعمار الديون<input type="file" id="pup" accept=".xlsx,.xls,.csv" hidden></label>` : ""}</div></div>
-   <div class="note">${isTerm ? "المستحق = أعمار الديون التي تساوي مدة السداد أو تزيد عليها (مثل شيتك: مورد مدته 60 يومًا يُستحق له من 60 يومًا فأكثر). المتبقي = المستحق ناقص ما سددته ولم يُسجَّل بعد في ICP؛ امسح المسدد بعد تسجيله في ICP." : PCAT === "other" ? "موردون لهم رصيد وليسوا في شيت أعمار الديون. اختر حالة لأي مورد لينتقل إلى تقريره." : "الرصيد وأعماره من ICP."} الأرصدة والأعمار من تقرير أعمار الديون في ICP${P.ag ? "" : " (تقريبية من الفواتير المفتوحة حتى يصل أول تحديث)"}، وتتحدث كل 3 ساعات.</div>
+   <div class="note">${isTerm ? "المستحق = أعمار الديون التي تساوي مدة السداد أو تزيد عليها (مثل شيتك: مورد مدته 60 يومًا يُستحق له من 60 يومًا فأكثر). اختر أي تاريخ فيُحسب الرصيد وأعماره حتى ذلك اليوم بنفس طريقة تقرير أعمار الديون في ICP. المتبقي = المستحق ناقص ما سددته هذا الشهر ولم يُسجَّل بعد في ICP؛ امسح المسدد بعد تسجيله في ICP." : PCAT === "other" ? "موردون لهم رصيد وليسوا في شيت أعمار الديون. اختر حالة لأي مورد لينتقل إلى تقريره." : "الرصيد وأعماره من ICP."} الأرصدة والأعمار من تقرير أعمار الديون في ICP${P.ag ? "" : " (تقريبية من الفواتير المفتوحة حتى يصل أول تحديث)"}، وتتحدث كل 3 ساعات.</div>
    <div class="scroll"><table><thead><tr><th>المورد</th><th>الحالة</th><th class="n">الرصيد</th>${BK.map(h => `<th class="n">${h}</th>`).join("")}${isTerm ? '<th class="n">المستحق</th><th class="n">المسدد</th><th class="n">المتبقي</th><th>ملاحظات</th>' : ""}<th></th></tr></thead><tbody>
    ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${stSel(r)}</td><td class="n num">${fm(r.tot)}</td>${r.b.map((v, k) => `<td class="n num" style="${v > 0.5 && isTerm && BOUNDS[k] >= +r.st ? "color:var(--bad);font-weight:700" : ""}">${v > 0.5 ? fm(v) : "—"}</td>`).join("")}
      ${isTerm ? `<td class="n num" style="font-weight:700">${fm(r.due)}</td><td class="n">${ed ? `<input type="number" class="q" style="width:96px" min="0" step="any" data-paid="${r.j}" value="${r.paid || ""}" placeholder="0" aria-label="المسدد">` : `<span class="num">${r.paid ? fm(r.paid) : "—"}</span>`}</td><td class="n num" style="font-weight:700;${r.rest > 0.5 ? "color:var(--bad)" : "color:var(--ok)"}">${fm(r.rest)}</td><td>${ed ? `<input type="text" data-note="${r.j}" value="${esc(r.note)}" placeholder="—" style="min-width:120px" aria-label="ملاحظات">` : esc(r.note)}</td>` : ""}
@@ -527,7 +545,7 @@ async function rPay() {
 async function savePS(j, patch) {
   const id = String(sp(j)[0]), cur = PST[id] || {};
   const d = { paid: { ...(cur.paid || {}) }, note: cur.note || "", by: who(), at: nowIso() };
-  if ("paid" in patch) { if (patch.paid > 0) d.paid[ASOF] = patch.paid; else delete d.paid[ASOF]; }
+  if ("paid" in patch) { for (const k of Object.keys(d.paid)) if (k.startsWith(pMonth())) delete d.paid[k]; if (patch.paid > 0) d.paid[pMonth()] = patch.paid; }
   if ("note" in patch) d.note = patch.note;
   await store.set("po_pay", "ps_" + id, d); PST[id] = d;
 }
@@ -570,7 +588,8 @@ async function payUpload(file) {
 wire.pay = () => {
   let t; if ($("pq")) $("pq").oninput = e => { PAYQ = e.target.value.trim(); clearTimeout(t); t = setTimeout(async () => { await render(); $("pq").focus(); }, 350); };
   document.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { PCAT = b.dataset.pc; OPENSUP = null; render(); });
-  if ($("asof")) $("asof").onchange = e => { ASOF = e.target.value; render(); };
+  if ($("asof")) $("asof").onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { ASOF = e.target.value; render(); } };
+  document.querySelectorAll("[data-qd]").forEach(b => b.onclick = () => { ASOF = b.dataset.qd; render(); });
   if ($("pxl")) $("pxl").onclick = payExcel;
   if ($("pup")) $("pup").onchange = e => { const f = e.target.files[0]; if (f) payUpload(f).catch(x => toast("تعذّر قراءة الملف: " + (x.code || x.message))); };
   document.querySelectorAll("[data-os]").forEach(b => b.onclick = () => { const s = +b.dataset.os; OPENSUP = OPENSUP === s ? null : s; render(); });
