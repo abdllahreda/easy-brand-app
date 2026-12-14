@@ -187,7 +187,17 @@ write('inv_index', { vault: JSON.stringify({ iter: ITER, entries: entries.sort((
     }
     bal.push([k, b, over, d7, d30, rnd() < 0.4 ? ri(500, 8000) : 0, 0]);
   });
-  const PO = { generated: NOW, data_time: '2026-12-10 17:45', inv_time: '2026-12-10 17:45', branches: BR, items: poItems, sups: PS, order: poOrder, hist, supstat, bal, open };
+  // ICP debt ageing as of today / this month's 30th / next month's 30th, and the owner's supplier status (term days, ت, م)
+  const ME = d => { const x = new Date(d + 'T12:00:00Z'), last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(); return d.slice(0, 8) + String(Math.min(30, last)).padStart(2, '0'); };
+  const nextMonth = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + 1); return x.toISOString().slice(0, 10); };
+  const agDates = [TODAY, ME(TODAY), ME(nextMonth(TODAY))], agRows = {};
+  for (const ad of agDates) {
+    const m = new Map();
+    for (const o of open) { const age = Math.round((Date.parse(ad) - Date.parse(o[3])) / 864e5), k = age < 30 ? 0 : age < 60 ? 1 : age < 90 ? 2 : age < 120 ? 3 : 4; const a = m.get(o[0]) || [0, 0, 0, 0, 0, 0]; a[0] += o[6]; a[k + 1] += o[6]; m.set(o[0], a); }
+    agRows[ad] = [...m].map(([k, a]) => [k, ...a]);
+  }
+  const terms = PS.map((_, k) => [k, ['60', '30', '90', 'ت', 'م', '45', 'ت', '60'][k % 8]]).filter(([k]) => k % 9 !== 4);
+  const PO = { generated: NOW, data_time: '2026-12-10 17:45', inv_time: '2026-12-10 17:45', branches: BR, items: poItems, sups: PS, order: poOrder, hist, supstat, bal, open, ag: { dates: agDates, rows: agRows }, terms };
   const gz = zlib.gzipSync(Buffer.from(JSON.stringify(PO))), s0 = crypto.randomBytes(16), key = crypto.pbkdf2Sync(Buffer.from(PW.admin, 'utf8'), s0, ITER, 32, 'sha256');
   const enc = buf => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return [iv.toString('base64'), Buffer.concat([c.update(buf), c.final(), c.getAuthTag()]).toString('base64')]; };
   const [ci, cc] = enc(Buffer.from('ok')), [iv, ct] = enc(gz);

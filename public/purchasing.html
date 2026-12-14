@@ -82,7 +82,7 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 3800); };
 const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
 
-let S = null, P = null, TAB = "dash", CAT = "", Q = "", RFQS = [], CUR = null;
+let S = null, P = null, TAB = new URLSearchParams(location.search).get("v") === "pay" ? "pay" : "dash", CAT = "", Q = "", RFQS = [], CUR = null;
 const can = (m, a = "v") => !!S && S.can(m, a);
 const anyPo = () => ["po_rfq", "po_match", "po_award"].some(m => can(m));
 
@@ -186,8 +186,11 @@ function offerNet(o, need) {          // net cost per box: price after discount;
 const monthsTo = d => { if (!d) return null; const t = Date.parse(String(d).length === 7 ? d + "-01" : d); return isFinite(t) ? (t - Date.now()) / (30.4 * 864e5) : null; };
 
 // ---------- tabs ----------
-const TABS = [["dash", "لوحة المشتريات", () => anyPo() || can("payables")], ["order", "الطلبية وطلب العروض", () => can("po_rfq")], ["offers", "استلام العروض", () => can("po_match")],
-  ["compare", "المقارنة والترسية", () => can("po_award")], ["pay", "المستحقات", () => can("payables")]];
+// «المستحقات» has its own home tile (purchasing.html?v=pay, managers only); the purchasing screen no longer shows it
+const PAYMODE = new URLSearchParams(location.search).get("v") === "pay";
+const payOk = () => can("payables") && S.kind !== "branch";
+const TABS = PAYMODE ? [["pay", "المستحقات", payOk]] : [["dash", "لوحة المشتريات", () => anyPo()], ["order", "الطلبية وطلب العروض", () => can("po_rfq")], ["offers", "استلام العروض", () => can("po_match")],
+  ["compare", "المقارنة والترسية", () => can("po_award")]];
 function renderTabs() {
   const t = TABS.filter(x => x[2]()); if (!t.some(x => x[0] === TAB)) TAB = t.length ? t[0][0] : "";
   $("tabs").innerHTML = t.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === TAB}">${l}</button>`).join("");
@@ -216,7 +219,7 @@ async function rDash() {
   return `<div class="kp">
    ${can("po_rfq") ? `<div class="k"><b class="num">${fm(orderVal)}</b><span>الطلبية المقترحة بالتكلفة · ${fm(P.order.length)} صنف</span></div>` : ""}
    ${anyPo() ? `<div class="k ${openR.length ? "warn" : ""}"><b class="num">${fm(openR.length)}</b><span>طلبات عروض مفتوحة</span></div>` : ""}
-   ${can("payables") ? `<div class="k bad"><b class="num">${fm(B.over)}</b><span>مستحق متأخر للموردين</span></div><div class="k warn"><b class="num">${fm(B.d7)}</b><span>يستحق خلال 7 أيام · خلال 30 يومًا ${fm(B.d30)}</span></div>` : ""}
+   ${payOk() ? `<a class="k bad" style="text-decoration:none;color:inherit" href="purchasing.html?v=pay${window.EB_DEMO ? "&demo=1" : ""}"><b class="num">${fm(B.over)}</b><span>مستحق متأخر للموردين · افتح «المستحقات»</span></a>` : ""}
   </div>
   ${anyPo() ? `<div class="card"><h2>ارتفاع أسعار في آخر شراء</h2><div class="note">آخر سعر صافٍ للعلبة أعلى من الشراء الذي قبله بأكثر من 5%.</div>
    ${ups.length ? `<div class="scroll"><table><thead><tr><th>الصنف</th><th class="n">قبل</th><th class="n">الآن</th><th class="n">الزيادة</th><th>المورد الآن / قبل</th></tr></thead><tbody>
@@ -443,33 +446,140 @@ wire.compare = () => {
   };
 };
 
-// ---------- 5. payables ----------
-let PAYQ = "", OPENSUP = null;
+// ---------- 5. payables («المستحقات»: its own home tile, managers only) ----------
+// Suppliers are grouped by the owner's status (from his debt-ageing sheet, column «الحالة»):
+//   a number = payment term in days  -> «شركات مدة السداد»
+//   "ت"      = consignment            -> «تحت التصريف»
+//   "م"      = problem                -> «شركات مشاكل»
+//   anything else / not in the sheet -> «أخرى»
+// Ageing comes from ICP's own ageing function (P.ag, as of several dates); the due amount follows the
+// owner's sheet rule: the ageing buckets whose start (0/30/60/90/120 days) is >= the payment term.
+const BOUNDS = [0, 30, 60, 90, 120], BK = ["أقل من 30 يوم", "من 30 إلى 60", "من 60 إلى 90", "من 90 إلى 120", "أكثر من 120"];
+const PCATS = [["term", "شركات مدة السداد"], ["cons", "تحت التصريف"], ["prob", "شركات مشاكل"], ["other", "أخرى"]];
+let PCAT = "term", PAYQ = "", OPENSUP = null, ASOF = null, PCFG = null, PST = {};
+const normName = s => AR(String(s || "")).replace(/[()\[\]{}\-_.,]/g, " ").replace(/\s+/g, " ").trim();
+const catOf = st => st == null || st === "" ? "other" : /^\d+$/.test(String(st)) ? "term" : st === "ت" ? "cons" : st === "م" ? "prob" : "other";
+const stLabel = st => /^\d+$/.test(String(st)) ? `${st} يوم` : st === "ت" ? "تحت التصريف" : st === "م" ? "مشاكل" : "أخرى";
+const dueOf = (b, st) => { const t = +st; return /^\d+$/.test(String(st)) ? b.reduce((a, v, k) => a + (BOUNDS[k] >= t ? v : 0), 0) : 0; };
+const monthEnd = d => { const x = new Date(d + "T12:00:00"); const last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return `${d.slice(0, 7)}-${String(Math.min(30, last)).padStart(2, "0")}`; };
+// ageing rows {supIx: [total, b0..b4]} for the chosen date; ICP's ageing if exported, else from the open invoices
+function ageing(asof) {
+  const out = new Map();
+  if (P.ag && P.ag.rows && P.ag.rows[asof]) { for (const r of P.ag.rows[asof]) out.set(r[0], [r[1], r.slice(2, 7)]); return out; }
+  const t = Date.parse(asof + "T12:00:00");
+  for (const o of P.open) {
+    const age = Math.floor((t - Date.parse(o[3] + "T12:00:00")) / 864e5), k = age < 30 ? 0 : age < 60 ? 1 : age < 90 ? 2 : age < 120 ? 3 : 4;
+    const a = out.get(o[0]) || [0, [0, 0, 0, 0, 0]]; a[0] += o[6]; a[1][k] += o[6]; out.set(o[0], a);
+  }
+  return out;
+}
+async function loadPayCfg() {
+  const docs = await store.list("po_pay").catch(() => []);
+  PCFG = docs.find(d => d.id === "cfg_terms") || { map: {} };
+  PST = Object.fromEntries(docs.filter(d => d.id.startsWith("ps_")).map(d => [d.id.slice(3), d]));
+}
+// owner's status for a supplier: in-app change > the sheet uploaded in the app > the sheet on the management PC
+const statusOf = j => { const id = String(sp(j)[0]); const m = PCFG && PCFG.map || {}; if (id in m) return m[id]; const d = P._terms ||= new Map((P.terms || []).map(([k, s]) => [k, s])); return d.has(j) ? d.get(j) : ""; };
+function payRows() {
+  const A = ageing(ASOF), rows = [];
+  const ids = new Set([...A.keys(), ...(P.terms || []).map(t => t[0])]);
+  for (const j of ids) {
+    const a = A.get(j) || [0, [0, 0, 0, 0, 0]]; if (a[0] <= 0.5 && Math.abs(a[0]) <= 0.5) continue;
+    const st = statusOf(j), cat = catOf(st), x = PST[String(sp(j)[0])] || {}, paid = +((x.paid || {})[ASOF] || 0), due = dueOf(a[1], st);
+    rows.push({ j, name: sp(j)[1], st, cat, tot: a[0], b: a[1], due, paid, rest: Math.max(0, due - paid), note: x.note || "" });
+  }
+  return rows.sort((u, v) => v.tot - u.tot);
+}
 async function rPay() {
-  const paid = Object.fromEntries((await store.list("po_pay").catch(() => [])).map(d => [d.id, d]));
-  const key = o => `${sp(o[0])[0]}_${String(o[1]).replace(/[\/.#$\[\]]/g, "_")}`;
-  const B = P.bal.reduce((a, b) => (a.over += b[2], a.d7 += b[3], a.d30 += b[4], a.tot += b[1], a), { over: 0, d7: 0, d30: 0, tot: 0 });
-  const rows = P.bal.filter(b => b[1] > 0.5 || b[6]).filter(b => !PAYQ || sp(b[0])[1].includes(PAYQ)).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
-  const ed = can("payables", "e");
-  const inv = s => P.open.filter(o => o[0] === s).sort((a, b) => String(a[4]).localeCompare(String(b[4])));
+  if (!PCFG) await loadPayCfg();
+  const dates = P.ag && P.ag.dates && P.ag.dates.length ? P.ag.dates : [P.data_time.slice(0, 10), monthEnd(P.data_time.slice(0, 10))];
+  if (!ASOF || !dates.includes(ASOF)) ASOF = dates.find(d => d === monthEnd(P.data_time.slice(0, 10))) || dates[dates.length - 1];
+  const ed = can("payables", "e"), all = payRows();
+  const T = c => all.filter(r => r.cat === c);
+  const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+  const rows = T(PCAT).filter(r => !PAYQ || normName(r.name).includes(normName(PAYQ)));
+  const isTerm = PCAT === "term";
   const today = new Date().toISOString().slice(0, 10);
-  return `<div class="kp"><div class="k bad"><b class="num">${fm(B.over)}</b><span>متأخر عن موعده</span></div><div class="k warn"><b class="num">${fm(B.d7)}</b><span>يستحق خلال 7 أيام</span></div><div class="k"><b class="num">${fm(B.d30)}</b><span>يستحق من 8 إلى 30 يومًا</span></div><div class="k"><b class="num">${fm(B.tot)}</b><span>إجمالي رصيد الموردين</span></div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">⑥ الموردون</h2><input type="search" id="pq" placeholder="ابحث باسم المورد" value="${esc(PAYQ)}" aria-label="بحث"></div>
-   <div class="note">الرصيد = فواتير الشراء ناقص المرتجعات والسدادات وإشعارات الخصم من حسابات الموردين في ICP، والسداد يُخصم من أقدم فاتورة أولًا. ولأن ربط السداد بالفواتير في ICP غير منتظم، يمكنك تأكيد سداد أي فاتورة هنا دون تعديل ICP.</div>
-   <div class="scroll"><table><thead><tr><th>المورد</th><th class="n">الرصيد</th><th class="n">متأخر</th><th class="n">خلال 7 أيام</th><th class="n">8–30 يومًا</th><th class="n">إشعارات خصم (سنة)</th><th></th></tr></thead><tbody>
-   ${rows.map(b => `<tr><td><b>${esc(sp(b[0])[1])}</b><span class="cd">${esc(sp(b[0])[2])}${sp(b[0])[3] ? ` · مدة السداد ${sp(b[0])[3]} يوم` : ""}</span></td><td class="n num">${fm(b[1])}${b[6] ? `<span class="cd">له رصيد دائن ${fm(b[6])}</span>` : ""}</td><td class="n num" style="${b[2] ? "color:var(--bad);font-weight:700" : ""}">${b[2] ? fm(b[2]) : "—"}</td><td class="n num">${b[3] ? fm(b[3]) : "—"}</td><td class="n num">${b[4] ? fm(b[4]) : "—"}</td><td class="n num">${b[5] ? fm(b[5]) : "—"}</td>
-     <td><button type="button" class="btn sec" style="min-height:36px;padding:4px 10px" data-os="${b[0]}">${OPENSUP === b[0] ? "إخفاء" : "الفواتير"}</button></td></tr>
-     ${OPENSUP === b[0] ? `<tr><td colspan="7" style="background:var(--bg)"><table><thead><tr><th>الفاتورة</th><th>رقم فاتورة المورد</th><th>التاريخ</th><th>الاستحقاق</th><th class="n">القيمة</th><th class="n">المتبقي</th><th>الحالة</th></tr></thead><tbody>
-       ${inv(b[0]).map(o => { const pd = paid[key(o)]; return `<tr><td class="num">${esc(o[1])}</td><td class="num">${esc(o[2])}</td><td class="num">${esc(o[3])}</td><td class="num" style="${o[4] && o[4] < today ? "color:var(--bad)" : ""}">${esc(o[4])}</td><td class="n num">${fm(o[5])}</td><td class="n num">${fm(o[6])}</td>
-         <td>${pd ? `<span class="tag t-ok">أكّدتَ السداد</span><span class="cd">${esc(pd.by || "")} ${esc((pd.at || "").slice(0, 10))}</span>${ed ? ` <button type="button" class="btn sec" style="min-height:32px;padding:2px 8px;font-size:12px" data-unpay="${esc(key(o))}">تراجع</button>` : ""}` : ed ? `<button type="button" class="btn okb" style="min-height:32px;padding:2px 8px;font-size:12px" data-pay="${esc(key(o))}">تم السداد</button>` : '<span class="tag t-warn">غير مسدد حسب ICP</span>'}</td></tr>`; }).join("") || '<tr><td colspan="7" class="empty">لا توجد فواتير مفتوحة.</td></tr>'}
-       </tbody></table></td></tr>` : ""}`).join("") || '<tr><td colspan="7" class="empty">لا توجد أرصدة.</td></tr>'}
-   </tbody></table></div></div>`;
+  const inv = j => P.open.filter(o => o[0] === j).sort((a, b) => String(a[3]).localeCompare(String(b[3])));
+  const stSel = r => ed ? `<select data-st="${r.j}" aria-label="حالة المورد" style="min-height:34px;padding:2px 6px;font-size:13px">${["15", "30", "45", "60", "90", "120", "ت", "م", ""].map(v => `<option value="${v}" ${String(r.st) === v ? "selected" : ""}>${v === "" ? "أخرى" : stLabel(v)}</option>`).join("")}${r.st && !["15", "30", "45", "60", "90", "120", "ت", "م"].includes(String(r.st)) ? `<option selected value="${esc(r.st)}">${esc(stLabel(r.st))}</option>` : ""}</select>` : `<span class="tag t-info">${esc(stLabel(r.st))}</span>`;
+  return `<div class="kp">
+   <div class="k"><b class="num">${fm(sum(all, r => r.tot))}</b><span>إجمالي مديونية الموردين · ${fm(all.length)} مورد</span></div>
+   <div class="k bad"><b class="num">${fm(sum(T("term"), r => r.rest))}</b><span>المتبقي المستحق حتى ${esc(ASOF)} (شركات مدة السداد)</span></div>
+   <div class="k warn"><b class="num">${fm(sum(T("cons"), r => r.tot))}</b><span>تحت التصريف</span></div>
+   <div class="k"><b class="num">${fm(sum(T("prob"), r => r.tot))}</b><span>شركات مشاكل${T("other").length ? ` · أخرى ${fm(sum(T("other"), r => r.tot))}` : ""}</span></div></div>
+  <div class="card">
+   <div class="row" style="justify-content:space-between">
+    <div class="row" role="tablist" aria-label="تقارير المستحقات">${PCATS.map(([k, l]) => `<button type="button" class="chip" data-pc="${k}" aria-pressed="${k === PCAT}">${l} <span class="mute small num">${fm(T(k).length)}</span></button>`).join("")}</div>
+    <div class="row"><label class="small mute" for="asof">المستحق حتى</label><select id="asof">${dates.map(d => `<option value="${d}" ${d === ASOF ? "selected" : ""}>${d}${d === dates[0] ? " (اليوم)" : ""}</option>`).join("")}</select>
+     <input type="search" id="pq" placeholder="ابحث باسم المورد" value="${esc(PAYQ)}" aria-label="بحث">
+     <button type="button" class="btn sec" id="pxl">تنزيل Excel (4 شيتات)</button>
+     ${ed ? `<label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">رفع شيت أعمار الديون<input type="file" id="pup" accept=".xlsx,.xls,.csv" hidden></label>` : ""}</div></div>
+   <div class="note">${isTerm ? "المستحق = أعمار الديون التي تساوي مدة السداد أو تزيد عليها (مثل شيتك: مورد مدته 60 يومًا يُستحق له من 60 يومًا فأكثر). المتبقي = المستحق ناقص ما سددته ولم يُسجَّل بعد في ICP؛ امسح المسدد بعد تسجيله في ICP." : PCAT === "other" ? "موردون لهم رصيد وليسوا في شيت أعمار الديون. اختر حالة لأي مورد لينتقل إلى تقريره." : "الرصيد وأعماره من ICP."} الأرصدة والأعمار من تقرير أعمار الديون في ICP${P.ag ? "" : " (تقريبية من الفواتير المفتوحة حتى يصل أول تحديث)"}، وتتحدث كل 3 ساعات.</div>
+   <div class="scroll"><table><thead><tr><th>المورد</th><th>الحالة</th><th class="n">الرصيد</th>${BK.map(h => `<th class="n">${h}</th>`).join("")}${isTerm ? '<th class="n">المستحق</th><th class="n">المسدد</th><th class="n">المتبقي</th><th>ملاحظات</th>' : ""}<th></th></tr></thead><tbody>
+   ${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${stSel(r)}</td><td class="n num">${fm(r.tot)}</td>${r.b.map((v, k) => `<td class="n num" style="${v > 0.5 && isTerm && BOUNDS[k] >= +r.st ? "color:var(--bad);font-weight:700" : ""}">${v > 0.5 ? fm(v) : "—"}</td>`).join("")}
+     ${isTerm ? `<td class="n num" style="font-weight:700">${fm(r.due)}</td><td class="n">${ed ? `<input type="number" class="q" style="width:96px" min="0" step="any" data-paid="${r.j}" value="${r.paid || ""}" placeholder="0" aria-label="المسدد">` : `<span class="num">${r.paid ? fm(r.paid) : "—"}</span>`}</td><td class="n num" style="font-weight:700;${r.rest > 0.5 ? "color:var(--bad)" : "color:var(--ok)"}">${fm(r.rest)}</td><td>${ed ? `<input type="text" data-note="${r.j}" value="${esc(r.note)}" placeholder="—" style="min-width:120px" aria-label="ملاحظات">` : esc(r.note)}</td>` : ""}
+     <td><button type="button" class="btn sec" style="min-height:36px;padding:4px 10px" data-os="${r.j}">${OPENSUP === r.j ? "إخفاء" : "الفواتير"}</button></td></tr>
+     ${OPENSUP === r.j ? `<tr><td colspan="${isTerm ? 13 : 9}" style="background:var(--bg)"><table><thead><tr><th>الفاتورة</th><th>رقم فاتورة المورد</th><th>التاريخ</th><th>الاستحقاق في ICP</th><th class="n">القيمة</th><th class="n">المتبقي</th></tr></thead><tbody>
+       ${inv(r.j).map(o => `<tr><td class="num">${esc(o[1])}</td><td class="num">${esc(o[2])}</td><td class="num">${esc(o[3])}</td><td class="num" style="${o[4] && o[4] < today ? "color:var(--bad)" : ""}">${esc(o[4])}</td><td class="n num">${fm(o[5])}</td><td class="n num">${fm(o[6])}</td></tr>`).join("") || '<tr><td colspan="6" class="empty">لا توجد فواتير مفتوحة في بيانات المشتريات.</td></tr>'}
+       </tbody></table></td></tr>` : ""}`).join("") || `<tr><td colspan="${isTerm ? 13 : 9}" class="empty">لا يوجد موردون في هذا التقرير.</td></tr>`}
+   </tbody>${rows.length ? `<tfoot><tr><th>الإجمالي</th><th></th><th class="n num">${fm(sum(rows, r => r.tot))}</th>${BK.map((_, k) => `<th class="n num">${fm(sum(rows, r => r.b[k]))}</th>`).join("")}${isTerm ? `<th class="n num">${fm(sum(rows, r => r.due))}</th><th class="n num">${fm(sum(rows, r => r.paid))}</th><th class="n num">${fm(sum(rows, r => r.rest))}</th><th></th>` : ""}<th></th></tr></tfoot>` : ""}</table></div></div>`;
+}
+async function savePS(j, patch) {
+  const id = String(sp(j)[0]), cur = PST[id] || {};
+  const d = { paid: { ...(cur.paid || {}) }, note: cur.note || "", by: who(), at: nowIso() };
+  if ("paid" in patch) { if (patch.paid > 0) d.paid[ASOF] = patch.paid; else delete d.paid[ASOF]; }
+  if ("note" in patch) d.note = patch.note;
+  await store.set("po_pay", "ps_" + id, d); PST[id] = d;
+}
+async function payExcel() {
+  let X; try { X = await xlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const all = payRows(), wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const head = ["اسم الشركة", "الرصيد الحالي", ...BK, "الحالة"];
+  const r2 = v => Math.round(v * 100) / 100;
+  const all1 = all.map(r => [r.name, r2(r.tot), ...r.b.map(r2), /^\d+$/.test(String(r.st)) ? +r.st : r.st || "أخرى"]);
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([head, ...all1]), "تقرير أعمار الديون");
+  for (const [k, l] of PCATS) {
+    const rs = all.filter(r => r.cat === k), term = k === "term";
+    const h = term ? [...head, "المستحق", "المسدد", "المتبقي", "ملاحظات"] : head;
+    const body = rs.map(r => [r.name, r2(r.tot), ...r.b.map(r2), /^\d+$/.test(String(r.st)) ? +r.st : r.st || "أخرى", ...(term ? [r2(r.due), r2(r.paid), r2(r.rest), r.note] : [])]);
+    const tot = ["الإجمالي", r2(rs.reduce((a, r) => a + r.tot, 0)), ...BK.map((_, i) => r2(rs.reduce((a, r) => a + r.b[i], 0))), "", ...(term ? [r2(rs.reduce((a, r) => a + r.due, 0)), r2(rs.reduce((a, r) => a + r.paid, 0)), r2(rs.reduce((a, r) => a + r.rest, 0)), ""] : [])];
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([h, ...body, tot]), l === "تحت التصريف" ? "شركات تصريف" : l);
+  }
+  X.writeFile(wb, `المستحقات حتى ${ASOF}.xlsx`);
+}
+// the owner's ageing sheet: column A = company name, column H = status (term days, ت, م). Only the status is used.
+async function payUpload(file) {
+  let X; try { X = await xlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const wb = X.read(await file.arrayBuffer()), ws = wb.Sheets[wb.SheetNames.find(n => /أعمار/.test(n)) || wb.SheetNames[0]];
+  const aoa = X.utils.sheet_to_json(ws, { header: 1, raw: true });
+  const byName = new Map(P.sups.map((s, j) => [normName(s[1]), j]));
+  const map = { ...(PCFG.map || {}) }, miss = []; let n = 0;
+  for (const r of aoa.slice(1)) {
+    const name = String(r[0] || "").trim(); if (!name || /الإجمالي/.test(name)) continue;
+    let st = String(r[7] ?? "").trim(); if (/^\d+(\.0+)?$/.test(st)) st = String(parseInt(st)); else if (/^ت/.test(st)) st = "ت"; else if (/^م/.test(st)) st = "م"; else st = "";
+    let j = byName.get(normName(name));
+    if (j == null) { const nn = normName(name); for (const [k, v] of byName) if (k.length > 6 && (k.includes(nn) || nn.includes(k))) { j = v; break; } }
+    if (j == null) { miss.push(name); continue; }
+    map[String(sp(j)[0])] = st; n++;
+  }
+  await store.set("po_pay", "cfg_terms", { map, by: who(), at: nowIso(), file: file.name });
+  PCFG = { map }; logAct("رفع شيت حالات الموردين (" + n + " مورد)");
+  toast(`تم تحديث حالة ${n} مورد${miss.length ? ` · لم أجد في ICP: ${miss.slice(0, 3).join("، ")}${miss.length > 3 ? " …" : ""}` : ""}`);
+  render();
 }
 wire.pay = () => {
   let t; if ($("pq")) $("pq").oninput = e => { PAYQ = e.target.value.trim(); clearTimeout(t); t = setTimeout(async () => { await render(); $("pq").focus(); }, 350); };
+  document.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => { PCAT = b.dataset.pc; OPENSUP = null; render(); });
+  if ($("asof")) $("asof").onchange = e => { ASOF = e.target.value; render(); };
+  if ($("pxl")) $("pxl").onclick = payExcel;
+  if ($("pup")) $("pup").onchange = e => { const f = e.target.files[0]; if (f) payUpload(f).catch(x => toast("تعذّر قراءة الملف: " + (x.code || x.message))); };
   document.querySelectorAll("[data-os]").forEach(b => b.onclick = () => { const s = +b.dataset.os; OPENSUP = OPENSUP === s ? null : s; render(); });
-  document.querySelectorAll("[data-pay]").forEach(b => b.onclick = async () => { try { await store.set("po_pay", b.dataset.pay, { paid: true, by: who(), at: nowIso() }); logAct("أكّد سداد فاتورة " + b.dataset.pay); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); } });
-  document.querySelectorAll("[data-unpay]").forEach(b => b.onclick = async () => { try { await store.set("po_pay", b.dataset.unpay, { paid: false, undone: true, by: who(), at: nowIso() }); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); } });
+  document.querySelectorAll("[data-st]").forEach(s => s.onchange = async () => {
+    const j = +s.dataset.st, map = { ...(PCFG.map || {}) }; map[String(sp(j)[0])] = s.value;
+    try { await store.set("po_pay", "cfg_terms", { map, by: who(), at: nowIso() }); PCFG = { map }; logAct("غيّر حالة المورد " + sp(j)[1] + " إلى " + stLabel(s.value)); toast(`نُقل ${sp(j)[1]} إلى «${PCATS.find(c => c[0] === catOf(s.value))[1]}»`); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); }
+  });
+  document.querySelectorAll("[data-paid]").forEach(i => i.onchange = async () => { try { await savePS(+i.dataset.paid, { paid: Math.max(0, +i.value || 0) }); logAct("سجّل مسددًا لمورد"); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); } });
+  document.querySelectorAll("[data-note]").forEach(i => i.onchange = async () => { try { await savePS(+i.dataset.note, { note: i.value.slice(0, 300) }); toast("حُفظت الملاحظة"); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); } });
 };
 
 // ---------- start ----------
@@ -477,10 +587,11 @@ wire.pay = () => {
   S = await getSession();
   if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (!anyPo() && !can("payables")) { $("body").innerHTML = '<div class="card empty">ليس لديك صلاحية على المشتريات. راجع الإدارة.</div>'; return; }
+  if (PAYMODE) { document.title = "المستحقات"; $("tabs").hidden = true; document.querySelector("header h1").textContent = "المستحقات"; document.querySelector("header small").textContent = "ايزي براند · مستحقات الموردين"; }
+  if (PAYMODE ? !payOk() : !anyPo()) { $("body").innerHTML = `<div class="card empty">${PAYMODE ? "المستحقات للمديرين فقط. راجع الإدارة." : "ليس لديك صلاحية على المشتريات. راجع الإدارة."}</div>`; return; }
   try { P = await unlock(S.keys); } catch (e) { P = null; }
   if (!P) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات المشتريات بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل 3 ساعات من جهاز الإدارة.</div>'; return; }
-  logAct("فتح المشتريات");
+  logAct(PAYMODE ? "فتح المستحقات" : "فتح المشتريات");
   render();
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
