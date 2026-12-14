@@ -166,6 +166,11 @@ service cloud.firestore {
       allow read: if isAdmin() || activeUser();
       allow write: if isAdmin() || (activeUser() && trScope() == 'all');
     }
+    // تعديلات التصنيف الصيدلاني لأصناف الليستة: يقرؤها كل مستخدم نشط، ويكتبها المالك أو مدير «كل الفروع»
+    match /list_cat/{code} {
+      allow read: if isAdmin() || activeUser();
+      allow write: if isAdmin() || (activeUser() && trScope() == 'all');
+    }
 
     // ---------- اقتراحات التطوير (زر «اقتراح تطوير» لكل المستخدمين؛ يغلقه المالك لأي مستخدم من لوحة المستخدمين) ----------
     // المستخدم: يكتب اقتراحًا باسمه فقط ويقرأ اقتراحاته وردود المالك. المالك: يقرأ الكل ويرد ويغيّر الحالة ويحذف.

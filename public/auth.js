@@ -9,8 +9,8 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 // screens and the actions each one has (v = see, e = edit, a = approve)
-// «تحويلات الفروع» is open to every active user (OPEN), so it has no permission checkbox.
-export const OPEN = ["transfers"];
+// «تحويلات الفروع» and «أصناف الليستة» are open to every active user (OPEN), so they have no permission checkbox.
+export const OPEN = ["transfers", "list"];
 export const MODS = [
   { id: "sales", name: "المبيعات والتارجت", acts: ["v"], page: "sales.html" },
   { id: "inventory", name: "المخزون والنواقص والرواكد", acts: ["v"], page: "inventory.html" },

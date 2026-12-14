@@ -29,7 +29,7 @@ h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}.num{font-variant-numeric:ta
 .ld .spin{width:20px;height:20px;border:2.5px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:rfs .8s linear infinite;flex:none}
 input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid #1d3c8f66;outline-offset:2px}
 #app{display:none}
-.sbar{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:8px max(4vw,14px);box-shadow:0 2px 10px #0002}
+.sbar{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:8px max(4vw,14px);box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .sbar .top{margin-bottom:0;justify-content:flex-end}.sbar .tabs{margin:8px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sbar .tabs::-webkit-scrollbar{display:none}.sbar .tabs:empty{display:none;margin:0}
 .sbar .tab{flex:none;white-space:nowrap;padding:5px 13px;min-height:36px;font-size:14px}
 header.band{background:var(--g);color:#fff;padding-top:8px;padding-bottom:18px}
@@ -40,7 +40,16 @@ header.band{background:var(--g);color:#fff;padding-top:8px;padding-bottom:18px}
 .tab{border:1.5px solid #ffffff55;background:none;color:#fff;border-radius:999px;padding:7px 15px;font:inherit;font-size:15px;cursor:pointer;min-height:42px}
 .tab[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700;border-color:#fff}
 #title{font-size:clamp(24px,3.6vw,38px);margin:2px 0 4px}
-nav.sub{position:sticky;top:var(--sh,0px);z-index:15;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0001}
+nav.sub{position:sticky;top:var(--sh,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0001;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.flt-stick{position:sticky;top:var(--ch,0px);z-index:16;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.card.flt-stick,.tb-bar.flt-stick{background:color-mix(in srgb,var(--card) 93%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+.flt-bar{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:8px 0 6px;margin:-8px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.flt-bar .tools{margin:0}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide .sbar{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+body.hdr-hide nav.sub{transform:translateY(calc(-100% - var(--sh,0px) - 8px));pointer-events:none}
+body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--ch,0px) - 16px));pointer-events:none}
+@media(max-width:640px){.flt-stick .pl-pills,.flt-stick .tb-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.flt-stick .pl-pills::-webkit-scrollbar,.flt-stick .tb-pills::-webkit-scrollbar{display:none}.flt-stick .tb-pill{flex:none}}
 nav.sub .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px max(4vw,14px)}
 nav.sub .wrap::-webkit-scrollbar{display:none}
 nav.sub button{flex:none;border:0;background:none;font:inherit;font-size:15px;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--ink);min-height:42px}
@@ -58,11 +67,13 @@ nav.sub button[aria-pressed=true] i{background:#ffffff33;color:#fff}
 .tools input{flex:1 1 220px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-th{font-size:12px;color:var(--mute);font-weight:500;position:sticky;top:var(--th,0px);z-index:2;background:var(--card);box-shadow:inset 0 -1px 0 var(--line)}
-.scroll th{top:0}
+th{font-size:12px;color:var(--mute);font-weight:500;position:sticky;top:var(--th,0px);z-index:8;background:var(--card);box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
 td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 td .nm{direction:ltr;unicode-bidi:isolate;display:block;font-weight:500}td .cd{font-size:12px;color:var(--mute)}
-.scroll{overflow:auto;max-height:75vh}
+.scroll{overflow-x:clip}
+details .scroll{overflow:auto;max-height:55vh}
+details .scroll th{top:0;z-index:2}
+@media(min-width:641px) and (max-width:960px){.scroll:has(.stk){overflow-x:auto}.scroll:has(.stk) th{top:0}}
 .tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;font-weight:700;white-space:nowrap}
 .t-سريع{background:light-dark(#e3f5ec,#133326);color:light-dark(#0c5a3f,#7ee0b4)}.t-متوسط{background:light-dark(#e6eefb,#1c2e4f);color:light-dark(#1d3c8f,#9ec0ff)}.t-بطيء{background:light-dark(#eef1f0,#222d2a);color:light-dark(#4b5d58,#b4c4bf)}
 .t-راكد{background:light-dark(#fdecea,#3a1b19);color:light-dark(#9b2c1e,#ffb4ab)}.t-مهدد{background:light-dark(#fff4e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d)}.t-جديد{background:light-dark(#e6f4f8,#132e38);color:light-dark(#0b5c74,#7ed3ec)}.t-فائض{background:light-dark(#f3e8fb,#2e1d3e);color:light-dark(#6a2c91,#d9a7ff)}.t-متروكة{background:light-dark(#fff4e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d)}.t-نشط{background:light-dark(#e3f5ec,#133326);color:light-dark(#0c5a3f,#7ee0b4)}
@@ -105,6 +116,19 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .rq input[type=number]{width:9em}
 .pc{min-width:210px;max-width:300px;font-size:13px}.pp{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;justify-content:space-between;padding:2px 0}.pp>span{color:var(--mute)}.pp small{flex-basis:100%;font-size:11px}
 .pp.pol b{color:var(--gt)}.pp.pro b{color:var(--badt)}.pp.fin{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}.pp.fin b{font-size:15px;color:var(--okt)}.pp.cst b{color:light-dark(#8a5a00,#ffd166)}
+.pp.inc{margin-top:5px;padding:4px 8px;border-radius:8px;background:light-dark(#ecfdf3,#123025);border:1px solid light-dark(#9fd4bd,#265c47);align-items:center}
+.pp.inc>span{color:light-dark(#0c5a3f,#7ee0b4);font-weight:700;font-size:12px}
+.pp.inc b{color:light-dark(#0c5a3f,#7ee0b4);font-size:14px}
+.pl-cat{direction:ltr;unicode-bidi:isolate;text-align:start;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-subgrp{position:relative}
+.pl-sub{position:sticky;top:calc(var(--th,0px) + var(--gh,46px));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;height:36px;background:color-mix(in srgb,light-dark(#eef4ff,#172844) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--gt);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.pl-sub .pl-sub-t{direction:ltr;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-pct{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:12px;background:var(--g2);color:var(--gt);white-space:nowrap}
+.pl-val{display:inline-block;padding:3px 10px;border-radius:9px;font-weight:700;font-size:14px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
+.pl-ed{border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:7px;padding:1px 6px;font:inherit;font-size:11px;cursor:pointer;margin-inline-start:6px}
+.pl-ed:hover{border-color:var(--gt);color:var(--gt)}
+.pl-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.pl-pills .tb-pill{direction:ltr;unicode-bidi:isolate}
 .pc details summary{font-size:12px;margin-top:4px}.bt{font-size:12px;margin-top:4px}.bt th,.bt td{padding:3px 5px}
 .srow{display:flex;gap:6px;align-items:stretch}.srow input{flex:1}.tools .ebscan-b{min-height:44px}
 .rqls{margin-top:10px;display:grid;gap:10px}.rql{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.rql.sur{border-color:var(--ok);background:light-dark(#f2fbf6,#10241c)}
@@ -173,11 +197,13 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .tb-rate{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--g2);color:var(--gt)}
 .tb-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tb-pill{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.tb-pill[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--pc,var(--br))}
+.tb-pill[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--pc,var(--br,var(--g)))}
 .tb-pill[aria-pressed=true] .tb-dot{background:#fff!important}
-.tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
-.tb-gh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
-.tb-gh-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:clip}
+.tb-gh{position:sticky;top:var(--th,0px);z-index:12;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.tb-grp thead th{top:calc(var(--th,0px) + var(--gh,46px))}
+.tb-grp .pl-subgrp thead th{top:calc(var(--th,0px) + var(--gh,46px) + var(--sh2,36px))}
+.tb-gh-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;min-width:0;overflow:hidden}
 .tb-tbl tr.tb-done{background:light-dark(#ecfdf3,#10291e)}
 .tb-tbl tr.tb-part{background:light-dark(#fffbeb,#2b2210)}
 .tb-tbl tr.tb-rej{background:light-dark(#fff5f5,#2c1616)}
@@ -242,6 +268,7 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 <script src="scan.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="transfers.js"></script>
+<script type="module" src="list.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -288,10 +315,18 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // ?s=trans: the «تحويلات الفروع» screen (its own home tile); otherwise the stock screen, without transfers
 const ONLY = new URLSearchParams(location.search).get('s') === 'trans';
 const STOCK = new URLSearchParams(location.search).get('s') === 'stock';   // «أرصدة وأسعار الأصناف» opened from its own home tile
+const LIST = new URLSearchParams(location.search).get('s') === 'list';     // «أصناف الليستة» standalone screen open to every active employee
 if (ONLY) { document.title = 'تحويلات الفروع'; document.querySelector('.lk h1').textContent = 'تحويلات الفروع'; }
 if (STOCK) { document.title = 'أرصدة وأسعار الأصناف'; document.querySelector('.lk h1').textContent = 'أرصدة وأسعار الأصناف'; document.querySelector('nav.sub').style.display = 'none'; }
+if (LIST) { document.title = 'أصناف الليستة'; document.querySelector('.lk h1').textContent = 'أصناف الليستة'; document.querySelector('nav.sub').style.display = 'none'; }
 const TRANS_URL = 'inventory.html?s=trans' + (window.EB_DEMO ? '&demo=1' : '');
-let SESS = null, IDX = null, STAMP = '', PW = null, D = null, view = null, sec = ONLY ? 'req' : STOCK ? 'stock' : 'sum', LIMIT = {}, Q = {q: '', cat: '', st: '', ty: '', kind: '', ob: '', dir: ''};
+let SESS = null, IDX = null, STAMP = '', PW = null, D = null, view = null, sec = ONLY ? 'req' : STOCK ? 'stock' : LIST ? 'list' : 'sum', LIMIT = {}, Q = {q: '', cat: '', st: '', ty: '', kind: '', ob: '', dir: ''};
+let LIST_OV = {}, LIST_OFF = null, STK_LIST = false;
+let LIST_UI = {q: '', cat: 'all', sub: 'all', stock: 'all', promo: false, sort: 'val', ed: null};
+function listStart() {
+  if (LIST_OFF || !(LIST || STOCK) || !window.EB_LIST) return;
+  LIST_OFF = EB_LIST.watchOverrides(m => { LIST_OV = m || {}; if (D && (LIST || STOCK)) keepFocus(); });
+}
 
 async function getDoc(id) {
   const r = await fetch(EB_URL(FS, id, KEY), {cache: 'no-store', headers: await EB_HDR()});
@@ -322,7 +357,7 @@ async function login(pw, typed, fromSession) {
   if (!d) { if (typed && !$('err').textContent) $('err').textContent = 'كلمة المرور غير صحيحة.'; return false; }
   PW = pw; if (!fromSession) try { $('rem').checked ? localStorage.setItem(EB_LS, pw) : 0; } catch (e) {}
   D = d; $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
-  view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0]; render(); trStart(); liveCheck();
+  view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0]; render(); trStart(); listStart(); liveCheck();
   if (fromSession && window.EB_LOG) EB_LOG('فتح المخزون');
   return true;
 }
@@ -335,7 +370,7 @@ $('out').addEventListener('click', async () => { D = null; PW = null; try { loca
   ]);
   SESS = s;
   if (SESS && IDX) {
-    if (!SESS.can(ONLY ? 'transfers' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+    if (!SESS.can(ONLY ? 'transfers' : LIST ? 'list' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : LIST ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
     for (const k of SESS.keys) if (await login(k, false, true)) return;
     if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   }
@@ -426,14 +461,14 @@ const bks = () => view === 'all' ? Object.keys(D.b) : [view];
 const cats = () => [...new Set(D.items.map(x => x[2]))].sort();
 function more(key, total) { const n = LIMIT[key] || 100; return total > n ? `<button class="more" data-more="${key}">عرض المزيد (${fm(total - n)} متبقٍ)</button>` : ''; }
 const lim = (key, arr) => arr.slice(0, LIMIT[key] || 100);
-function tools(opts = {}) {
-  return `<div class="tools"><input type="search" id="q" placeholder="ابحث باسم الصنف أو الكود أو الباركود" value="${esc(Q.q)}" aria-label="بحث">${EB_SCAN.button('scan_q')}
+function tools(opts = {}, extra = '') {
+  return `<div class="flt-stick flt-bar"><div class="tools"><input type="search" id="q" placeholder="ابحث باسم الصنف أو الكود أو الباركود" value="${esc(Q.q)}" aria-label="بحث">${EB_SCAN.button('scan_q')}
    <select id="cat" aria-label="التصنيف"><option value="">كل التصنيفات</option>${cats().map(c => `<option ${c === Q.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
    ${opts.st ? `<select id="st" aria-label="الحالة"><option value="">كل الحالات</option>${opts.st.map(c => `<option ${c === Q.st ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
    ${opts.ty ? `<select id="ty" aria-label="نوع المورد"><option value="">كل أنواع الموردين</option>${opts.ty.map(c => `<option ${c === Q.ty ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
    ${opts.ob ? `<select id="ob" aria-label="${opts.obl}"><option value="">${opts.obl}: كل الفروع</option>${opts.ob.map(c => `<option ${c === Q.ob ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
    ${opts.dir ? `<select id="dir" aria-label="إلى فرع"><option value="">إلى فرع: كل الفروع</option>${opts.dir.map(c => `<option ${c === Q.dir ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
-   ${opts.kind ? `<select id="kind" aria-label="نوع التنبيه"><option value="">كل التنبيهات</option>${opts.kind.map(([k, l]) => `<option value="${k}" ${k === Q.kind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}</div>`;
+   ${opts.kind ? `<select id="kind" aria-label="نوع التنبيه"><option value="">كل التنبيهات</option>${opts.kind.map(([k, l]) => `<option value="${k}" ${k === Q.kind ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}</div>${extra}</div>`;
 }
 const KINDS = [['exp', 'منتهية على الرصيد'], ['risk', 'لن تُباع قبل انتهائها'], ['aband', 'تشغيلة متروكة'], ['rebuy', 'شراء رغم الركود'], ['elsewhere', 'يُباع في فرع آخر'], ['returgent', 'إرجاع عاجل'], ['ret', 'قابل للإرجاع']];
 
@@ -470,15 +505,30 @@ function pickSug(i) {
 }
 function syncSticky() {
   const dm = window.EB_DEMO ? document.querySelector('body>div[style*="sticky"]') : null;
-  const dh = dm ? Math.round(dm.getBoundingClientRect().height) : 0;
-  const s = $('sbar'), n = document.querySelector('nav.sub');
-  const sh = s ? Math.round(s.getBoundingClientRect().height) : 0;
-  const nh = n && getComputedStyle(n).display !== 'none' ? Math.round(n.getBoundingClientRect().height) : 0;
-  document.documentElement.style.setProperty('--dh', dh + 'px');
-  document.documentElement.style.setProperty('--sh', (dh + sh) + 'px');
-  document.documentElement.style.setProperty('--th', (dh + sh + nh) + 'px');
+  const dh = dm ? dm.getBoundingClientRect().height : 0;
+  const s = $('sbar'), n = document.querySelector('nav.sub'), flt = document.querySelector('.flt-stick');
+  const sh = s ? s.getBoundingClientRect().height : 0;
+  const nh = n && getComputedStyle(n).display !== 'none' ? n.getBoundingClientRect().height : 0;
+  const fh = flt ? flt.getBoundingClientRect().height : 0;
+  const rt = document.documentElement.style;
+  rt.setProperty('--dh', dh.toFixed(1) + 'px');
+  rt.setProperty('--sh', (dh + sh).toFixed(1) + 'px');
+  rt.setProperty('--ch', (dh + sh + nh).toFixed(1) + 'px');
+  rt.setProperty('--th', (dh + sh + nh + fh).toFixed(1) + 'px');
+  rt.setProperty('--gh', '46px');
+  rt.setProperty('--sh2', '36px');
 }
-addEventListener('scroll', () => { if ($('sug').classList.contains('on')) suggest(); }, {passive: true});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSticky);
+let _sy = 0, _sa = 0;
+addEventListener('scroll', () => {
+  if ($('sug').classList.contains('on')) suggest();
+  const y = window.scrollY || 0, dy = y - _sy; _sy = y;
+  if (y < 90) { _sa = 0; document.body.classList.remove('hdr-hide'); return; }
+  if (Math.abs(dy) < 2) return;
+  _sa = (dy > 0) === (_sa > 0) ? _sa + dy : dy;
+  if (_sa >= 28 && y > 140) { document.body.classList.add('hdr-hide'); _sa = 0; }
+  else if (_sa <= -14) { document.body.classList.remove('hdr-hide'); _sa = 0; }
+}, {passive: true});
 addEventListener('resize', () => { hideSug(); syncSticky(); });
 
 // ---------- render ----------
@@ -488,8 +538,8 @@ function render() {
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
   $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.ed = null; TR_UI.pop = null; render(); });
-  $('title').textContent = STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
-  $('sub').textContent = STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
+  $('title').textContent = LIST ? (view === 'all' ? 'أصناف الليستة: كل الصيدليات' : 'أصناف الليستة: صيدلية ' + view) : STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
+  $('sub').textContent = LIST ? 'أصناف التحفيز المصنّفة صيدلانيًا · السعر النهائي مع العروض ونسبة وقيمة التحفيز الفعلية بالريال' : STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي، وتحفيز الليستة' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
   const cnt = f => S.reduce((a, x) => a + f(x), 0);
   const secs = [['sum', 'الملخص'], ['stock', 'الأرصدة'], ['short', 'النواقص', cnt(x => x.short.length)], ['trans', 'التحويلات', view === 'all' ? cnt(x => x.tout.length) : cnt(x => x.tout.length + x.tin.length)],
@@ -498,12 +548,14 @@ function render() {
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
   if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null]); if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req'; }
   else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
+  else if (LIST) { secs.splice(0, secs.length, ['list', 'أصناف الليستة']); sec = 'list'; }
   else { for (const k of ['trans', 'stock']) { const j = secs.findIndex(s => s[0] === k); if (j >= 0) secs.splice(j, 1); } }   // both have their own screens
   if (ONLY && SESS && !SESS.can('transfers')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.</div>'; return; }
+  if (LIST && SESS && !SESS.can('list')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.</div>'; return; }
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
   $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}" aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('');
   $('stabs').querySelectorAll('button').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
-  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, short: rShort, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
+  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
   syncSticky();
   $('xl').onclick = () => exportXlsx(); $('pd').onclick = () => exportPdf();
   const re = () => { LIMIT = {}; const el = document.activeElement && document.activeElement.id; const pos = el === 'q' ? $('q').selectionStart : null; render(); if (el && $(el)) { $(el).focus(); if (pos != null) $(el).setSelectionRange(pos, pos); } };
@@ -600,7 +652,44 @@ function render() {
   if ($('tb_clean_go')) $('tb_clean_go').onclick = async () => { $('tb_clean_go').disabled = true; await trCleanDone(); };
   if ($('tb_warn_x')) $('tb_warn_x').onclick = () => { TR_UI.warn = null; render(); };
   if ($('tb_warn_go')) $('tb_warn_go').onclick = async () => { const p = TR_UI.warn && TR_UI.warn.payload; TR_UI.warn = null; if (p) await trSendOne(p, true); else await trSend(true); };
-  $('body').querySelectorAll('[data-tb-bg]').forEach(el => el.onclick = e => { if (e.target === el) { TR_UI.inst = false; TR_UI.clean = false; TR_UI.warn = null; TR_UI.banEd = false; render(); } });
+  $('body').querySelectorAll('[data-tb-bg]').forEach(el => el.onclick = e => { if (e.target === el) { TR_UI.inst = false; TR_UI.clean = false; TR_UI.warn = null; TR_UI.banEd = false; LIST_UI.ed = null; render(); } });
+  // أرصدة وأسعار الأصناف + أصناف الليستة
+  if ($('stk_list_only')) $('stk_list_only').onclick = () => { STK_LIST = !STK_LIST; LIMIT = {}; render(); };
+  if ($('lq')) $('lq').oninput = e => { LIST_UI.q = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 250); };
+  if ($('scan_lq')) $('scan_lq').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) toast('لا يوجد صنف بهذا الباركود: ' + v); LIST_UI.q = h.length === 1 ? it(h[0])[1] : v; LIMIT = {}; render(); });
+  if ($('l_instock')) $('l_instock').onclick = () => { LIST_UI.stock = LIST_UI.stock === 'in' ? 'all' : 'in'; LIMIT = {}; render(); };
+  if ($('l_outstock')) $('l_outstock').onclick = () => { LIST_UI.stock = LIST_UI.stock === 'out' ? 'all' : 'out'; LIMIT = {}; render(); };
+  if ($('l_promo')) $('l_promo').onclick = () => { LIST_UI.promo = !LIST_UI.promo; LIMIT = {}; render(); };
+  if ($('lsort')) $('lsort').onchange = e => { LIST_UI.sort = e.target.value; LIMIT = {}; render(); };
+  if ($('lcat')) $('lcat').onchange = e => { LIST_UI.cat = e.target.value; LIST_UI.sub = 'all'; LIMIT = {}; render(); };
+  if ($('lsub')) $('lsub').onchange = e => { LIST_UI.sub = e.target.value; LIMIT = {}; render(); };
+  $('body').querySelectorAll('[data-led]').forEach(b => b.onclick = () => {
+    LIST_UI.ed = {code: b.dataset.led, name: b.dataset.lnm || '', cat: b.dataset.lcurc || 'Others', sub: b.dataset.lcurs || 'Uncategorized', manual: b.dataset.lman === '1'};
+    render();
+  });
+  if ($('lc_cat')) $('lc_cat').onchange = e => {
+    const c = e.target.value, subs = (window.EB_LIST && EB_LIST.TAXONOMY.find(x => x.cat === c) || {subs: ['General']}).subs;
+    if (LIST_UI.ed) { LIST_UI.ed.cat = c; LIST_UI.ed.sub = subs[0] || 'General'; }
+    const sEl = $('lc_sub'); if (sEl) sEl.innerHTML = subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  };
+  if ($('lc_x')) $('lc_x').onclick = () => { LIST_UI.ed = null; render(); };
+  if ($('lc_save')) $('lc_save').onclick = async () => {
+    const ed = LIST_UI.ed; if (!ed || !window.EB_LIST) return;
+    const cat = ($('lc_cat') || {}).value || ed.cat;
+    const customSub = String(($('lc_sub_c') || {}).value || '').trim();
+    const sub = customSub || ($('lc_sub') || {}).value || 'General';
+    $('lc_save').disabled = true;
+    try { await EB_LIST.saveOverride(ed.code, cat, sub, String((SESS && SESS.name) || '').slice(0, 80)); LIST_UI.ed = null; toast('تم حفظ التصنيف الصيدلاني للجميع.'); }
+    catch (e) { toast('تعذّر الحفظ. تأكد من الصلاحية أو الاتصال.'); }
+    render();
+  };
+  if ($('lc_clr')) $('lc_clr').onclick = async () => {
+    const ed = LIST_UI.ed; if (!ed || !window.EB_LIST) return;
+    $('lc_clr').disabled = true;
+    try { await EB_LIST.clearOverride(ed.code); LIST_UI.ed = null; toast('تم إرجاع الصنف للتصنيف التلقائي.'); }
+    catch (e) { toast('تعذّر التعديل. تأكد من الاتصال.'); }
+    render();
+  };
   $('body').querySelectorAll('[data-tpop]').forEach(b => b.onclick = e => { e.stopPropagation(); TR_UI.pop = TR_UI.pop === b.dataset.tpop ? null : b.dataset.tpop; render(); });
   $('body').querySelectorAll('[data-ted]').forEach(el => el.onclick = e => { e.stopPropagation(); TR_UI.ed = {id: el.dataset.ted, field: el.dataset.tf, val: el.dataset.tv || ''}; render(); const inp = $('tb_ed_inp'); if (inp) { inp.focus(); inp.select && inp.select(); } });
   if ($('tb_ed_inp')) {
@@ -1102,7 +1191,7 @@ function rReq() {
     const rate = cAll ? Math.round((cDone + cPart) * 100 / cAll) : 0;
     const doneVisible = mode === 'track' ? rows.filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from)) : [];
     const others = all ? D.branches : D.branches.filter(b => b !== view);
-    h += `<div class="tb-bar">
+    h += `<div class="tb-bar flt-stick">
       <div class="tb-bar-s">
         <h2 style="margin:0;font-size:17px">${mode === 'track' ? 'طلباتي من الفروع' : 'الطلبات المطلوبة مني'}</h2>
         <span class="tb-rate">نسبة الإنجاز ${rate}%</span>
@@ -1304,9 +1393,16 @@ function keepFocus() {   // re-render (new data) without losing what the user is
 // ---------- prices: batch price -> sales policy -> promotion -> final ----------
 const f2 = v => v == null || v === '' ? '—' : (Math.round(v * 100) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 function pxOf(i) { if (!D.px) return null; if (!D._px || D._px.d !== D) D._px = {d: D, m: new Map(D.px.map(r => [r[0], r]))}; return D._px.m.get(i); }
+const DEMO_INC_P = [2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10];
+function demoIncFor(i) {
+  const x = it(i); if (!x) return 0;
+  if (String(x[0]) === '9999999') return 7;
+  const h = (i * 2654435761 >>> 0) % 100;
+  return h < 26 ? DEMO_INC_P[h % DEMO_INC_P.length] : 0;
+}
 function priceChain(i) {
   const r = pxOf(i); if (!r) return null;
-  const [, card, cst0, bat, , pro, vat0] = r;
+  const [, card, cst0, bat, , pro, vat0, inc0] = r;
   const vat = vat0 > 0 ? vat0 : 0;   // VAT % of the item (0 = exempt; missing in older data)
   const here = (view === 'all' ? bat : bat.filter(b => b[0] === view)).slice().sort((x, y) => String(x[2] || '9999').localeCompare(String(y[2] || '9999')));
   const priced = here.filter(b => b[4] > 0), prices = [...new Set(priced.map(b => b[4]))].sort((x, y) => x - y);
@@ -1319,7 +1415,10 @@ function priceChain(i) {
   // the final price includes VAT, computed on the price after the offer (same as ICP's point of sale)
   const net = promos.length ? promos[0].raw : p1, tax = net * vat / 100, r2 = v => Math.round(v * 100) / 100;
   const final = r2(net + tax);   // the shown tax is the difference, so the lines add up to the final price
-  return {card, cst: hasCost() ? cst : null, base, fromBatch: priced.length > 0, prices, batches: here, p1, promos, vat, net: r2(net), tax: r2(final - r2(net)), final, known: vat0 != null};
+  // preferred-list incentive % (from ICP in r[7]; synthetic fallback in ?demo=1 only)
+  const incPct = inc0 != null ? (+inc0 > 0 ? +inc0 : 0) : (window.EB_DEMO ? demoIncFor(i) : 0);
+  const incVal = incPct > 0 && net > 0 ? r2(net * incPct / 100) : 0;
+  return {card, cst: hasCost() ? cst : null, base, fromBatch: priced.length > 0, prices, batches: here, p1, promos, vat, net: r2(net), tax: r2(final - r2(net)), final, known: vat0 != null, incPct, incVal};
 }
 function priceCell(i) {
   const c = priceChain(i); if (!c) return '<span class="mute small">لا توجد بيانات أسعار</span>';
@@ -1329,6 +1428,7 @@ function priceCell(i) {
    ${prm}
    ${c.vat ? `<div class="pp"><span>الضريبة ${fq(c.vat)}%</span><b class="num">+${f2(c.tax)}</b></div>` : ''}
    <div class="pp fin"><span>السعر النهائي${c.vat ? ' شامل الضريبة' : c.known ? ' <small class="mute">(معفى من الضريبة)</small>' : ''}</span><b class="num">${f2(c.final)}</b></div>
+   ${c.incPct > 0 ? `<div class="pp inc"><span>⭐ صنف ليستة · <b class="num">${fq(c.incPct)}%</b></span><b style="white-space:nowrap"><span class="num">${f2(c.incVal)}</span> ر.س</b></div>` : ''}
    ${c.cst != null ? `<div class="pp cst"><span>التكلفة <span class="adm">للإدارة</span></span><b class="num">${f2(c.cst)}</b>${c.net > 0 ? `<small class="mute">الربح ${fq((1 - c.cst / c.net) * 100)}% من السعر قبل الضريبة</small>` : ''}</div>` : ''}
    ${c.batches.length ? `<details><summary>التشغيلات (${fm(c.batches.length)})</summary><table class="bt"><thead><tr>${view === 'all' ? '<th>الفرع</th>' : ''}<th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">السعر</th>${c.cst != null ? '<th class="n">التكلفة</th>' : ''}</tr></thead><tbody>
      ${c.batches.map(b => `<tr>${view === 'all' ? `<td>${esc(b[0])}</td>` : ''}<td class="num">${esc(b[1] || 'بدون رقم')}</td><td class="num">${esc(b[2])}</td><td class="n">${fq(b[3])}</td><td class="n">${f2(b[4])}</td>${c.cst != null ? `<td class="n">${f2(b[5])}</td>` : ''}</tr>`).join('')}</tbody></table></details>` : ''}
@@ -1336,14 +1436,166 @@ function priceCell(i) {
 }
 function rStock() {
   const BN = D.branches;
-  let rows = D.stock.filter(r => match(r[0]));
+  let baseRows = D.stock.filter(r => match(r[0]));
+  const listCnt = baseRows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; }).length;
+  let rows = STK_LIST ? baseRows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; }) : baseRows;
   const tot = r => r[1].reduce((a, x) => a + x, 0);
   rows.sort((x, y) => tot(y) - tot(x));
   const me = view === 'all' ? -1 : BN.indexOf(view);
-  return tools() + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
+  const listBtn = listCnt || STK_LIST ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="tb-pill" id="stk_list_only" aria-pressed="${STK_LIST}" style="--pc:#13865f">⭐ أصناف الليستة فقط (${fm(listCnt)})</button></div>` : '';
+  return tools({}, listBtn) + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
   ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;
+}
+
+// ---------- أصناف الليستة (النافذة المستقلة المفتوحة لكل الموظفين) ----------
+function listAllRows() {
+  if (!D || !D.px) return [];
+  const BN = D.branches, me = view === 'all' ? -1 : BN.indexOf(view), out = [];
+  const clf = window.EB_LIST ? EB_LIST.classify : () => ({cat: 'Others', sub: 'Uncategorized', manual: false});
+  for (const r of D.px) {
+    const i = r[0], c = priceChain(i);
+    if (!c || !(c.incPct > 0)) continue;
+    const x = it(i); if (!x) continue;
+    const sr = stockRow(i), stArr = sr ? sr[1] : BN.map(() => 0);
+    const mySt = me >= 0 ? (stArr[me] || 0) : stArr.reduce((a, v) => a + (v || 0), 0);
+    const totSt = stArr.reduce((a, v) => a + (v || 0), 0);
+    const cl = clf(x[0], x[1], x[2], LIST_OV);
+    out.push({i, code: String(x[0]), name: x[1], icpCat: x[2], bc: String(x[3] || '').split('|')[0], bcs: x[3] || '', c, mySt, totSt, stArr, cat: cl.cat, sub: cl.sub, manual: cl.manual});
+  }
+  return out;
+}
+function listFiltered(all) {
+  const w = nrm(LIST_UI.q).trim().split(/\s+/).filter(Boolean);
+  let rows = all.filter(r => {
+    if (LIST_UI.cat !== 'all' && r.cat !== LIST_UI.cat) return false;
+    if (LIST_UI.sub !== 'all' && r.sub !== LIST_UI.sub) return false;
+    if (LIST_UI.stock === 'in' && !(r.mySt > 0)) return false;
+    if (LIST_UI.stock === 'out' && r.mySt > 0) return false;
+    if (LIST_UI.promo && !r.c.promos.length) return false;
+    if (w.length) {
+      if (EB_SCAN.has(r.bcs, LIST_UI.q)) return true;
+      const hay = nrm(r.name + ' ' + r.code + ' ' + r.cat + ' ' + r.sub);
+      if (!w.every(tok => hay.includes(tok))) return false;
+    }
+    return true;
+  });
+  const cmp = {
+    val: (a, b) => (b.c.incVal - a.c.incVal) || (b.c.incPct - a.c.incPct),
+    pct: (a, b) => (b.c.incPct - a.c.incPct) || (b.c.incVal - a.c.incVal),
+    phi: (a, b) => b.c.final - a.c.final,
+    plo: (a, b) => a.c.final - b.c.final,
+    nm: (a, b) => a.name.localeCompare(b.name, 'en'),
+  }[LIST_UI.sort] || ((a, b) => b.c.incVal - a.c.incVal);
+  return rows.sort(cmp);
+}
+function rList() {
+  const all = listAllRows(), BN = D.branches, isAll = view === 'all';
+  const canEditCat = !!(SESS && (SESS.owner || SESS.scope === 'all')) || admin();
+  if (!all.length) {
+    return `<div class="card empty"><h3>لا توجد أصناف ليستة في حزمة البيانات الحالية بعد</h3><p class="note">بمجرد تضمين نسبة التحفيز لكل صنف من ICP في تحديث جهاز الإدارة (الخانة رقم 7 داخل بيانات الأسعار)، ستظهر هنا تلقائيًا مصنّفة صيدلانيًا ومحدّثة مع كل تحديث.</p></div>`;
+  }
+  const inStockCnt = all.filter(r => r.mySt > 0).length;
+  const outStockCnt = all.length - inStockCnt;
+  const promoCnt = all.filter(r => r.c.promos.length).length;
+  const catRank = window.EB_LIST ? EB_LIST.catRank : () => 999;
+  const subRank = window.EB_LIST ? EB_LIST.subRank : () => 999;
+  const catCounts = new Map();
+  for (const r of all) catCounts.set(r.cat, (catCounts.get(r.cat) || 0) + 1);
+  const catsSorted = [...catCounts.entries()].sort((a, b) => catRank(a[0]) - catRank(b[0]) || a[0].localeCompare(b[0]));
+  const subCounts = new Map();
+  if (LIST_UI.cat !== 'all') for (const r of all) if (r.cat === LIST_UI.cat) subCounts.set(r.sub, (subCounts.get(r.sub) || 0) + 1);
+  const subsSorted = [...subCounts.entries()].sort((a, b) => subRank(LIST_UI.cat, a[0]) - subRank(LIST_UI.cat, b[0]) || a[0].localeCompare(b[0]));
+  const rows = listFiltered(all);
+
+  let h = `<div class="kp">
+    <div class="k ok"><b class="num">${fm(all.length)}</b><span>إجمالي أصناف الليستة</span><small>محدّثة تلقائيًا من النظام</small></div>
+    <div class="k"><b class="num">${fm(inStockCnt)}</b><span>${isAll ? 'متوفرة في الفروع' : 'متوفرة في ' + esc(view)}</span><small>الرصيد يتحدث كل 5 دقائق تقريبًا</small></div>
+    <div class="k warn"><b class="num">${fm(promoCnt)}</b><span>عليها عروض حاليًا</span><small>التحفيز محسوب على صافي السعر بعد العرض</small></div>
+  </div>`;
+
+  h += `<div class="card flt-stick" style="padding:10px 14px">
+    <div class="tools" style="margin:0;align-items:center">
+      <span class="srow" style="flex:1 1 220px"><input type="search" id="lq" placeholder="ابحث باسم الصنف أو الكود أو الباركود أو التصنيف..." value="${esc(LIST_UI.q)}" aria-label="بحث في أصناف الليستة">${EB_SCAN.button('scan_lq')}</span>
+      <select id="lcat" aria-label="التصنيف الصيدلاني" style="direction:ltr;max-width:255px">
+        <option value="all" ${LIST_UI.cat === 'all' ? 'selected' : ''}>All Categories (${fm(all.length)})</option>
+        ${catsSorted.map(([c, n]) => `<option value="${esc(c)}" ${LIST_UI.cat === c ? 'selected' : ''}>${esc(c)} (${fm(n)})</option>`).join('')}
+      </select>
+      ${LIST_UI.cat !== 'all' && subsSorted.length > 1 ? `<select id="lsub" aria-label="التصنيف الفرعي" style="direction:ltr;max-width:230px">
+        <option value="all" ${LIST_UI.sub === 'all' ? 'selected' : ''}>All Subcategories</option>
+        ${subsSorted.map(([s, n]) => `<option value="${esc(s)}" ${LIST_UI.sub === s ? 'selected' : ''}>${esc(s)} (${fm(n)})</option>`).join('')}
+      </select>` : ''}
+      <select id="lsort" aria-label="الترتيب">
+        <option value="val" ${LIST_UI.sort === 'val' ? 'selected' : ''}>الترتيب: الأعلى تحفيزًا (ر.س)</option>
+        <option value="pct" ${LIST_UI.sort === 'pct' ? 'selected' : ''}>الترتيب: أعلى نسبة (%)</option>
+        <option value="phi" ${LIST_UI.sort === 'phi' ? 'selected' : ''}>الترتيب: الأعلى سعرًا</option>
+        <option value="plo" ${LIST_UI.sort === 'plo' ? 'selected' : ''}>الترتيب: الأقل سعرًا</option>
+        <option value="nm" ${LIST_UI.sort === 'nm' ? 'selected' : ''}>الترتيب: الاسم (A-Z)</option>
+      </select>
+    </div>
+    <div class="tb-pills" style="margin-top:8px">
+      <button type="button" class="tb-pill" id="l_instock" aria-pressed="${LIST_UI.stock === 'in'}" style="--pc:#13865f">${isAll ? 'المتوفر فقط' : 'المتوفر في فرعي فقط'} (${fm(inStockCnt)})</button>
+      <button type="button" class="tb-pill" id="l_outstock" aria-pressed="${LIST_UI.stock === 'out'}" style="--pc:#b3402c">${isAll ? 'غير المتوفر فقط' : 'غير المتوفر في فرعي فقط'} (${fm(outStockCnt)})</button>
+      <button type="button" class="tb-pill" id="l_promo" aria-pressed="${LIST_UI.promo}" style="--pc:#c98a00">عليها عروض فقط (${fm(promoCnt)})</button>
+    </div>
+  </div>`;
+
+  if (!rows.length) {
+    h += '<div class="card empty">لا توجد أصناف ليستة مطابقة للفلاتر الحالية.</div>';
+  } else {
+    // Group: Main Category -> Subcategory -> sorted rows
+    const byCat = new Map();
+    for (const r of rows) {
+      if (!byCat.has(r.cat)) byCat.set(r.cat, new Map());
+      const sm = byCat.get(r.cat);
+      if (!sm.has(r.sub)) sm.set(r.sub, []);
+      sm.get(r.sub).push(r);
+    }
+    const orderedCats = [...byCat.entries()].sort((a, b) => catRank(a[0]) - catRank(b[0]) || a[0].localeCompare(b[0]));
+    for (const [cat, sm] of orderedCats) {
+      const catTotal = [...sm.values()].reduce((a, arr) => a + arr.length, 0);
+      const orderedSubs = [...sm.entries()].sort((a, b) => subRank(cat, a[0]) - subRank(cat, b[0]) || a[0].localeCompare(b[0]));
+      h += `<section class="tb-grp"><div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:var(--g);width:10px;height:10px"></i><span class="pl-cat">${esc(cat)}</span></div><span class="tb-rate">${fm(catTotal)} صنف</span></div>`;
+      for (const [sub, items_] of orderedSubs) {
+        const lk = 'pl_' + cat + '_' + sub;
+        h += `<div class="pl-subgrp"><div class="pl-sub"><span class="pl-sub-t">${esc(sub)}</span><span class="small mute">${fm(items_.length)} صنف</span></div>
+          <div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th class="n">السعر النهائي</th><th class="n" style="width:92px">التحفيز %</th><th class="n" style="width:118px">قيمة التحفيز</th><th class="n" style="width:110px">${isAll ? 'رصيد الفروع' : 'رصيد ' + esc(view)}</th></tr></thead><tbody>
+          ${lim(lk, items_).map(r => {
+            const c = r.c;
+            const prm = c.promos.length ? `<div class="small" style="color:var(--badt);margin-top:2px">🏷 ${esc(c.promos[0].t || 'عرض')} (−${fq(c.promos[0].d)}%${c.promos[0].tq > 1 ? ` عند ${fq(c.promos[0].tq)}` : ''} · حتى ${esc(c.promos[0].end)})</div>` : '';
+            const taxNote = c.vat ? `شامل ${fq(c.vat)}% ضريبة` : c.known ? 'معفى من الضريبة' : '';
+            const stHtml = isAll
+              ? `<b class="num">${fq(r.totSt)}</b><br><small class="mute">${BN.map((b, j) => r.stArr[j] ? `${esc(b)} ${fq(r.stArr[j])}` : '').filter(Boolean).slice(0, 3).join(' · ') || 'غير متوفر'}</small>`
+              : (r.mySt > 0 ? `<b class="num" style="color:var(--okt)">${fq(r.mySt)}</b>` : `<span class="mute num">0</span>${r.totSt > 0 ? `<br><small class="mute">بالفروع ${fq(r.totSt)}</small>` : ''}`);
+            const edBtn = canEditCat ? `<button type="button" class="pl-ed" data-led="${esc(r.code)}" data-lnm="${esc(r.name)}" data-lcurc="${esc(r.cat)}" data-lcurs="${esc(r.sub)}" data-lman="${r.manual ? '1' : '0'}" title="تعديل التصنيف الصيدلاني">✎ تصنيف</button>` : '';
+            return `<tr>
+              <td data-l="الصنف"><span class="nm">${esc(r.name)}</span><span class="cd">كود: <span class="num">${esc(r.code)}</span>${r.bc ? ' · باركود: <span class="num">' + esc(r.bc) + '</span>' : ''}${edBtn}</span></td>
+              <td data-l="السعر النهائي" class="n"><b class="num" style="font-size:15px">${f2(c.final)}</b> <small class="mute">ر.س</small>${taxNote ? `<br><small class="mute">${taxNote}</small>` : ''}${prm}</td>
+              <td data-l="التحفيز %" class="n"><span class="pl-pct num">${fq(c.incPct)}%</span></td>
+              <td data-l="قيمة التحفيز" class="n"><span class="pl-val"><span class="num">${f2(c.incVal)}</span> ر.س</span></td>
+              <td data-l="الرصيد" class="n">${stHtml}</td>
+            </tr>`;
+          }).join('')}</tbody></table></div>${more(lk, items_.length)}</div>`;
+      }
+      h += '</section>';
+    }
+  }
+
+  if (LIST_UI.ed && window.EB_LIST) {
+    const ed = LIST_UI.ed, tax = EB_LIST.TAXONOMY;
+    const curObj = tax.find(x => x.cat === ed.cat) || tax[tax.length - 1];
+    const subs = curObj.subs.includes(ed.sub) ? curObj.subs : [...curObj.subs, ed.sub];
+    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3><span>✎ تعديل التصنيف الصيدلاني</span><button type="button" class="b2 gh sm" id="lc_x">إغلاق</button></h3>
+      <p style="margin:0 0 10px"><b style="direction:ltr;unicode-bidi:isolate;display:inline-block">${esc(ed.name)}</b> <span class="small mute">(كود: ${esc(ed.code)})</span></p>
+      <div style="display:grid;gap:10px">
+        <label class="small mute">Category (القسم الرئيسي)<select id="lc_cat" style="display:block;width:100%;margin-top:4px;font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);direction:ltr">${tax.map(t => `<option value="${esc(t.cat)}" ${t.cat === ed.cat ? 'selected' : ''}>${esc(t.cat)}</option>`).join('')}</select></label>
+        <label class="small mute">Subcategory (التصنيف الفرعي)<select id="lc_sub" style="display:block;width:100%;margin-top:4px;font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);direction:ltr">${subs.map(s => `<option value="${esc(s)}" ${s === ed.sub ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+        <label class="small mute">أو اكتب تصنيفًا فرعيًا مخصصًا (اختياري)<input type="text" id="lc_sub_c" maxlength="80" placeholder="مثال: Topical Form" style="display:block;width:100%;margin-top:4px;font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);direction:ltr"></label>
+      </div>
+      <div class="act"><button type="button" class="b2" id="lc_save">حفظ التصنيف للجميع</button>${ed.manual ? '<button type="button" class="b2 gh" id="lc_clr">إرجاع للتلقائي</button>' : ''}</div></div></div>`;
+  }
+  return h;
 }
 
 function rAlerts(S) {
@@ -1374,7 +1626,7 @@ function rStag(S) {
 }
 
 // ---------- export: Excel and PDF (same filters as the screen; cost only for management) ----------
-const SEC_NAME = {urgent: 'تحويلات عاجلة', sum: 'الملخص', stock: 'الأرصدة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
+const SEC_NAME = {urgent: 'تحويلات عاجلة', sum: 'الملخص', stock: 'الأرصدة', list: 'أصناف الليستة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
 const IC_XL = '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/></svg>';
 const IC_PD = '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>';
 function xbar() { return `<div class="xbar" aria-label="تصدير وطباعة"><button class="xl" id="xl" type="button" title="تنزيل Excel" aria-label="تنزيل Excel">${IC_XL}</button><button class="pd" id="pd" type="button" title="PDF / طباعة" aria-label="PDF / طباعة">${IC_PD}</button></div>`; }
@@ -1408,9 +1660,13 @@ function sheetsFor() {
     }
   } else if (sec === 'stock') {
     const BN = D.branches;
-    const pc = i => { const c = priceChain(i); return c ? [c.base, c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.vat, c.tax, c.final, ...(hasCost() ? [c.cst ?? ''] : [])] : ['', '', '', '', '', '', ...(hasCost() ? [''] : [])]; };
-    add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'السعر بعد العرض', 'العرض', 'الضريبة %', 'قيمة الضريبة', 'السعر النهائي شامل الضريبة', ...(hasCost() ? ['التكلفة'] : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
-      D.stock.filter(r => match(r[0])).map(([i, st, mo]) => [...I3(i), ...pc(i), ...st, st.reduce((a, x) => a + x, 0), ...mo, mo.reduce((a, x) => a + x, 0)]));
+    const pc = i => { const c = priceChain(i); return c ? [c.base, c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.vat, c.tax, c.final, c.incPct || '', c.incPct ? c.incVal : '', ...(hasCost() ? [c.cst ?? ''] : [])] : ['', '', '', '', '', '', '', '', ...(hasCost() ? [''] : [])]; };
+    add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'السعر بعد العرض', 'العرض', 'الضريبة %', 'قيمة الضريبة', 'السعر النهائي شامل الضريبة', 'نسبة التحفيز %', 'قيمة التحفيز (ر.س)', ...(hasCost() ? ['التكلفة'] : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
+      D.stock.filter(r => match(r[0]) && (!STK_LIST || ((priceChain(r[0]) || {}).incPct > 0))).map(([i, st, mo]) => [...I3(i), ...pc(i), ...st, st.reduce((a, x) => a + x, 0), ...mo, mo.reduce((a, x) => a + x, 0)]));
+  } else if (sec === 'list') {
+    const rows = listFiltered(listAllRows());
+    add('أصناف الليستة', ['Category', 'Subcategory', 'كود الصنف', 'الباركود', 'الصنف', 'سعر التشغيلة', 'العرض', 'السعر بعد العرض', 'الضريبة %', 'السعر النهائي شامل الضريبة', 'نسبة التحفيز %', 'قيمة التحفيز (ر.س)', view === 'all' ? 'إجمالي الرصيد' : 'رصيد ' + view],
+      rows.map(r => [r.cat, r.sub, r.code, r.bc, r.name, r.c.base, r.c.promos.length ? r.c.promos.map(x => (x.t || 'عرض') + ' -' + x.d + '%').join(' | ') : '', r.c.promos.length ? r.c.promos[0].after : '', r.c.vat, r.c.final, r.c.incPct, r.c.incVal, r.mySt]));
   } else if (sec === 'alerts') {
     const head = ['المستوى', 'الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'الحالة', 'رقم التشغيلة', 'تاريخ الانتهاء', 'أيام حتى الانتهاء', 'الكمية (علبة)', 'القيمة (جمهور)', ...(ad ? ['القيمة (تكلفة)'] : []), 'بيع شهري', 'آخر بيع', 'آخر وصول', 'فترة الركود (يوم)', 'المورد', 'نوع المورد', 'معرّض للانتهاء', 'التحليل والتوصية'];
     const rows = [], list = []; for (const b of B) for (const r of D.b[b].alerts) if (match(r[0]) && (!Q.kind || r[11].includes(Q.kind))) list.push([b, ...r]);
