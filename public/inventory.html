@@ -199,6 +199,7 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .tbf-f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .tbf-f label{font-size:12px;font-weight:700;color:var(--mute);margin:0}
 .tbf-f input,.tbf-f select{margin-top:0;min-height:42px;height:42px;padding:7px 11px;font-size:14px}
+.tbf-f select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbf-br{flex:0 0 185px}.tbf-it{flex:1 1 250px}.tbf-qt{flex:0 0 82px}.tbf-nt{flex:0 0 215px;position:relative}
 .tbf-go{flex:none;height:42px;min-height:42px;padding:0 18px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .tbf-nt-pop{display:none;position:absolute;inset-inline-end:0;top:100%;padding-top:6px;z-index:45;width:min(295px,88vw)}
@@ -1061,23 +1062,37 @@ function rqForm(forB) {
   const effTo = (RQ.defTo && RQ.defTo !== forB) ? RQ.defTo : (pi != null ? ((pOpts.find(o => o.surplus) || {}).b || '') : '');
   const pSel = pi != null ? pOpts.find(o => o.b === effTo) : null;
   const pOther = pi != null && effTo ? TR.filter(r => r.status === 'pending' && r.to === effTo && r.from !== forB && String(r.code) === String(it(pi)[0])) : [];
+  const rejWin = 86400000, now = Date.now(), otherByTo = new Map(), rejByTo = new Map();
+  if (pi != null) {
+    const cd = String(it(pi)[0]);
+    for (const r of TR) {
+      if (String(r.code) !== cd) continue;
+      if (r.status === 'pending' && r.from !== forB) otherByTo.set(r.to, (otherByTo.get(r.to) || 0) + r.qty);
+      if (r.status === 'rejected' || r.status === 'dismissed') {
+        const ts = r.okAt || r.upd || r.at || 0;
+        if (ts && now - ts <= rejWin) { const prev = rejByTo.get(r.to); if (!prev || ts > prev.ts) rejByTo.set(r.to, {r, ts}); }
+      }
+    }
+  }
   const pMine = pi != null && forB ? TR.filter(r => ['pending', 'approved', 'rejected'].includes(r.status) && r.from === forB && String(r.code) === String(it(pi)[0])) : [];
   const pSame = effTo ? pMine.find(r => r.to === effTo) : null;
   const pDiff = pMine.filter(r => r.to !== effTo);
+  const pRej = pi != null && effTo ? TR.filter(r => (r.status === 'rejected' || r.status === 'dismissed') && r.to === effTo && String(r.code) === String(it(pi)[0]) && ((r.okAt || r.upd || r.at) && now - (r.okAt || r.upd || r.at) <= rejWin) && !(pSame && pSame.id === r.id)).sort((a, b) => (b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0)) : [];
   const pRow = pi != null ? stockRow(pi) : null;
   return `<div class="card rqf tbf"><h2>+ تسجيل طلب جديد${forB ? ' · ' + esc(brLbl(forB)) : ''}</h2>
    <div class="tbf-row">
     ${view === 'all' ? `<div class="tbf-f tbf-br"><label for="rq_for">الفرع الطالب</label><select id="rq_for"><option value="">اختر الفرع الطالب</option>${BN.map(b => `<option value="${esc(b)}" ${b === RQ.for ? 'selected' : ''}>${esc(brLbl(b))}</option>`).join('')}</select></div>` : ''}
-    <div class="tbf-f tbf-br"><label for="rq_def_to">اختر الفرع الراسل</label><select id="rq_def_to"><option value="">${pi != null ? 'اختر الفرع...' : 'تلقائي (الأفضل فائضًا ★)'}</option>${pOpts.map(o => `<option value="${esc(o.b)}" ${o.b === RQ.defTo ? 'selected' : ''}>${o.surplus ? '★ ' : ''}${esc(brLbl(o.b))}${o.st != null ? ` · رصيد ${fq(o.st)} · بيع ${fq(o.mo)}/شهر${o.surplus ? ' · فائض ' + fq(o.extra) : ''}` : ''}</option>`).join('')}</select></div>
+    <div class="tbf-f tbf-br"><label for="rq_def_to">اختر الفرع الراسل</label><select id="rq_def_to"><option value="">${pi != null ? 'اختر الفرع...' : 'تلقائي (الأفضل فائضًا ★)'}</option>${pOpts.map(o => { const od = otherByTo.get(o.b) || 0, rj = rejByTo.get(o.b); return `<option value="${esc(o.b)}" ${o.b === RQ.defTo ? 'selected' : ''}>${o.surplus ? '★ ' : ''}${esc(brLbl(o.b))}${o.st != null ? ` · رصيد ${fq(o.st)} · بيع ${fq(o.mo)}/شهر${o.surplus ? ' · فائض ' + fq(o.extra) : ''}` : ''}${od ? ` · ⚠ مطلوب منه ${fm(od)}` : ''}${rj ? ` · ✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 26)) + (rj.r.reply.length > 26 ? '…' : '') + ')' : ' مؤخرًا'}` : ''}</option>`; }).join('')}</select></div>
     <div class="tbf-f tbf-it"><label for="rq_q">كود الصنف أو الباركود أو اسمه</label><span class="srow"><input type="search" id="rq_q" placeholder="اكتب كود الصنف أو الباركود أو اسمه..." value="${esc(RQ.txt)}">${EB_SCAN.button('scan_rq')}</span></div>
     <div class="tbf-f tbf-qt"><label for="rq_def_qty">الكمية</label><input type="number" id="rq_def_qty" min="1" step="1" inputmode="numeric" value="${esc(RQ.defQty)}" style="text-align:center;font-weight:700"></div>
     <div class="tbf-f tbf-nt"><label for="rq_def_note">ملاحظة / كومنت</label><input type="text" id="rq_def_note" maxlength="300" placeholder="اختياري..." autocomplete="off" value="${esc(RQ.defNote)}"><div class="tbf-nt-pop" aria-label="ملاحظات سريعة"><div class="tbf-nt-box">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${RQ.defNote === qn ? ' on' : ''}" data-rq-qn="${esc(qn)}">${esc(qn)}</button>`).join('')}</div></div></div>
     <button type="button" class="b2 tbf-go" style="background:var(--br)" id="rq_send">+ تسجيل الطلب</button>
    </div>
    ${pi != null ? `<div class="small ${pSel && pSel.surplus ? 'oktx' : 'mute'}" style="margin-top:8px">${esc(it(pi)[0])} · ${esc(it(pi)[2])}${me >= 0 ? ` · عندك ${pRow ? fq(pRow[1][me]) : '0'}، تبيع ${pRow ? fq(pRow[2][me]) : '0'}/شهر` : ''}${pSel ? (pSel.surplus ? ` · ★ عند ${esc(brLbl(pSel.b))} فائض ${fq(pSel.extra)} علبة` : ` · ${esc(brLbl(pSel.b))} ليس عنده فائض`) : ''}</div>` : ''}
-   ${pSame ? `<div class="small" style="color:var(--badt);margin-top:4px;font-weight:700">⛔ تكرار: هذا الصنف موجود بالفعل في طلباتك من ${esc(brLbl(effTo))} (${RS[pSame.status]} · المطلوب: ${fm(pSame.qty)})</div>` : ''}
+   ${pSame ? `<div class="small" style="color:var(--badt);margin-top:4px;font-weight:700">⛔ تكرار: هذا الصنف موجود بالفعل في طلباتك من ${esc(brLbl(effTo))} (${RS[pSame.status]} · المطلوب: ${fm(pSame.qty)})${pSame.status === 'rejected' && pSame.reply ? ` — الرد: «${esc(pSame.reply)}»` : ''}</div>` : ''}
    ${pDiff.length ? `<div class="small" style="color:var(--warnt);margin-top:4px">ℹ ملحوظة: فرعك طالب هذا الصنف بالفعل من فرع آخر: ${pDiff.map(x => `${esc(brLbl(x.to))} (${fm(x.qty)} · ${RS[x.status]})`).join('، ')}</div>` : ''}
-   ${pOther.length ? `<div class="small" style="color:var(--warnt);margin-top:4px">⚠ تقاطع طلبات: هذا الصنف مطلوب حاليًا من ${esc(brLbl(effTo))} بواسطة: ${pOther.map(x => `${esc(brLbl(x.from))} (${fm(x.qty)})`).join('، ')}</div>` : ''}</div>`;
+   ${pOther.length ? `<div class="small" style="color:var(--warnt);margin-top:4px">⚠ تقاطع طلبات: هذا الصنف مطلوب حاليًا من ${esc(brLbl(effTo))} بواسطة: ${pOther.map(x => `${esc(brLbl(x.from))} (${fm(x.qty)})`).join('، ')}</div>` : ''}
+   ${pRej.length ? `<div class="small" style="color:var(--badt);margin-top:4px">✕ تنبيه رفض سابق من ${esc(brLbl(effTo))}: ${pRej.slice(0, 2).map(x => { const ts = x.okAt || x.upd || x.at; return `رُفض ${x.from === forB ? 'لفرعك' : 'لطلب ' + esc(brLbl(x.from))} (${fm(x.qty)})${ts ? ' منذ ' + esc(trSince(ts)) : ''}${x.reply ? ` — الرد: «${esc(x.reply)}»` : ' (بدون رد مسجّل)'}`; }).join(' | ')}</div>` : ''}</div>`;
 }
 
 function rReqRow(r, mode, mdMap) {

@@ -112,7 +112,8 @@ service cloud.firestore {
     function trText(d, k, n) { return !d.keys().hasAny([k]) || (d[k] is string && d[k].size() <= n); }
     function trChanged() { return request.resource.data.diff(resource.data).affectedKeys(); }
     match /tr_req/{id} {
-      allow read: if isAdmin() || (activeUser() && (trScope() == 'all' || resource.data.from == trScope() || resource.data.to == trScope()));
+      // كل فرع يقرأ طلباته الصادرة والواردة بالكامل، والطلبات المعلّقة أو المرفوضة لباقي الفروع لإظهار تنبيهات التقاطع وأسباب الرفض أثناء التسجيل
+      allow read: if isAdmin() || (activeUser() && (trScope() == 'all' || resource.data.from == trScope() || resource.data.to == trScope() || resource.data.status in ['pending', 'rejected', 'dismissed']));
       allow create: if trSide(request.resource.data.from)
         && request.resource.data.keys().hasAll(['from','to','code','name','qty','by','at','upd','status'])
         && request.resource.data.keys().hasOnly(['from','to','code','name','qty','note','by','byName','at','upd','status'])
