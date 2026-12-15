@@ -22,7 +22,7 @@ header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#f
 h1{margin:0;font-size:26px;line-height:1.2}
 header p{margin:4px 0 0;opacity:.85;font-size:14px}
 main{padding:20px 16px 32px}
-.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
 .door{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:inherit;min-height:220px;box-shadow:0 10px 30px #1d3c8f1a;overflow:hidden}
 .door:focus-visible{outline:3px solid #1d3c8f88;outline-offset:2px}
 .door .dic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 18px color-mix(in srgb,var(--c2) 40%,transparent)}
@@ -59,6 +59,13 @@ main{padding:20px 16px 32px}
    <ul><li>تصنيف رئيسي وفرعي</li><li>بحث بالاسم أو الباركود</li><li>المتوفر في فرعك والعروض</li></ul>
    <i class="go">افتح ←</i>
   </a>
+  <a class="door" id="d_out" href="inventory.html?s=list&v=out" style="--c1:#f07a3b;--c2:#b3402c">
+   <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/><path d="M15 15l4 4M19 15l-4 4"/></svg></div>
+   <b>أصناف الليستة الناقصة في الفرع</b>
+   <span>أصناف الليستة التي نفذت من فرعك: هل هي متوفرة في فرع آخر وبأي كمية، واطلبها بتحويل بضغطة.</span>
+   <ul><li>كانت تُباع عندك ونفذت</li><li>أماكن توفرها وكمياتها</li><li>زر طلب تحويل مباشر</li></ul>
+   <i class="go">افتح ←</i>
+  </a>
   <a class="door" id="d_sales" href="sales.html?v=list" style="--c1:#1fb57f;--c2:#0f7a55">
    <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="19" cy="5" r="2.5"/></svg></div>
    <b>مبيعاتي في الليستة</b>
@@ -72,7 +79,7 @@ main{padding:20px 16px 32px}
 import { getSession } from "./auth.js";
 const $ = id => document.getElementById(id);
 const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
-for (const id of ["d_items", "d_sales", "home"]) $(id).href = dq($(id).getAttribute("href"));
+for (const id of ["d_items", "d_out", "d_sales", "home"]) $(id).href = dq($(id).getAttribute("href"));
 const s = await getSession();
 if (!s) location.replace(dq("./"));
 else {

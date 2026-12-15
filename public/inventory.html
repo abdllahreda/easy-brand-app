@@ -148,6 +148,12 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .pl-price{background:var(--g2);color:var(--gt);border-radius:8px;padding:3px 9px}.pl-price b{font-size:14px}.pl-price small{font-size:11px;opacity:.85}
 .pl-st{border-radius:8px;padding:3px 9px;font-weight:700}.pl-st.in{background:light-dark(#ecfdf3,#10291e);color:var(--okt)}.pl-st.out{background:light-dark(#fff1ee,#2c1616);color:var(--badt)}
 .pl-cst{border-radius:8px;padding:3px 9px;background:light-dark(#fdf0d5,#2e2410);color:light-dark(#8a5a00,#ffd166);border:1px dashed light-dark(#e2b65c,#6b5320)}
+.lo-st{font-size:13px;font-weight:700;border-radius:10px;padding:6px 10px}.lo-st.ok{background:light-dark(#ecfdf3,#10291e);color:var(--okt)}.lo-st.bad{background:light-dark(#fff1ee,#2c1616);color:var(--badt)}
+.lo-brs{display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.lo-br{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.lo-ask{display:inline-flex;gap:6px;align-items:center}.lo-ask input{width:64px;font:inherit;font-size:14px;padding:5px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);text-align:center}
+.lo-btn{border:0;border-radius:9px;background:var(--g);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;min-height:34px;cursor:pointer}.lo-btn:disabled{opacity:.6}
+.lo-dup{font-size:12px;font-weight:700;color:var(--gt);background:var(--g2);border-radius:8px;padding:3px 9px}
 .pl-pr{border-radius:8px;padding:3px 9px;background:light-dark(#fff7e0,#2b2210);color:light-dark(#8a5a00,#ffd166)}
 .pl-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .pl-pills .tb-pill{direction:ltr;unicode-bidi:isolate}
@@ -337,7 +343,8 @@ const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 // ?s=trans: the «تحويلات الفروع» screen (its own home tile); otherwise the stock screen, without transfers
 const ONLY = new URLSearchParams(location.search).get('s') === 'trans';
 const STOCK = new URLSearchParams(location.search).get('s') === 'stock';   // «أرصدة وأسعار الأصناف» opened from its own home tile
-const LIST = new URLSearchParams(location.search).get('s') === 'list';     // «أصناف الليستة» standalone screen open to every active employee
+const LIST = new URLSearchParams(location.search).get('s') === 'list';
+const LIST_OUT = LIST && new URLSearchParams(location.search).get('v') === 'out';   // «أصناف الليستة الناقصة في الفرع»     // «أصناف الليستة» standalone screen open to every active employee
 if (ONLY) { document.title = 'تحويلات الفروع'; document.querySelector('.lk h1').textContent = 'تحويلات الفروع'; }
 if (STOCK) { document.title = 'أرصدة وأسعار الأصناف'; document.querySelector('.lk h1').textContent = 'أرصدة وأسعار الأصناف'; document.querySelector('nav.sub').style.display = 'none'; }
 if (LIST) { document.title = 'أصناف الليستة'; document.querySelector('.lk h1').textContent = 'أصناف الليستة'; document.querySelector('nav.sub').style.display = 'none'; }
@@ -560,8 +567,8 @@ function render() {
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
   $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.ed = null; TR_UI.pop = null; render(); });
-  $('title').textContent = LIST ? (view === 'all' ? 'أصناف الليستة: كل الصيدليات' : 'أصناف الليستة: صيدلية ' + view) : STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
-  $('sub').textContent = LIST ? 'أصناف التحفيز المصنّفة صيدلانيًا · السعر النهائي مع العروض ونسبة وقيمة التحفيز الفعلية بالريال' : STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي، وتحفيز الليستة' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
+  $('title').textContent = LIST_OUT ? (view === 'all' ? 'أصناف الليستة الناقصة' : 'أصناف الليستة الناقصة في ' + view) : LIST ? (view === 'all' ? 'أصناف الليستة: كل الصيدليات' : 'أصناف الليستة: صيدلية ' + view) : STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
+  $('sub').textContent = LIST_OUT ? 'أصناف الليستة غير المتوفرة في الفرع: هل هي في فروع أخرى وبأي كمية، واطلبها بتحويل بضغطة' : LIST ? 'أصناف التحفيز المصنّفة صيدلانيًا · السعر النهائي مع العروض ونسبة وقيمة التحفيز الفعلية بالريال' : STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي، وتحفيز الليستة' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
   const cnt = f => S.reduce((a, x) => a + f(x), 0);
   const secs = [['sum', 'الملخص'], ['stock', 'الأرصدة'], ['short', 'النواقص', cnt(x => x.short.length)], ['trans', 'التحويلات', view === 'all' ? cnt(x => x.tout.length) : cnt(x => x.tout.length + x.tin.length)],
@@ -683,6 +690,11 @@ function render() {
   if ($('l_outstock')) $('l_outstock').onclick = () => { LIST_UI.stock = LIST_UI.stock === 'out' ? 'all' : 'out'; LIMIT = {}; render(); };
   if ($('l_promo')) $('l_promo').onclick = () => { LIST_UI.promo = !LIST_UI.promo; LIMIT = {}; render(); };
   if ($('lsort')) $('lsort').onchange = e => { LIST_UI.sort = e.target.value; LIMIT = {}; render(); };
+  $('body').querySelectorAll('[data-oflt]').forEach(b => b.onclick = () => { LIST_UI.oflt = b.dataset.oflt; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-lreq]').forEach(b => b.onclick = () => {
+    const [i, to] = b.dataset.lreq.split('|'), qi = $('body').querySelector(`[data-loq="${CSS.escape(b.dataset.lreq)}"]`);
+    trSendOne({i: +i, from: view, to, qty: qi ? qi.value : 1, note: 'صنف ليستة نفذ من الفرع'}, false, b);
+  });
   $('body').querySelectorAll('[data-lcat]').forEach(b => b.onclick = () => { LIST_UI.cat = b.dataset.lcat; LIST_UI.sub = 'all'; LIMIT = {}; render(); });
   if ($('lsub')) $('lsub').onchange = e => { LIST_UI.sub = e.target.value; LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-led]').forEach(b => b.onclick = () => {
@@ -956,7 +968,7 @@ const trBannerText = () => TR_BAN === null ? TR_DUAA : String(TR_BAN.text || '')
 const trUrgLim = () => Math.max(1, Math.min(500, Math.floor(+(TR_BAN && TR_BAN.urgLimit)) || 20));
 const trClnLim = () => Math.max(1, Math.min(1000, Math.floor(+(TR_BAN && TR_BAN.clnLimit)) || 70));
 function trStart() {
-  if (TR_OFF || !ONLY || !trMe() || !window.EB_TR) return;
+  if (TR_OFF || !(ONLY || LIST_OUT) || !trMe() || !window.EB_TR) return;
   TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_ERR = ''; if (D) keepFocus(); },
     () => { TR_ERR = 'تعذّر تحميل طلبات التحويل. تأكد من الاتصال بالإنترنت ثم اضغط «تحديث».'; if (D) keepFocus(); });
   if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (b && b.text) TR_UI.infoOff = false; if (D) keepFocus(); });
@@ -1522,7 +1534,57 @@ const PL_META = {
   'Baby Care': ['الأطفال', '🍼', '#3fa7d6'], 'Body Care': ['العناية بالجسم', '🧼', '#4c9a8a'], 'Beauty Derm': ['التجميل', '💄', '#c2459a'], 'Others': ['أخرى', '📦', '#6b7a76'],
 };
 const plMeta = c => { const m = PL_META[c] || [c, '⭐', '#1d3c8f']; return {ar: m[0], i: m[1], c: m[2]}; };
+// ---------- «أصناف الليستة الناقصة في الفرع»: list items with no stock in the branch, where they are, and a transfer request button ----------
+function rListOut() {
+  const all = listAllRows(), BN = D.branches;
+  if (view === 'all') return `<div class="card empty"><h3>اختر الفرع من الأعلى</h3><p class="note">تظهر هنا أصناف الليستة التي نفذت من الفرع المختار، وأين تتوفر في باقي الفروع.</p></div>`;
+  const me = BN.indexOf(view);
+  const rows = all.filter(r => !(r.mySt > 0)).map(r => {
+    const sr = stockRow(r.i), mo = sr ? sr[2] : [], myMo = +(mo[me] || 0);
+    const av = BN.map((b, j) => ({b, st: r.stArr[j] || 0, mo: +(mo[j] || 0)})).filter(x => x.b !== view && x.st > 0).sort((a, b) => b.st - a.st);
+    return {...r, myMo, av};
+  });
+  const sold = rows.filter(r => r.myMo > 0), avail = rows.filter(r => r.av.length);
+  const w = nrm(LIST_UI.q).trim().split(/\s+/).filter(Boolean);
+  let shown = rows.filter(r => (LIST_UI.oflt === 'avail' ? r.av.length : LIST_UI.oflt === 'none' ? !r.av.length : LIST_UI.oflt === 'sold' ? r.myMo > 0 : true)
+    && (!w.length || w.every(t => nrm(r.name + ' ' + r.code + ' ' + r.bcs).includes(t))));
+  shown.sort((a, b) => (b.myMo > 0) - (a.myMo > 0) || (b.av.length > 0) - (a.av.length > 0) || b.myMo - a.myMo || b.c.incVal - a.c.incVal);
+  let h = `<div class="kp">
+    <div class="k bad"><b class="num">${fm(rows.length)}</b><span>صنف ليستة غير متوفر في ${esc(view)}</span><small>من ${fm(all.length)} صنف ليستة</small></div>
+    <div class="k warn"><b class="num">${fm(sold.length)}</b><span>منها كانت تُباع في الفرع</span><small>لها بيع شهري في ${esc(view)}</small></div>
+    <div class="k ok"><b class="num">${fm(avail.length)}</b><span>متوفرة في فروع أخرى</span><small>يمكن طلبها بتحويل</small></div>
+  </div>
+  <div class="card flt-stick" style="padding:10px 14px">
+    <div class="tools" style="margin:0"><span class="srow" style="flex:1 1 220px"><input type="search" id="lq" placeholder="ابحث باسم الصنف أو الكود أو الباركود..." value="${esc(LIST_UI.q)}" aria-label="بحث في أصناف الليستة الناقصة">${EB_SCAN.button('scan_lq')}</span></div>
+    <div class="tb-pills" style="margin-top:8px">${[['all', 'الكل', rows.length, '#1d3c8f'], ['sold', 'كانت تُباع عندنا', sold.length, '#c98a00'], ['avail', 'متوفرة في فروع أخرى', avail.length, '#13865f'], ['none', 'غير متوفرة نهائيًا', rows.length - avail.length, '#b3402c']]
+      .map(([k, t, n, c]) => `<button type="button" class="tb-pill" data-oflt="${k}" aria-pressed="${(LIST_UI.oflt || 'all') === k}" style="--pc:${c}">${t} (${fm(n)})</button>`).join('')}</div>
+  </div>`;
+  if (!shown.length) return h + `<div class="card empty">${rows.length ? 'لا توجد أصناف مطابقة.' : 'كل أصناف الليستة متوفرة في ' + esc(view) + ' 👍'}</div>`;
+  h += `<div class="pl-cards lo-cards">${lim('lout', shown).map(r => {
+    const m = plMeta(r.cat), c = r.c;
+    const status = r.av.length
+      ? `<div class="lo-st ok">🔄 نفذ من ${esc(view)} · متوفر في ${fm(r.av.length)} ${r.av.length > 1 ? 'فروع' : 'فرع'}</div>`
+      : `<div class="lo-st bad">⛔ نفذ وغير متوفر في أي فرع</div>`;
+    const sugg = Math.max(1, Math.round(r.myMo / 2) || 1);
+    const brs = r.av.map(x => {
+      const dup = trActiveMatch(view, x.b, r.code), q = Math.min(sugg, Math.floor(x.st)) || 1;
+      return `<div class="lo-br"><span><b>${esc(x.b)}</b> <span class="mute">رصيد</span> <b class="num">${fq(x.st)}</b>${x.mo ? ` <small class="mute">يبيع ${fq(x.mo)}/شهر</small>` : ''}</span>${dup
+        ? `<span class="lo-dup">${dup.status === 'approved' ? '✓ تم اعتماده' : dup.status === 'rejected' ? 'مرفوض' : '⏳ مطلوب بالفعل'} (${fm(dup.qty)})</span>`
+        : trCan(view) ? `<span class="lo-ask"><input type="number" min="1" inputmode="numeric" value="${q}" aria-label="الكمية" data-loq="${r.i}|${esc(x.b)}"><button type="button" class="lo-btn" data-lreq="${r.i}|${esc(x.b)}">اطلب تحويل</button></span>` : ''}</div>`;
+    }).join('');
+    return `<article class="pl-card" style="--hc:${m.c}">
+      <div class="pl-top"><div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">${m.i} ${esc(m.ar)} · كود <span class="num">${esc(r.code)}</span></span></div>
+        <div class="pl-inc"><b class="num">${f2(c.incVal)}</b><small>ر.س تحفيز</small><span class="pl-pct num">${fq(c.incPct)}%</span></div></div>
+      ${status}
+      <div class="pl-bot"><span class="pl-price"><b class="num">${f2(c.final)}</b> ر.س</span>${r.myMo > 0 ? `<span class="pl-pr">كان يُباع ${fq(r.myMo)} شهريًا في ${esc(view)}</span>` : '<span class="pl-st out">لا بيع شهري في الفرع</span>'}</div>
+      ${brs ? `<div class="lo-brs">${brs}</div>` : ''}
+    </article>`;
+  }).join('')}</div>${more('lout', shown.length)}
+  <p class="note">الرصيد بالعلبة ويتحدث كل 5 دقائق تقريبًا. زر «اطلب تحويل» يرسل الطلب مباشرة إلى «تحويلات الفروع» (يظهر في «طلباتي» عندك وفي «المطلوب مني» عند الفرع الآخر). الكمية المقترحة = نصف بيع الفرع الشهري، ويمكن تعديلها.</p>`;
+  return h;
+}
 function rList() {
+  if (LIST_OUT) return rListOut();
   const all = listAllRows(), BN = D.branches, isAll = view === 'all';
   const canEditCat = !!(SESS && (SESS.owner || SESS.scope === 'all')) || admin();
   if (!all.length) {
