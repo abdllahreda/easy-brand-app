@@ -100,8 +100,15 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 #phead{display:none}
 .rf svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rf.spin svg{animation:rfs 1s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
-#toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 8px 30px #0004;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50}
-#toast.on{opacity:1;transform:none}
+#toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:min(520px,92vw);background:light-dark(#10231ef0,#182c27f5);color:#fff;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 10px 32px #0005;opacity:0;transform:translateY(12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:65;overflow:hidden;border:1px solid #ffffff1f;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#toast.on{opacity:1;transform:none;pointer-events:auto}
+#toast .ts-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#toast .ts-msg{line-height:1.45}
+#toast .ts-undo{flex:none;border:0;border-radius:9px;background:#f4c34a;color:#1d1500;font:inherit;font-size:13px;font-weight:700;padding:5px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+#toast .ts-undo:hover{filter:brightness(1.06)}#toast .ts-undo:disabled{opacity:.6;cursor:wait}
+#toast .ts-x{flex:none;border:0;background:#ffffff1a;color:#fff;border-radius:8px;width:28px;height:28px;font:inherit;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#toast .ts-bar{position:absolute;inset-inline:0;bottom:0;height:3px;background:#f4c34a;transform-origin:right center;animation:tsBar 10s linear forwards}
+@keyframes tsBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @media print{.rf,#toast,#sug{display:none!important}}
 #sug{position:fixed;z-index:40;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 34px #0003;max-height:min(60vh,420px);overflow:auto;display:none;padding:4px}
 #sug.on{display:block}
@@ -419,7 +426,27 @@ $('out').addEventListener('click', async () => { D = null; PW = null; try { loca
   if (saved && IDX && await login(saved, false)) return;
   $('lock').classList.remove('loading');
 })();
-let tt; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 4000); };
+let tt, _tUndo = null;
+const toast = (m, undoFn) => {
+  const el = $('toast'); clearTimeout(tt); _tUndo = typeof undoFn === 'function' ? undoFn : null;
+  if (_tUndo) {
+    el.innerHTML = `<div class="ts-row"><span class="ts-msg">${esc(m)}</span><button type="button" class="ts-undo" id="ts_undo">↶ تراجع</button><button type="button" class="ts-x" id="ts_x" aria-label="إغلاق">×</button></div><div class="ts-bar"></div>`;
+    $('ts_x').onclick = () => { clearTimeout(tt); _tUndo = null; el.classList.remove('on'); };
+    $('ts_undo').onclick = async () => {
+      const fn = _tUndo; if (!fn) return;
+      _tUndo = null; clearTimeout(tt);
+      const b = $('ts_undo'); if (b) { b.disabled = true; b.textContent = 'جارٍ التراجع…'; }
+      try { await fn(); toast('↶ تم التراجع عن الخطوة.'); }
+      catch (e) { toast('تعذّر التراجع. ربما تغيّرت حالة الطلب أو انقطع الاتصال.'); }
+    };
+    el.classList.add('on');
+    tt = setTimeout(() => { _tUndo = null; el.classList.remove('on'); }, 10000);
+  } else {
+    el.innerHTML = `<div class="ts-row"><span class="ts-msg">${esc(m)}</span></div>`;
+    el.classList.add('on');
+    tt = setTimeout(() => el.classList.remove('on'), 4000);
+  }
+};
 $('rf').addEventListener('click', async () => {
   const b = $('rf'); if (b.classList.contains('spin')) return; b.classList.add('spin');
   try {
@@ -1430,13 +1457,17 @@ async function trSendOne(p, skipRecent, btn) {
   }
   if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الإرسال…'; }
   try {
-    await EB_TR.create({from, to, code: cd.slice(0, 40), name: String(item[1]).slice(0, 200), qty: qVal, note: String(note || '').trim().slice(0, 300), byName: nm});
-    if (dismissId) { try { await EB_TR.update(dismissId, {status: 'dismissed'}); } catch (e) {} }
+    const newId = await EB_TR.create({from, to, code: cd.slice(0, 40), name: String(item[1]).slice(0, 200), qty: qVal, note: String(note || '').trim().slice(0, 300), byName: nm});
+    let dismissedOk = false;
+    if (dismissId) { try { await EB_TR.update(dismissId, {status: 'dismissed'}); dismissedOk = true; } catch (e) {} }
     if (TR_UI.reask && (!dismissId || TR_UI.reask.id === dismissId)) TR_UI.reask = null;
     if (dk) { if (dk.startsWith('u_')) TR_ASK[dk] = {to, qty: String(qVal), note: ''}; else delete TR_ASK[dk]; }
     if (clearQuick) { RQ.pick = null; RQ.txt = ''; RQ.defQty = '1'; RQ.defNote = ''; }
     if (window.EB_LOG) EB_LOG('طلب تحويل: ' + cd);
-    toast(dismissId ? `تم تسجيل الطلب من ${brLbl(to)} وحذف الطلب المرفوض تلقائيًا.` : dk ? `تم تسجيل طلب "${item[1]}" من ${brLbl(to)} — ظهر في «طلباتي».` : 'تم تسجيل طلب التحويل.');
+    toast(
+      dismissId ? `تم تسجيل الطلب من ${brLbl(to)} وحذف الطلب المرفوض تلقائيًا.` : dk ? `تم تسجيل طلب "${item[1]}" من ${brLbl(to)} — ظهر في «طلباتي».` : `تم تسجيل طلب "${item[1]}" من ${brLbl(to)}.`,
+      newId ? async () => { await EB_TR.update(newId, {status: 'cancelled'}); if (dismissedOk) await EB_TR.update(dismissId, {status: 'rejected'}); } : null
+    );
   } catch (e) { toast('تعذّر الإرسال. تأكد من الاتصال وحاول مرة أخرى.'); }
   render();
 }
@@ -1458,15 +1489,23 @@ async function trSaveEd() {
   if (ed.field === 'part') return trAct('approvePart', ed.id);
   const r = TR.find(x => x.id === ed.id); TR_UI.ed = null; if (!r) return render();
   try {
-    if (ed.field === 'note') { await EB_TR.update(r.id, {note: String(ed.val || '').trim().slice(0, 500)}); toast('تم حفظ الملاحظة.'); }
-    else if (ed.field === 'reply') { await EB_TR.update(r.id, {reply: String(ed.val || '').trim().slice(0, 500)}); toast('تم حفظ الرد.'); }
-    else if (ed.field === 'qty') {
+    if (ed.field === 'note') {
+      const prev = r.note || '', next = String(ed.val || '').trim().slice(0, 500);
+      if (next === prev) return render();
+      await EB_TR.update(r.id, {note: next});
+      toast('تم حفظ الملاحظة.', () => EB_TR.update(r.id, {note: prev}));
+    } else if (ed.field === 'reply') {
+      const prev = r.reply || '', next = String(ed.val || '').trim().slice(0, 500);
+      if (next === prev) return render();
+      await EB_TR.update(r.id, {reply: next});
+      toast('تم حفظ الرد.', () => EB_TR.update(r.id, {reply: prev}));
+    } else if (ed.field === 'qty') {
       const q = Math.floor(+ed.val); if (!(q > 0 && q <= 100000)) { toast('اكتب كمية صحيحة.'); return render(); }
       if (q === r.qty) return render();
-      const patch = {qty: q};
+      const prevQ = r.qty, patch = {qty: q};
       if (r.status === 'approved' && (r.okQty ?? r.qty) > q) patch.okQty = q;
       await EB_TR.update(r.id, patch);
-      toast(`تم تعديل الكمية المطلوبة إلى ${fm(q)}.`);
+      toast(`تم تعديل الكمية المطلوبة إلى ${fm(q)}.`, () => EB_TR.update(r.id, {qty: prevQ}));
     }
   } catch (e) { toast('تعذّر الحفظ. تأكد من الاتصال وحاول مرة أخرى.'); }
   render();
@@ -1489,20 +1528,25 @@ async function trReaskGo() {
 }
 async function trCleanDone() {
   const list = trRows().filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from));
-  TR_UI.clean = false; let ok = 0;
+  TR_UI.clean = false; const done = [];
   for (const r of list) {
     try {
       await EB_TR.update(r.id, r.status === 'approved' ? {status: 'received', recBy: '@uid', recAt: '@now'} : {status: 'dismissed'});
-      ok++;
+      done.push({id: r.id, prev: r.status});
     } catch (e) {}
   }
-  toast(ok ? `تم تنظيف وأرشفة ${fm(ok)} طلب في السجل.` : 'لم يتم تنظيف أي طلب.');
+  if (done.length) {
+    toast(`تم تنظيف وأرشفة ${fm(done.length)} طلب في السجل.`, async () => {
+      for (const x of done) await EB_TR.update(x.id, {status: x.prev});
+    });
+  } else toast('لم يتم تنظيف أي طلب.');
   render();
 }
 async function trAct(act, id) {
   const r = TR.find(x => x.id === id); if (!r) return;
   const nm = String(SESS.name || '').slice(0, 80);
-  let p;
+  const prev = {status: r.status, okQty: r.okQty ?? null, reply: r.reply || ''};
+  let p, undoFn = null;
   if (act === 'approveFull') p = {status: 'approved', okQty: r.qty, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'};
   else if (act === 'approvePart') {
     const q = Math.floor(+(($('tb_ed_inp') || {}).value));
@@ -1510,13 +1554,18 @@ async function trAct(act, id) {
     TR_UI.ed = null; p = {status: 'approved', okQty: q, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'};
   } else if (act === 'rejectQuick') { TR_UI.ed = null; p = {status: 'rejected', okQty: 0, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'}; }
   else if (act === 'reopen') { TR_UI.ed = null; p = {status: 'pending', okQty: null, reply: r.reply || '', okBy: '@uid', okByName: nm, okAt: '@now'}; }
-  else if (act === 'cancel') { if (!confirm('إلغاء طلب "' + r.name + '"؟')) return; p = {status: 'cancelled'}; }
+  else if (act === 'cancel') { p = {status: 'cancelled'}; }
   else if (act === 'dismiss') { p = {status: 'dismissed'}; }
   else if (act === 'received') p = {status: 'received', recBy: '@uid', recAt: '@now'};
   else return;
+  if (['approveFull', 'approvePart', 'rejectQuick', 'reopen'].includes(act)) {
+    undoFn = () => EB_TR.update(id, {status: prev.status, okQty: prev.status === 'approved' ? (prev.okQty ?? r.qty) : prev.status === 'rejected' ? 0 : null, reply: prev.reply, okBy: '@uid', okByName: nm, okAt: '@now'});
+  } else if (['cancel', 'dismiss', 'received'].includes(act)) {
+    undoFn = () => EB_TR.update(id, {status: prev.status});
+  }
   try {
     await EB_TR.update(id, p);
-    toast({approveFull: `تم قبول وتنفيذ "${r.name}" (${fm(r.qty)}).`, approvePart: `تم حفظ الكمية المقبولة لـ "${r.name}".`, rejectQuick: `تم رفض "${r.name}".`, reopen: `تم إرجاع "${r.name}" لقيد الانتظار.`, cancel: `تم إلغاء "${r.name}".`, dismiss: `تمت إزالة "${r.name}" (يبقى في السجل).`, received: `تم تأكيد استلام "${r.name}" وأرشفته في السجل.`}[act] || 'تم الحفظ.');
+    toast({approveFull: `تم قبول وتنفيذ "${r.name}" (${fm(r.qty)}).`, approvePart: `تم حفظ الكمية المقبولة لـ "${r.name}".`, rejectQuick: `تم رفض "${r.name}".`, reopen: `تم إرجاع "${r.name}" لقيد الانتظار.`, cancel: `تم إلغاء "${r.name}".`, dismiss: `تمت إزالة "${r.name}" (يبقى في السجل).`, received: `تم تأكيد استلام "${r.name}" وأرشفته في السجل.`}[act] || 'تم الحفظ.', undoFn);
     if (window.EB_LOG) EB_LOG('تحويل ' + act + ' ' + r.code);
   } catch (e) { toast('تعذّر الحفظ. ربما تغيّرت حالة الطلب أو انقطع الاتصال.'); }
 }

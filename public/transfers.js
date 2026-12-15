@@ -19,7 +19,7 @@ const DEMO = {
     addEventListener("eb_tr", go); addEventListener("storage", go); setTimeout(go);
     return () => { removeEventListener("eb_tr", go); removeEventListener("storage", go); };
   },
-  async create(d) { const a = dLoad(), now = Date.now(); a.push({ ...d, id: "d" + now + "_" + Math.random().toString(36).slice(2, 6), by: demoUid(), at: now, upd: now, status: "pending" }); dSave(a); },
+  async create(d) { const a = dLoad(), now = Date.now(), id = "d" + now + "_" + Math.random().toString(36).slice(2, 6); a.push({ ...d, id, by: demoUid(), at: now, upd: now, status: "pending" }); dSave(a); return id; },
   async update(id, patch) {
     const a = dLoad(), r = a.find(x => x.id === id); if (!r) throw new Error("not found");
     for (const [k, v] of Object.entries(patch)) r[k] = v === "@now" ? Date.now() : v === "@uid" ? demoUid() : v;
@@ -57,7 +57,8 @@ const LIVE = {
   },
   async create(d) {
     const u = auth.currentUser; if (!u) throw new Error("no user");
-    await fs.addDoc(col(), { ...d, by: u.uid, at: fs.serverTimestamp(), upd: fs.serverTimestamp(), status: "pending" });
+    const ref = await fs.addDoc(col(), { ...d, by: u.uid, at: fs.serverTimestamp(), upd: fs.serverTimestamp(), status: "pending" });
+    return ref.id;
   },
   async update(id, patch) {
     const u = auth.currentUser; if (!u) throw new Error("no user");

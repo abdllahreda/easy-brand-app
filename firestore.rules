@@ -159,6 +159,11 @@ service cloud.firestore {
         // الطالب يزيل الطلب المرفوض من قائمته النشطة بعد مراجعته (يبقى في السجل)
         || (trSide(resource.data.from) && resource.data.status == 'rejected' && request.resource.data.status == 'dismissed'
             && trChanged().hasOnly(['status','upd']))
+        // الطالب يتراجع عن الإلغاء أو الأرشفة أو إزالة المرفوض
+        || (trSide(resource.data.from) && trChanged().hasOnly(['status','upd'])
+            && ((resource.data.status == 'cancelled' && request.resource.data.status == 'pending')
+                || (resource.data.status == 'dismissed' && request.resource.data.status == 'rejected')
+                || (resource.data.status == 'received' && request.resource.data.status == 'approved')))
       );
       allow delete: if isAdmin();
     }
