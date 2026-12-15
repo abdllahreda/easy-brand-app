@@ -238,6 +238,9 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .tb-pill[aria-pressed=true] .tb-dot{background:#fff!important}
 .tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:clip}
 .tb-gh{position:sticky;top:var(--th,0px);z-index:12;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.tb-gh.tb-gh-b{height:54px;justify-content:flex-start}
+.tb-gh-s{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.tb-gh-c{font-size:12px;font-weight:600;color:var(--mute);margin-top:1px}
 .tb-grp thead th{top:calc(var(--th,0px) + var(--gh,46px))}
 .tb-grp .pl-subgrp thead th{top:calc(var(--th,0px) + var(--gh,46px) + var(--sh2,36px))}
 .tb-gh-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;min-width:0;overflow:hidden}
@@ -578,13 +581,15 @@ function syncSticky() {
   const nh = n && getComputedStyle(n).display !== 'none' ? n.getBoundingClientRect().height : 0;
   const mh = md && getComputedStyle(md).display !== 'none' ? md.getBoundingClientRect().height : 0;
   const fh = flt ? flt.getBoundingClientRect().height : 0;
+  const ghEl = document.querySelector('.tb-gh');
+  const gh = ghEl && getComputedStyle(ghEl).display !== 'none' ? ghEl.getBoundingClientRect().height : 46;
   const rt = document.documentElement.style;
   rt.setProperty('--dh', dh.toFixed(1) + 'px');
   rt.setProperty('--sh', (dh + sh).toFixed(1) + 'px');
   rt.setProperty('--ch', (dh + sh + nh).toFixed(1) + 'px');
   rt.setProperty('--mh', (dh + sh + nh + mh).toFixed(1) + 'px');
   rt.setProperty('--th', (dh + sh + nh + mh + fh).toFixed(1) + 'px');
-  rt.setProperty('--gh', '46px');
+  rt.setProperty('--gh', gh.toFixed(1) + 'px');
   rt.setProperty('--sh2', '36px');
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSticky);
@@ -1281,7 +1286,7 @@ function rReqLog(rows, base) {
       ${trSrchHtml('ابحث في السجل باسم الصنف أو الكود أو الباركود...')}
     </div>
   </div>`;
-  return bar + `<section class="tb-grp"><div class="tb-gh"><div class="tb-gh-t"><span>${brRef ? (dir === 'in' ? (all ? `وارد إلى ${esc(brLbl(brRef))}` : 'التحويلات الواردة لك') : dir === 'out' ? (all ? `صادر من ${esc(brLbl(brRef))}` : 'التحويلات الصادرة منك') : (all ? `سجل ${esc(brLbl(brRef))}` : 'كل تحويلات آخر 7 أيام')) : 'كل تحويلات الشركة (آخر 7 أيام)'}</span></div><span class="small mute">${fm(rows.length)} عملية</span></div>
+  return bar + `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><div class="tb-gh-s"><span>${brRef ? (dir === 'in' ? (all ? `وارد إلى ${esc(brLbl(brRef))}` : 'التحويلات الواردة لك') : dir === 'out' ? (all ? `صادر من ${esc(brLbl(brRef))}` : 'التحويلات الصادرة منك') : (all ? `سجل ${esc(brLbl(brRef))}` : 'كل تحويلات آخر 7 أيام')) : 'كل تحويلات الشركة (آخر 7 أيام)'}</span><span class="tb-gh-c">${fm(rows.length)} عملية</span></div></div></div>
    ${rows.length ? `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>النوع</th><th>التاريخ والوقت</th><th>الفرع</th><th>الصنف</th><th class="n">المطلوب</th><th class="n">المقبول</th><th>الحالة</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
    ${lim('tlog', rows).map(r => {
      const inc = brRef ? r.from === brRef : false, bc = barcodeOfCode(r.code), ts = r.okAt || r.recAt || r.at;
@@ -1385,7 +1390,7 @@ function rReq() {
       }
       for (const g of groups.values()) {
         const gKey = 'tg_' + g.k;
-        h += `<section class="tb-grp"><div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:${g.col};width:11px;height:11px"></i><span class="tb-btx" style="--gc:${g.col}">${esc(g.title)}</span></div><span class="small mute">${fm(g.items.length)} صنف</span></div>
+        h += `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${g.col};width:11px;height:11px"></i><div class="tb-gh-s"><span class="tb-btx" style="--gc:${g.col}">${esc(g.title)}</span><span class="tb-gh-c">${fm(g.items.length)} صنف</span></div></div></div>
           <div class="scroll"><table class="stack tb-tbl"><thead><tr>${mode === 'track' ? '<th style="text-align:center;width:50px">حذف</th>' : ''}<th style="text-align:center;width:115px">${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}</th><th>الصنف</th><th class="n" style="width:76px">المطلوب</th><th class="n" style="width:105px">المقبول تحويله</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
           ${lim(gKey, g.items).map(r => rReqRow(r, mode, mdMap)).join('')}</tbody></table></div>${more(gKey, g.items.length)}</section>`;
       }
