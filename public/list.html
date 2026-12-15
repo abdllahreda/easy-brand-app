@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أصناف الليستة ومبيعاتها</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo-v2.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* «أصناف الليستة ومبيعاتها»: a two-door hub. Same header as the home page, two large tiles. */
+:root{--g:#1d3c8f;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh}
+header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 18px;box-shadow:0 2px 10px #0002}
+.wrap{max-width:720px;margin:auto}
+.bar{display:flex;gap:8px;margin-bottom:14px}
+.bar a,.bar button{font:inherit;font-size:14px;background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+h1{margin:0;font-size:26px;line-height:1.2}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{padding:20px 16px 32px}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.door{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:inherit;min-height:220px;box-shadow:0 10px 30px #1d3c8f1a;overflow:hidden}
+.door:focus-visible{outline:3px solid #1d3c8f88;outline-offset:2px}
+.door .dic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 18px color-mix(in srgb,var(--c2) 40%,transparent)}
+.door .dic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.door b{font-size:21px}
+.door span{font-size:14px;color:var(--mute)}
+.door ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.door li::before{content:"✓";color:var(--c2);font-weight:700;margin-inline-end:6px}
+.door .go{margin-top:auto;align-self:flex-start;font-size:14px;font-weight:700;color:var(--c2)}
+.door::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:color-mix(in srgb,var(--c1) 12%,transparent)}
+.msg{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:560px){.doors{grid-template-columns:1fr}.door{min-height:0}h1{font-size:22px}}
+</style>
+<script src="demo.js"></script>
+<script src="back.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="bar"><button type="button" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./" id="home">الرئيسية</a></div>
+ <h1>أصناف الليستة ومبيعاتها</h1>
+ <p id="hsub">اختر ما تريد عرضه</p>
+</div></header>
+<script>if(window.EB_DEMO){const s=()=>{const d=document.querySelector('body>div[style*="sticky"]');document.documentElement.style.setProperty('--dh',(d?Math.round(d.getBoundingClientRect().height):0)+'px');};addEventListener('DOMContentLoaded',s);addEventListener('resize',s);}</script>
+<main><div class="wrap">
+ <div class="msg" id="wait">جارٍ فتح الشاشة…</div>
+ <div class="msg" id="denied" hidden><b>ليس لديك صلاحية على أصناف الليستة.</b><div style="color:var(--mute);margin-top:6px">راجع الإدارة.</div></div>
+ <div class="doors" id="doors" hidden>
+  <a class="door" id="d_items" href="inventory.html?s=list" style="--c1:#3b6cf0;--c2:#1d3c8f">
+   <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg></div>
+   <b>أصناف الليستة</b>
+   <span>كل أصناف التحفيز مصنّفة صيدلانيًا، بسعرها النهائي ونسبة وقيمة التحفيز ورصيدها.</span>
+   <ul><li>تصنيف رئيسي وفرعي</li><li>بحث بالاسم أو الباركود</li><li>المتوفر في فرعك والعروض</li></ul>
+   <i class="go">افتح ←</i>
+  </a>
+  <a class="door" id="d_sales" href="sales.html?v=list" style="--c1:#1fb57f;--c2:#0f7a55">
+   <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="19" cy="5" r="2.5"/></svg></div>
+   <b>مبيعاتي في الليستة</b>
+   <span>مبيعات الليستة في فرعك من أول الشهر، ولكل صيدلي: ماذا باع وبكم، والتحفيز المستحق له.</span>
+   <ul><li>إجمالي الفرع والتحفيز</li><li>ترتيب الصيادلة</li><li>الأصناف التي باعها كل صيدلي</li></ul>
+   <i class="go">افتح ←</i>
+  </a>
+ </div>
+</div></main>
+<script type="module">
+import { getSession } from "./auth.js";
+const $ = id => document.getElementById(id);
+const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
+for (const id of ["d_items", "d_sales", "home"]) $(id).href = dq($(id).getAttribute("href"));
+const s = await getSession();
+if (!s) location.replace(dq("./"));
+else {
+  $("wait").hidden = true;
+  if (s.kind === "blocked" || !s.can("list")) $("denied").hidden = false;
+  else $("doors").hidden = false;
+}
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+</body>
+</html>

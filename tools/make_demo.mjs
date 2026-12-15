@@ -237,7 +237,7 @@ function salesMonth(month, dim, elapsed, complete) {
       const cat_total = categories.reduce((a, c) => a + c.net, 0), cst = categories.reduce((a, c) => a + c.cost, 0);
       const today = complete ? 0 : daily[TODAY] || 0;
       phs.push({ name, net: Math.round(achieved / 1.15), net_vat, points, invoices: ri(300, 1200), returns_vat, gross_vat, list_net, incentive: Math.round(list_net * 0.05),
-        list_items: Array.from({ length: 5 }, (_, q) => ({ item: items[(j * 13 + k * 5 + q) % N][1], net: ri(200, 2000), qty: ri(5, 80), incentive: ri(10, 100) })).sort((x, y) => y.net - x.net),
+        list_items: Array.from({ length: 5 }, (_, q) => { const net = ri(200, 2000), rate = [2, 3, 5, 7, 10][q]; return { item: items[(j * 13 + k * 5 + q) % N][1], code: items[(j * 13 + k * 5 + q) % N][0], net, qty: ri(5, 80), incentive: Math.round(net * rate) / 100, rate }; }).sort((x, y) => y.net - x.net),
         today_vat: today, today_points: 0, today_returns: 0, today_invoices: complete ? 0 : ri(10, 60),
         pay: { 'كاش': Math.round(net_vat * 0.45), 'فيزا': Math.round(net_vat * 0.4), stc: Math.round(net_vat * 0.1), 'آجل': 0, 'نقاط': points },
         daily, list_daily, uncosted_net: 0, achieved, today, list_today: complete ? 0 : list_daily[TODAY] || 0, categories, cat_total, cost: cst, profit: cat_total - cst,
@@ -255,7 +255,7 @@ function salesMonth(month, dim, elapsed, complete) {
       pharmacists: phs.sort((x, y) => y.achieved - x.achieved) };
   }).sort((a, c) => (c.kpi.ach_due || 0) - (a.kpi.ach_due || 0));
   return { month, complete, has_target: true, date: toDate, data_time: complete ? `${month}-${dim} 23:59` : '2026-12-10 17:45', days_in_month: dim,
-    elapsed, remaining: Math.round(remaining * 100) / 100, source: 'demo', generated: NOW, branches };
+    elapsed, remaining: Math.round(remaining * 100) / 100, source: 'demo', generated: NOW, list_items_all: true, branches };
 }
 const PRIVATE = new Set(['cost', 'profit', 'margin', 'uncosted_net']);
 const strip = o => Array.isArray(o) ? o.map(strip) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => !PRIVATE.has(k)).map(([k, v]) => [k, strip(v)])) : o;

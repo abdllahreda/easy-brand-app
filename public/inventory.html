@@ -127,6 +127,27 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .pl-val{display:inline-block;padding:3px 10px;border-radius:9px;font-weight:700;font-size:14px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
 .pl-ed{border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:7px;padding:1px 6px;font:inherit;font-size:11px;cursor:pointer;margin-inline-start:6px}
 .pl-ed:hover{border-color:var(--gt);color:var(--gt)}
+.pl-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.pl-chips::-webkit-scrollbar{display:none}
+.pl-chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 6px 4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.pl-chip i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--hc,#1d3c8f) 14%,transparent)}
+.pl-chip em{font-style:normal;font-size:11px;color:var(--mute);background:var(--bg);border-radius:999px;padding:0 7px}
+.pl-chip[aria-pressed=true]{background:var(--hc,#1d3c8f);border-color:transparent;color:#fff}.pl-chip[aria-pressed=true] i,.pl-chip[aria-pressed=true] em{background:#ffffff33;color:#fff}
+.pl-grp{border-top:4px solid var(--hc)}
+.pl-ico{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--hc) 16%,transparent)}
+.pl-ar{font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap}
+.pl-gh .tb-rate{background:color-mix(in srgb,var(--hc) 14%,transparent);color:var(--hc);white-space:nowrap;flex:none}
+@media(max-width:520px){.pl-ar{display:none}.pl-cards{padding:10px 8px}}
+.pl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px;padding:12px}
+.pl-card{border:1px solid var(--line);border-inline-start:4px solid color-mix(in srgb,var(--hc) 70%,transparent);border-radius:14px;padding:12px 14px;background:var(--card);display:grid;gap:10px}
+.pl-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pl-nm{display:grid;gap:3px;min-width:0}.pl-nm .nm{direction:ltr;unicode-bidi:isolate;text-align:start;font-weight:700;font-size:14px;line-height:1.35}
+.pl-nm .cd{font-size:11px;color:var(--mute)}
+.pl-inc{flex:none;display:grid;justify-items:center;gap:1px;min-width:84px;padding:6px 8px;border-radius:12px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4)}
+.pl-inc b{font-size:18px;line-height:1.1}.pl-inc small{font-size:10px;opacity:.85}.pl-inc .pl-pct{margin-top:3px;background:light-dark(#fff,#0f2a1f);color:inherit}
+.pl-bot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.pl-price{background:var(--g2);color:var(--gt);border-radius:8px;padding:3px 9px}.pl-price b{font-size:14px}.pl-price small{font-size:11px;opacity:.85}
+.pl-st{border-radius:8px;padding:3px 9px;font-weight:700}.pl-st.in{background:light-dark(#ecfdf3,#10291e);color:var(--okt)}.pl-st.out{background:light-dark(#fff1ee,#2c1616);color:var(--badt)}
+.pl-pr{border-radius:8px;padding:3px 9px;background:light-dark(#fff7e0,#2b2210);color:light-dark(#8a5a00,#ffd166)}
 .pl-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .pl-pills .tb-pill{direction:ltr;unicode-bidi:isolate}
 .pc details summary{font-size:12px;margin-top:4px}.bt{font-size:12px;margin-top:4px}.bt th,.bt td{padding:3px 5px}
@@ -661,7 +682,7 @@ function render() {
   if ($('l_outstock')) $('l_outstock').onclick = () => { LIST_UI.stock = LIST_UI.stock === 'out' ? 'all' : 'out'; LIMIT = {}; render(); };
   if ($('l_promo')) $('l_promo').onclick = () => { LIST_UI.promo = !LIST_UI.promo; LIMIT = {}; render(); };
   if ($('lsort')) $('lsort').onchange = e => { LIST_UI.sort = e.target.value; LIMIT = {}; render(); };
-  if ($('lcat')) $('lcat').onchange = e => { LIST_UI.cat = e.target.value; LIST_UI.sub = 'all'; LIMIT = {}; render(); };
+  $('body').querySelectorAll('[data-lcat]').forEach(b => b.onclick = () => { LIST_UI.cat = b.dataset.lcat; LIST_UI.sub = 'all'; LIMIT = {}; render(); });
   if ($('lsub')) $('lsub').onchange = e => { LIST_UI.sub = e.target.value; LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-led]').forEach(b => b.onclick = () => {
     LIST_UI.ed = {code: b.dataset.led, name: b.dataset.lnm || '', cat: b.dataset.lcurc || 'Others', sub: b.dataset.lcurs || 'Uncategorized', manual: b.dataset.lman === '1'};
@@ -1490,6 +1511,16 @@ function listFiltered(all) {
   }[LIST_UI.sort] || ((a, b) => b.c.incVal - a.c.incVal);
   return rows.sort(cmp);
 }
+// Arabic name, icon and colour for each pharmaceutical category of «أصناف الليستة»
+const PL_META = {
+  'Pain Management (Analgesics)': ['المسكنات والعظام', '💊', '#e0533d'], 'Gastrointestinal (GIT)': ['الجهاز الهضمي', '🩺', '#c98a00'],
+  'Anti-Microbials': ['المضادات الحيوية', '🦠', '#7a4fd6'], 'Sexual Health & Wellness': ['الصحة الجنسية', '❤️', '#d6336c'],
+  'Respiratory': ['الجهاز التنفسي', '🫁', '#1c9fd6'], 'Derma': ['الجلدية', '🧴', '#e07b39'], "Women's Health": ['صحة المرأة', '🌸', '#c2459a'],
+  'Oral Care': ['العناية بالفم', '🦷', '#2a9d8f'], 'CNS': ['الجهاز العصبي', '🧠', '#5b6fd6'], 'Eye Care': ['العناية بالعين', '👁️', '#1d7fc4'],
+  'Miscellaneous Supplements': ['المكملات الغذائية', '🌿', '#13865f'], 'Hair Care': ['العناية بالشعر', '💇', '#8a5a2b'],
+  'Baby Care': ['الأطفال', '🍼', '#3fa7d6'], 'Body Care': ['العناية بالجسم', '🧼', '#4c9a8a'], 'Beauty Derm': ['التجميل', '💄', '#c2459a'], 'Others': ['أخرى', '📦', '#6b7a76'],
+};
+const plMeta = c => { const m = PL_META[c] || [c, '⭐', '#1d3c8f']; return {ar: m[0], i: m[1], c: m[2]}; };
 function rList() {
   const all = listAllRows(), BN = D.branches, isAll = view === 'all';
   const canEditCat = !!(SESS && (SESS.owner || SESS.scope === 'all')) || admin();
@@ -1518,10 +1549,6 @@ function rList() {
   h += `<div class="card flt-stick" style="padding:10px 14px">
     <div class="tools" style="margin:0;align-items:center">
       <span class="srow" style="flex:1 1 220px"><input type="search" id="lq" placeholder="ابحث باسم الصنف أو الكود أو الباركود أو التصنيف..." value="${esc(LIST_UI.q)}" aria-label="بحث في أصناف الليستة">${EB_SCAN.button('scan_lq')}</span>
-      <select id="lcat" aria-label="التصنيف الصيدلاني" style="direction:ltr;max-width:255px">
-        <option value="all" ${LIST_UI.cat === 'all' ? 'selected' : ''}>All Categories (${fm(all.length)})</option>
-        ${catsSorted.map(([c, n]) => `<option value="${esc(c)}" ${LIST_UI.cat === c ? 'selected' : ''}>${esc(c)} (${fm(n)})</option>`).join('')}
-      </select>
       ${LIST_UI.cat !== 'all' && subsSorted.length > 1 ? `<select id="lsub" aria-label="التصنيف الفرعي" style="direction:ltr;max-width:230px">
         <option value="all" ${LIST_UI.sub === 'all' ? 'selected' : ''}>All Subcategories</option>
         ${subsSorted.map(([s, n]) => `<option value="${esc(s)}" ${LIST_UI.sub === s ? 'selected' : ''}>${esc(s)} (${fm(n)})</option>`).join('')}
@@ -1533,6 +1560,10 @@ function rList() {
         <option value="plo" ${LIST_UI.sort === 'plo' ? 'selected' : ''}>الترتيب: الأقل سعرًا</option>
         <option value="nm" ${LIST_UI.sort === 'nm' ? 'selected' : ''}>الترتيب: الاسم (A-Z)</option>
       </select>
+    </div>
+    <div class="pl-chips" role="tablist" aria-label="التصنيف الصيدلاني">
+      <button type="button" class="pl-chip" data-lcat="all" aria-pressed="${LIST_UI.cat === 'all'}"><i>✦</i><span>الكل</span><em class="num">${fm(all.length)}</em></button>
+      ${catsSorted.map(([c, n]) => { const m = plMeta(c); return `<button type="button" class="pl-chip" data-lcat="${esc(c)}" aria-pressed="${LIST_UI.cat === c}" style="--hc:${m.c}"><i>${m.i}</i><span>${esc(m.ar)}</span><em class="num">${fm(n)}</em></button>`; }).join('')}
     </div>
     <div class="tb-pills" style="margin-top:8px">
       <button type="button" class="tb-pill" id="l_instock" aria-pressed="${LIST_UI.stock === 'in'}" style="--pc:#13865f">${isAll ? 'المتوفر فقط' : 'المتوفر في فرعي فقط'} (${fm(inStockCnt)})</button>
@@ -1556,27 +1587,23 @@ function rList() {
     for (const [cat, sm] of orderedCats) {
       const catTotal = [...sm.values()].reduce((a, arr) => a + arr.length, 0);
       const orderedSubs = [...sm.entries()].sort((a, b) => subRank(cat, a[0]) - subRank(cat, b[0]) || a[0].localeCompare(b[0]));
-      h += `<section class="tb-grp"><div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:var(--g);width:10px;height:10px"></i><span class="pl-cat">${esc(cat)}</span></div><span class="tb-rate">${fm(catTotal)} صنف</span></div>`;
+      const m = plMeta(cat), maxPct = Math.max(...[...sm.values()].flat().map(r => r.c.incPct || 0));
+      h += `<section class="tb-grp pl-grp" style="--hc:${m.c}"><div class="tb-gh pl-gh"><div class="tb-gh-t"><span class="pl-ico">${m.i}</span><span class="pl-cat">${esc(cat)}</span><span class="pl-ar">${esc(m.ar)}</span></div><span class="tb-rate">${fm(catTotal)} صنف · حتى ${fq(maxPct)}%</span></div>`;
       for (const [sub, items_] of orderedSubs) {
         const lk = 'pl_' + cat + '_' + sub;
         h += `<div class="pl-subgrp"><div class="pl-sub"><span class="pl-sub-t">${esc(sub)}</span><span class="small mute">${fm(items_.length)} صنف</span></div>
-          <div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th class="n">السعر النهائي</th><th class="n" style="width:92px">التحفيز %</th><th class="n" style="width:118px">قيمة التحفيز</th><th class="n" style="width:110px">${isAll ? 'رصيد الفروع' : 'رصيد ' + esc(view)}</th></tr></thead><tbody>
-          ${lim(lk, items_).map(r => {
-            const c = r.c;
-            const prm = c.promos.length ? `<div class="small" style="color:var(--badt);margin-top:2px">🏷 ${esc(c.promos[0].t || 'عرض')} (−${fq(c.promos[0].d)}%${c.promos[0].tq > 1 ? ` عند ${fq(c.promos[0].tq)}` : ''} · حتى ${esc(c.promos[0].end)})</div>` : '';
-            const taxNote = c.vat ? `شامل ${fq(c.vat)}% ضريبة` : c.known ? 'معفى من الضريبة' : '';
+          <div class="pl-cards">${lim(lk, items_).map(r => {
+            const c = r.c, pr = c.promos[0];
             const stHtml = isAll
-              ? `<b class="num">${fq(r.totSt)}</b><br><small class="mute">${BN.map((b, j) => r.stArr[j] ? `${esc(b)} ${fq(r.stArr[j])}` : '').filter(Boolean).slice(0, 3).join(' · ') || 'غير متوفر'}</small>`
-              : (r.mySt > 0 ? `<b class="num" style="color:var(--okt)">${fq(r.mySt)}</b>` : `<span class="mute num">0</span>${r.totSt > 0 ? `<br><small class="mute">بالفروع ${fq(r.totSt)}</small>` : ''}`);
+              ? (r.totSt > 0 ? `<span class="pl-st in" title="${esc(BN.map((b, j) => r.stArr[j] ? `${b} ${fq(r.stArr[j])}` : '').filter(Boolean).join(' · '))}">متوفر <b class="num">${fq(r.totSt)}</b> بالفروع</span>` : '<span class="pl-st out">غير متوفر</span>')
+              : (r.mySt > 0 ? `<span class="pl-st in">متوفر عندك <b class="num">${fq(r.mySt)}</b></span>` : `<span class="pl-st out">غير متوفر عندك${r.totSt > 0 ? ` · بالفروع <b class="num">${fq(r.totSt)}</b>` : ''}</span>`);
             const edBtn = canEditCat ? `<button type="button" class="pl-ed" data-led="${esc(r.code)}" data-lnm="${esc(r.name)}" data-lcurc="${esc(r.cat)}" data-lcurs="${esc(r.sub)}" data-lman="${r.manual ? '1' : '0'}" title="تعديل التصنيف الصيدلاني">✎ تصنيف</button>` : '';
-            return `<tr>
-              <td data-l="الصنف"><span class="nm">${esc(r.name)}</span><span class="cd">كود: <span class="num">${esc(r.code)}</span>${r.bc ? ' · باركود: <span class="num">' + esc(r.bc) + '</span>' : ''}${edBtn}</span></td>
-              <td data-l="السعر النهائي" class="n"><b class="num" style="font-size:15px">${f2(c.final)}</b> <small class="mute">ر.س</small>${taxNote ? `<br><small class="mute">${taxNote}</small>` : ''}${prm}</td>
-              <td data-l="التحفيز %" class="n"><span class="pl-pct num">${fq(c.incPct)}%</span></td>
-              <td data-l="قيمة التحفيز" class="n"><span class="pl-val"><span class="num">${f2(c.incVal)}</span> ر.س</span></td>
-              <td data-l="الرصيد" class="n">${stHtml}</td>
-            </tr>`;
-          }).join('')}</tbody></table></div>${more(lk, items_.length)}</div>`;
+            return `<article class="pl-card">
+              <div class="pl-top"><div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">كود <span class="num">${esc(r.code)}</span>${r.bc ? ' · باركود <span class="num">' + esc(r.bc) + '</span>' : ''}${edBtn}</span></div>
+                <div class="pl-inc"><b class="num">${f2(c.incVal)}</b><small>ر.س تحفيز</small><span class="pl-pct num">${fq(c.incPct)}%</span></div></div>
+              <div class="pl-bot"><span class="pl-price"><b class="num">${f2(c.final)}</b> ر.س<small>${c.vat ? ` · شامل ${fq(c.vat)}% ضريبة` : c.known ? ' · معفى من الضريبة' : ''}</small></span>${stHtml}${pr ? `<span class="pl-pr">🏷 ${esc(pr.t || 'عرض')} −${fq(pr.d)}%${pr.tq > 1 ? ` عند ${fq(pr.tq)}` : ''} · حتى <span class="num">${esc(pr.end)}</span></span>` : ''}</div>
+            </article>`;
+          }).join('')}</div>${more(lk, items_.length)}</div>`;
       }
       h += '</section>';
     }
