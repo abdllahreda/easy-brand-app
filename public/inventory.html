@@ -147,6 +147,7 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .pl-bot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
 .pl-price{background:var(--g2);color:var(--gt);border-radius:8px;padding:3px 9px}.pl-price b{font-size:14px}.pl-price small{font-size:11px;opacity:.85}
 .pl-st{border-radius:8px;padding:3px 9px;font-weight:700}.pl-st.in{background:light-dark(#ecfdf3,#10291e);color:var(--okt)}.pl-st.out{background:light-dark(#fff1ee,#2c1616);color:var(--badt)}
+.pl-cst{border-radius:8px;padding:3px 9px;background:light-dark(#fdf0d5,#2e2410);color:light-dark(#8a5a00,#ffd166);border:1px dashed light-dark(#e2b65c,#6b5320)}
 .pl-pr{border-radius:8px;padding:3px 9px;background:light-dark(#fff7e0,#2b2210);color:light-dark(#8a5a00,#ffd166)}
 .pl-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .pl-pills .tb-pill{direction:ltr;unicode-bidi:isolate}
@@ -1601,7 +1602,7 @@ function rList() {
             return `<article class="pl-card">
               <div class="pl-top"><div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">كود <span class="num">${esc(r.code)}</span>${r.bc ? ' · باركود <span class="num">' + esc(r.bc) + '</span>' : ''}${edBtn}</span></div>
                 <div class="pl-inc"><b class="num">${f2(c.incVal)}</b><small>ر.س تحفيز</small><span class="pl-pct num">${fq(c.incPct)}%</span></div></div>
-              <div class="pl-bot"><span class="pl-price"><b class="num">${f2(c.final)}</b> ر.س<small>${c.vat ? ` · شامل ${fq(c.vat)}% ضريبة` : c.known ? ' · معفى من الضريبة' : ''}</small></span>${stHtml}${pr ? `<span class="pl-pr">🏷 ${esc(pr.t || 'عرض')} −${fq(pr.d)}%${pr.tq > 1 ? ` عند ${fq(pr.tq)}` : ''} · حتى <span class="num">${esc(pr.end)}</span></span>` : ''}</div>
+              <div class="pl-bot"><span class="pl-price"><b class="num">${f2(c.final)}</b> ر.س<small>${c.vat ? ` · شامل ${fq(c.vat)}% ضريبة` : c.known ? ' · معفى من الضريبة' : ''}</small></span>${stHtml}${c.cst != null && c.net > 0 && SESS && SESS.owner ? `<span class="pl-cst" title="للإدارة فقط: (السعر قبل الضريبة − تكلفة الشراء) ÷ السعر قبل الضريبة">خصم الشراء <b class="num">${fq((1 - c.cst / c.net) * 100)}%</b> · تكلفة <span class="num">${f2(c.cst)}</span></span>` : ''}${pr ? `<span class="pl-pr">🏷 ${esc(pr.t || 'عرض')} −${fq(pr.d)}%${pr.tq > 1 ? ` عند ${fq(pr.tq)}` : ''} · حتى <span class="num">${esc(pr.end)}</span></span>` : ''}</div>
             </article>`;
           }).join('')}</div>${more(lk, items_.length)}</div>`;
       }

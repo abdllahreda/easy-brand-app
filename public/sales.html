@@ -171,6 +171,9 @@ td.n{text-align:end}
 .lst div{background:var(--g2);border-radius:12px;padding:10px 12px}.lst div.g{background:light-dark(#dcfce7,#133326)}
 .lst b{display:block;font-size:20px;line-height:1.2}.lst div.g b{color:light-dark(#166534,#7ee0b4)}.lst span{font-size:12px;color:var(--mute)}
 .ltbl td.lit{direction:ltr;text-align:right;font-size:13px}
+.ldisc{color:light-dark(#8a5a00,#ffd166);white-space:nowrap}.ldisc b{font-weight:700}
+.ldl{flex-wrap:wrap;margin-top:8px;font-size:13px;background:light-dark(#fff7e0,#2b2210);border-radius:10px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.k .adm{font-style:normal;margin-inline-start:4px}.ldl .adm{white-space:nowrap;margin:0}
 .lby{display:block;direction:rtl;text-align:right;font-size:11px;color:var(--mute)}
 .lmini{margin-top:12px;font-size:13px}.lmini th,.lmini td{padding:7px 4px}.lmini th{position:static}
 @media(max-width:600px){.lst b{font-size:17px}.lmini thead{display:table-header-group}.lmini tr{display:table-row}.lmini td{display:table-cell;padding:7px 3px}}
@@ -434,13 +437,14 @@ function dailyCard(b) {
 // ---------- «مبيعاتي في الليستة» ----------
 const f2v = v => (Math.round((v || 0) * 100) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const medal = i => i < 3 ? ['🥇', '🥈', '🥉'][i] : `<span class="num">${i + 1}</span>`;
-function lvHead(k, list, inc, extra) {
+function lvHead(k, list, inc, dsc) {
   $('tg').innerHTML = '';
   $('kp').innerHTML = [
     [fm(list), 'مبيعات الليستة من أول الشهر · بدون الضريبة'],
     [fm(inc), 'التحفيز المستحق بالريال'],
     [pc(k.list_ach_due), k.list_target ? `تحقيق تارجت الليستة حتى اليوم · ${word(k.list_ach_due)}` : 'تحقيق تارجت الليستة'],
-    [pc(k.list_share), 'نسبة الليستة من المبيعات']
+    [pc(k.list_share), 'نسبة الليستة من المبيعات'],
+    ...(D.scope === 'all' && dsc ? [[pc1(dsc.pct), `خصم الشراء على أصناف الليستة المباعة · ${fm(dsc.d)} ريال <i class="adm">للإدارة فقط</i>`]] : [])
   ].map(([v, l]) => `<div class="k"><b class="num">${v}</b><span>${l}</span></div>`).join('');
 }
 function lvToday(k, lt) {
@@ -451,18 +455,24 @@ function lvToday(k, lt) {
    ${rq ? `<div class="tbar"><i style="width:${Math.min(r || 0, 1) * 100}%;background:${c}"></i></div><div class="tl"><span>المطلوب اليوم <b class="num">${fm(rq)}</b> · تحقق <b style="color:${c}">${pc(r)}</b></span><span>${r >= 1 ? '<b style="color:var(--ok)">تم تحقيق المطلوب اليوم ✓</b>' : `المتبقي <b class="num">${fm(rq - lt)}</b>`}</span></div>` : ''}</div>`;
 }
 const fq2 = v => (Math.round(v * 100) / 100).toLocaleString('en-US');
+// purchase discount on sold list items = public value (before any customer discount, without VAT) − purchase cost of the same lines.
+// Owner's management data only: `pub` and `cost` are removed from every other password's data on the management PC.
+// shown to the general manager (owner account) only, even for other users who hold the management password
+const discOf = its => { if (!(SESS && SESS.owner)) return null; let d = 0, g = 0, has = false; for (const x of its || []) if (x.cost != null && x.pub) { has = true; d += x.pub - x.cost; g += x.pub; } return has ? {d, pct: g ? d / g : null} : null; };
+const discTxt = (o, big) => o ? `<span class="ldisc">${big ? 'خصم الشراء على المباع ' : 'خصم شراء '}<b class="num">${pc1(o.pct)}</b>${big ? ` · <span class="num">${fm(o.d)}</span> ريال` : ''}</span>` : '';
+const pc1 = v => v == null || !isFinite(v) ? '—' : (Math.round(v * 1000) / 10) + '%';
 const qtyOf = p => (p.list_items || []).reduce((a, i) => a + (i.qty || 0), 0);
 function renderListAll(live) {
   const k = sumK(live), ct = live.reduce((a, b) => a + b.cat_total, 0); k.list_share = ct ? k.list_net / ct : null;
   const inc = live.reduce((a, b) => a + (b.incentive || 0), 0), nph = live.reduce((a, b) => a + b.pharmacists.length, 0);
   $('title').textContent = `مبيعات الليستة: كل الفروع`;
   $('sub').textContent = `${fm(k.list_net)} ريال من أصناف الليستة، وتحفيز مستحق ${fm(inc)} ريال لـ ${nph} صيدلي. اضغط اسم الفرع لتفاصيل صيادلته.`;
-  lvHead(k, k.list_net, inc, [fm(nph), 'صيدلي باع من الليستة']);
+  lvHead(k, k.list_net, inc, discOf(live.flatMap(b => b.pharmacists.flatMap(p => p.list_items || []))));
   lvToday(k, live.some(b => b.list_today != null) ? live.reduce((a, b) => a + (b.list_today || 0), 0) : null);
   const bs = live.slice().sort((a, b) => b.kpi.list_net - a.kpi.list_net), mx = Math.max(1, ...bs.map(b => b.kpi.list_net));
   $('body').innerHTML = `<div class="card sec"><h2>ترتيب الفروع في الليستة</h2><div class="mute small">مبيعات أصناف الليستة من أول الشهر بدون الضريبة، والتحفيز المستحق لصيادلة كل فرع</div>
    <div class="lrank">${bs.map((b, i) => { const top = b.pharmacists.slice().sort((x, y) => y.list_net - x.list_net)[0];
-     return `<button type="button" class="lr rowbtn2" data-k="${esc(b.key)}"><span class="lm">${medal(i)}</span><span class="ln"><b>${esc(b.name)}</b><small>${top ? `الأعلى: ${esc(top.name)} · ` : ''}${b.pharmacists.length} صيدلي${b.kpi.list_target ? ` · تحقيق <b style="color:${col(b.kpi.list_ach_due)}">${pc(b.kpi.list_ach_due)}</b>` : ''}</small><span class="lbar"><i style="width:${b.kpi.list_net / mx * 100}%"></i></span></span><span class="lv2"><b class="num">${fm(b.kpi.list_net)}</b><em class="linc"><span class="num">${fm(b.incentive)}</span> تحفيز</em></span></button>`; }).join('')}</div></div>
+     return `<button type="button" class="lr rowbtn2" data-k="${esc(b.key)}"><span class="lm">${medal(i)}</span><span class="ln"><b>${esc(b.name)}</b><small>${top ? `الأعلى: ${esc(top.name)} · ` : ''}${b.pharmacists.length} صيدلي${b.kpi.list_target ? ` · تحقيق <b style="color:${col(b.kpi.list_ach_due)}">${pc(b.kpi.list_ach_due)}</b>` : ''}${D.scope === 'all' && discOf(b.pharmacists.flatMap(p => p.list_items || [])) ? ' · ' + discTxt(discOf(b.pharmacists.flatMap(p => p.list_items || []))) : ''}</small><span class="lbar"><i style="width:${b.kpi.list_net / mx * 100}%"></i></span></span><span class="lv2"><b class="num">${fm(b.kpi.list_net)}</b><em class="linc"><span class="num">${fm(b.incentive)}</span> تحفيز</em></span></button>`; }).join('')}</div></div>
    <p class="note">الليستة = صافي بيع أصناف التحفيز بعد الخصم والمرتجعات بدون الضريبة. التحفيز = قيمة بيع الصنف × نسبة تحفيزه في ICP.</p>`;
   $('body').querySelectorAll('.rowbtn2').forEach(b => b.onclick = () => { view = b.dataset.k; render(); scrollTo({top: 0}); });
 }
@@ -470,14 +480,15 @@ function renderListBranch(b) {
   const k = b.kpi, phs = b.pharmacists.slice().sort((x, y) => y.list_net - x.list_net || y.incentive - x.incentive);
   $('title').textContent = `مبيعات الليستة: ${b.name}`;
   $('sub').textContent = D.complete ? `شهر ${mname(D)} كاملًا.` : `من أول ${mname(D)} حتى ${D.data_time || D.date} · يتحدث كل 5 دقائق تقريبًا.`;
-  lvHead(k, k.list_net, b.incentive, [fm(phs.length), 'صيدلي في الفرع']);
+  lvHead(k, k.list_net, b.incentive, discOf(phs.flatMap(p => p.list_items || [])));
   lvToday(k, b.list_today);
   const mx = Math.max(1, ...phs.map(p => p.list_net));
   // the branch's list items, added up from every pharmacist's items
   const it = new Map();
   for (const p of phs) for (const i of p.list_items || []) {
-    const e = it.get(i.item) || {item: i.item, net: 0, qty: 0, inc: 0, by: []};
-    e.net += i.net || 0; e.qty += i.qty || 0; e.inc += i.incentive || 0; e.by.push(p.name); it.set(i.item, e);
+    const e = it.get(i.item) || {item: i.item, net: 0, qty: 0, inc: 0, by: [], pub: 0, cost: null};
+    e.net += i.net || 0; e.qty += i.qty || 0; e.inc += i.incentive || 0; e.by.push(p.name);
+    if (i.cost != null && i.pub) { e.pub += i.pub; e.cost = (e.cost || 0) + i.cost; } it.set(i.item, e);
   }
   const items = [...it.values()].sort((x, y) => y.net - x.net);
   const cut = !D.list_items_all && phs.some(p => (p.list_items || []).length >= 10);   // older data: only each pharmacist's top 10 items
@@ -486,7 +497,7 @@ function renderListBranch(b) {
   <div class="lphs">${phs.map((p, i) => lvCard(p, i)).join('')}</div>
   ${items.length ? `<div class="card sec"><h2>أصناف الليستة المباعة في الفرع</h2><div class="mute small">${cut ? 'من أعلى أصناف كل صيدلي مبيعًا' : 'كل أصناف الليستة التي بيعت في الفرع من أول الشهر'}</div>
    <table class="ltbl lmini"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th class="n">القيمة</th><th class="n">التحفيز</th></tr></thead><tbody>
-   ${items.map(e => `<tr><td class="lit">${esc(e.item)}<small class="lby">باعه: ${e.by.map(esc).join('، ')}</small></td><td class="n num">${fm(e.qty)}</td><td class="n num">${fm(e.net)}</td><td class="n"><span class="lpill num">${f2v(e.inc)}</span></td></tr>`).join('')}</tbody></table></div>` : ''}
+   ${items.map(e => `<tr><td class="lit">${esc(e.item)}<small class="lby">باعه: ${e.by.map(esc).join('، ')}${discOf([e]) ? ' · ' + discTxt(discOf([e])) : ''}</small></td><td class="n num">${fm(e.qty)}</td><td class="n num">${fm(e.net)}</td><td class="n"><span class="lpill num">${f2v(e.inc)}</span></td></tr>`).join('')}</tbody></table></div>` : ''}
   <p class="note">الليستة = صافي بيع أصناف التحفيز بعد الخصم والمرتجعات بدون الضريبة. التحفيز = قيمة بيع الصنف × نسبة تحفيزه في ICP.${cut ? ' تظهر أعلى 10 أصناف مبيعًا لكل صيدلي، والإجمالي والتحفيز يشملان كل أصنافه.' : ''}</p>`;
 }
 function lvCard(p, i) {
@@ -494,8 +505,9 @@ function lvCard(p, i) {
   return `<div class="card lph" id="ph${i}"><div class="lph-h"><span class="lm">${medal(i)}</span><h3>${esc(p.name)}</h3>${k.list_target ? `<span class="badge" style="background:${col(k.list_ach_due)}">${pc(k.list_ach_due)}</span>` : ''}</div>
    <div class="lst"><div><b class="num">${fm(p.list_net)}</b><span>مبيعات الليستة</span></div><div class="g"><b class="num">${f2v(p.incentive)}</b><span>التحفيز المستحق</span></div><div><b class="num">${fm(q)}</b><span>قطعة${!D.list_items_all && its.length >= 10 ? ' في أعلى 10 أصناف' : ''} · ${fm(its.length)} صنف</span></div></div>
    ${p.list_today != null && !D.complete ? `<div class="mute small" style="margin-top:8px">ليستة اليوم: <b class="num" style="color:var(--ink)">${fm(p.list_today)}</b>${k.list_share != null ? ` · الليستة ${pc(k.list_share)} من مبيعاته` : ''}</div>` : k.list_share != null ? `<div class="mute small" style="margin-top:8px">الليستة ${pc(k.list_share)} من مبيعاته</div>` : ''}
+   ${D.scope === 'all' && discOf(its) ? `<div class="ldl">${discTxt(discOf(its), true)}<span class="adm">للإدارة فقط</span></div>` : ''}
    ${its.length ? `<table class="ltbl lmini"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th class="n">القيمة</th><th class="n">التحفيز</th></tr></thead><tbody>
-    ${its.map(x => `<tr><td class="lit">${esc(x.item)}${x.rate ? `<small class="lby">تحفيز ${fq2(x.rate)}%</small>` : ''}</td><td class="n num">${fm(x.qty)}</td><td class="n num">${fm(x.net)}</td><td class="n"><span class="lpill num">${x.incentive == null ? '—' : f2v(x.incentive)}</span></td></tr>`).join('')}</tbody></table>`
+    ${its.map(x => `<tr><td class="lit">${esc(x.item)}${x.rate || discOf([x]) ? `<small class="lby">${x.rate ? `تحفيز ${fq2(x.rate)}%` : ''}${x.rate && discOf([x]) ? ' · ' : ''}${discOf([x]) ? discTxt(discOf([x])) : ''}</small>` : ''}</td><td class="n num">${fm(x.qty)}</td><td class="n num">${fm(x.net)}</td><td class="n"><span class="lpill num">${x.incentive == null ? '—' : f2v(x.incentive)}</span></td></tr>`).join('')}</tbody></table>`
     : '<div class="mute small" style="margin-top:12px">لم يبع أصنافًا من الليستة هذا الشهر بعد.</div>'}</div>`;
 }
 
