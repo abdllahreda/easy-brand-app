@@ -95,8 +95,12 @@ export const MIC_CSS = `.ebmic{display:inline-flex;align-items:center;gap:6px;fo
 
 // ---------- the floating button and its window ----------
 const CSS = MIC_CSS + `
-#ebdev-b{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#10231e;color:#fff;font:700 14px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0 16px;min-height:46px;box-shadow:0 8px 24px #0004;cursor:pointer}
-#ebdev-b svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ebdev-b{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;justify-content:center;gap:0;border:1px solid #ffffff26;border-radius:999px;background:#10231ee6;color:#fff;font:700 13px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0;min-width:38px;height:38px;box-shadow:0 6px 18px #0004;cursor:pointer;opacity:.86;overflow:hidden;white-space:nowrap;transition:height .2s ease,padding .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#ebdev-b .ebdev-ic{font-style:normal;font-size:17px;line-height:1;flex:none}
+#ebdev-b .ebdev-lbl{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,margin .24s ease}
+#ebdev-b:hover,#ebdev-b:focus-visible{height:42px;padding:0 14px;opacity:1;transform:translateY(-1px)}
+#ebdev-b:hover .ebdev-lbl,#ebdev-b:focus-visible .ebdev-lbl{max-width:140px;opacity:1;margin-inline-start:6px}
+@media (prefers-reduced-motion:reduce){#ebdev-b,#ebdev-b .ebdev-lbl{transition:none}}
 #ebdev-w{position:fixed;inset:0;z-index:61;background:#0006;display:none;align-items:flex-end;justify-content:center;padding:12px}
 #ebdev-w.on{display:flex}
 #ebdev-w .p{background:#fff;color:#10231e;border-radius:18px;width:min(520px,100%);padding:18px;font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;box-shadow:0 20px 60px #0005;max-height:90vh;overflow:auto}
@@ -113,7 +117,7 @@ const listUrl = "dev.html" + (window.EB_DEMO ? "?demo=1" : "");
 
 function mount() {
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-  document.body.insertAdjacentHTML("beforeend", `<button id="ebdev-b" type="button" aria-haspopup="dialog">${IC} طلب تطوير</button>
+  document.body.insertAdjacentHTML("beforeend", `<button id="ebdev-b" type="button" aria-haspopup="dialog" aria-label="طلب تطوير" title="طلب تطوير"><span class="ebdev-ic" aria-hidden="true">🛠️</span><span class="ebdev-lbl">طلب تطوير</span></button>
    <div id="ebdev-w" role="dialog" aria-modal="true" aria-labelledby="ebdev-t"><div class="p">
     <div class="r"><h2 id="ebdev-t">طلب تطوير</h2><button type="button" class="x" id="ebdev-x" aria-label="إغلاق">إغلاق</button></div>
     <div class="m">الشاشة: <b id="ebdev-sc"></b> · ${isDevOnly() ? "يُحوَّل طلبك إلى مهمة لـ Jules في GitHub." : "يظهر هذا الزر لك وحدك."}</div>
@@ -143,7 +147,7 @@ function mount() {
 const IC_SUG = '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
 function mountSuggest() {
   const st = document.createElement("style"); st.textContent = CSS + "#ebdev-w .ls{margin-top:12px;border-top:1px solid #dfe8e5;padding-top:8px;font-size:13px}#ebdev-w .ls div{padding:6px 0;border-bottom:1px dashed #dfe8e5}#ebdev-w .ls b{color:#1d3c8f}#ebdev-w .ls .rp{color:#0c5a3f}"; document.head.appendChild(st);
-  document.body.insertAdjacentHTML("beforeend", `<button id="ebdev-b" type="button" aria-haspopup="dialog">${IC_SUG} اقتراح تطوير</button>
+  document.body.insertAdjacentHTML("beforeend", `<button id="ebdev-b" type="button" aria-haspopup="dialog" aria-label="اقتراح تطوير" title="اقتراح تطوير"><span class="ebdev-ic" aria-hidden="true">💡</span><span class="ebdev-lbl">اقتراح تطوير</span></button>
    <div id="ebdev-w" role="dialog" aria-modal="true" aria-labelledby="ebdev-t"><div class="p">
     <div class="r"><h2 id="ebdev-t">اقتراح تطوير</h2><button type="button" class="x" id="ebdev-x" aria-label="إغلاق">إغلاق</button></div>
     <div class="m">الشاشة: <b id="ebdev-sc"></b> · يصل اقتراحك لمالك البرنامج، ويظهر لك رده هنا.</div>
