@@ -13,8 +13,9 @@
 /* «أصناف الليستة ومبيعاتها»: a two-door hub. Same header as the home page, two large tiles. */
 :root{--g:#1d3c8f;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh}
-header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 18px;box-shadow:0 2px 10px #0002}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 18px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
 .wrap{max-width:720px;margin:auto}
 .bar{display:flex;gap:8px;margin-bottom:14px}
 .bar a,.bar button{font:inherit;font-size:14px;background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
@@ -36,9 +37,11 @@ main{padding:20px 16px 32px}
 .msg{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
 [hidden]{display:none!important}
 @media(max-width:560px){.doors{grid-template-columns:1fr}.door{min-height:0}h1{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="demo.js"></script>
 <script src="back.js"></script>
+<script src="sticky.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -47,7 +50,6 @@ main{padding:20px 16px 32px}
  <h1>أصناف الليستة ومبيعاتها</h1>
  <p id="hsub">اختر ما تريد عرضه</p>
 </div></header>
-<script>if(window.EB_DEMO){const s=()=>{const d=document.querySelector('body>div[style*="sticky"]');document.documentElement.style.setProperty('--dh',(d?Math.round(d.getBoundingClientRect().height):0)+'px');};addEventListener('DOMContentLoaded',s);addEventListener('resize',s);}</script>
 <main><div class="wrap">
  <div class="msg" id="wait">جارٍ فتح الشاشة…</div>
  <div class="msg" id="denied" hidden><b>ليس لديك صلاحية على أصناف الليستة.</b><div style="color:var(--mute);margin-top:6px">راجع الإدارة.</div></div>

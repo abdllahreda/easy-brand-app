@@ -15,11 +15,11 @@ const dSave = a => { try { localStorage.setItem(DK, JSON.stringify(a)); } catch 
 const demoUid = () => { try { return sessionStorage.getItem("eb_demo_user") || "demo"; } catch (e) { return "demo"; } };
 const DEMO = {
   watch(scope, cb) {
-    const go = () => cb(dLoad().filter(r => scope === "all" || r.from === scope || r.to === scope));
+    const go = () => cb(dLoad().filter(r => scope === "all" || r.from === scope || r.to === scope || r.status === "pending" || r.status === "rejected" || r.status === "dismissed"));
     addEventListener("eb_tr", go); addEventListener("storage", go); setTimeout(go);
     return () => { removeEventListener("eb_tr", go); removeEventListener("storage", go); };
   },
-  async create(d) { const a = dLoad(), now = Date.now(); a.push({ ...d, id: "d" + now + "_" + Math.random().toString(36).slice(2, 6), by: demoUid(), at: now, upd: now, status: "pending" }); dSave(a); },
+  async create(d) { const a = dLoad(), now = Date.now(), id = "d" + now + "_" + Math.random().toString(36).slice(2, 6); a.push({ ...d, id, by: demoUid(), at: now, upd: now, status: "pending" }); dSave(a); return id; },
   async update(id, patch) {
     const a = dLoad(), r = a.find(x => x.id === id); if (!r) throw new Error("not found");
     for (const [k, v] of Object.entries(patch)) r[k] = v === "@now" ? Date.now() : v === "@uid" ? demoUid() : v;
@@ -44,16 +44,21 @@ const DEMO = {
 const col = () => fs.collection(db, "tr_req");
 const bDoc = () => fs.doc(db, "tr_cfg", "banner");
 const LIVE = {
-  // all-branches users see every request; a branch sees the ones it asked for and the ones asked from it
+  // all-branches users see every request; a branch sees its own incoming/outgoing requests plus pending/rejected requests across branches (for overlap & rejection-reason alerts)
   watch(scope, cb, onErr) {
     const parts = {}, send = () => { const m = new Map(); for (const p of Object.values(parts)) for (const r of p) m.set(r.id, r); cb([...m.values()]); };
-    const qs = scope === "all" ? { all: col() } : { from: fs.query(col(), fs.where("from", "==", scope)), to: fs.query(col(), fs.where("to", "==", scope)) };
-    const offs = Object.entries(qs).map(([k, q]) => onSnapshot(q, s => { parts[k] = s.docs.map(d => fix(d.id, d.data())); send(); }, e => onErr && onErr(e)));
+    const qs = scope === "all" ? { all: col() } : {
+      from: fs.query(col(), fs.where("from", "==", scope)),
+      to: fs.query(col(), fs.where("to", "==", scope)),
+      shared: fs.query(col(), fs.where("status", "in", ["pending", "rejected", "dismissed"])),
+    };
+    const offs = Object.entries(qs).map(([k, q]) => onSnapshot(q, s => { parts[k] = s.docs.map(d => fix(d.id, d.data())); send(); }, e => { if (k !== "shared" && onErr) onErr(e); }));
     return () => offs.forEach(f => f());
   },
   async create(d) {
     const u = auth.currentUser; if (!u) throw new Error("no user");
-    await fs.addDoc(col(), { ...d, by: u.uid, at: fs.serverTimestamp(), upd: fs.serverTimestamp(), status: "pending" });
+    const ref = await fs.addDoc(col(), { ...d, by: u.uid, at: fs.serverTimestamp(), upd: fs.serverTimestamp(), status: "pending" });
+    return ref.id;
   },
   async update(id, patch) {
     const u = auth.currentUser; if (!u) throw new Error("no user");

@@ -10,8 +10,10 @@
 <style>
 :root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif}
-header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
 .wrap{max-width:1240px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}
@@ -23,7 +25,7 @@ nav.tabs:empty{display:none;margin:0}
 nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
 nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
 main{padding:18px 14px 50px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
 .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
@@ -37,10 +39,11 @@ main{padding:18px 14px 50px}
 input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
 textarea{width:100%;min-height:120px;resize:vertical}
 select{max-width:100%}
-.scroll{overflow:auto;max-height:72vh}
+.scroll{overflow-x:clip}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
-thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--line)}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
 td.n,th.n{text-align:end}
 tfoot td{font-weight:700;background:var(--bg)}
 .nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
@@ -56,10 +59,12 @@ tfoot td{font-weight:700;background:var(--bg)}
  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
  .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
  .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
 </style>
 <script src="demo.js"></script>
 <script src="back.js"></script>
+<script src="sticky.js"></script>
 <script src="scan.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -70,7 +75,6 @@ tfoot td{font-weight:700;background:var(--bg)}
  <nav class="tabs" id="btabs" aria-label="الفرع"></nav>
 </div></header>
 <div class="subbar"><div class="wrap" id="meta"></div></div>
-<script>if(window.EB_DEMO){const s=()=>{const d=document.querySelector('body>div[style*="sticky"]');document.documentElement.style.setProperty('--dh',(d?Math.round(d.getBoundingClientRect().height):0)+'px');};addEventListener('DOMContentLoaded',s);addEventListener('resize',s);}</script>
 <main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
@@ -200,6 +204,7 @@ function render() {
   if ($("more")) $("more").onclick = () => { LIM += 200; render(); };
   if ($("xl")) $("xl").onclick = excel;
   if ($("pr")) $("pr").onclick = () => { LIM = 1e9; render(); setTimeout(() => print(), 100); };
+  if (window.EB_STICKY) EB_STICKY.sync();
 }
 function run(fromButton) {
   let d0 = F.from, d1 = F.to;
