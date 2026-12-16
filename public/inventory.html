@@ -326,6 +326,27 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .tb-inst{display:grid;gap:8px;margin:12px 0;font-size:14px;line-height:1.6}
 .tb-inst div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .tb-clean{border:1.5px solid #9fd4bd;background:light-dark(#e3f5ec,#133326);color:light-dark(#0c5a3f,#7ee0b4);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.inc-kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:12px}
+.inc-kp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;border-inline-start:4px solid var(--br,var(--g))}
+.inc-kp b{display:block;font-size:21px;line-height:1.2;text-align:right}
+.inc-kp span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+.inc-kp small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.inc-v{border-top:1px solid var(--line)}
+.inc-v:first-of-type{border-top:0}
+.inc-vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:9px 16px;background:color-mix(in srgb,var(--br,var(--g)) 6%,var(--bg));border-bottom:1px solid var(--line);font-size:13px}
+.inc-vh-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.inc-vno{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;color:var(--ink)}
+.inc-age{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.inc-age.old{background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-color:light-dark(#f3d36b,#7a5c14)}
+.inc-m{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.inc-m.ok{background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4)}
+.inc-m.less{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.inc-m.more{background:light-dark(#e0ecff,#1a2d4d);color:light-dark(#1d4ed8,#93c5fd)}
+.inc-m.none{background:var(--bg);color:var(--mute);border:1px solid var(--line);font-weight:600}
+.inc-wait{text-align:center;padding:26px 18px}
+.inc-wait h3{margin:0 0 8px;font-size:17px}
+.inc-wait p{margin:0 auto 8px;max-width:620px;font-size:13px;color:var(--mute);line-height:1.65}
+.inc-spec{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:12px;color:var(--mute);direction:ltr;unicode-bidi:isolate}
 @media(min-width:641px){.tb-span2{grid-column:span 2}}
 @media(max-width:640px){.tb-tbl.stack tr{padding:10px 12px}.tb-tbl.stack td{padding-inline-end:4px;text-align:start!important}}
 @media print{.act,.tb-info,.tb-mode,.tb-alert,.tb-bar,.tb-fab,.tb-mod,.tb-qchips,.tb-del,.rqf{display:none!important}}
@@ -499,7 +520,7 @@ setInterval(async () => { if (!PW || document.hidden) return; try { const f = aw
 
 // ---------- live stock: every ~5 minutes the management PC uploads only the items whose stock changed since the last
 // full upload (dash/inv_live, encrypted per password like the rest); they are shown on top of the full data ----------
-let LIVE = '', LIVE_T = '', LIVE_D = null, LIVE_WAIT = false, LKPW = null, LIVE_RS = null, LIVE_DAY = '';
+let LIVE = '', LIVE_T = '', LIVE_D = null, LIVE_WAIT = false, LKPW = null, LIVE_RS = null, LIVE_INC = null, LIVE_DAY = '';
 const ORIG = new Map(), LK = new Map();
 async function getStamp(id) {
   const u = EB_URL(FS, id, KEY);
@@ -530,7 +551,7 @@ function liveApply(L) {
   liveReset();
   for (const [i, st] of L.s) { const r = stockRow(i); if (!r) continue; const o = ORIG.get(i) || {}; if (!o.st) o.st = r[1]; ORIG.set(i, o); r[1] = st; }
   for (const [i, b] of L.b) { const p = pxOf(i); if (!p) continue; const o = ORIG.get(i) || {}; if (!o.bat) o.bat = p[3]; ORIG.set(i, o); p[3] = b; }
-  LIVE_T = L.data_time; LIVE_RS = L.rs || null; LIVE_DAY = L.day || '';
+  LIVE_T = L.data_time; LIVE_RS = L.rs || null; LIVE_INC = Array.isArray(L.inc) ? L.inc : null; LIVE_DAY = L.day || '';
 }
 // redraw only when it does not disturb the user (typing, an open «التشغيلات» list); otherwise at the next check
 function liveRender(now) {
@@ -651,7 +672,7 @@ function render() {
   $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
-  $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.logDir = 'all'; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; render(); });
+  $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.logDir = 'all'; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; INC_UI.cp = 'all'; render(); });
   $('title').textContent = LIST_OUT ? (view === 'all' ? 'أصناف الليستة الناقصة' : 'أصناف الليستة الناقصة في ' + view) : LIST ? (view === 'all' ? 'أصناف الليستة: كل الصيدليات' : 'أصناف الليستة: صيدلية ' + view) : STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
   $('sub').textContent = LIST_OUT ? 'أصناف الليستة غير المتوفرة في الفرع: هل هي في فروع أخرى وبأي كمية، واطلبها بتحويل بضغطة' : LIST ? 'أصناف التحفيز المصنّفة صيدلانيًا · السعر النهائي مع العروض ونسبة وقيمة التحفيز الفعلية بالريال' : STOCK ? 'رصيد كل صنف في الفروع، وسعره: سعر التشغيلة ثم العرض، والسعر النهائي، وتحفيز الليستة' : ONLY ? (view === 'all' ? 'اقتراحات التحويل وطلبات التحويل بين كل الصيدليات' : 'اقتراحات التحويل، وطلبات التحويل بينك وبين الفروع') : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
@@ -660,7 +681,7 @@ function render() {
     ['alerts', 'التحليل الذكي', cnt(x => x.alerts.length)], ['stag', 'الرواكد والإرجاع', cnt(x => x.stag.length)]];
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
-  if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null]); if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req'; }
+  if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null], ['inc', 'وارداتي', incBadgeCount()]); if (!['req', 'trans', 'urgent', 'inc'].includes(sec)) sec = 'req'; }
   else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
   else if (LIST) { secs.splice(0, secs.length, ['list', 'أصناف الليستة']); sec = 'list'; }
   else { for (const k of ['trans', 'stock']) { const j = secs.findIndex(s => s[0] === k); if (j >= 0) secs.splice(j, 1); } }   // both have their own screens
@@ -669,7 +690,7 @@ function render() {
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
   $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}" aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('');
   $('stabs').querySelectorAll('button').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
-  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
+  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, trans: rTrans, req: rReq, urgent: rUrgent, inc: rInc, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
   syncSticky();
   $('xl').onclick = () => exportXlsx(); $('pd').onclick = () => exportPdf();
   const re = () => { LIMIT = {}; const el = document.activeElement && document.activeElement.id; const pos = el === 'q' ? $('q').selectionStart : null; render(); if (el && $(el)) { $(el).focus(); if (pos != null) $(el).setSelectionRange(pos, pos); } };
@@ -859,6 +880,16 @@ function render() {
   tbFabSync();
   $('body').querySelectorAll('.rqf textarea').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
   if ($('urgd')) $('urgd').onchange = e => { URG_DAYS = +e.target.value || 1; try { localStorage.setItem('eb_urg_days', URG_DAYS); } catch (x) {} LIMIT = {}; render(); };
+  // وارداتي / صادراتي (تحويلات ICP المنفّذة ولم تُستلم بعد)
+  $('body').querySelectorAll('[data-idir]').forEach(b => b.onclick = () => { INC_UI.dir = b.dataset.idir; INC_UI.cp = 'all'; INC_UI.mt = 'all'; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-imt]').forEach(b => b.onclick = () => { INC_UI.mt = b.dataset.imt; LIMIT = {}; render(); });
+  if ($('inc_srch_open')) $('inc_srch_open').onclick = () => { INC_UI.srch = true; render(); const el = $('inc_q'); if (el) el.focus(); };
+  if ($('inc_srch_x')) $('inc_srch_x').onclick = () => { INC_UI.q = ''; INC_UI.srch = false; LIMIT = {}; render(); };
+  if ($('inc_q')) {
+    $('inc_q').oninput = e => { INC_UI.q = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 250); };
+    $('inc_q').onkeydown = e => { if (e.key === 'Escape') { INC_UI.q = ''; INC_UI.srch = false; LIMIT = {}; render(); } };
+  }
   $('body').querySelectorAll('[data-link]').forEach(b => b.onclick = () => { location.href = b.dataset.link; });
   $('body').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sec = b.dataset.go; if (b.dataset.kind) Q.kind = b.dataset.kind; if (b.dataset.st) Q.st = b.dataset.st; render(); });
 }
@@ -1026,6 +1057,290 @@ function rUrgent() {
        <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(r.b)}" data-dt="${esc(d.to)}" data-dq="${esc(d.qty)}">طلب من ${esc(d.to)}</button>`}</td></tr>`;
    }).join('')}
    </tbody></table></div>${more('urg', rows.length)}` : `<div class="empty">لا توجد أصناف بِيعت خلال ${URG_LBL[URG_DAYS]} ورصيدها صفر أو أقل من الحد الأدنى.</div>`}</div>`;
+}
+
+// ---------- وارداتي / صادراتي: تحويلات ICP المنفّذة فعليًا ولم تُستلم بعد من طرف المستلم ----------
+// مصدر البيانات (من جهاز الإدارة كل ~5 دقائق داخل dash/inv_live -> L.inc، أو احتياطيًا داخل D.inc):
+//   L.inc = [
+//     { no: "TR-1042", from: "جعرانة" /* أو رقم الفرع 0..4 */, to: "الزاهر", at: "2026-12-10 15:20", by: "د. أحمد",
+//       items: [ [itemIdxOrCode, qty, nameOptional?, batchOptional?, expOptional?], ... ] }
+//   ]
+//   كل فرع تصله الأذون التي يكون فيها راسلًا (from) أو مستلمًا (to) فقط، والإدارة تصلها كل الأذون غير المستلمة على ICP.
+let INC_UI = {dir: 'in', cp: 'all', mt: 'all', q: '', srch: false};
+function incParseTs(v) {
+  if (typeof v === 'number' && isFinite(v)) return v > 1e12 ? v : v * 1000;
+  if (typeof v === 'string' && v.trim()) {
+    const p = Date.parse(v.trim().replace(' ', 'T'));
+    if (isFinite(p)) return p;
+  }
+  return 0;
+}
+function incBrName(v) {
+  if (typeof v === 'number' && D && D.branches[v]) return D.branches[v];
+  return String(v || '').trim();
+}
+function demoIncVouchers() {
+  if (!D || !D.items || !D.items.length) return [];
+  const BN = D.branches || [];
+  if (BN.length < 5) return [];
+  const now = Date.now(), h = n => now - n * 3600000;
+  const pickCode = (idx, fb) => (D.items[idx] ? D.items[idx][0] : fb);
+  const z = BN[0], j = BN[1], sh = BN[2], om = BN[3], bt = BN[4];
+  const trPan = TR.find(r => r.from === z && r.to === j && ['pending', 'approved'].includes(r.status));
+  const trSh = TR.filter(r => r.from === z && r.to === sh && ['pending', 'approved'].includes(r.status));
+  const trBt = TR.find(r => r.from === z && r.to === bt && ['pending', 'approved'].includes(r.status));
+  const c0 = trPan ? trPan.code : '9999999';
+  const c1 = trSh[0] ? trSh[0].code : pickCode(1, '9000007');
+  const c2 = trSh[1] ? trSh[1].code : pickCode(15, '9000105');
+  const c3 = trBt ? trBt.code : pickCode(15, '9000105');
+  return [
+    {no: 'ICP-26-4812', from: sh, to: z, at: h(2.5), by: 'د. سارة', items: [
+      [c1, trSh[0] ? trSh[0].qty : 9],
+      [c2, trSh[1] ? Math.max(1, trSh[1].qty - 1) : 1],
+      [pickCode(4, '9000028'), 3]
+    ]},
+    {no: 'ICP-26-4795', from: j, to: z, at: h(29), by: 'د. محمود', items: [
+      [c0, trPan ? trPan.qty + 2 : 6],
+      [pickCode(9, '9000063'), 2]
+    ]},
+    {no: 'ICP-26-4819', from: bt, to: z, at: h(1.2), by: 'د. خالد', items: [
+      [c3, trBt ? trBt.qty : 4]
+    ]},
+    {no: 'ICP-26-4808', from: z, to: om, at: h(4), by: 'د. عبدالله', items: [
+      [pickCode(2, '9000014'), 2],
+      [pickCode(7, '9000049'), 5]
+    ]},
+    {no: 'ICP-26-4780', from: z, to: j, at: h(31), by: 'د. عبدالله', items: [
+      [pickCode(12, '9000084'), 3]
+    ]},
+    {no: 'ICP-26-4815', from: om, to: sh, at: h(5.5), by: 'د. طارق', items: [
+      [pickCode(3, '9000021'), 4],
+      [pickCode(11, '9000077'), 2]
+    ]}
+  ];
+}
+function incRaw() {
+  if (LIVE_INC != null) return LIVE_INC;
+  if (D && Array.isArray(D.inc)) return D.inc;
+  if (window.EB_DEMO && D) return demoIncVouchers();
+  return null;
+}
+function incVouchers() {
+  const raw = incRaw();
+  if (!raw) return null;
+  const out = [];
+  for (const v of raw) {
+    if (!v) continue;
+    const isArr = Array.isArray(v);
+    const no = String(isArr ? (v[0] ?? '') : (v.no ?? v.id ?? '')).trim();
+    const from = incBrName(isArr ? v[1] : (v.from ?? v.f));
+    const to = incBrName(isArr ? v[2] : (v.to ?? v.t));
+    const rawAt = isArr ? v[3] : (v.at ?? v.date);
+    const at = incParseTs(rawAt);
+    const atTxt = typeof rawAt === 'string' && !at ? rawAt : '';
+    const by = String(isArr ? (v[4] ?? '') : (v.by ?? '')).trim();
+    const rawItems = (isArr ? v[5] : v.items) || [];
+    const items = [];
+    for (const r of rawItems) {
+      if (!r) continue;
+      let idx = -1, code = '', name = '', qty = 0, batch = '', exp = '';
+      if (Array.isArray(r)) {
+        if (typeof r[0] === 'number' && D.items[r[0]]) { idx = r[0]; code = String(D.items[idx][0]); name = D.items[idx][1]; }
+        else { code = String(r[0] ?? '').trim(); idx = itemIdxByCode(code); name = String(r[2] || (idx >= 0 ? D.items[idx][1] : code)); }
+        qty = +r[1] || 0; batch = String(r[3] || ''); exp = String(r[4] || '');
+      } else {
+        if (typeof r.i === 'number' && D.items[r.i]) { idx = r.i; code = String(D.items[idx][0]); name = D.items[idx][1]; }
+        else { code = String(r.code ?? '').trim(); idx = itemIdxByCode(code); name = String(r.name || (idx >= 0 ? D.items[idx][1] : code)); }
+        qty = +r.qty || 0; batch = String(r.batch || ''); exp = String(r.exp || '');
+      }
+      if (!(qty > 0) || (!code && !name)) continue;
+      const bc = idx >= 0 ? String(D.items[idx][3] || '').split('|')[0] : '';
+      const cat = idx >= 0 ? String(D.items[idx][2] || '') : '';
+      items.push({i: idx, code, name, bc, cat, qty, batch, exp});
+    }
+    if (!items.length || !from || !to) continue;
+    out.push({no, from, to, at, atTxt, by, items});
+  }
+  return out.sort((a, b) => (b.at - a.at) || b.no.localeCompare(a.no));
+}
+function incMatchItem(v, itm) {
+  const cd = String(itm.code);
+  const act = TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && ['pending', 'approved'].includes(r.status));
+  const seven = 7 * 86400000, now = Date.now();
+  const pool = act.length ? act : TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && r.status === 'received' && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= seven);
+  if (!pool.length) return {kind: 'unreq', cls: 'none', lbl: 'بدون طلب مسبق', reqQty: null, sub: ''};
+  const reqQty = pool.reduce((a, r) => a + (r.qty || 0), 0);
+  const okQty = pool.every(r => r.status === 'approved' && r.okQty != null) ? pool.reduce((a, r) => a + r.okQty, 0) : null;
+  const note = (pool.find(r => r.note) || {}).note || '';
+  if (itm.qty === reqQty || (okQty != null && itm.qty === okQty)) {
+    return {kind: 'match', cls: 'ok', lbl: '✓ مطابق للطلب', reqQty, sub: okQty != null && okQty !== reqQty ? `المعتمد ${fm(okQty)} من ${fm(reqQty)}` : note};
+  }
+  if (itm.qty < reqQty) {
+    return {kind: 'diff', cls: 'less', lbl: `⚡ أقل من المطلوب (${fq(itm.qty)} من ${fm(reqQty)})`, reqQty, sub: note};
+  }
+  return {kind: 'diff', cls: 'more', lbl: `⬆ أكثر من المطلوب (${fq(itm.qty)} بدل ${fm(reqQty)})`, reqQty, sub: note};
+}
+function incScoped(dir) {
+  const allV = incVouchers();
+  if (!allV) return null;
+  const all = view === 'all';
+  return allV.filter(v => all ? true : (dir === 'out' ? v.from === view : v.to === view));
+}
+function incBadgeCount() {
+  const list = incScoped('in');
+  return list ? list.length : null;
+}
+function incFiltered() {
+  const dir = view === 'all' ? 'in' : (INC_UI.dir || 'in');
+  const base = incScoped(dir);
+  if (!base) return null;
+  const all = view === 'all', w = nrm(INC_UI.q).trim().split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const v of base) {
+    if (INC_UI.cp !== 'all') {
+      const cpOk = all ? (v.from === INC_UI.cp || v.to === INC_UI.cp) : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp);
+      if (!cpOk) continue;
+    }
+    const noHit = w.length ? w.every(tok => nrm(v.no + ' ' + v.from + ' ' + v.to + ' ' + v.by).includes(tok)) : false;
+    const items = [];
+    for (const itm of v.items) {
+      const m = incMatchItem(v, itm);
+      if (INC_UI.mt !== 'all' && m.kind !== INC_UI.mt) continue;
+      if (w.length && !noHit) {
+        const hay = nrm(itm.name + ' ' + itm.code + ' ' + itm.bc + ' ' + itm.batch + ' ' + v.no);
+        if (!w.every(tok => hay.includes(tok)) && !EB_SCAN.has(itm.bc, INC_UI.q)) continue;
+      }
+      items.push({...itm, match: m});
+    }
+    if (items.length) out.push({...v, items});
+  }
+  return out;
+}
+function rInc() {
+  const all = view === 'all', dir = all ? 'in' : (INC_UI.dir || 'in');
+  const accent = all ? '#1d3c8f' : brCol(view);
+  const raw = incRaw();
+  let h = `<div class="tbw" style="--br:${accent}">`;
+  if (!raw) {
+    h += `<div class="card inc-wait">
+      <h3>🚚 وارداتي من نظام ICP (قيد الاستلام)</h3>
+      <p>تعرض هذه الشاشة تلقائيًا التحويلات التي <b>تم تنفيذها فعليًا على نظام ICP</b> من الفروع الأخرى ولم تُستلم بعد على النظام، مجمّعة حسب الفرع الراسل ورقم الإذن، مع مقارنة تلقائية مع طلباتك في التطبيق.</p>
+      <p>بمجرد تفعيل سحب التحويلات غير المستلمة من قاعدة بيانات <b>ICP</b> على جهاز الإدارة داخل تحديث الأرصدة اللحظي (كل 5 دقائق)، ستظهر الأذون هنا تلقائيًا لكل فرع وللإدارة بدون أي تعديل إضافي في الواجهة.</p>
+      <div class="inc-spec">dash/inv_live → inc: [{ no, from, to, at, by?, items: [[itemIdxOrCode, qty, name?, batch?, exp?]] }]</div>
+    </div></div>`;
+    return h;
+  }
+  const inList = incScoped('in') || [], outList = incScoped('out') || [];
+  const base = dir === 'out' ? outList : inList;
+  const shown = incFiltered() || [];
+  const now = Date.now();
+  // Match counts across base (respecting branch filter only so pills stay informative)
+  const cpBase = base.filter(v => INC_UI.cp === 'all' ? true : (all ? (v.from === INC_UI.cp || v.to === INC_UI.cp) : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp)));
+  let cItemsAll = 0, cOk = 0, cDiff = 0, cUnreq = 0;
+  for (const v of cpBase) for (const itm of v.items) {
+    cItemsAll++;
+    const k = incMatchItem(v, itm).kind;
+    if (k === 'match') cOk++; else if (k === 'diff') cDiff++; else cUnreq++;
+  }
+  const totV = shown.length;
+  const totItems = shown.reduce((a, v) => a + v.items.length, 0);
+  const totQty = shown.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
+  const oldV = shown.filter(v => v.at && (now - v.at) >= 86400000).length;
+
+  if (!all) {
+    h += `<div class="tb-mode"><div class="tb-seg" role="tablist">
+      <button type="button" data-idir="in" aria-pressed="${dir === 'in'}">↙ وارداتي${inList.length ? `<i>${fm(inList.length)}</i>` : ''}</button>
+      <button type="button" data-idir="out" aria-pressed="${dir === 'out'}">↗ صادراتي${outList.length ? `<i>${fm(outList.length)}</i>` : ''}</button>
+     </div><div class="small mute">تحويلات منفّذة على ICP ولم تُستلم بعد${LIVE_T ? ` · محدّث <span class="num">${esc(LIVE_T)}</span>` : ''}${window.EB_DEMO ? ' · بيانات تجريبية' : ''}</div></div>`;
+  } else {
+    h += `<div class="tb-mode"><div class="small" style="font-weight:700">🚚 تحويلات ICP المنفّذة ولم تُستلم بعد (كل الفروع)</div><div class="small mute">${LIVE_T ? `محدّث <span class="num">${esc(LIVE_T)}</span>` : ''}${window.EB_DEMO ? ' · بيانات تجريبية' : ''}</div></div>`;
+  }
+
+  h += `<div class="inc-kps">
+    <div class="inc-kp"><b class="num">${fm(totV)}</b><span>${dir === 'out' ? 'إذن صادر بانتظار الاستلام' : 'إذن وارد بانتظار الاستلام'}</span><small>${oldV ? `<span style="color:var(--warnt);font-weight:700">⚠ ${fm(oldV)} منها مضى عليه أكثر من 24 ساعة</span>` : 'تحويلات منفّذة على ICP فقط'}</small></div>
+    <div class="inc-kp" style="border-inline-start-color:#13865f"><b class="num">${fm(totItems)}</b><span>إجمالي الأصناف</span><small>${cOk ? `✓ ${fm(cOk)} مطابق للطلب` : 'لا يوجد تطابق نشط'}${cDiff ? ` · ⚡ ${fm(cDiff)} فرق كمية` : ''}</small></div>
+    <div class="inc-kp" style="border-inline-start-color:#d97706"><b class="num">${fq(totQty)}</b><span>إجمالي العلب في الطريق</span><small>تختفي تلقائيًا فور استلامها على ICP</small></div>
+  </div>`;
+
+  const others = all ? D.branches : D.branches.filter(b => b !== view);
+  const cpCnt = b => base.filter(v => all ? (v.from === b || v.to === b) : (dir === 'out' ? v.to === b : v.from === b)).length;
+  const srchEl = (INC_UI.srch || INC_UI.q)
+    ? `<div class="tb-sbox"><input type="search" id="inc_q" placeholder="ابحث بالصنف أو الكود أو الباركود أو رقم الإذن..." value="${esc(INC_UI.q)}" aria-label="بحث في الواردات"><button type="button" class="tb-scls" id="inc_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
+    : `<button type="button" class="tb-sbtn" id="inc_srch_open" title="بحث في الأذون والأصناف" aria-label="بحث">🔍</button>`;
+
+  h += `<div class="tb-bar flt-stick">
+    <div class="tb-bar-s">
+      <h2 style="margin:0;font-size:17px">${all ? 'تحويلات في الطريق' : dir === 'out' ? 'صادراتي (لم تُستلم)' : 'وارداتي (لم تُستلم)'}</h2>
+      <div class="tb-pills">
+        <button type="button" class="tb-pill" data-imt="all" aria-pressed="${INC_UI.mt === 'all'}">الكل (${fm(cItemsAll)})</button>
+        ${cOk ? `<button type="button" class="tb-pill" data-imt="match" aria-pressed="${INC_UI.mt === 'match'}" style="--pc:#13865f"><i class="tb-dot" style="background:#13865f"></i>مطابق (${fm(cOk)})</button>` : ''}
+        ${cDiff ? `<button type="button" class="tb-pill" data-imt="diff" aria-pressed="${INC_UI.mt === 'diff'}" style="--pc:#c98a00"><i class="tb-dot" style="background:#c98a00"></i>فرق كمية (${fm(cDiff)})</button>` : ''}
+        ${cUnreq ? `<button type="button" class="tb-pill" data-imt="unreq" aria-pressed="${INC_UI.mt === 'unreq'}" style="--pc:#6b7a76">بدون طلب (${fm(cUnreq)})</button>` : ''}
+      </div>
+    </div>
+    <div class="tb-bar-e">
+      <div class="tb-pills">
+        <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">كل الفروع</button>
+        ${others.map(b => { const n = cpCnt(b); return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(brLbl(b))}${n ? ` (${fm(n)})` : ''}</button>`; }).join('')}
+      </div>
+      ${srchEl}
+    </div>
+  </div>`;
+
+  if (!shown.length) {
+    h += `<div class="card empty">${base.length ? 'لا توجد أصناف أو أذون مطابقة للفلتر الحالي.' : (all ? 'لا توجد تحويلات غير مستلمة على ICP حاليًا 👍' : dir === 'out' ? `كل التحويلات التي أرسلها فرع ${esc(view)} تم استلامها على ICP 👍` : `لا توجد واردات في الطريق لفرع ${esc(view)} حاليًا 👍`)}</div></div>`;
+    return h;
+  }
+
+  // Group by counterpart branch (sender in incoming/all, receiver in outgoing)
+  const byBr = new Map();
+  for (const v of shown) {
+    const gb = dir === 'out' ? v.to : v.from;
+    if (!byBr.has(gb)) byBr.set(gb, []);
+    byBr.get(gb).push(v);
+  }
+  const groups = [...byBr.entries()].sort((a, b) => (b[1][0].at - a[1][0].at) || b[1].length - a[1].length);
+  for (const [gb, vs] of groups) {
+    const gItems = vs.reduce((a, v) => a + v.items.length, 0);
+    const gQty = vs.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
+    const gPrefix = dir === 'out' ? 'صادر إلى ' : 'وارد من ';
+    h += `<section class="tb-grp" style="--br:${brCol(gb)}">
+      <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${brCol(gb)};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${brCol(gb)}">${gPrefix}${esc(brLbl(gb))}</span><span class="tb-gh-c">${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة</span></div></div></div>`;
+    for (const v of vs) {
+      const vQty = v.items.reduce((a, x) => a + x.qty, 0);
+      const isOld = v.at && (now - v.at) >= 86400000;
+      const ageTxt = v.at ? 'منذ ' + trSince(v.at) : '';
+      const timeTxt = v.at ? dt(v.at) : v.atTxt;
+      const toTag = all ? `<span class="small">← إلى <b style="color:${brCol(v.to)}">${esc(brLbl(v.to))}</b></span>` : '';
+      h += `<div class="inc-v">
+        <div class="inc-vh">
+          <div class="inc-vh-s">
+            <span class="inc-vno">🧾 إذن <span class="num">${esc(v.no || '—')}</span></span>
+            ${toTag}
+            ${timeTxt ? `<span class="small mute">🕒 <span class="num">${esc(timeTxt)}</span></span>` : ''}
+            ${ageTxt ? `<span class="inc-age${isOld ? ' old' : ''}">${isOld ? '⚠ ' : ''}${esc(ageTxt)}</span>` : ''}
+            ${v.by ? `<span class="small mute">بواسطة: ${esc(v.by)}</span>` : ''}
+          </div>
+          <div class="small mute"><b>${fm(v.items.length)}</b> صنف · <b class="num">${fq(vQty)}</b> علبة</div>
+        </div>
+        <div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th class="n">الكمية المحوّلة</th><th>المطابقة مع طلبات التطبيق</th></tr></thead><tbody>
+        ${v.items.map(itm => {
+          const m = itm.match;
+          const stBtn = tbStBtn({code: itm.code, from: v.to, to: v.from});
+          const batchTxt = (itm.batch || itm.exp) ? ` · تشغيلة: ${esc(itm.batch || '—')}${itm.exp ? ' (ينتهي ' + esc(itm.exp) + ')' : ''}` : '';
+          return `<tr>
+            <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd">كود: ${esc(itm.code)}${itm.bc ? ' · باركود: ' + esc(itm.bc) : ''}${batchTxt}</span></div><div class="tb-itc-l">${itm.cat ? `<span class="tb-itc-t">${esc(itm.cat)}</span>` : ''}${stBtn}</div></div></td>
+            <td data-l="الكمية المحوّلة" class="n"><b class="num" style="font-size:16px">${fq(itm.qty)}</b></td>
+            <td data-l="المطابقة مع الطلبات"><span class="inc-m ${m.cls}">${esc(m.lbl)}</span>${m.sub ? `<div class="small mute" style="margin-top:2px">${esc(m.sub)}</div>` : ''}</td>
+          </tr>`;
+        }).join('')}
+        </tbody></table></div>
+      </div>`;
+    }
+    h += `</section>`;
+  }
+  h += `</div>`;
+  return h;
 }
 
 // ---------- طلبات الفروع (لوحة التحويلات اليومية الموحدة + السلة + السجل + التنبيهات الذكية) ----------
@@ -2012,7 +2327,7 @@ function rStag(S) {
 }
 
 // ---------- export: Excel and PDF (same filters as the screen; cost only for management) ----------
-const SEC_NAME = {urgent: 'تحويلات عاجلة', sum: 'الملخص', stock: 'الأرصدة', list: 'أصناف الليستة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
+const SEC_NAME = {urgent: 'تحويلات عاجلة', inc: 'وارداتي (ICP قيد الاستلام)', sum: 'الملخص', stock: 'الأرصدة', list: 'أصناف الليستة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
 const IC_XL = '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/></svg>';
 const IC_PD = '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>';
 function xbar() { return `<div class="xbar" aria-label="تصدير وطباعة"><button class="xl" id="xl" type="button" title="تنزيل Excel" aria-label="تنزيل Excel">${IC_XL}</button><button class="pd" id="pd" type="button" title="PDF / طباعة" aria-label="PDF / طباعة">${IC_PD}</button></div>`; }
@@ -2071,6 +2386,12 @@ function sheetsFor() {
   } else if (sec === 'urgent') {
     add('تحويلات عاجلة', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'البيع (' + URG_LBL[URG_DAYS] + ')', 'الرصيد الآن', 'الحد الأدنى', 'الحالة', 'متوفر عند'],
       urgentRows().map(r => [r.b, ...I3(r.i), r.sold, r.st, r.mn || '', r.zero ? 'نفد' : 'أقل من الحد الأدنى', r.from.length ? r.from.map(o => (o.surplus ? '★ ' : '') + o.b + ' ' + o.st + (o.surplus ? ' (فائض ' + fq(o.extra) + ')' : '')).join(' · ') : r.low.length ? 'رصيد 1 فقط: ' + r.low.map(o => o.b).join('، ') : '']));
+  } else if (sec === 'inc') {
+    const vs = incFiltered() || [], rows = [];
+    for (const v of vs) for (const itm of v.items) {
+      rows.push([v.no, v.at ? dt(v.at) : v.atTxt, v.from, v.to, itm.code, itm.bc, itm.name, itm.qty, itm.match.lbl, itm.match.reqQty ?? '', v.by]);
+    }
+    add('وارداتي (ICP)', ['رقم الإذن (ICP)', 'التاريخ والوقت', 'الفرع الراسل', 'الفرع المستلم', 'كود الصنف', 'الباركود', 'الصنف', 'الكمية المحوّلة', 'المطابقة مع طلبات التطبيق', 'الكمية المطلوبة بالتطبيق', 'المنفّذ على ICP'], rows);
   } else if (sec === 'req') {
     add('طلبات الفروع', ['الحالة', 'الفرع الطالب', 'من فرع', 'كود الصنف', 'الصنف', 'الكمية المطلوبة', 'الكمية المعتمدة', 'ملاحظة الطالب', 'ملاحظة المرسل', 'تاريخ الطلب', 'طلبه', 'اعتمد/رفض', 'تاريخ الاعتماد', 'تاريخ الاستلام'],
       trRows().map(r => [RS[r.status] || r.status, r.from, r.to, r.code, r.name, r.qty, r.okQty ?? '', r.note || '', r.reply || '', dt(r.at), r.byName || '', r.okByName || '', dt(r.okAt), dt(r.recAt)]));
