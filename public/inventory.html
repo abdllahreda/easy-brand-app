@@ -277,6 +277,23 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .tb-mdb{border:1px solid #f3d36b;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-radius:999px;padding:2px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .tb-mdp{margin-top:6px;min-width:210px;max-width:290px;background:var(--card);border:1.5px solid #f3d36b;border-radius:10px;box-shadow:0 4px 14px #0001;padding:7px 10px;font-size:12px}
 .tb-mdp-r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.tb-mdp-r:first-child{border-top:0}
+.tb-stb{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:1px solid light-dark(#c6d6f5,#355084);background:var(--g2);color:var(--gt);font:inherit;font-size:11px;font-weight:700;cursor:pointer;vertical-align:middle;line-height:1.5;white-space:nowrap;transition:background .15s,color .15s}
+.tb-stb:hover,.tb-stb[aria-expanded=true]{background:var(--br,var(--g));border-color:var(--br,var(--g));color:#fff}
+#tb_stpop{position:fixed;z-index:62;display:none;width:min(365px,92vw);background:light-dark(#fffffffa,#13211efa);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 36px light-dark(#0003,#0009);padding:10px 12px;font-size:12px;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+#tb_stpop.on{display:block}
+#tb_stpop .stp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#tb_stpop .stp-nm{font-weight:700;font-size:13px;direction:ltr;unicode-bidi:isolate;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#tb_stpop .stp-tot{flex:none;font-size:11px;font-weight:700;background:var(--g2);color:var(--gt);border-radius:999px;padding:2px 8px;white-space:nowrap}
+#tb_stpop table{width:100%;border-collapse:collapse;font-size:12px}
+#tb_stpop th{position:static;background:none;box-shadow:none;padding:3px 4px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
+#tb_stpop td{padding:5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
+#tb_stpop tr:last-child td{border-bottom:0}
+#tb_stpop .stp-role{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:0 5px;margin-inline-start:4px}
+#tb_stpop .stp-role.ask{background:var(--g2);color:var(--gt)}
+#tb_stpop .stp-role.sup{background:light-dark(#fff4e0,#3a2d0f);color:var(--warnt)}
+#tb_stpop .stp-sur{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
+#tb_stpop .stp-ft{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+@media print{.tb-stb,#tb_stpop{display:none!important}}
 .tb-qbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:4px;transition:.15s}
 .tb-qbtn:hover{border-color:var(--brt);color:var(--brt)}
 .tb-qe{font-size:11px;opacity:.65}
@@ -343,6 +360,7 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 </section>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sug" role="listbox" aria-label="اقتراحات"></div>
+<div id="tb_stpop" role="tooltip" aria-hidden="true"></div>
 <div id="app">
  <div class="sbar" id="sbar"><div class="wrap">
   <div class="top"><span><button class="out" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button> <button class="out rf" id="rf" type="button" title="تحديث البيانات"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg> تحديث</button> <a class="out" href="./">الرئيسية</a> <button class="out" id="out">خروج</button></span></div>
@@ -606,10 +624,11 @@ addEventListener('scroll', () => {
   if (_sa >= 28 && y > 140) { document.body.classList.add('hdr-hide'); _sa = 0; }
   else if (_sa <= -14) { document.body.classList.remove('hdr-hide'); _sa = 0; }
 }, {passive: true});
-addEventListener('resize', () => { hideSug(); syncSticky(); });
+addEventListener('resize', () => { hideSug(); if (typeof tbStHide === 'function') tbStHide(true); syncSticky(); });
 
 // ---------- render ----------
 function render() {
+  if (typeof tbStHide === 'function') tbStHide(true);
   const names = Object.keys(D.b);
   $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
@@ -1033,6 +1052,66 @@ const dv = (id, def = '') => DRAFT[id] ?? def;
 const itemIdxByCode = code => { if (!D || !D.items) return -1; if (!D._cm || D._cm.d !== D) D._cm = {d: D, m: new Map(D.items.map((x, idx) => [String(x[0]), idx]))}; const j = D._cm.m.get(String(code)); return j == null ? -1 : j; };
 const barcodeOfCode = code => { const j = itemIdxByCode(code); return j >= 0 ? String(D.items[j][3] || '').split('|')[0] : ''; };
 const stockNoteFor = (code, b) => { const j = itemIdxByCode(code); if (j < 0) return ''; const r = stockRow(j), bi = D.branches.indexOf(b); if (!r || bi < 0) return ''; return `رصيد ${b}: ${fq(r[1][bi] || 0)} · بيع ${fq(r[2][bi] || 0)}/شهر`; };
+const tbStBtn = r => itemIdxByCode(r.code) >= 0 ? `<button type="button" class="tb-stb" data-stcode="${esc(r.code)}" data-stfrom="${esc(r.from || '')}" data-stto="${esc(r.to || '')}" aria-expanded="false" title="عرض رصيد كل الفروع ومعدل البيع والفائض">📦 الفروع</button>` : '';
+let _stBtn = null, _stPin = false, _stTm = null;
+function tbStHide(force) {
+  clearTimeout(_stTm);
+  if (!force && _stPin) return;
+  _stPin = false;
+  if (_stBtn) { _stBtn.setAttribute('aria-expanded', 'false'); _stBtn = null; }
+  const pop = $('tb_stpop'); if (pop) { pop.classList.remove('on'); pop.setAttribute('aria-hidden', 'true'); }
+}
+function tbStShow(btn, pin) {
+  clearTimeout(_stTm);
+  const pop = $('tb_stpop'); if (!pop || !D) return;
+  const idx = itemIdxByCode(btn.dataset.stcode); if (idx < 0) return;
+  const x = it(idx), row = stockRow(idx), BN = D.branches;
+  const fromB = btn.dataset.stfrom || '', toB = btn.dataset.stto || '';
+  const list = BN.map((b, j) => {
+    const st = row ? row[1][j] || 0 : 0, mo = row ? row[2][j] || 0 : 0, extra = st - mo * SURPLUS_MONTHS;
+    return {b, st, mo, extra, surplus: st > 0 && extra > 0};
+  }).sort((a, b) => (b.surplus - a.surplus) || (a.surplus ? b.extra - a.extra : b.st - a.st));
+  const tot = list.reduce((a, o) => a + o.st, 0);
+  pop.innerHTML = `<div class="stp-h"><span class="stp-nm">${esc(x[1])}</span><span class="stp-tot">الإجمالي: <span class="num">${fq(tot)}</span></span></div>
+    <table><thead><tr><th>الفرع</th><th class="n">الرصيد</th><th class="n">بيع/شهر</th><th class="n">الفائض</th></tr></thead><tbody>
+    ${list.map(o => {
+      const role = o.b === fromB ? '<span class="stp-role ask">الطالب</span>' : o.b === toB ? '<span class="stp-role sup">الراسل</span>' : '';
+      return `<tr><td><i class="tb-dot" style="background:${brCol(o.b)};margin-inline-end:5px;vertical-align:middle"></i><b>${esc(o.b)}</b>${role}</td>
+        <td class="n"><b class="num" style="color:${o.st > 0 ? 'var(--okt)' : 'var(--badt)'}">${fq(o.st)}</b></td>
+        <td class="n num mute">${fq(o.mo)}</td>
+        <td class="n">${o.surplus ? `<span class="stp-sur">★ +<span class="num">${fq(o.extra)}</span></span>` : o.st <= 0 ? '<span class="small" style="color:var(--badt)">نفد</span>' : '<span class="mute">—</span>'}</td></tr>`;
+    }).join('')}</tbody></table>
+    <div class="stp-ft"><span>★ الفائض = فوق بيع شهرين</span>${LIVE_T ? `<span>محدّث <span class="num">${esc(LIVE_T.slice(11) || LIVE_T)}</span></span>` : ''}</div>`;
+  if (_stBtn && _stBtn !== btn) _stBtn.setAttribute('aria-expanded', 'false');
+  _stBtn = btn; _stPin = !!pin;
+  btn.setAttribute('aria-expanded', 'true');
+  pop.classList.add('on'); pop.setAttribute('aria-hidden', 'false');
+  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth || 340, ph = pop.offsetHeight || 220;
+  const left = Math.max(8, Math.min(r.right - pw, innerWidth - pw - 8));
+  const spaceBelow = innerHeight - r.bottom - 10;
+  const top = spaceBelow >= ph || spaceBelow >= r.top ? Math.min(innerHeight - ph - 8, r.bottom + 6) : Math.max(8, r.top - ph - 6);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+document.addEventListener('mouseover', e => {
+  const b = e.target && e.target.closest ? e.target.closest('.tb-stb') : null;
+  if (b) { tbStShow(b, _stPin && _stBtn === b); return; }
+  if (e.target && e.target.closest && e.target.closest('#tb_stpop')) { clearTimeout(_stTm); return; }
+});
+document.addEventListener('mouseout', e => {
+  const b = e.target && e.target.closest ? e.target.closest('.tb-stb, #tb_stpop') : null;
+  if (!b || _stPin) return;
+  const rel = e.relatedTarget;
+  if (rel && rel.closest && rel.closest('.tb-stb, #tb_stpop')) return;
+  clearTimeout(_stTm); _stTm = setTimeout(() => tbStHide(false), 140);
+});
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('.tb-stb') : null;
+  if (b) { e.stopPropagation(); if (_stPin && _stBtn === b) tbStHide(true); else tbStShow(b, true); return; }
+  if (e.target && e.target.closest && e.target.closest('#tb_stpop')) return;
+  if (_stBtn) tbStHide(true);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && _stBtn) tbStHide(true); });
+addEventListener('scroll', () => { if (_stBtn) tbStHide(true); }, {passive: true});
 const trWaiting = () => TR.filter(r => r.status === 'pending' && (view === 'all' ? trCan(r.to) : r.to === view)).length;
 const trTrackOpen = () => TR.filter(r => ['pending', 'approved', 'rejected'].includes(r.status) && (view === 'all' ? true : r.from === view)).length;
 
@@ -1264,7 +1343,7 @@ function rReqRow(r, mode, mdMap) {
     </div></td></tr>`;
   }
   return `<tr class="${rowCls}">${delCell}${chkCell}
-    <td data-l="الصنف"><span class="nm">${esc(r.name)}</span>${mdHtml}<span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}${stNote ? ' · ' + esc(stNote) : ''} · <span class="num">${dt(r.at)}</span></span></td>
+    <td data-l="الصنف"><span class="nm">${esc(r.name)}</span>${mdHtml}<span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}${stNote ? ' · ' + esc(stNote) : ''} · <span class="num">${dt(r.at)}</span>${tbStBtn(r)}</span></td>
     ${qtyCell}${okQtyCell}${noteCell}${replyCell}</tr>${raRow}`;
 }
 
@@ -1297,7 +1376,7 @@ function rReqLog(rows, base) {
      const badge = !brRef ? `${esc(brLbl(r.to))} ← ${esc(brLbl(r.from))}` : inc ? '<span class="rs rs-received">↙ وارد لك</span>' : '<span class="rs rs-pending">↗ صادر منك</span>';
      const other = !brRef ? '' : brLbl(inc ? r.to : r.from);
      return `<tr><td data-l="النوع">${badge}</td><td data-l="التاريخ" class="small num">${dt(ts)}</td><td data-l="الفرع"><b>${esc(other || (r.from + ' ← ' + r.to))}</b></td>
-      <td data-l="الصنف"><span class="nm">${esc(r.name)}</span><span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}</span></td>
+      <td data-l="الصنف"><span class="nm">${esc(r.name)}</span><span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}${tbStBtn(r)}</span></td>
       <td data-l="المطلوب" class="n num">${fm(r.qty)}</td>
       <td data-l="المقبول" class="n"><b>${isRej ? '0' : fm(r.okQty ?? r.qty)}</b></td>
       <td data-l="الحالة"><span class="rs rs-${isRej ? 'rejected' : esc(r.status)}">${RS[r.status] || esc(r.status)}</span></td>
