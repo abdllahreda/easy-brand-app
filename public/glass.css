@@ -16,7 +16,10 @@
   --gl-card-solid:color-mix(in srgb,var(--card,#fff) 86%,transparent);
   --gl-blur:blur(22px) saturate(180%);
 }
-/* ---------- page background: soft colour light behind the glass ---------- */
+/* ---------- page background & clean system UI typography ---------- */
+body,button,input,select,textarea,#ebdev-b,#ebdev-w .p,#ebscan{
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Tahoma,Arial,sans-serif!important;
+}
 body{
   background:
     radial-gradient(60vmax 45vmax at 100% -5%,color-mix(in srgb,#5b8cff 34%,transparent),transparent 70%),
