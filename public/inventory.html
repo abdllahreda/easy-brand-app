@@ -1086,10 +1086,10 @@ function tbStShow(btn, pin) {
   _stBtn = btn; _stPin = !!pin;
   btn.setAttribute('aria-expanded', 'true');
   pop.classList.add('on'); pop.setAttribute('aria-hidden', 'false');
-  const r = btn.getBoundingClientRect(), pw = pop.offsetWidth || 340, ph = pop.offsetHeight || 220;
-  const left = Math.max(8, Math.min(r.right - pw, innerWidth - pw - 8));
+  const r = btn.getBoundingClientRect(), popW = pop.offsetWidth || 340, popH = pop.offsetHeight || 220;
+  const left = Math.max(8, Math.min(r.right - popW, innerWidth - popW - 8));
   const spaceBelow = innerHeight - r.bottom - 10;
-  const top = spaceBelow >= ph || spaceBelow >= r.top ? Math.min(innerHeight - ph - 8, r.bottom + 6) : Math.max(8, r.top - ph - 6);
+  const top = spaceBelow >= popH || spaceBelow >= r.top ? Math.min(innerHeight - popH - 8, r.bottom + 6) : Math.max(8, r.top - popH - 6);
   pop.style.left = left + 'px'; pop.style.top = top + 'px';
 }
 document.addEventListener('mouseover', e => {
@@ -1252,7 +1252,6 @@ function rReqRow(r, mode, mdMap) {
   const bc = barcodeOfCode(r.code);
   const mdKey = r.to + '__' + String(r.code || r.name).toLowerCase();
   const md = isPen ? mdMap.get(mdKey) : null;
-  const stNote = stockNoteFor(r.code, mode === 'fulfill' ? r.to : r.from);
   const ed = TR_UI.ed && TR_UI.ed.id === r.id ? TR_UI.ed : null;
   // Distinct dimming ONLY on sender side (fulfill); receiver side (track) stays vivid & full clarity
   const rowCls = mode === 'fulfill'
@@ -1343,7 +1342,7 @@ function rReqRow(r, mode, mdMap) {
     </div></td></tr>`;
   }
   return `<tr class="${rowCls}">${delCell}${chkCell}
-    <td data-l="الصنف"><span class="nm">${esc(r.name)}</span>${mdHtml}<span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''}${stNote ? ' · ' + esc(stNote) : ''} · <span class="num">${dt(r.at)}</span>${tbStBtn(r)}</span></td>
+    <td data-l="الصنف"><span class="nm">${esc(r.name)}</span>${mdHtml}<span class="cd">كود: ${esc(r.code)}${bc ? ' · باركود: ' + esc(bc) : ''} · 🕒 <span class="num">${dt(r.at)}</span>${tbStBtn(r)}</span></td>
     ${qtyCell}${okQtyCell}${noteCell}${replyCell}</tr>${raRow}`;
 }
 
