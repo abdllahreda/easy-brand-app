@@ -843,7 +843,7 @@ function render() {
   $('body').querySelectorAll('[data-tdir]').forEach(b => b.onclick = () => { TR_UI.logDir = b.dataset.tdir; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-jump-urg]').forEach(b => b.onclick = () => { TR_UI.mode = 'fulfill'; TR_UI.cp = b.dataset.jumpUrg; TR_UI.st = 'pending'; TR_UI.ed = null; RQS = ''; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-jump-cln]').forEach(b => b.onclick = () => { TR_UI.mode = 'track'; TR_UI.cp = b.dataset.jumpCln; TR_UI.st = 'all'; TR_UI.ed = null; RQS = ''; LIMIT = {}; render(); });
-  if ($('tb_info_x')) $('tb_info_x').onclick = () => { TR_UI.infoOff = true; render(); };
+  if ($('tb_info_x')) $('tb_info_x').onclick = () => { trBanDismiss(); render(); };
   $('body').querySelectorAll('[data-tb-inst]').forEach(b => b.onclick = () => { TR_UI.inst = true; render(); });
   if ($('tb_inst_x')) $('tb_inst_x').onclick = () => { TR_UI.inst = false; render(); };
   $('body').querySelectorAll('[data-tb-ban]').forEach(b => b.onclick = () => { const f = b.dataset.tbBan || 'tb_ban_txt'; TR_UI.banEd = true; render(); setTimeout(() => { const el = $(f); if (el) { el.focus(); el.select && el.select(); } }, 20); });
@@ -1490,7 +1490,7 @@ const TR_INST = [
   '11. «تنظيف المكتمل»: استخدم زر «تنظيف المكتمل» في «طلباتي» لتأكيد استلام الطلبات المنتهية وأرشفتها في السجل، مع إبقاء الطلبات المعلقة للمتابعة.'
 ];
 let TR = [], TR_OFF = null, TR_BOFF = null, TR_BAN = null, TR_ERR = '', RQ = {txt: '', pick: null, for: '', defTo: '', autoTo: true, defQty: '1', defNote: ''}, TR_ASK = {}, DRAFT = {}, RQS = '';
-let TR_UI = {mode: 'track', st: 'all', cp: 'all', logDir: 'all', fcat: {}, srch: false, infoOff: false, inst: false, banEd: false, clean: false, warn: null, ed: null, reask: null, pop: null};
+let TR_UI = {mode: 'track', st: 'all', cp: 'all', logDir: 'all', fcat: {}, srch: false, infoOff: {}, inst: false, banEd: false, clean: false, warn: null, ed: null, reask: null, pop: null};
 const trSrchHtml = ph => (TR_UI.srch || RQS)
   ? `<div class="tb-sbox"><input type="search" id="rqs" placeholder="${esc(ph)}" value="${esc(RQS)}" aria-label="${esc(ph)}"><button type="button" class="tb-scls" id="tb_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
   : `<button type="button" class="tb-sbtn" id="tb_srch_open" title="${esc(ph)}" aria-label="${esc(ph)}">🔍</button>`;
@@ -1526,13 +1526,25 @@ const trWarnModal = () => {
 const trMe = () => SESS && SESS.scope ? SESS.scope : '';
 const trCan = b => trMe() === 'all' || trMe() === b;
 const trBannerText = () => TR_BAN === null ? TR_DUAA : String(TR_BAN.text || '').trim();
+const trBanScope = () => (view && view !== 'all') ? view : (trMe() || 'all');
+const trBanSig = () => trBannerText();
+const trBanHidden = () => {
+  const sig = trBanSig(), sc = trBanScope(); if (!sig) return true;
+  if (TR_UI.infoOff && TR_UI.infoOff[sc] === sig) return true;
+  try { return localStorage.getItem('eb_tr_ban_' + sc) === sig; } catch (e) { return false; }
+};
+const trBanDismiss = () => {
+  const sig = trBanSig(), sc = trBanScope(); if (!sig) return;
+  TR_UI.infoOff ||= {}; TR_UI.infoOff[sc] = sig;
+  try { localStorage.setItem('eb_tr_ban_' + sc, sig); } catch (e) {}
+};
 const trUrgLim = () => Math.max(1, Math.min(500, Math.floor(+(TR_BAN && TR_BAN.urgLimit)) || 20));
 const trClnLim = () => Math.max(1, Math.min(1000, Math.floor(+(TR_BAN && TR_BAN.clnLimit)) || 70));
 function trStart() {
   if (TR_OFF || !(ONLY || LIST_OUT) || !trMe() || !window.EB_TR) return;
   TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_ERR = ''; if (D) keepFocus(); },
     () => { TR_ERR = 'تعذّر تحميل طلبات التحويل. تأكد من الاتصال بالإنترنت ثم اضغط «تحديث».'; if (D) keepFocus(); });
-  if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (b && b.text) TR_UI.infoOff = false; if (D) keepFocus(); });
+  if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (D) keepFocus(); });
 }
 const dt = ms => ms ? new Date(ms).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
 const dtStack = ms => { if (!ms) return ''; const d = new Date(ms); return `<span class="tb-dt"><b class="num">${d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}</b><span class="num">${d.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'})}</span></span>`; };
@@ -1908,10 +1920,10 @@ function rReqLog(rows, base) {
 function rReq() {
   if (!trMe()) return `<div class="card empty">طلب التحويل واعتماده يحتاجان الدخول باسم المستخدم. <a href="./${EB_DEMO ? '?demo=1' : ''}">ادخل من الرئيسية</a></div>`;
   const all = view === 'all', forB = all ? RQ.for : view, canAsk = all ? trMe() === 'all' : trCan(view), canEditBan = trMe() === 'all';
-  const accent = all ? '#1d3c8f' : brCol(view), mode = TR_UI.mode, banTxt = trBannerText();
+  const accent = all ? '#1d3c8f' : brCol(view), mode = TR_UI.mode, banTxt = trBannerText(), banHide = trBanHidden();
   let h = `<div class="tbw" style="--br:${accent}">`;
-  if (banTxt && !TR_UI.infoOff) {
-    h += `<div class="tb-info"><p>${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt" title="تعديل الإعلام وحدود التنبيهات للجميع">تعديل</button>' : ''}<button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق مؤقت">×</button></div></div>`;
+  if (banTxt && !banHide) {
+    h += `<div class="tb-info"><p>${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt" title="تعديل الإعلام وحدود التنبيهات للجميع">تعديل</button>' : ''}<button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق (لن يظهر مجددًا إلا عند نشر إعلام جديد)">×</button></div></div>`;
   }
   const waitCnt = trWaiting(), trkCnt = trTrackOpen(), icpCnt = incBadgeCount();
   h += `<div class="tb-mode"><div class="tb-seg" role="tablist">
@@ -1919,7 +1931,7 @@ function rReq() {
     <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
     <button type="button" data-tmode="log" aria-pressed="${mode === 'log'}">السجل (7 أيام)</button>
     <button type="button" data-tmode="icp" aria-pressed="${mode === 'icp'}">السجل من السيستم${icpCnt ? `<i>${fm(icpCnt)}</i>` : ''}</button>
-   </div>${canEditBan && (!banTxt || TR_UI.infoOff) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div>`;
+   </div>${canEditBan && (!banTxt || banHide) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div>`;
 
   // Smart urgent pending (>=urgLim) & heavy cleanup (>=clnLim) banners with dynamic live counts
   const urgLim = trUrgLim(), clnLim = trClnLim();
@@ -2047,7 +2059,7 @@ async function trSaveBanner(txt, urgV, clnV) {
   const clnLimit = Math.max(1, Math.min(1000, Math.floor(+clnV) || trClnLim()));
   try {
     await EB_TR.saveBanner(txt, String(SESS.name || '').slice(0, 80), {urgLimit, clnLimit});
-    TR_UI.banEd = false; TR_UI.infoOff = false;
+    TR_UI.banEd = false; TR_UI.infoOff = {};
     toast(String(txt || '').trim() ? `تم حفظ الإعلام وحدود التنبيهات (${fm(urgLimit)} / ${fm(clnLimit)}).` : `تم مسح الإعلام وحفظ حدود التنبيهات (${fm(urgLimit)} / ${fm(clnLimit)}).`);
   } catch (e) { toast('تعذّر الحفظ. تأكد من الصلاحية أو الاتصال.'); }
   render();
