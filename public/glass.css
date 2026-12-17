@@ -150,11 +150,12 @@ nav.sub button[aria-pressed=true]{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.08),0 5px 14px color-mix(in srgb,var(--br,var(--g,#1d3c8f)) 28%,transparent);
 }
 /* light buttons: frosted glass pills */
-.b2.gh,.more,.tb-apill,.tb-pill:not([aria-pressed=true]),.tb-sbtn,.tb-scls,.tb-qbtn,.tb-reask,.tb-chk:not(.on){
-  background:color-mix(in srgb,var(--card,#fff) 60%,transparent)!important;
+.b2.gh,.more,.tb-apill,.tb-pill:not([aria-pressed=true]),.tb-sbtn,.tb-scls,.tb-qbtn,.tb-reask,.tb-chk:not(.on),
+nav.sub button:not([aria-pressed=true]),.tb-seg button:not([aria-pressed=true]){
+  background:color-mix(in srgb,var(--card,#fff) 72%,transparent)!important;
   -webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
-  border-color:color-mix(in srgb,var(--line,#dfe8e5) 55%,rgba(255,255,255,.7));
-  box-shadow:inset 0 1px 0 var(--gl-hi),0 3px 10px rgba(29,60,143,.08);
+  border:1px solid light-dark(rgba(29,60,143,.16),rgba(142,180,255,.22));
+  box-shadow:inset 0 1px 0 var(--gl-hi),0 2px 8px rgba(29,60,143,.07);
 }
 .tb-chk:not(.on){border-color:#dc2626}
 /* tinted buttons (green clean, red delete, yellow badge, blue quick chips): keep tint, add glass */
@@ -162,13 +163,8 @@ nav.sub button[aria-pressed=true]{
   background-image:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 60%);
   box-shadow:inset 0 1px 0 var(--gl-hi),0 3px 10px rgba(29,60,143,.08);
 }
-/* segmented switch (طلباتي / المطلوب مني / السجل) */
-.tb-seg{
-  background:color-mix(in srgb,var(--bg,#f4f7f6) 55%,transparent)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
-  border-color:var(--gl-edge)!important;
-  box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 1px 3px rgba(16,35,30,.06);
-}
+/* segmented switch (طلباتي / المطلوب مني / السجل): separated clean pills without double frame */
+.tb-seg{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .b2,.more,.tb-apill,.tb-pill,.tb-sbtn,.tb-qbtn,.tb-reask,.tb-clean,.tb-del,.tb-qc,.tb-chk,.tb-fab,.tb-seg button{transition:transform .15s ease,filter .15s ease}
 .b2:active,.more:active,.tb-apill:active,.tb-pill:active,.tb-sbtn:active,.tb-qbtn:active,.tb-clean:active,.tb-del:active,.tb-qc:active,.tb-chk:active,.tb-fab:active,.tb-seg button:active{transform:scale(.96)}
 @media (prefers-reduced-transparency:reduce){
