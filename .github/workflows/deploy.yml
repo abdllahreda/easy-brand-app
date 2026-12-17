@@ -22,5 +22,5 @@ jobs:
           service_account: github-deploy@easy-brand-pharmacy.iam.gserviceaccount.com
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npx -y firebase-tools@latest deploy --only hosting --project easy-brand-pharmacy --non-interactive
