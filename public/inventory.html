@@ -48,6 +48,7 @@ nav.sub{position:sticky;top:var(--sh,0px);z-index:20;background:var(--bg);border
 .flt-stick{position:sticky;top:var(--mh,var(--ch,0px));z-index:16;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .card.flt-stick,.tb-bar.flt-stick{background:color-mix(in srgb,var(--card) 93%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 .flt-bar{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:8px 0 6px;margin:-8px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tb-mode+.flt-bar{margin-top:0}
 .flt-bar .tools{margin:0}
 body.hdr-hide{--th:var(--dh,0px)}
 body.hdr-hide .sbar{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
@@ -835,6 +836,7 @@ function render() {
     $('rqs').onkeydown = e => { if (e.key === 'Escape') { RQS = ''; TR_UI.srch = false; LIMIT = {}; render(); } };
   }
   $('body').querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { TR_UI.mode = b.dataset.tmode; TR_UI.cp = 'all'; TR_UI.st = 'all'; TR_UI.logDir = 'all'; TR_UI.fcat = {}; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; TR_UI.srch = false; RQS = ''; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-trtab]').forEach(b => b.onclick = () => { TRANS_TAB = b.dataset.trtab; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { const gk = b.dataset.fgk, cv = b.dataset.fcat; TR_UI.fcat ||= {}; TR_UI.fcat[gk] = cv === 'all' ? 'all' : (TR_UI.fcat[gk] === cv ? 'all' : cv); LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-tst]').forEach(b => b.onclick = () => { TR_UI.st = b.dataset.tst; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-tcp]').forEach(b => b.onclick = () => { TR_UI.cp = b.dataset.tcp; if (TR_UI.mode === 'log' && TR_UI.cp === 'all') TR_UI.logDir = 'all'; LIMIT = {}; render(); });
@@ -1062,16 +1064,17 @@ function transLiveCount() {
   if (view === 'all') return transLiveOut(allRaw('tout')).rows.length;
   return transLiveIn(allRaw('tin')).rows.length + transLiveOut(allRaw('tout')).rows.length;
 }
+let TRANS_TAB = 'in';
 function rTrans(S) {
   const all = view === 'all', others = D.branches.filter(b => b !== view);
   const why = w => w === 'تغطية نقص' ? 'نقص عند المستلم' : 'تصريف بضاعة لا تُباع عند المرسل';
   const groupOut = (rows, key, title) => {
-    if (!rows.length) return '<div class="empty">لا يوجد.</div>';
+    if (!rows.length) return '<div class="card empty">لا توجد أصناف فائضة أو راكدة لإرسالها حاليًا.</div>';
     const by = {}; for (const r of rows) (by[r[1]] ||= []).push(r);
-    return Object.entries(by).sort((x, y) => y[1].length - x[1].length).map(([o, rs]) => `<div class="card"><h2>${title(o)} <small class="mute">${fm(rs.length)} صنف · ${fm(rs.reduce((a, r) => a + r[3], 0))} علبة</small></h2>
+    return Object.entries(by).sort((x, y) => y[1].length - x[1].length).map(([o, rs]) => `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${brCol(o)};width:11px;height:11px"></i><div class="tb-gh-s"><span class="tb-btx" style="--gc:${brCol(o)}">${title(o)}</span><span class="tb-gh-c">${fm(rs.length)} صنف · ${fm(rs.reduce((a, r) => a + r[3], 0))} علبة</span></div></div></div>
       <div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th>البضاعة</th><th>السبب</th></tr></thead><tbody>
       ${lim(key + o, rs).map(([b, , i, q, src, w]) => `<tr><td data-l="الصنف">${itemCellSt(i, o, b)}</td><td class="n" data-l="الكمية"><b>${fm(q)}</b></td><td data-l="البضاعة">${tag(src.replace('تصريف ', ''))}</td><td data-l="السبب" class="small">${why(w)}</td></tr>`).join('')}
-      </tbody></table></div>${more(key + o, rs.length)}</div>`).join('');
+      </tbody></table></div>${more(key + o, rs.length)}</section>`).join('');
   };
   if (all) {
     const raw = transRows('tout').filter(r => (!Q.ob || r[0] === Q.ob) && (!Q.dir || r[1] === Q.dir));
@@ -1113,11 +1116,14 @@ function rTrans(S) {
         <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(view)}" data-dt="${esc(selO.b)}" data-dq="${esc(d.qty)}">طلب من ${esc(selO.b)}</button>`}</td></tr>`;
     }).join('')}
   </tbody></table></div>${more('tin_live', tin.length)}</div>` : '<div class="empty">لا توجد أصناف متاحة بفائض لحظي أو راكد للتصريف حاليًا.</div>';
-  return tools({ob: others, obl: 'الفرع الآخر'}) +
-    `<h2 style="font-size:20px;margin:4px 0 4px">① اطلب تحويلًا من الفروع <small class="mute">(${fm(tin.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف تحتاجها صيدلية ${esc(view)} بعد التحقق من <b>الرصيد والفائض اللحظي</b>${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}؛ يُرشَّح تلقائيًا الأفضل فائضًا (★) دون تصفير رصيد الراسل.${inAll.dropped ? ` <span style="color:var(--mute)">(استُبعد ${fm(inAll.dropped)} صنف تلقائيًا لعدم توفر فائض لحظي).</span>` : ''}</div>` +
-    inTable +
-    `<h2 style="font-size:20px;margin:18px 0 4px">② أرسل تحويلًا إلى الفروع <small class="mute">(${fm(tout.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف لا تزال فائضة أو راكدة عندك لحظيًا وتحتاجها الفروع الأخرى.${outAll.dropped ? ` <span style="color:var(--mute)">(استُبعد ${fm(outAll.dropped)} صنف لتغيّر رصيدك اللحظي).</span>` : ''}</div>` +
-    groupOut(tout, 'o', o => 'تحويل إلى ' + esc(o));
+  const modeBar = `<div class="tb-mode"><div class="tb-seg" role="tablist">
+    <button type="button" data-trtab="in" aria-pressed="${TRANS_TAB === 'in'}">اطلب تحويلًا من الفروع<i>${fm(tin.length)}</i></button>
+    <button type="button" data-trtab="out" aria-pressed="${TRANS_TAB === 'out'}">أرسل تحويلًا إلى الفروع<i>${fm(tout.length)}</i></button>
+  </div></div>`;
+  const bodyHtml = TRANS_TAB === 'in'
+    ? `<div class="note" style="margin:0 0 10px">أصناف تحتاجها صيدلية ${esc(view)} بعد التحقق من <b>الرصيد والفائض اللحظي</b>${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}؛ يُرشَّح تلقائيًا الأفضل فائضًا (★) دون تصفير رصيد الراسل.${inAll.dropped ? ` <span style="color:var(--mute)">(استُبعد ${fm(inAll.dropped)} صنف تلقائيًا لعدم توفر فائض لحظي).</span>` : ''}</div>${inTable}`
+    : `<div class="note" style="margin:0 0 10px">أصناف لا تزال فائضة أو راكدة عندك لحظيًا وتحتاجها الفروع الأخرى.${outAll.dropped ? ` <span style="color:var(--mute)">(استُبعد ${fm(outAll.dropped)} صنف لتغيّر رصيدك اللحظي).</span>` : ''}</div>${groupOut(tout, 'o', o => 'تحويل إلى ' + esc(o))}`;
+  return `<div class="tbw" style="--br:${brCol(view)}">${modeBar}${tools({ob: others, obl: 'الفرع الآخر'})}${bodyHtml}</div>`;
 }
 
 // ---------- تحويلات عاجلة: items a pharmacy sold in the last days whose stock is now 0 or under its minimum ----------
