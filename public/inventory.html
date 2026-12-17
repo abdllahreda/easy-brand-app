@@ -242,6 +242,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-as{min-height:36px;height:36px;padding:4px 8px;font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-usub{margin-top:3px;font-size:11px;line-height:1.35;color:var(--mute)}
 .tb-usub.sur{color:var(--okt)}
+.tb-usub .nosur{color:var(--warnt);font-weight:700}
 .tb-ant{position:relative;min-width:140px;max-width:205px}
 .tb-an{width:100%;min-height:36px;height:36px;padding:4px 9px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .tb-ant .tbf-nt-pop{position:fixed;inset-inline:auto;top:auto;padding-top:4px;z-index:60}
@@ -720,7 +721,7 @@ function render() {
     ['alerts', 'التحليل الذكي', cnt(x => x.alerts.length)], ['stag', 'الرواكد والإرجاع', cnt(x => x.stag.length)]];
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
-  if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', secs.find(s => s[0] === 'trans')[2]], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null]); if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req'; }
+  if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', transLiveCount()], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null]); if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req'; }
   else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
   else if (LIST) { secs.splice(0, secs.length, ['list', 'أصناف الليستة']); sec = 'list'; }
   else { for (const k of ['trans', 'stock']) { const j = secs.findIndex(s => s[0] === k); if (j >= 0) secs.splice(j, 1); } }   // both have their own screens
@@ -1000,49 +1001,123 @@ function rShort(S) {
   </tbody></table></div>${more('short', rows.length)}` : '<div class="empty">لا توجد نواقص مطابقة.</div>'}</div>`;
 }
 
-// transfers, grouped by the other pharmacy, with a filter on it
+// transfers: live-validated against current branch stock & surplus (mirrors «تحويلات عاجلة»)
 function transRows(side) {   // -> [this branch, other branch, item, qty, stock type, reason]
   const rows = []; for (const b of bks()) for (const [o, i, q, src, why] of D.b[b][side]) if (match(i)) rows.push([b, o, i, q, src, why]);
   return rows;
 }
+const isStagSrc = src => /راكد|مهدد/.test(String(src || ''));
+function transSafeQ(ask, o, allowZero) {
+  const stI = Math.floor(o.st || 0);
+  const cap = allowZero ? stI : (o.surplus ? Math.max(1, Math.min(Math.floor(o.extra), stI - 1)) : Math.max(1, stI - 1));
+  return Math.max(1, Math.min(Math.max(1, Math.ceil(ask || 1)), Math.max(1, cap)));
+}
+function transLiveIn(rawRows) {
+  const byKey = new Map();
+  for (const [b, o, i, q, src, w] of rawRows) {
+    const k = b + '__' + i, stag = isStagSrc(src);
+    let e = byKey.get(k);
+    if (!e) { e = {b, i, ask: 0, origs: [], stagOrigs: new Set(), src, w, stag}; byKey.set(k, e); }
+    e.ask += Math.max(1, Math.ceil(q || 1));
+    if (!e.origs.includes(o)) e.origs.push(o);
+    if (stag) { e.stag = true; e.stagOrigs.add(o); e.src = src; e.w = w; }
+  }
+  const rows = []; let dropped = 0;
+  for (const e of byKey.values()) {
+    const allOpts = branchOpts(e.i, e.b);
+    const stagLive = [...e.stagOrigs].filter(ob => { const x = allOpts.find(o => o.b === ob); return x && Math.floor(x.st) >= 1; });
+    const surOpts = allOpts.filter(o => o.surplus);
+    if (!stagLive.length && !surOpts.length) { dropped++; continue; }
+    const from = allOpts.filter(o => Math.floor(o.st) >= 2 || stagLive.includes(o.b));
+    if (!from.length) { dropped++; continue; }
+    const defTo = stagLive[0] || (e.origs.find(ob => surOpts.some(o => o.b === ob))) || (surOpts[0] && surOpts[0].b) || from[0].b;
+    from.sort((a, b) => (b.b === defTo) - (a.b === defTo) || (b.surplus - a.surplus) || (a.surplus ? b.extra - a.extra : b.st - a.st));
+    const top = from[0];
+    const askDef = transSafeQ(e.ask, top, stagLive.includes(top.b));
+    rows.push({...e, from, stagLive, defTo, askDef});
+  }
+  return {rows: rows.sort((a, b) => (b.stagLive.length > 0) - (a.stagLive.length > 0) || b.askDef - a.askDef), dropped};
+}
+function transLiveOut(rawRows) {
+  const BN = D.branches, rows = []; let dropped = 0;
+  for (const [b, o, i, q, src, w] of rawRows) {
+    const row = stockRow(i), bi = BN.indexOf(b), stag = isStagSrc(src);
+    if (row && bi >= 0) {
+      const st = row[1][bi] || 0, mo = row[2][bi] || 0, stI = Math.floor(st);
+      const extra = st - Math.max(1, mo * SURPLUS_MONTHS), surplus = stI >= 2 && extra > 0;
+      if (stag) {
+        if (stI <= 0) { dropped++; continue; }
+        rows.push([b, o, i, Math.max(1, Math.min(Math.ceil(q), stI)), src, w]);
+      } else {
+        if (!surplus) { dropped++; continue; }
+        const cap = Math.max(1, Math.min(Math.floor(extra), stI - 1));
+        rows.push([b, o, i, Math.max(1, Math.min(Math.ceil(q), cap)), src, w]);
+      }
+    } else rows.push([b, o, i, q, src, w]);
+  }
+  return {rows, dropped};
+}
+function transLiveCount() {
+  const allRaw = side => { const r = []; for (const b of bks()) for (const [o, i, q, src, w] of D.b[b][side]) r.push([b, o, i, q, src, w]); return r; };
+  if (view === 'all') return transLiveOut(allRaw('tout')).rows.length;
+  return transLiveIn(allRaw('tin')).rows.length + transLiveOut(allRaw('tout')).rows.length;
+}
 function rTrans(S) {
   const all = view === 'all', others = D.branches.filter(b => b !== view);
   const why = w => w === 'تغطية نقص' ? 'نقص عند المستلم' : 'تصريف بضاعة لا تُباع عند المرسل';
-  const ask = key => ONLY && key === 'i' && !all && trMe() && trCan(view);
-  const group = (rows, key, title) => {
+  const groupOut = (rows, key, title) => {
     if (!rows.length) return '<div class="empty">لا يوجد.</div>';
     const by = {}; for (const r of rows) (by[r[1]] ||= []).push(r);
-    const canSend = ask(key);
     return Object.entries(by).sort((x, y) => y[1].length - x[1].length).map(([o, rs]) => `<div class="card"><h2>${title(o)} <small class="mute">${fm(rs.length)} صنف · ${fm(rs.reduce((a, r) => a + r[3], 0))} علبة</small></h2>
-      <div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th>البضاعة</th><th>السبب</th>${canSend ? '<th>ملاحظة</th><th>طلب</th>' : ''}</tr></thead><tbody>
-      ${lim(key + o, rs).map(([b, , i, q, src, w]) => {
-        const ic = itemCellSt(i, key === 'i' ? b : o, key === 'i' ? o : b);
-        if (!canSend) return `<tr><td data-l="الصنف">${ic}</td><td class="n" data-l="الكمية"><b>${fm(q)}</b></td><td data-l="البضاعة">${tag(src.replace('تصريف ', ''))}</td><td data-l="السبب" class="small">${why(w)}</td></tr>`;
-        const dk = 't_' + o + '_' + i, ex = trActiveMatch(view, o, it(i)[0]), d = trAskDraft(dk, o, Math.max(1, Math.ceil(q)));
-        return `<tr><td data-l="الصنف">${ic}</td>
-          <td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(q)}</b>` : `<input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(dk)}" aria-label="الكمية">`}</td>
-          <td data-l="البضاعة">${tag(src.replace('تصريف ', ''))}</td>
-          <td data-l="السبب" class="small">${why(w)}</td>
-          <td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(dk, d.note)}</td>
-          <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${i}" data-df="${esc(view)}" data-dt="${esc(o)}" data-dq="${Math.max(1, Math.ceil(q))}">طلب من ${esc(o)}</button>`}</td></tr>`;
-      }).join('')}
+      <div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th>البضاعة</th><th>السبب</th></tr></thead><tbody>
+      ${lim(key + o, rs).map(([b, , i, q, src, w]) => `<tr><td data-l="الصنف">${itemCellSt(i, o, b)}</td><td class="n" data-l="الكمية"><b>${fm(q)}</b></td><td data-l="البضاعة">${tag(src.replace('تصريف ', ''))}</td><td data-l="السبب" class="small">${why(w)}</td></tr>`).join('')}
       </tbody></table></div>${more(key + o, rs.length)}</div>`).join('');
   };
   if (all) {
-    let rows = transRows('tout').filter(r => (!Q.ob || r[0] === Q.ob) && (!Q.dir || r[1] === Q.dir));
+    const raw = transRows('tout').filter(r => (!Q.ob || r[0] === Q.ob) && (!Q.dir || r[1] === Q.dir));
+    const {rows, dropped} = transLiveOut(raw);
     const by = {}; for (const r of rows) (by[r[0] + ' ← ' + r[1]] ||= []).push(r);
-    return tools({ob: D.branches, obl: 'من فرع', dir: D.branches}) + `<div class="note" style="margin:-6px 0 12px">كل التحويلات المقترحة بين الصيدليات، مجمّعة حسب الفرع المرسِل والمستلِم.</div>` +
+    return tools({ob: D.branches, obl: 'من فرع', dir: D.branches}) + `<div class="note" style="margin:-6px 0 12px">كل التحويلات المقترحة بين الصيدليات بعد التحقق من الرصيد والفائض اللحظي${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}.${dropped ? ` تم استبعاد ${fm(dropped)} اقتراح تلقائيًا لانتهاء الرصيد أو الفائض اللحظي.` : ''}</div>` +
       (rows.length ? Object.entries(by).sort((x, y) => y[1].length - x[1].length).map(([k, rs]) => `<div class="card"><h2>من ${esc(rs[0][0])} إلى ${esc(rs[0][1])} <small class="mute">${fm(rs.length)} صنف · ${fm(rs.reduce((a, r) => a + r[3], 0))} علبة</small></h2>
         <div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th>البضاعة</th><th>السبب</th></tr></thead><tbody>
         ${lim('a' + k, rs).map(([sb, rb, i, q, src, w]) => `<tr><td data-l="الصنف">${itemCellSt(i, rb, sb)}</td><td class="n" data-l="الكمية"><b>${fm(q)}</b></td><td data-l="البضاعة">${tag(src.replace('تصريف ', ''))}</td><td data-l="السبب" class="small">${why(w)}</td></tr>`).join('')}
         </tbody></table></div>${more('a' + k, rs.length)}</div>`).join('') : '<div class="empty">لا يوجد.</div>');
   }
-  const tin = transRows('tin').filter(r => !Q.ob || r[1] === Q.ob), tout = transRows('tout').filter(r => !Q.ob || r[1] === Q.ob);
+  const inAll = transLiveIn(transRows('tin'));
+  const tin = Q.ob ? inAll.rows.filter(r => r.defTo === Q.ob || r.from.some(o => o.b === Q.ob && (o.surplus || r.stagLive.includes(o.b)))) : inAll.rows;
+  const outAll = transLiveOut(transRows('tout').filter(r => !Q.ob || r[1] === Q.ob));
+  const tout = outAll.rows;
+  const canSend = ONLY && !all && trMe() && trCan(view);
+  const inTable = tin.length ? `<div class="card"><div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th>البضاعة</th><th>متوفر عند</th><th class="n">الكمية</th>${canSend ? '<th>ملاحظة</th><th>طلب</th>' : ''}</tr></thead><tbody>
+    ${lim('tin_live', tin).map(r => {
+      const defTo = Q.ob && r.from.some(o => o.b === Q.ob) ? Q.ob : r.defTo;
+      const top = r.from.find(o => o.b === defTo) || r.from[0];
+      const defQ0 = transSafeQ(r.ask, top, r.stagLive.includes(top.b));
+      const srcCell = `<td data-l="البضاعة">${tag(r.src.replace('تصريف ', ''))}<div class="small mute" style="margin-top:2px;font-size:11px;line-height:1.3">${why(r.w)}</div></td>`;
+      if (!canSend) {
+        return `<tr><td data-l="الصنف">${itemCellSt(r.i, view, top.b)}</td>${srcCell}
+          <td data-l="متوفر عند" class="small">${r.from.slice(0, 4).map(o => `${o.surplus ? '<span style="color:var(--okt);font-weight:700">★ </span>' : ''}${esc(o.b)} <b class="num">${fq(o.st)}</b>${o.surplus ? ` <small style="color:var(--okt)">(فائض ${fq(o.extra)})</small>` : ''}`).join(' · ')}</td>
+          <td class="n" data-l="الكمية"><b>${fm(defQ0)}</b></td></tr>`;
+      }
+      const dk = 't_' + view + '_' + r.i, d = trAskDraft(dk, top.b, defQ0);
+      if (!r.from.some(o => o.b === d.to)) { d.to = top.b; d.qty = String(defQ0); }
+      const cd = String(it(r.i)[0]), ex = trActiveMatch(view, d.to, cd);
+      const {otherByTo, rejByTo} = trBranchSignals(cd, view), selO = r.from.find(o => o.b === d.to) || top;
+      const selStag = r.stagLive.includes(selO.b), od = otherByTo.get(selO.b) || 0, rj = rejByTo.get(selO.b);
+      const zWarn = !ex && !selStag && (+d.qty || 0) >= Math.floor(selO.st);
+      const subHead = selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : selStag ? '♻ تصريف راكد/مهدد · ' : '<span class="nosur">بدون فائض</span> · ';
+      return `<tr><td data-l="الصنف">${itemCellSt(r.i, view, selO.b)}</td>${srcCell}
+        <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${transSafeQ(r.ask, o, r.stagLive.includes(o.b))}" ${o.b === selO.b ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${subHead}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
+        <td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(ex.qty)}</b>` : `<input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(dk)}" ${selStag ? '' : `data-ast="${Math.floor(selO.st)}" data-ab="${esc(selO.b)}"`} aria-label="الكمية">`}</td>
+        <td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(dk, d.note)}</td>
+        <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(view)}" data-dt="${esc(selO.b)}" data-dq="${esc(d.qty)}">طلب من ${esc(selO.b)}</button>`}</td></tr>`;
+    }).join('')}
+  </tbody></table></div>${more('tin_live', tin.length)}</div>` : '<div class="empty">لا توجد أصناف متاحة بفائض لحظي أو راكد للتصريف حاليًا.</div>';
   return tools({ob: others, obl: 'الفرع الآخر'}) +
-    `<h2 style="font-size:20px;margin:4px 0 4px">① اطلب تحويلًا من الفروع <small class="mute">(${fm(tin.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف تحتاجها صيدلية ${esc(view)}، والفرع المذكور عنده فائض منها. أرسل لكل فرع طلب التحويل الخاص به (زر Excel أو PDF يصدّر حسب الفرع المختار في الفلتر).</div>` +
-    group(tin, 'i', o => 'طلب تحويل من ' + esc(o)) +
-    `<h2 style="font-size:20px;margin:18px 0 4px">② أرسل تحويلًا إلى الفروع <small class="mute">(${fm(tout.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف عندك فائضة أو راكدة، وتحتاجها الفروع الأخرى.</div>` +
-    group(tout, 'o', o => 'تحويل إلى ' + esc(o));
+    `<h2 style="font-size:20px;margin:4px 0 4px">① اطلب تحويلًا من الفروع <small class="mute">(${fm(tin.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف تحتاجها صيدلية ${esc(view)} بعد التحقق من <b>الرصيد والفائض اللحظي</b>${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}؛ يُرشَّح تلقائيًا الأفضل فائضًا (★) دون تصفير رصيد الراسل.${inAll.dropped ? ` <span style="color:var(--mute)">(استُبعد ${fm(inAll.dropped)} صنف تلقائيًا لعدم توفر فائض لحظي).</span>` : ''}</div>` +
+    inTable +
+    `<h2 style="font-size:20px;margin:18px 0 4px">② أرسل تحويلًا إلى الفروع <small class="mute">(${fm(tout.length)} صنف)</small></h2><div class="note" style="margin:0 0 10px">أصناف لا تزال فائضة أو راكدة عندك لحظيًا وتحتاجها الفروع الأخرى.${outAll.dropped ? ` <span style="color:var(--mute)">(استُبعد ${fm(outAll.dropped)} صنف لتغيّر رصيدك اللحظي).</span>` : ''}</div>` +
+    groupOut(tout, 'o', o => 'تحويل إلى ' + esc(o));
 }
 
 // ---------- تحويلات عاجلة: items a pharmacy sold in the last days whose stock is now 0 or under its minimum ----------
@@ -1096,7 +1171,7 @@ function rUrgent() {
      return `<tr${r.zero ? ' style="background:light-dark(#fdecea,#3a1a16)"' : ''}><td data-l="الصنف">${itemCellSt(r.i, r.b, d.to)}</td><td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
        <td class="n" data-l="الرصيد الآن">${r.zero ? '<span class="tag" style="background:#b3402c;color:#fff">نفد · 0</span>' : `<b>${fq(r.st)}</b> <span class="tag t-مهدد">أقل من الحد</span>`}</td>
        <td class="n" data-l="الحد الأدنى">${r.mn ? fm(r.mn) : '—'}</td>
-       <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${safeQ(r.ask, o.st)}" ${o.b === d.to ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : 'بدون فائض · '}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
+       <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${safeQ(r.ask, o.st)}" ${o.b === d.to ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : '<span class="nosur">بدون فائض</span> · '}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
        <td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(ex.qty)}</b>` : `<input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(dk)}" data-ast="${Math.floor(selO.st)}" data-ab="${esc(selO.b)}" aria-label="الكمية">`}</td>
        <td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(dk, d.note)}</td>
        <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(r.b)}" data-dt="${esc(d.to)}" data-dq="${esc(d.qty)}">طلب من ${esc(d.to)}</button>`}</td></tr>`;
@@ -2003,7 +2078,7 @@ async function trSendOne(p, skipRecent, btn) {
     let dismissedOk = false;
     if (dismissId) { try { await EB_TR.update(dismissId, {status: 'dismissed'}); dismissedOk = true; } catch (e) {} }
     if (TR_UI.reask && (!dismissId || TR_UI.reask.id === dismissId)) TR_UI.reask = null;
-    if (dk) { if (dk.startsWith('u_')) TR_ASK[dk] = {to, qty: String(qVal), note: ''}; else delete TR_ASK[dk]; }
+    if (dk) { if (dk.startsWith('u_') || dk.startsWith('t_')) TR_ASK[dk] = {to, qty: String(qVal), note: ''}; else delete TR_ASK[dk]; }
     if (clearQuick) { RQ.pick = null; RQ.txt = ''; RQ.defTo = ''; RQ.autoTo = true; RQ.defQty = '1'; RQ.defNote = ''; }
     if (window.EB_LOG) EB_LOG('طلب تحويل: ' + cd);
     toast(
@@ -2443,12 +2518,13 @@ function sheetsFor() {
   } else if (sec === 'trans') {
     const why = w => w === 'تغطية نقص' ? 'نقص عند المستلم' : 'تصريف بضاعة لا تُباع عند المرسل';
     if (all) add('التحويلات', ['من فرع', 'إلى فرع', 'كود الصنف', 'الصنف', 'التصنيف', 'الكمية', 'البضاعة المحوّلة', 'السبب'],
-      transRows('tout').filter(r => (!Q.ob || r[0] === Q.ob) && (!Q.dir || r[1] === Q.dir)).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])).map(([b, o, i, q, src, w]) => [b, o, ...I3(i), q, src, why(w)]));
+      transLiveOut(transRows('tout').filter(r => (!Q.ob || r[0] === Q.ob) && (!Q.dir || r[1] === Q.dir))).rows.sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])).map(([b, o, i, q, src, w]) => [b, o, ...I3(i), q, src, why(w)]));
     else {
+      const inRows = transLiveIn(transRows('tin')).rows.filter(r => !Q.ob || r.defTo === Q.ob || r.from.some(o => o.b === Q.ob && (o.surplus || r.stagLive.includes(o.b))));
       add('اطلب من الفروع', ['من فرع', 'إلى فرع', 'كود الصنف', 'الصنف', 'التصنيف', 'الكمية', 'البضاعة المحوّلة', 'السبب'],
-        transRows('tin').filter(r => !Q.ob || r[1] === Q.ob).sort((x, y) => x[1].localeCompare(y[1])).map(([b, o, i, q, src, w]) => [o, b, ...I3(i), q, src, why(w)]));
+        inRows.sort((x, y) => x.defTo.localeCompare(y.defTo)).map(r => [Q.ob && r.from.some(o => o.b === Q.ob) ? Q.ob : r.defTo, r.b, ...I3(r.i), r.askDef, r.src, why(r.w)]));
       add('أرسل إلى الفروع', ['من فرع', 'إلى فرع', 'كود الصنف', 'الصنف', 'التصنيف', 'الكمية', 'البضاعة المحوّلة', 'السبب'],
-        transRows('tout').filter(r => !Q.ob || r[1] === Q.ob).sort((x, y) => x[1].localeCompare(y[1])).map(([b, o, i, q, src, w]) => [b, o, ...I3(i), q, src, why(w)]));
+        transLiveOut(transRows('tout').filter(r => !Q.ob || r[1] === Q.ob)).rows.sort((x, y) => x[1].localeCompare(y[1])).map(([b, o, i, q, src, w]) => [b, o, ...I3(i), q, src, why(w)]));
     }
   } else if (sec === 'stock') {
     const BN = D.branches;
