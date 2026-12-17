@@ -97,11 +97,23 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .adm{display:inline-block;font-size:12px;background:#f4c34a;color:#2b1d00;border-radius:999px;padding:1px 10px;margin-inline-start:8px;vertical-align:middle;font-weight:700}
 @media(max-width:640px){.sbar{padding:8px 12px}.sbar .meta{font-size:11px}.sbar .out{padding:5px 9px;font-size:13px;min-height:34px}.scroll{max-height:none;overflow-y:visible}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.xbar{position:fixed;left:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:38;display:flex;flex-direction:column;gap:6px;margin:0}
-.xbar button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;width:40px;height:40px;padding:0;font:inherit;font-size:18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px light-dark(#0002,#0007);opacity:.88;transition:.15s}
-.xbar button:hover{opacity:1;transform:translateY(-1px)}
-.xbar button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xbar{position:fixed;left:14px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:58;display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0}
+body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
+.xbar button{display:inline-flex;align-items:center;justify-content:center;gap:0;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:999px;background:light-dark(#ffffffeb,#162622ee);color:var(--ink);font:700 13px/1 inherit;padding:0;min-width:38px;height:38px;box-shadow:0 6px 18px light-dark(#0002,#0006);cursor:pointer;opacity:.88;overflow:hidden;white-space:nowrap;transition:height .2s ease,padding .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.xbar button .xb-ic{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.xbar button .xb-lbl{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;color:var(--ink);transition:max-width .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,margin .24s ease}
+.xbar button:hover,.xbar button:focus-visible{height:42px;padding:0 14px;opacity:1;transform:translateY(-1px)}
+.xbar button:hover .xb-lbl,.xbar button:focus-visible .xb-lbl{max-width:120px;opacity:1;margin-inline-start:6px}
+.xbar button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .xbar .xl{color:light-dark(#107c41,#5de2b0)}.xbar .pd{color:light-dark(#b3261e,#ff8b7e)}.xbar button:disabled{opacity:.6;cursor:wait}
+@media (prefers-reduced-motion:reduce){.xbar button,.xbar button .xb-lbl{transition:none}}
+.tb-inst-f{position:fixed;left:14px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:59;display:inline-flex;align-items:center;justify-content:center;gap:0;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:999px;background:light-dark(#ffffffeb,#162622ee);color:var(--ink);font:700 13px/1 inherit;padding:0;min-width:38px;height:38px;box-shadow:0 6px 18px light-dark(#0002,#0006);cursor:pointer;opacity:.88;overflow:hidden;white-space:nowrap;transition:height .2s ease,padding .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tb-inst-f .tbi-ic{font-style:normal;font-size:17px;line-height:1;flex:none}
+.tb-inst-f .tbi-lbl{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .24s cubic-bezier(.2,.8,.2,1),opacity .18s ease,margin .24s ease}
+.tb-inst-f:hover,.tb-inst-f:focus-visible{height:42px;padding:0 14px;opacity:1;transform:translateY(-1px)}
+.tb-inst-f:hover .tbi-lbl,.tb-inst-f:focus-visible .tbi-lbl{max-width:120px;opacity:1;margin-inline-start:6px}
+@media (prefers-reduced-motion:reduce){.tb-inst-f,.tb-inst-f .tbi-lbl{transition:none}}
+@media print{.tb-inst-f{display:none!important}}
 #phead{display:none}
 .rf svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .rf.spin svg{animation:rfs 1s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}
@@ -289,21 +301,19 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 .tb-del{border:1px solid transparent;background:transparent;color:var(--mute);border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:.62;transition:background .15s,color .15s,border-color .15s,opacity .15s}
 .tb-del:hover{background:light-dark(#fdecea,#3a1b19);color:var(--badt);border-color:light-dark(#f5c2be,#6e2c27);opacity:1}
 .tb-del svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
-.tb-itc{display:flex;align-items:flex-start;justify-content:space-between;gap:4px 12px;width:100%}
-.tb-itc.tb-itc2{flex-direction:column;gap:2px}
-.tb-itc-row{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;width:100%}
-.tb-itc-row .nm,.tb-itc-row .cd{min-width:0;flex:1 1 auto}
+.tb-itc{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;width:100%}
 .tb-itc-r{min-width:0;flex:1 1 auto;text-align:right}
-.tb-itc-l{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;text-align:left;margin-inline-start:auto}
+.tb-itc-l{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px;text-align:left;margin-inline-start:auto}
 .tb-itc-t{font-size:11px;color:var(--mute);white-space:nowrap}
-.tb-dt{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:10.5px;color:var(--mute);white-space:nowrap}
+.tb-dt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;font-size:10.5px;color:var(--mute);white-space:nowrap}
 .tb-dt b{font-weight:600;color:var(--ink);opacity:.78;font-size:11.5px}
-@media(max-width:640px){.tb-itc,.tb-itc-row{flex-wrap:wrap}.tb-itc-l{justify-content:flex-end}}
+@media(max-width:640px){.tb-itc{flex-wrap:wrap}.tb-itc-l{justify-content:flex-end}}
 .tb-md{position:relative;display:inline-block;flex:none}
 .tb-mdb{border:1px solid #f3d36b;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-radius:999px;padding:1px 8px;font:inherit;font-size:11px;line-height:1.45;font-weight:700;cursor:pointer;white-space:nowrap}
 .tb-mdp{margin-top:6px;min-width:210px;max-width:290px;background:var(--card);border:1.5px solid #f3d36b;border-radius:10px;box-shadow:0 4px 14px #0001;padding:7px 10px;font-size:12px;text-align:right}
 .tb-mdp-r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.tb-mdp-r:first-child{border-top:0}
 .tb-stb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font:inherit;font-size:14px;line-height:1;cursor:pointer;vertical-align:middle;filter:saturate(.3);opacity:.78;transition:background .15s,border-color .15s,opacity .15s,filter .15s}
+.cd .tb-stb{margin-inline-start:14px;margin-block:-4px;vertical-align:middle}
 .tb-stb:hover,.tb-stb[aria-expanded=true]{background:light-dark(#eef1f5,#23302d);border-color:light-dark(#b9c3d0,#4a605a);color:var(--ink);filter:none;opacity:1}
 #tb_stpop{position:fixed;z-index:62;display:none;width:min(365px,92vw);background:light-dark(#fffffffa,#13211efa);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 36px light-dark(#0003,#0009);padding:10px 12px;font-size:12px;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 #tb_stpop.on{display:block}
@@ -312,11 +322,13 @@ details summary{cursor:pointer;color:var(--gt);font-weight:500;margin-top:8px;fo
 #tb_stpop .stp-tot{flex:none;font-size:11px;font-weight:700;background:var(--g2);color:var(--gt);border-radius:999px;padding:2px 8px;white-space:nowrap}
 #tb_stpop table{width:100%;border-collapse:collapse;font-size:12px}
 #tb_stpop th{position:static;background:none;box-shadow:none;padding:3px 4px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
-#tb_stpop td{padding:5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
+#tb_stpop td{padding:5px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
 #tb_stpop tr:last-child td{border-bottom:0}
+#tb_stpop tr.stp-sup td{background:light-dark(color-mix(in srgb,var(--rc,var(--g)) 12%,transparent),color-mix(in srgb,var(--rc,var(--g)) 24%,transparent))}
+#tb_stpop tr.stp-sup td:first-child{border-start-start-radius:8px;border-end-start-radius:8px;box-shadow:inset -3px 0 0 var(--rc,var(--g))}
+#tb_stpop tr.stp-sup td:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
 #tb_stpop .stp-role{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:0 5px;margin-inline-start:4px}
 #tb_stpop .stp-role.ask{background:var(--g2);color:var(--gt)}
-#tb_stpop .stp-role.sup{background:light-dark(#fff4e0,#3a2d0f);color:var(--warnt)}
 #tb_stpop .stp-sur{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
 #tb_stpop .stp-ft{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
 @media print{.tb-stb,#tb_stpop{display:none!important}}
@@ -1337,7 +1349,7 @@ function rInc() {
           const stBtn = tbStBtn({code: itm.code, from: v.to, to: v.from});
           const batchTxt = (itm.batch || itm.exp) ? ` · ${esc(itm.batch || '—')}${itm.exp ? ' (' + esc(itm.exp) + ')' : ''}` : '';
           return `<tr>
-            <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}${batchTxt}</span></div><div class="tb-itc-l">${itm.cat ? `<span class="tb-itc-t">${esc(itm.cat)}</span>` : ''}${stBtn}</div></div></td>
+            <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}${stBtn}${batchTxt}</span></div>${itm.cat ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(itm.cat)}</span></div>` : ''}</div></td>
             <td data-l="الكمية المحوّلة" class="n"><b class="num" style="font-size:16px">${fq(itm.qty)}</b></td>
             <td data-l="المطابقة مع الطلبات"><span class="inc-m ${m.cls}">${esc(m.lbl)}</span>${m.sub ? `<div class="small mute" style="margin-top:2px">${esc(m.sub)}</div>` : ''}</td>
           </tr>`;
@@ -1428,7 +1440,7 @@ const stockNoteFor = (code, b) => { const j = itemIdxByCode(code); if (j < 0) re
 const tbStBtn = r => itemIdxByCode(r.code) >= 0 ? `<button type="button" class="tb-stb" data-stcode="${esc(r.code)}" data-stfrom="${esc(r.from || '')}" data-stto="${esc(r.to || '')}" aria-expanded="false" aria-label="عرض رصيد الفروع" title="عرض رصيد كل الفروع ومعدل البيع والفائض">🧐</button>` : '';
 const itemCellSt = (i, fromB, toB) => {
   const x = it(i), bc = String(x[3] || '').split('|')[0];
-  return `<div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(x[1])}</span><span class="cd"><span class="num">${esc(x[0])}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div><div class="tb-itc-l"><span class="tb-itc-t">${esc(x[2])}</span>${tbStBtn({code: x[0], from: fromB, to: toB})}</div></div>`;
+  return `<div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(x[1])}</span><span class="cd"><span class="num">${esc(x[0])}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn({code: x[0], from: fromB, to: toB})}</span></div><div class="tb-itc-l"><span class="tb-itc-t">${esc(x[2])}</span></div></div>`;
 };
 let _stBtn = null, _stPin = false, _stTm = null;
 function tbStHide(force) {
@@ -1452,8 +1464,8 @@ function tbStShow(btn, pin) {
   pop.innerHTML = `<div class="stp-h"><span class="stp-nm">${esc(x[1])}</span><span class="stp-tot">الإجمالي: <span class="num">${fq(tot)}</span></span></div>
     <table><thead><tr><th>الفرع</th><th class="n">الرصيد</th><th class="n">بيع/شهر</th><th class="n">الفائض</th></tr></thead><tbody>
     ${list.map(o => {
-      const role = o.b === fromB ? '<span class="stp-role ask">الطالب</span>' : o.b === toB ? '<span class="stp-role sup">الراسل</span>' : '';
-      return `<tr><td><i class="tb-dot" style="background:${brCol(o.b)};margin-inline-end:5px;vertical-align:middle"></i><b>${esc(o.b)}</b>${role}</td>
+      const isSup = o.b === toB, role = o.b === fromB ? '<span class="stp-role ask">الطالب</span>' : '';
+      return `<tr${isSup ? ` class="stp-sup" style="--rc:${brCol(o.b)}"` : ''}><td><i class="tb-dot" style="background:${brCol(o.b)};margin-inline-end:5px;vertical-align:middle"></i><b>${esc(o.b)}</b>${role}</td>
         <td class="n"><b class="num" style="color:${o.st > 0 ? 'var(--okt)' : 'var(--badt)'}">${fq(o.st)}</b></td>
         <td class="n num mute">${fq(o.mo)}</td>
         <td class="n">${o.surplus ? `<span class="stp-sur">★ +<span class="num">${fq(o.extra)}</span></span>` : o.st <= 0 ? '<span class="small" style="color:var(--badt)">نفد</span>' : '<span class="mute">—</span>'}</td></tr>`;
@@ -1681,7 +1693,7 @@ function rReqRow(r, mode, mdMap) {
   // Separate dedicated Approved Quantity column (shown at BOTH sides!)
   const okQtyVal = fullOk ? `<span class="tb-okv full">✓ <span class="num">${fm(r.okQty ?? r.qty)}</span></span>`
     : partOk ? `<span class="tb-okv part"><span class="num">${fm(r.okQty)}</span> من <span class="num">${fm(r.qty)}</span></span><br><small class="mute">متبقي <span class="num">${fm(r.qty - r.okQty)}</span></small>`
-    : isRej ? `<span class="tb-okv rej"><span class="num">0</span> · مرفوض</span>`
+    : isRej ? `<span class="tb-okv rej"><span class="num">0</span></span>`
     : (mode === 'fulfill' && sup ? `<button type="button" class="tb-qbtn small mute" data-ted="${id}" data-tf="part" data-tv="${r.qty}" title="اكتب الكمية المقبول تحويلها">—</button>` : '<span class="mute">—</span>');
   const okQtyCell = `<td data-l="المقبول تحويله" class="n">${okQtyVal}</td>`;
 
@@ -1721,9 +1733,8 @@ function rReqRow(r, mode, mdMap) {
       ${raRej.length ? `<div class="small" style="color:var(--badt)">✕ تنبيه رفض سابق من ${esc(brLbl(selTo))}: ${raRej.slice(0, 2).map(x => { const ts = x.okAt || x.upd || x.at; return `رُفض ${x.from === ra.from ? 'لفرعك' : 'لطلب ' + esc(brLbl(x.from))} (${fm(x.qty)})${ts ? ' منذ ' + esc(trSince(ts)) : ''}${x.reply ? ` — الرد: «${esc(x.reply)}»` : ' (بدون رد مسجّل)'}`; }).join(' | ')}</div>` : ''}
     </div></td></tr>`;
   }
-  const catTag = mode === 'fulfill' ? '<span class="cd-sep">|</span>' + esc(catOfCode(r.code)) : '';
   return `<tr class="${rowCls}">${delCell}${chkCell}
-    <td data-l="الصنف"><div class="tb-itc tb-itc2"><div class="tb-itc-row"><span class="nm">${esc(r.name)}</span><div class="tb-itc-l">${dtStack(r.at)}${tbStBtn(r)}</div></div><div class="tb-itc-row"><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${catTag}</span>${mdHtml}</div></div></td>
+    <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div><div class="tb-itc-l">${mdHtml}${dtStack(r.at)}</div></div></td>
     ${qtyCell}${okQtyCell}${noteCell}${replyCell}</tr>${raRow}`;
 }
 
@@ -1755,7 +1766,7 @@ function rReqLog(rows, base) {
      const badge = !brRef ? `${esc(brLbl(r.to))} ← ${esc(brLbl(r.from))}` : inc ? '<span class="rs rs-received">↙ وارد لك</span>' : '<span class="rs rs-pending">↗ صادر منك</span>';
      const other = !brRef ? '' : brLbl(inc ? r.to : r.from);
      return `<tr><td data-l="النوع">${badge}</td><td data-l="التاريخ" class="small">${dtStack(ts)}</td><td data-l="الفرع"><b>${esc(other || (r.from + ' ← ' + r.to))}</b></td>
-      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div><div class="tb-itc-l">${tbStBtn(r)}</div></div></td>
+      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div></div></td>
       <td data-l="المطلوب" class="n num">${fm(r.qty)}</td>
       <td data-l="المقبول" class="n"><b>${isRej ? '0' : fm(r.okQty ?? r.qty)}</b></td>
       <td data-l="الحالة"><span class="rs rs-${isRej ? 'rejected' : esc(r.status)}">${RS[r.status] || esc(r.status)}</span></td>
@@ -1769,7 +1780,7 @@ function rReq() {
   const accent = all ? '#1d3c8f' : brCol(view), mode = TR_UI.mode, banTxt = trBannerText();
   let h = `<div class="tbw" style="--br:${accent}">`;
   if (banTxt && !TR_UI.infoOff) {
-    h += `<div class="tb-info"><p>${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt" title="تعديل الإعلام وحدود التنبيهات للجميع">تعديل</button>' : ''}<button type="button" class="b2 gh sm" data-tb-inst>التعليمات</button><button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق مؤقت">×</button></div></div>`;
+    h += `<div class="tb-info"><p>${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt" title="تعديل الإعلام وحدود التنبيهات للجميع">تعديل</button>' : ''}<button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق مؤقت">×</button></div></div>`;
   }
   const waitCnt = trWaiting(), trkCnt = trTrackOpen(), icpCnt = incBadgeCount();
   h += `<div class="tb-mode"><div class="tb-seg" role="tablist">
@@ -1777,7 +1788,7 @@ function rReq() {
     <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
     <button type="button" data-tmode="log" aria-pressed="${mode === 'log'}">السجل (7 أيام)</button>
     <button type="button" data-tmode="icp" aria-pressed="${mode === 'icp'}">السجل من السيستم${icpCnt ? `<i>${fm(icpCnt)}</i>` : ''}</button>
-   </div><div class="tb-info-act">${canEditBan && (!banTxt || TR_UI.infoOff) ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button>' : ''}${!banTxt || TR_UI.infoOff ? '<button type="button" class="b2 gh sm" data-tb-inst>التعليمات</button>' : ''}</div></div>`;
+   </div>${canEditBan && (!banTxt || TR_UI.infoOff) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div>`;
 
   // Smart urgent pending (>=urgLim) & heavy cleanup (>=clnLim) banners with dynamic live counts
   const urgLim = trUrgLim(), clnLim = trClnLim();
@@ -1861,7 +1872,7 @@ function rReq() {
           const catList = [...catMap.entries()].sort((a, b) => (a[0] === 'أخرى') - (b[0] === 'أخرى') || b[1] - a[1]);
           let fc = (TR_UI.fcat && TR_UI.fcat[g.k]) || 'all';
           if (fc !== 'all' && !catMap.has(fc)) fc = 'all';
-          if (fc !== 'all') { shownItems = g.items.filter(r => catOfCode(r.code) === fc); cntTxt = `${fm(shownItems.length)} من ${fm(g.items.length)} صنف · ${esc(fc)}`; }
+          if (fc !== 'all') { shownItems = g.items.filter(r => catOfCode(r.code) === fc); cntTxt = `${fm(shownItems.length)} صنف ${esc(fc)} من ${fm(g.items.length)} صنف`; }
           if (catList.length) {
             gCatHtml = `<div class="tb-gcat" style="--gc:${g.col}" aria-label="تصفية حسب التصنيف"><button type="button" class="tb-gcp" data-fgk="${esc(g.k)}" data-fcat="all" aria-pressed="${fc === 'all'}">الكل (${fm(g.items.length)})</button>${catList.map(([c, n]) => `<button type="button" class="tb-gcp" data-fgk="${esc(g.k)}" data-fcat="${esc(c)}" aria-pressed="${fc === c}">${esc(c)} (${fm(n)})</button>`).join('')}</div>`;
           }
@@ -1888,7 +1899,7 @@ function rReq() {
     const cntC = trRows().filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from)).length;
     h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>تأكيد تنظيف الطلبات المنتهية</h3><p class="mute">سيتم إزالة <b>${fm(cntC)}</b> صنف (مكتمل أو مرفوض) من قائمتك ومن قائمة الفرع الراسل مع بقائها محفوظة بالكامل في «السجل».</p><div class="act"><button type="button" class="b2 ok" id="tb_clean_go">✓ تأكيد التنظيف</button><button type="button" class="b2 gh" id="tb_clean_x">إلغاء</button></div></div></div>`;
   }
-  h += '</div>';
+  h += `<button type="button" class="tb-inst-f" data-tb-inst aria-label="التعليمات" title="تعليمات تحويلات الفروع"><span class="tbi-ic" aria-hidden="true">📖</span><span class="tbi-lbl">التعليمات</span></button></div>`;
   return h;
 }
 
@@ -2354,7 +2365,7 @@ function rStag(S) {
 const SEC_NAME = {urgent: 'تحويلات عاجلة', inc: 'وارداتي (ICP قيد الاستلام)', sum: 'الملخص', stock: 'الأرصدة', list: 'أصناف الليستة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
 const IC_XL = '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/></svg>';
 const IC_PD = '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>';
-function xbar() { return `<div class="xbar" aria-label="تصدير وطباعة"><button class="xl" id="xl" type="button" title="تنزيل Excel" aria-label="تنزيل Excel">${IC_XL}</button><button class="pd" id="pd" type="button" title="PDF / طباعة" aria-label="PDF / طباعة">${IC_PD}</button></div>`; }
+function xbar() { return `<div class="xbar" aria-label="تصدير وطباعة"><button class="xl" id="xl" type="button" title="تنزيل Excel" aria-label="تنزيل Excel"><span class="xb-ic">${IC_XL}</span><span class="xb-lbl">تنزيل Excel</span></button><button class="pd" id="pd" type="button" title="PDF / طباعة" aria-label="PDF / طباعة"><span class="xb-ic">${IC_PD}</span><span class="xb-lbl">PDF / طباعة</span></button></div>`; }
 const scopeName = () => view === 'all' ? 'الشركة' : view;
 const filtTxt = () => [Q.q && 'بحث: ' + Q.q, Q.ob && 'الفرع: ' + Q.ob, Q.dir && 'إلى: ' + Q.dir, Q.cat && 'التصنيف: ' + Q.cat, Q.st && 'الحالة: ' + Q.st, Q.ty && 'نوع المورد: ' + Q.ty, Q.kind && 'التنبيه: ' + (KINDS.find(k => k[0] === Q.kind) || [, ''])[1]].filter(Boolean).join(' · ');
 let XLSX_P = null;
