@@ -321,8 +321,9 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 #tb_stpop .stp-nm{font-weight:700;font-size:13px;direction:ltr;unicode-bidi:isolate;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 #tb_stpop .stp-tot{flex:none;font-size:11px;font-weight:700;background:var(--g2);color:var(--gt);border-radius:999px;padding:2px 8px;white-space:nowrap}
 #tb_stpop table{width:100%;border-collapse:collapse;font-size:12px}
-#tb_stpop th{position:static;background:none;box-shadow:none;padding:3px 4px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
+#tb_stpop th{position:static;background:none;box-shadow:none;padding:3px 6px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
 #tb_stpop td{padding:5px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
+#tb_stpop th.n,#tb_stpop td.n{text-align:center}
 #tb_stpop tr:last-child td{border-bottom:0}
 #tb_stpop tr.stp-sup td{background:light-dark(color-mix(in srgb,var(--rc,var(--g)) 12%,transparent),color-mix(in srgb,var(--rc,var(--g)) 24%,transparent))}
 #tb_stpop tr.stp-sup td:first-child{border-start-start-radius:8px;border-end-start-radius:8px;box-shadow:inset -3px 0 0 var(--rc,var(--g))}
@@ -1467,7 +1468,7 @@ function tbStShow(btn, pin) {
       const isSup = o.b === toB, role = o.b === fromB ? '<span class="stp-role ask">الطالب</span>' : '';
       return `<tr${isSup ? ` class="stp-sup" style="--rc:${brCol(o.b)}"` : ''}><td><i class="tb-dot" style="background:${brCol(o.b)};margin-inline-end:5px;vertical-align:middle"></i><b>${esc(o.b)}</b>${role}</td>
         <td class="n"><b class="num" style="color:${o.st > 0 ? 'var(--okt)' : 'var(--badt)'}">${fq(o.st)}</b></td>
-        <td class="n num mute">${fq(o.mo)}</td>
+        <td class="n mute"><span class="num">${fq(o.mo)}</span></td>
         <td class="n">${o.surplus ? `<span class="stp-sur">★ +<span class="num">${fq(o.extra)}</span></span>` : o.st <= 0 ? '<span class="small" style="color:var(--badt)">نفد</span>' : '<span class="mute">—</span>'}</td></tr>`;
     }).join('')}</tbody></table>
     <div class="stp-ft"><span>★ الفائض = فوق بيع شهرين (مع إبقاء علبة على الأقل)</span>${LIVE_T ? `<span>محدّث <span class="num">${esc(LIVE_T.slice(11) || LIVE_T)}</span></span>` : ''}</div>`;
@@ -1767,7 +1768,7 @@ function rReqLog(rows, base) {
      const other = !brRef ? '' : brLbl(inc ? r.to : r.from);
      return `<tr><td data-l="النوع">${badge}</td><td data-l="التاريخ" class="small">${dtStack(ts)}</td><td data-l="الفرع"><b>${esc(other || (r.from + ' ← ' + r.to))}</b></td>
       <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div></div></td>
-      <td data-l="المطلوب" class="n num">${fm(r.qty)}</td>
+      <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
       <td data-l="المقبول" class="n"><b>${isRej ? '0' : fm(r.okQty ?? r.qty)}</b></td>
       <td data-l="الحالة"><span class="rs rs-${isRej ? 'rejected' : esc(r.status)}">${RS[r.status] || esc(r.status)}</span></td>
       <td data-l="الملاحظات" class="small">${esc(r.note || '—')}</td><td data-l="الردود" class="small">${esc(r.reply || '—')}</td></tr>`;
