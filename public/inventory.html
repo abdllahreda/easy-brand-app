@@ -64,6 +64,14 @@ nav.sub button:hover{border-color:color-mix(in srgb,var(--g) 45%,var(--line));ba
 nav.sub button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 nav.sub button i{font-style:normal;font-size:12px;background:var(--g2);color:var(--gt);border-radius:999px;padding:0 7px;margin-inline-start:6px}
 nav.sub button[aria-pressed=true] i{background:#ffffff33;color:#fff}
+nav.sub button.sub-exp i{background:light-dark(#fdecea,#3f1c19);color:var(--badt)}
+nav.sub button.sub-exp[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+nav.sub button.sub-exp[aria-pressed=true] i{background:#ffffff33;color:#fff}
+.exp-badge{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:light-dark(#fdecea,#3a1b19);color:var(--badt);white-space:nowrap}
+.exp-days{display:inline-block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--badt)}
+.exp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.exp-sort{font:inherit;font-size:13px;padding:5px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);min-height:34px}
+.exp-ret{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:light-dark(#e3f5ec,#133326);color:var(--okt)}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .k b{display:block;font-size:clamp(20px,2.6vw,28px);line-height:1.2}.k span{font-size:13px;color:var(--mute)}.k small{display:block;font-size:12px;color:var(--mute)}
@@ -481,7 +489,9 @@ if (STOCK) { document.title = 'أرصدة وأسعار الأصناف'; document
 if (LIST) { document.title = 'أصناف الليستة'; document.querySelector('.lk h1').textContent = 'أصناف الليستة'; document.querySelector('nav.sub').style.display = 'none'; }
 const TRANS_URL = 'inventory.html?s=trans' + (window.EB_DEMO ? '&demo=1' : '');
 let SESS = null, IDX = null, STAMP = '', PW = null, D = null, view = null, sec = ONLY ? 'req' : STOCK ? 'stock' : LIST ? 'list' : 'sum', LIMIT = {}, Q = {q: '', cat: '', st: '', ty: '', kind: '', ob: '', dir: ''};
-let LIST_OV = {}, LIST_OFF = null, STK_LIST = false;
+if (!ONLY && !STOCK && !LIST && new URLSearchParams(location.search).get('s') === 'exp') sec = 'exp';
+let LIST_OV = {}, LIST_OFF = null, STK_LIST = false, STK_EXP = false;
+let EXP_UI = {f: 'all', sort: 'exp_asc'};
 let LIST_UI = {q: '', cat: 'all', sub: 'all', stock: 'all', promo: false, sort: 'val', ed: null};
 function listStart() {
   if (LIST_OFF || !(LIST || STOCK) || !window.EB_LIST) return;
@@ -734,7 +744,8 @@ function render() {
   $('sub').textContent = LIST_OUT ? 'أصناف الليستة غير المتوفرة في الفرع، وأين تتوفر لطلبها بتحويل' : LIST ? '' : STOCK ? '' : ONLY ? '' : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
   const cnt = f => S.reduce((a, x) => a + f(x), 0);
-  const secs = [['sum', 'الملخص'], ['stock', 'الأرصدة'], ['short', 'النواقص', cnt(x => x.short.length)], ['trans', 'التحويلات', view === 'all' ? cnt(x => x.tout.length) : cnt(x => x.tout.length + x.tin.length)],
+  const expCntAll = expShelfRows().length;
+  const secs = [['sum', 'الملخص'], ['stock', 'الأرصدة'], ['short', 'النواقص', cnt(x => x.short.length)], ['exp', 'منتهية على الرف', expCntAll], ['trans', 'التحويلات', view === 'all' ? cnt(x => x.tout.length) : cnt(x => x.tout.length + x.tin.length)],
     ['alerts', 'التحليل الذكي', cnt(x => x.alerts.length)], ['stag', 'الرواكد والإرجاع', cnt(x => x.stag.length)]];
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
@@ -745,9 +756,9 @@ function render() {
   if (ONLY && SESS && !SESS.can('transfers')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.</div>'; return; }
   if (LIST && SESS && !SESS.can('list')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.</div>'; return; }
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
-  $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}"${ONLY && k === 'trans' ? ' class="sub-end"' : ''} aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('');
+  $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}"${ONLY && k === 'trans' ? ' class="sub-end"' : k === 'exp' && n > 0 ? ' class="sub-exp"' : ''} aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('');
   $('stabs').querySelectorAll('button').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
-  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
+  $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, exp: rExp, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
   syncSticky();
   $('xl').onclick = () => exportXlsx(); $('pd').onclick = () => exportPdf();
   const re = () => { LIMIT = {}; const el = document.activeElement && document.activeElement.id; const pos = el === 'q' ? $('q').selectionStart : null; render(); if (el && $(el)) { $(el).focus(); if (pos != null) $(el).setSelectionRange(pos, pos); } };
@@ -881,8 +892,11 @@ function render() {
   if ($('tb_warn_x')) $('tb_warn_x').onclick = () => { TR_UI.warn = null; render(); };
   if ($('tb_warn_go')) $('tb_warn_go').onclick = async () => { const p = TR_UI.warn && TR_UI.warn.payload; TR_UI.warn = null; if (p) await trSendOne(p, true); else await trSend(true); };
   $('body').querySelectorAll('[data-tb-bg]').forEach(el => el.onclick = e => { if (e.target === el) { TR_UI.inst = false; TR_UI.clean = false; TR_UI.warn = null; TR_UI.banEd = false; LIST_UI.ed = null; render(); } });
-  // أرصدة وأسعار الأصناف + أصناف الليستة
+  // أرصدة وأسعار الأصناف + أصناف الليستة + منتهية الصلاحية
   if ($('stk_list_only')) $('stk_list_only').onclick = () => { STK_LIST = !STK_LIST; LIMIT = {}; render(); };
+  if ($('stk_exp_only')) $('stk_exp_only').onclick = () => { STK_EXP = !STK_EXP; LIMIT = {}; render(); };
+  $('body').querySelectorAll('[data-expf]').forEach(b => b.onclick = () => { EXP_UI.f = b.dataset.expf; LIMIT = {}; render(); });
+  if ($('exp_sort')) $('exp_sort').onchange = e => { EXP_UI.sort = e.target.value; LIMIT = {}; render(); };
   if ($('lq')) $('lq').oninput = e => { LIST_UI.q = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 250); };
   if ($('scan_lq')) $('scan_lq').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) toast('لا يوجد صنف بهذا الباركود: ' + v); LIST_UI.q = h.length === 1 ? it(h[0])[1] : v; LIMIT = {}; render(); });
   if ($('l_instock')) $('l_instock').onclick = () => { LIST_UI.stock = LIST_UI.stock === 'in' ? 'all' : 'in'; LIMIT = {}; render(); };
@@ -976,7 +990,9 @@ function rSum(S) {
   const st = n => ({p: a(s => s.sum[n].p), c: ad ? a(s => s.sum[n].c) : null, n: a(s => s.sum[n].n)});
   const stag = st('stag'), risk = st('risk'), exc = st('excess'), ab = st('aband');
   const al = n => a(s => s.sum.alerts[n]);
+  const exRows = expShelfRows(), exQty = exRows.reduce((x, r) => x + r.q, 0), exVp = exRows.reduce((x, r) => x + r.vp, 0);
   let h = `<div class="kp">
+   ${k(fm(exRows.length), 'منتهية الصلاحية على الرف', exRows.length ? 'bad' : 'ok', exRows.length ? `${fq(exQty)} علبة · بقيمة ${fm(exVp)}` : 'لا توجد تشغيلات منتهية', 'data-go="exp"')}
    ${k(fm(a(s => s.sum.below)), 'صنف تحت الحد الأدنى', 'bad', 'يحتاج طلبًا أو تحويلًا', 'data-go="short"')}
    ${k(fm(a(s => s.sum.ord_p)), 'طلب من المستودع (سعر الجمهور)', '', ad ? 'بالتكلفة ' + fm(a(s => s.sum.ord_c)) : fm(a(s => s.sum.ord_n)) + ' سطر', 'data-go="short"')}
    ${view === 'all' ? k(fm(a(s => s.sum.tout_n)), 'سطر تحويل بين الصيدليات', '', 'بقيمة ' + fm(a(s => s.sum.tout_p)) + ' بسعر الجمهور', transGo())
@@ -992,7 +1008,7 @@ function rSum(S) {
   ${[['exp', 'منتهية الصلاحية على الرصيد', 'اسحبها من الرف، وأرجعها أو أتلفها'], ['risk', 'لن تُباع قبل انتهائها بمعدل البيع الحالي', 'حوّلها للفرع الأعلى بيعًا أو أرجعها مبكرًا'],
      ['returgent', 'إرجاع عاجل (أقل من 180 يومًا على الانتهاء)', 'أرجعها للشركة الآن قبل فوات المدة'], ['aband', 'تشغيلة متروكة والصنف يُباع (ليست راكدًا)', 'رتّب الرف وبِع الأقدم انتهاءً أولًا'],
      ['rebuy', 'وصلت كمية جديدة رغم وجود تشغيلة راكدة', 'أوقف الطلب حتى تُصرف القديمة'], ['elsewhere', 'راكد هنا ويُباع في فرع آخر', 'حوّل بدل الإرجاع'], ['ret', 'قابل للإرجاع لشركة رئيسية أو تصريف', 'جهّز قائمة الإرجاع للشركة']]
-    .map(([kk, l, t]) => `<tr style="cursor:pointer" data-go="alerts" data-kind="${kk}"><td data-l="التنبيه"><b>${l}</b></td><td class="n" data-l="أصناف">${fm(al(kk))}</td><td data-l="ماذا تفعل" class="mute">${t}</td></tr>`).join('')}
+    .map(([kk, l, t]) => `<tr style="cursor:pointer" data-go="${kk === 'exp' ? 'exp' : 'alerts'}"${kk === 'exp' ? '' : ` data-kind="${kk}"`}><td data-l="التنبيه"><b>${l}</b></td><td class="n" data-l="أصناف">${fm(al(kk))}</td><td data-l="ماذا تفعل" class="mute">${t}</td></tr>`).join('')}
   </tbody></table></div>`;
   if (view === 'all') {
     h += `<div class="card"><h2>الفروع</h2><div class="scroll"><table class="stack"><thead><tr><th>الفرع</th><th class="n">تحت الحد الأدنى</th><th class="n">طلب المستودع</th><th class="n">تحويل وارد</th><th class="n">تحويل صادر</th><th class="n">راكد</th><th class="n">مهدد</th><th class="n">فائض</th><th class="n">متروكة</th></tr></thead><tbody>
@@ -2410,21 +2426,32 @@ function priceCell(i) {
    ${c.incPct > 0 ? `<div class="pp inc"><span>⭐ صنف ليستة · <b class="num">${fq(c.incPct)}%</b></span><b style="white-space:nowrap"><span class="num">${f2(c.incVal)}</span> ر.س</b></div>` : ''}
    ${c.cst != null ? `<div class="pp cst"><span>التكلفة <span class="adm">للإدارة</span></span><b class="num">${f2(c.cst)}</b>${c.net > 0 ? `<small class="mute">الربح ${fq((1 - c.cst / c.net) * 100)}% من السعر قبل الضريبة</small>` : ''}</div>` : ''}
    ${c.batches.length ? `<details><summary>التشغيلات (${fm(c.batches.length)})</summary><table class="bt"><thead><tr>${view === 'all' ? '<th>الفرع</th>' : ''}<th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">السعر</th>${c.cst != null ? '<th class="n">التكلفة</th>' : ''}</tr></thead><tbody>
-     ${c.batches.map(b => `<tr>${view === 'all' ? `<td>${esc(b[0])}</td>` : ''}<td class="num">${esc(b[1] || 'بدون رقم')}</td><td class="num">${esc(b[2])}</td><td class="n">${fq(b[3])}</td><td class="n">${f2(b[4])}</td>${c.cst != null ? `<td class="n">${f2(b[5])}</td>` : ''}</tr>`).join('')}</tbody></table></details>` : ''}
+     ${c.batches.map(b => { const isE = b[2] && expRefDay() && b[2] < expRefDay(); return `<tr${isE ? ' style="background:light-dark(#fff2f0,#2f1715)"' : ''}>${view === 'all' ? `<td>${esc(b[0])}</td>` : ''}<td class="num">${esc(b[1] || 'بدون رقم')}</td><td class="num"${isE ? ' style="color:var(--badt);font-weight:700"' : ''}>${esc(b[2])}${isE ? ' <small>(منتهي)</small>' : ''}</td><td class="n">${fq(b[3])}</td><td class="n">${f2(b[4])}</td>${c.cst != null ? `<td class="n">${f2(b[5])}</td>` : ''}</tr>`; }).join('')}</tbody></table></details>` : ''}
   </div>`;
 }
 function rStock() {
   const BN = D.branches;
   let baseRows = D.stock.filter(r => match(r[0]));
   const listCnt = baseRows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; }).length;
-  let rows = STK_LIST ? baseRows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; }) : baseRows;
+  const exMap = expItemMap();
+  const expCnt = baseRows.filter(r => exMap.has(r[0])).length;
+  let rows = baseRows;
+  if (STK_LIST) rows = rows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; });
+  if (STK_EXP) rows = rows.filter(r => exMap.has(r[0]));
   const tot = r => r[1].reduce((a, x) => a + x, 0);
-  rows.sort((x, y) => tot(y) - tot(x));
+  rows.sort((x, y) => STK_EXP ? ((exMap.get(x[0])?.oldestDx ?? 0) - (exMap.get(y[0])?.oldestDx ?? 0) || tot(y) - tot(x)) : (tot(y) - tot(x)));
   const me = view === 'all' ? -1 : BN.indexOf(view);
-  const listBtn = listCnt || STK_LIST ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="tb-pill" id="stk_list_only" aria-pressed="${STK_LIST}" style="--pc:#13865f">⭐ أصناف الليستة فقط (${fm(listCnt)})</button></div>` : '';
+  const pills = [];
+  if (listCnt || STK_LIST) pills.push(`<button type="button" class="tb-pill" id="stk_list_only" aria-pressed="${STK_LIST}" style="--pc:#13865f">⭐ أصناف الليستة فقط (${fm(listCnt)})</button>`);
+  if (expCnt || STK_EXP) pills.push(`<button type="button" class="tb-pill" id="stk_exp_only" aria-pressed="${STK_EXP}" style="--pc:#c63626">⛔ منتهية الصلاحية على الرف (${fm(expCnt)})</button>`);
+  const listBtn = pills.length ? `<div class="tb-pills" style="margin-top:8px">${pills.join('')}</div>` : '';
+  const expTag = i => {
+    const e = exMap.get(i); if (!e) return '';
+    return `<span class="exp-badge">⛔ منتهي على الرف · ${fq(e.qty)} علبة${e.oldestExp ? ` · <span class="num">${esc(e.oldestExp)}</span>` : ''}${view === 'all' && e.branches.length ? ` (${e.branches.map(esc).join('، ')})` : ''}</span>`;
+  };
   return tools({}, listBtn) + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
-  ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
+  ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}${expTag(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;
 }
 
@@ -2633,6 +2660,122 @@ function rList() {
   return h;
 }
 
+// ---------- منتهية الصلاحية على الرف (تشغيلات منتهية وما زال لها رصيد) ----------
+const expRefDay = () => String(LIVE_T || (D && D.data_time) || '').slice(0, 10);
+function expShelfRows(branches) {
+  if (!D) return [];
+  const B = branches || bks(), BN = D.branches || [], today = expRefDay(), tMs = Date.parse(today);
+  const dDiff = d => (d && isFinite(tMs) && isFinite(Date.parse(d))) ? Math.round((Date.parse(d) - tMs) / 864e5) : null;
+  const liveOf = (i, b) => { const sr = stockRow(i), j = BN.indexOf(b); return sr && j >= 0 ? (sr[1][j] || 0) : null; };
+  const map = new Map();
+  const put = (row, preferLive) => {
+    const k = `${row.b}|${row.i}|${row.no}|${row.exp}`;
+    const prev = map.get(k);
+    if (!prev) { map.set(k, row); return; }
+    if (preferLive) { prev.q = row.q; if (row.vp > 0) prev.vp = row.vp; if (row.vc != null) prev.vc = row.vc; }
+    else { if (!prev.sn && row.sn) { prev.sn = row.sn; prev.ty = row.ty; } if (!prev.ls && row.ls) prev.ls = row.ls; if (!prev.li && row.li) prev.li = row.li; }
+  };
+  for (const b of B) {
+    const bd = D.b && D.b[b]; if (!bd) continue;
+    for (const r of bd.alerts || []) {
+      const [i, , qTot, vcTot, vpTot, , , idle, , , , , bl] = r;
+      for (const bt of bl || []) {
+        const [no, exp, dx, st, q, ls, li, id, sn, ty] = bt;
+        if (!(q > 0)) continue;
+        const d = dx != null ? dx : dDiff(exp);
+        if (!(d != null ? d < 0 : (exp && today && exp < today))) continue;
+        const vp = qTot > 0 && vpTot != null ? (vpTot / qTot) * q : ((priceChain(i) || {}).final || 0) * q;
+        const vc = qTot > 0 && vcTot != null ? (vcTot / qTot) * q : null;
+        put({b, i, no: no || '', exp: exp || '', dx: d ?? -1, st: st || 'منتهي', q, vp, vc, sn: sn || '', ty: ty || '', ls: ls || '', li: li || '', idle: id ?? idle});
+      }
+    }
+    for (const r of bd.stag || []) {
+      const [st, i, no, exp, dx, sn, ty, , q, vc, vp, , buy, ls, idle] = r;
+      if (!(q > 0)) continue;
+      const d = dx != null ? dx : dDiff(exp);
+      if (!(d != null ? d < 0 : (exp && today && exp < today))) continue;
+      put({b, i, no: no || '', exp: exp || '', dx: d ?? -1, st: st || 'منتهي', q, vp: vp || 0, vc: vc ?? null, sn: sn || '', ty: ty || '', ls: ls || '', li: buy || '', idle});
+    }
+  }
+  const bSet = new Set(B);
+  for (const r of D.px || []) {
+    const i = r[0], card = r[1] || 0;
+    for (const bt of r[3] || []) {
+      const [bn, no, exp, q, pr, c] = bt;
+      if (!bSet.has(bn) || !(q > 0) || !exp || !today || exp >= today) continue;
+      const d = dDiff(exp);
+      put({b: bn, i, no: no || '', exp, dx: d ?? -1, st: 'منتهي', q, vp: (pr || card) * q, vc: c != null ? c * q : null, sn: '', ty: '', ls: '', li: '', idle: null}, true);
+    }
+  }
+  return [...map.values()].filter(r => { const ls = liveOf(r.i, r.b); return ls == null || ls > 0; });
+}
+function expItemMap(branches) {
+  const m = new Map();
+  for (const r of expShelfRows(branches)) {
+    let e = m.get(r.i);
+    if (!e) { e = {cnt: 0, qty: 0, oldestExp: r.exp, oldestDx: r.dx, branches: []}; m.set(r.i, e); }
+    e.cnt++; e.qty += r.q;
+    if (r.dx < e.oldestDx) { e.oldestDx = r.dx; e.oldestExp = r.exp; }
+    if (!e.branches.includes(r.b)) e.branches.push(r.b);
+  }
+  return m;
+}
+function expFiltered() {
+  let rows = expShelfRows().filter(r => match(r.i) && (!Q.ty || r.ty === Q.ty));
+  const counts = {
+    all: rows.length,
+    d30: rows.filter(r => -r.dx <= 30).length,
+    old: rows.filter(r => -r.dx > 30).length,
+    ret: rows.filter(r => r.ty === 'شركة رئيسية' || r.ty === 'تحت التصريف').length,
+  };
+  if (EXP_UI.f === 'd30') rows = rows.filter(r => -r.dx <= 30);
+  else if (EXP_UI.f === 'old') rows = rows.filter(r => -r.dx > 30);
+  else if (EXP_UI.f === 'ret') rows = rows.filter(r => r.ty === 'شركة رئيسية' || r.ty === 'تحت التصريف');
+  const cmp = {
+    exp_asc: (a, b) => a.dx - b.dx || b.vp - a.vp,
+    exp_desc: (a, b) => b.dx - a.dx || b.vp - a.vp,
+    val_desc: (a, b) => b.vp - a.vp || a.dx - b.dx,
+    qty_desc: (a, b) => b.q - a.q || a.dx - b.dx,
+  }[EXP_UI.sort] || ((a, b) => a.dx - b.dx || b.vp - a.vp);
+  return {rows: rows.sort(cmp), counts};
+}
+function rExp() {
+  const {rows, counts} = expFiltered(), all = view === 'all';
+  const totQ = rows.reduce((a, r) => a + r.q, 0);
+  const totVp = rows.reduce((a, r) => a + r.vp, 0);
+  const hasVc = rows.some(r => r.vc != null);
+  const totVc = hasVc ? rows.reduce((a, r) => a + (r.vc || 0), 0) : null;
+  const uniqItems = new Set(rows.map(r => r.i)).size;
+  const pills = `<div class="exp-bar">
+    <div class="tb-pills">${[['all', 'الكل', counts.all, '#c63626'], ['d30', 'منتهي ≤ 30 يومًا', counts.d30, '#c98a00'], ['old', 'أكثر من 30 يومًا', counts.old, '#9b2c1e'], ['ret', 'شركات رئيسية / تصريف', counts.ret, '#13865f']]
+      .map(([k, l, n, c]) => `<button type="button" class="tb-pill" data-expf="${k}" aria-pressed="${EXP_UI.f === k}" style="--pc:${c}">${l} (${fm(n)})</button>`).join('')}</div>
+    <select id="exp_sort" class="exp-sort" aria-label="ترتيب المنتهي">
+      <option value="exp_asc" ${EXP_UI.sort === 'exp_asc' ? 'selected' : ''}>الترتيب: الأقدم انتهاءً</option>
+      <option value="exp_desc" ${EXP_UI.sort === 'exp_desc' ? 'selected' : ''}>الترتيب: الأحدث انتهاءً</option>
+      <option value="val_desc" ${EXP_UI.sort === 'val_desc' ? 'selected' : ''}>الترتيب: الأعلى قيمة</option>
+      <option value="qty_desc" ${EXP_UI.sort === 'qty_desc' ? 'selected' : ''}>الترتيب: الأعلى كمية</option>
+    </select>
+  </div>`;
+  const kpiStrip = `<div class="kp">
+    <div class="k ${rows.length ? 'bad' : 'ok'}"><b class="num">${fm(rows.length)}</b><span>تشغيلة منتهية على الرف</span><small>${fm(uniqItems)} صنف${all ? ` في ${fm(new Set(rows.map(r => r.b)).size)} فرع` : ''}</small></div>
+    <div class="k ${totQ ? 'bad' : 'ok'}"><b class="num">${fq(totQ)}</b><span>إجمالي العلب المنتهية</span><small>يجب سحبها من الرف فورًا</small></div>
+    <div class="k"><b class="num">${fm(totVp)}</b><span>القيمة بسعر الجمهور</span><small>${hasVc ? money(totVp, totVc) : 'تُراجع للإرجاع للشركة أو الإتلاف'}</small></div>
+  </div>`;
+  return tools({ty: ['تحت التصريف', 'شركة رئيسية', 'مستودع', 'مورد غير معروف']}, pills) + kpiStrip +
+  `<div class="card"><h2>الأصناف منتهية الصلاحية على الرف</h2>
+  <div class="note">تشغيلات انتهت صلاحيتها وما زال لها رصيد فعلي${all ? ' في الفروع' : ' في صيدلية ' + esc(view)}. اسحبها من الرف فورًا، وافصل ما يتبع «شركة رئيسية» أو «تحت التصريف» للإرجاع.</div>
+  ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${all ? '<th>الفرع</th>' : ''}<th>الصنف</th><th>التشغيلة</th><th>تاريخ الانتهاء</th><th class="n">الكمية على الرف</th><th class="n">القيمة</th><th>المورد</th></tr></thead><tbody>
+  ${lim('exp', rows).map(r => {
+    const ago = Math.max(1, -r.dx), ret = r.ty === 'شركة رئيسية' || r.ty === 'تحت التصريف';
+    return `<tr>${all ? `<td data-l="الفرع"><b>${esc(r.b)}</b></td>` : ''}<td data-l="الصنف">${itemCell(r.i)}</td><td data-l="التشغيلة"><span class="num">${esc(r.no || 'بدون رقم')}</span></td>
+      <td data-l="تاريخ الانتهاء"><span class="num" style="color:var(--badt);font-weight:700">${esc(r.exp || '—')}</span><br><span class="exp-days">منتهي منذ <span class="num">${fm(ago)}</span> ${ago === 1 ? 'يوم' : ago === 2 ? 'يومين' : ago <= 10 ? 'أيام' : 'يومًا'}</span></td>
+      <td class="n" data-l="الكمية على الرف"><b class="num" style="color:var(--badt)">${fq(r.q)}</b></td>
+      <td class="n" data-l="القيمة">${money(r.vp, r.vc)}</td>
+      <td data-l="المورد" class="small">${esc(r.sn || '—')}${r.ty ? `<br><span class="mute">${esc(r.ty)}</span>` : ''}${ret ? '<br><span class="exp-ret">راجع الإرجاع للشركة</span>' : ''}</td></tr>`;
+  }).join('')}
+  </tbody></table></div>${more('exp', rows.length)}` : '<div class="empty">لا توجد أصناف منتهية الصلاحية على الرف مطابقة حاليًا 👍</div>'}</div>`;
+}
+
 function rAlerts(S) {
   let rows = []; for (const b of bks()) for (const r of D.b[b].alerts) if (match(r[0]) && (!Q.kind || r[11].includes(Q.kind))) rows.push([b, ...r]);
   rows.sort((x, y) => y[10] - x[10]);
@@ -2648,10 +2791,10 @@ function rAlerts(S) {
 }
 
 function rStag(S) {
-  let rows = []; for (const b of bks()) for (const r of D.b[b].stag) if (match(r[1]) && (!Q.st || r[0] === Q.st) && (!Q.ty || r[6] === Q.ty)) rows.push([b, ...r]);
+  let rows = []; for (const b of bks()) for (const r of D.b[b].stag) if (match(r[1]) && (!Q.st || (Q.st === 'منتهي الصلاحية' ? r[4] < 0 : r[0] === Q.st)) && (!Q.ty || r[6] === Q.ty)) rows.push([b, ...r]);
   const sp = rows.reduce((a, r) => a + r[11], 0), sc = rows.reduce((a, r) => a + (r[10] || 0), 0), all = view === 'all';
   rows.sort((x, y) => y[11] - x[11]);
-  return tools({st: ['راكد', 'مهدد بالركود', 'فائض عن الحركة', 'تشغيلة متروكة'], ty: ['تحت التصريف', 'شركة رئيسية', 'مستودع', 'مورد غير معروف']}) +
+  return tools({st: ['منتهي الصلاحية', 'راكد', 'مهدد بالركود', 'فائض عن الحركة', 'تشغيلة متروكة'], ty: ['تحت التصريف', 'شركة رئيسية', 'مستودع', 'مورد غير معروف']}) +
   `<div class="card"><h2>الرواكد والإرجاع بالتشغيلة</h2><div class="note">بعد التحويلات المقترحة. المورد من فاتورة شراء التشغيلة. الإجمالي المعروض: <b class="num">${fm(sp)}</b> بسعر الجمهور${hasCost() ? ` · تكلفة <b class="num">${fm(sc)}</b>` : ''}، ${fm(rows.length)} سطر. فلتر «شركة رئيسية» أو «تحت التصريف» يعطيك قائمة الإرجاع للشركة.</div>
   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${all ? '<th>الفرع</th>' : ''}<th>الحالة</th><th>الصنف</th><th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">القيمة</th><th>المورد</th><th class="n">ركود</th></tr></thead><tbody>
   ${lim('stag', rows).map(([b, st, i, no, exp, dx, sn, ty, src, q, vc, vp, dead, buy, ls, idle]) => `<tr>${all ? `<td data-l="الفرع">${esc(b)}</td>` : ''}<td data-l="الحالة">${tag(st)}${dead ? '<br><small style="color:var(--bad)">لم يُبع في أي فرع</small>' : ''}</td><td data-l="الصنف">${itemCell(i)}</td><td data-l="التشغيلة" class="num">${esc(no || 'بدون رقم')}</td>
@@ -2661,7 +2804,7 @@ function rStag(S) {
 }
 
 // ---------- export: Excel and PDF (same filters as the screen; cost only for management) ----------
-const SEC_NAME = {urgent: 'تحويلات عاجلة', inc: 'وارداتي (ICP قيد الاستلام)', sum: 'الملخص', stock: 'الأرصدة', list: 'أصناف الليستة', short: 'النواقص', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
+const SEC_NAME = {urgent: 'تحويلات عاجلة', inc: 'وارداتي (ICP قيد الاستلام)', sum: 'الملخص', stock: 'الأرصدة', list: 'أصناف الليستة', short: 'النواقص', exp: 'منتهية الصلاحية على الرف', trans: 'اقتراحات التحويل', req: 'طلبات الفروع', alerts: 'التحليل الذكي', stag: 'الرواكد والإرجاع', order: 'طلبية المستودع'};
 const IC_XL = '<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/></svg>';
 const IC_PD = '<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>';
 function xbar() { return `<div class="xbar" aria-label="تصدير وطباعة"><button class="xl" id="xl" type="button" title="تنزيل Excel" aria-label="تنزيل Excel"><span class="xb-ic">${IC_XL}</span><span class="xb-lbl">تنزيل Excel</span></button><button class="pd" id="pd" type="button" title="PDF / طباعة" aria-label="PDF / طباعة"><span class="xb-ic">${IC_PD}</span><span class="xb-lbl">PDF / طباعة</span></button></div>`; }
@@ -2683,6 +2826,9 @@ function sheetsFor() {
     const rows = []; for (const b of B) for (const [i, cls, st, inc, mn, mx, need, mo, tin, ord] of D.b[b].short) if (match(i))
       rows.push([b, ...I3(i), cls, mo, st, inc, mn, mx, need, tin.map(([f, q]) => f + ': ' + q).join('، '), ord]);
     add('النواقص', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'الحركة', 'بيع شهري (علبة)', 'الرصيد', 'في الطريق', 'الحد الأدنى', 'الحد الأعلى', 'الكمية المطلوبة', 'تحويل من الفروع', 'من المستودع'], rows);
+  } else if (sec === 'exp') {
+    const rows = expFiltered().rows.map(r => [r.b, ...I3(r.i), r.no || 'بدون رقم', r.exp, Math.max(1, -r.dx), r.q, Math.round(r.vp), r.sn, r.ty]);
+    add('منتهية على الرف', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'رقم التشغيلة', 'تاريخ الانتهاء', 'منتهي منذ (يوم)', 'الكمية على الرف', 'القيمة (جمهور)', 'المورد', 'نوع المورد'], rows);
   } else if (sec === 'trans') {
     const why = w => w === 'تغطية نقص' ? 'نقص عند المستلم' : 'تصريف بضاعة لا تُباع عند المرسل';
     if (all) add('التحويلات', ['من فرع', 'إلى فرع', 'كود الصنف', 'الصنف', 'التصنيف', 'رصيد المرسل', 'فائض المرسل', 'رصيد المستلم', 'الكمية', 'البضاعة المحوّلة', 'السبب'],
@@ -2696,10 +2842,10 @@ function sheetsFor() {
         outRows.sort((x, y) => x.o.localeCompare(y.o)).map(r => [r.b, r.o, ...I3(r.i), r.my.st, r.realStag ? 'راكد' : r.my.surCap, r.rec.st, r.q, r.src, why(r.w)]));
     }
   } else if (sec === 'stock') {
-    const BN = D.branches;
+    const BN = D.branches, exMap = STK_EXP ? expItemMap() : null;
     const pc = i => { const c = priceChain(i); return c ? [c.base, c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.vat, c.tax, c.final, c.incPct || '', c.incPct ? c.incVal : '', ...(hasCost() ? [c.cst ?? ''] : [])] : ['', '', '', '', '', '', '', '', ...(hasCost() ? [''] : [])]; };
     add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'السعر بعد العرض', 'العرض', 'الضريبة %', 'قيمة الضريبة', 'السعر النهائي شامل الضريبة', 'نسبة التحفيز %', 'قيمة التحفيز (ر.س)', ...(hasCost() ? ['التكلفة'] : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
-      D.stock.filter(r => match(r[0]) && (!STK_LIST || ((priceChain(r[0]) || {}).incPct > 0))).map(([i, st, mo]) => [...I3(i), ...pc(i), ...st, st.reduce((a, x) => a + x, 0), ...mo, mo.reduce((a, x) => a + x, 0)]));
+      D.stock.filter(r => match(r[0]) && (!STK_LIST || ((priceChain(r[0]) || {}).incPct > 0)) && (!exMap || exMap.has(r[0]))).map(([i, st, mo]) => [...I3(i), ...pc(i), ...st, st.reduce((a, x) => a + x, 0), ...mo, mo.reduce((a, x) => a + x, 0)]));
   } else if (sec === 'list') {
     const rows = listFiltered(listAllRows());
     add('أصناف الليستة', ['Category', 'Subcategory', 'كود الصنف', 'الباركود', 'الصنف', 'سعر التشغيلة', 'العرض', 'السعر بعد العرض', 'الضريبة %', 'السعر النهائي شامل الضريبة', 'نسبة التحفيز %', 'قيمة التحفيز (ر.س)', view === 'all' ? 'إجمالي الرصيد' : 'رصيد ' + view],
@@ -2716,7 +2862,7 @@ function sheetsFor() {
   } else if (sec === 'stag') {
     const head = ['الفرع', 'الحالة', 'كود الصنف', 'الصنف', 'التصنيف', 'رقم التشغيلة', 'تاريخ الانتهاء', 'أيام حتى الانتهاء', 'الكمية (علبة)', 'القيمة (جمهور)', ...(ad ? ['القيمة (تكلفة)'] : []), 'المورد', 'نوع المورد', 'مصدر تحديد المورد', 'لم يُبع في أي فرع', 'تاريخ شراء التشغيلة', 'آخر بيع', 'فترة الركود (يوم)'];
     const rows = []; for (const b of B) for (const [st, i, no, exp, dx, sn, ty, src, q, vc, vp, dead, buy, ls, idle] of D.b[b].stag)
-      if (match(i) && (!Q.st || st === Q.st) && (!Q.ty || ty === Q.ty)) rows.push([b, st, ...I3(i), no || 'بدون رقم', exp, dx ?? '', q, vp, ...(ad ? [vc] : []), sn, ty, src, dead ? 'نعم' : 'لا', buy, ls, idle ?? '']);
+      if (match(i) && (!Q.st || (Q.st === 'منتهي الصلاحية' ? dx < 0 : st === Q.st)) && (!Q.ty || ty === Q.ty)) rows.push([b, st, ...I3(i), no || 'بدون رقم', exp, dx ?? '', q, vp, ...(ad ? [vc] : []), sn, ty, src, dead ? 'نعم' : 'لا', buy, ls, idle ?? '']);
     rows.sort((x, y) => (x[ad ? 11 : 10] < y[ad ? 11 : 10] ? -1 : x[ad ? 11 : 10] > y[ad ? 11 : 10] ? 1 : 0) || y[9] - x[9]);
     add('الرواكد والإرجاع', head, rows);
   } else if (sec === 'urgent') {
