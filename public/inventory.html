@@ -664,9 +664,9 @@ function suggest() {
 function pickSug(i) {
   hideSug();
   if (SUGT === 'rq_q') {
-    const forB = view !== 'all' ? view : RQ.for;
+    const forB = view !== 'all' ? view : RQ.for, prevPick = RQ.pick;
     RQ.pick = i; RQ.txt = D.items[i][1];
-    if (!RQ.defTo || RQ.defTo === forB || RQ.autoTo) {
+    if (prevPick !== i && (prevPick != null || !RQ.defTo || RQ.defTo === forB || RQ.autoTo)) {
       const best = branchOpts(i, forB).find(o => o.surplus);
       RQ.defTo = best ? best.b : ''; RQ.autoTo = true;
     }
@@ -738,7 +738,16 @@ function render() {
   let t; for (const sid of ['q', 'rq_q']) if ($(sid)) {
     const q = $(sid); q.setAttribute('autocomplete', 'off'); q.setAttribute('role', 'combobox'); q.setAttribute('aria-controls', 'sug'); q.setAttribute('aria-autocomplete', 'list');
     q.oninput = sid === 'q' ? e => { SUGT = 'q'; Q.q = e.target.value; suggest(); clearTimeout(t); t = setTimeout(() => { re(); suggest(); }, 350); }
-      : e => { SUGT = sid; RQ.txt = e.target.value; RQ.pick = null; if (!RQ.txt.trim() && RQ.autoTo) RQ.defTo = ''; suggest(); };
+      : e => {
+        const hadPick = RQ.pick != null;
+        SUGT = sid; RQ.txt = e.target.value; RQ.pick = null;
+        if (hadPick || !RQ.txt.trim()) {
+          RQ.defTo = ''; RQ.autoTo = true;
+          if ($('rq_def_to')) $('rq_def_to').value = '';
+          if (hadPick) { keepFocus(); suggest(); return; }
+        }
+        suggest();
+      };
     q.onfocus = () => { SUGT = sid; suggest(); };
     q.onblur = () => setTimeout(() => { if (document.activeElement !== $(sid)) hideSug(); }, 150);
     q.onkeydown = e => {
