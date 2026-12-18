@@ -377,9 +377,13 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .inc-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--br,var(--g));border-radius:10px;font-size:13px;color:var(--mute)}
 .inc-sum b{color:var(--ink)}
 .inc-sum-sep{opacity:.35}
-.inc-v{border-top:1px solid var(--line)}
+.inc-v{border-top:1px solid var(--line);overflow:clip}
 .inc-v:first-of-type{border-top:0}
-.inc-vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:9px 16px;background:color-mix(in srgb,var(--br,var(--g)) 6%,var(--bg));border-bottom:1px solid var(--line);font-size:13px}
+.inc-vsel{flex:0 1 auto;max-width:56%;min-width:130px;height:32px;min-height:32px;padding:0 10px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inc-vsel.on{border-color:var(--gc,var(--br));background:color-mix(in srgb,var(--gc,var(--br)) 10%,var(--card));color:var(--ink)}
+@media(max-width:640px){.inc-vsel{max-width:50%;min-width:110px;font-size:11.5px;padding:0 7px}}
+.inc-vh{position:sticky;top:calc(var(--th,0px) + var(--gh,54px));z-index:10;min-height:42px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 16px;background:color-mix(in srgb,var(--br,var(--g)) 8%,color-mix(in srgb,var(--card) 96%,transparent));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);font-size:13px;transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.tb-grp .inc-v thead th{top:calc(var(--th,0px) + var(--gh,54px) + var(--vh,42px))}
 .inc-vh-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .inc-vno{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;color:var(--ink)}
 .inc-age{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
@@ -409,7 +413,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
  .card{break-inside:auto;border:0;padding:0;margin-bottom:10px}.al,.k{break-inside:avoid;box-shadow:none;border-color:#ccc}tr{break-inside:avoid}
  .card h2{font-size:14px}.note{font-size:10px}.tag{font-size:9px;padding:0 5px}td .cd{font-size:9px}
  .kp{grid-template-columns:repeat(4,1fr)}
- th{position:static}
+ th,.tb-gh,.inc-vh{position:static}
  table{font-size:9.5px}.small,td small{font-size:8.5px}.stack thead{display:table-header-group}.stack tr{display:table-row}.stack td{display:table-cell;padding:4px 5px;border-bottom:1px solid #ddd}.stack td::before{content:none}
  details>*{display:block}
 }
@@ -697,6 +701,10 @@ function syncSticky() {
   rt.setProperty('--th', (dh + sh + nh + mh + fh).toFixed(1) + 'px');
   rt.setProperty('--gh', gh.toFixed(1) + 'px');
   rt.setProperty('--sh2', '36px');
+  document.querySelectorAll('.inc-v').forEach(v => {
+    const vh = v.querySelector('.inc-vh');
+    if (vh) v.style.setProperty('--vh', vh.getBoundingClientRect().height.toFixed(1) + 'px');
+  });
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSticky);
 let _sy = 0, _sa = 0;
@@ -718,7 +726,7 @@ function render() {
   $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
   $('btabs').innerHTML = (admin() ? [['all', 'الشركة (كل الفروع)'], ...names.map(n => [n, n])] : names.map(n => [n, n]))
     .map(([k, l]) => `<button class="tab" data-v="${esc(k)}" aria-pressed="${k === view}">${esc(l)}</button>`).join('');
-  $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.logDir = 'all'; TR_UI.fcat = {}; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; INC_UI.cp = 'all'; render(); });
+  $('btabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.v; LIMIT = {}; TR_UI.cp = 'all'; TR_UI.logDir = 'all'; TR_UI.fcat = {}; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; INC_UI.cp = 'all'; INC_UI.vno = {}; render(); });
   $('title').textContent = LIST_OUT ? (view === 'all' ? 'أصناف الليستة الناقصة' : 'أصناف الليستة الناقصة في ' + view) : LIST ? (view === 'all' ? 'أصناف الليستة: كل الصيدليات' : 'أصناف الليستة: صيدلية ' + view) : STOCK ? (view === 'all' ? 'أرصدة وأسعار الأصناف: كل الصيدليات' : 'أرصدة وأسعار الأصناف: صيدلية ' + view) : ONLY ? (view === 'all' ? 'تحويلات الفروع: الشركة' : 'تحويلات صيدلية ' + view) : view === 'all' ? 'مخزون الصيدليات: الشركة' : 'مخزون صيدلية ' + view;
   $('sub').textContent = LIST_OUT ? 'أصناف الليستة غير المتوفرة في الفرع، وأين تتوفر لطلبها بتحويل' : LIST ? '' : STOCK ? '' : ONLY ? '' : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
@@ -943,9 +951,10 @@ function render() {
   $('body').querySelectorAll('.rqf textarea').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
   if ($('urgd')) $('urgd').onchange = e => { URG_DAYS = +e.target.value || 1; try { localStorage.setItem('eb_urg_days', URG_DAYS); } catch (x) {} LIMIT = {}; render(); };
   // وارداتي / صادراتي (تحويلات ICP المنفّذة ولم تُستلم بعد)
-  $('body').querySelectorAll('[data-idir]').forEach(b => b.onclick = () => { INC_UI.dir = b.dataset.idir; INC_UI.cp = 'all'; INC_UI.mt = 'all'; LIMIT = {}; render(); });
-  $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-idir]').forEach(b => b.onclick = () => { INC_UI.dir = b.dataset.idir; INC_UI.cp = 'all'; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-imt]').forEach(b => b.onclick = () => { INC_UI.mt = b.dataset.imt; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-ivsel]').forEach(el => el.onchange = () => { INC_UI.vno ||= {}; INC_UI.vno[el.dataset.ivsel] = el.value; render(); });
   if ($('inc_srch_open')) $('inc_srch_open').onclick = () => { INC_UI.srch = true; render(); const el = $('inc_q'); if (el) el.focus(); };
   if ($('inc_srch_x')) $('inc_srch_x').onclick = () => { INC_UI.q = ''; INC_UI.srch = false; LIMIT = {}; render(); };
   if ($('inc_q')) {
@@ -1206,7 +1215,7 @@ function rUrgent() {
 //       items: [ [itemIdxOrCode, qty, nameOptional?, batchOptional?, expOptional?], ... ] }
 //   ]
 //   كل فرع تصله الأذون التي يكون فيها راسلًا (from) أو مستلمًا (to) فقط، والإدارة تصلها كل الأذون غير المستلمة على ICP.
-let INC_UI = {dir: 'in', cp: 'all', mt: 'all', q: '', srch: false};
+let INC_UI = {dir: 'in', cp: 'all', mt: 'all', q: '', srch: false, vno: {}};
 function incParseTs(v) {
   if (typeof v === 'number' && isFinite(v)) return v > 1e12 ? v : v * 1000;
   if (typeof v === 'string' && v.trim()) {
@@ -1436,12 +1445,25 @@ function rInc() {
   }
   const groups = [...byBr.entries()].sort((a, b) => (b[1][0].at - a[1][0].at) || b[1].length - a[1].length);
   for (const [gb, vs] of groups) {
-    const gItems = vs.reduce((a, v) => a + v.items.length, 0);
-    const gQty = vs.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
+    const vKey = (v, idx_) => v.no || ('#' + idx_);
+    let selV = (INC_UI.vno && INC_UI.vno[gb]) || 'all';
+    if (selV !== 'all' && !vs.some((v, idx_) => vKey(v, idx_) === selV)) selV = 'all';
+    const shownVs = selV === 'all' ? vs : vs.filter((v, idx_) => vKey(v, idx_) === selV);
+    const gItems = shownVs.reduce((a, v) => a + v.items.length, 0);
+    const gQty = shownVs.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
     const gPrefix = dir === 'out' ? 'صادر إلى ' : 'وارد من ';
+    const gSub = selV === 'all'
+      ? `${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة`
+      : `إذن ${esc(selV)} من ${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة`;
+    const vOpts = vs.map((v, idx_) => {
+      const k = vKey(v, idx_), dStr = v.at ? new Date(v.at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit'}) : '';
+      const lbl = `إذن ${v.no || ('#' + (idx_ + 1))}${all ? ' ← ' + brLbl(v.to) : ''}${dStr ? ' · ' + dStr : ''} (${fm(v.items.length)} صنف)`;
+      return `<option value="${esc(k)}" ${k === selV ? 'selected' : ''}>${esc(lbl)}</option>`;
+    }).join('');
+    const vSelHtml = `<select class="inc-vsel${selV !== 'all' ? ' on' : ''}" style="--gc:${brCol(gb)}" data-ivsel="${esc(gb)}" aria-label="اختيار إذن من ${esc(brLbl(gb))}"><option value="all" ${selV === 'all' ? 'selected' : ''}>كل الأذون (${fm(vs.length)})</option>${vOpts}</select>`;
     h += `<section class="tb-grp" style="--br:${brCol(gb)}">
-      <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${brCol(gb)};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${brCol(gb)}">${gPrefix}${esc(brLbl(gb))}</span><span class="tb-gh-c">${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة</span></div></div></div>`;
-    for (const v of vs) {
+      <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${brCol(gb)};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${brCol(gb)}">${gPrefix}${esc(brLbl(gb))}</span><span class="tb-gh-c">${gSub}</span></div></div>${vSelHtml}</div>`;
+    for (const v of shownVs) {
       const vQty = v.items.reduce((a, x) => a + x.qty, 0);
       const isOld = v.at && (now - v.at) >= 86400000;
       const ageTxt = v.at ? 'منذ ' + trSince(v.at) : '';
