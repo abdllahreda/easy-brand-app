@@ -79,7 +79,7 @@ body.hdr-hide .sbar{transform:translateY(calc(-100% - var(--dh,0px) - 8px));poin
 .sbar #months{flex:0 1 auto;order:2}
 .sbar .tab{flex:none;white-space:nowrap;padding:4px 12px;min-height:32px;font-size:13px;border-width:1px}
 .sbar .tab.mon{font-size:12px;padding:3px 10px;min-height:28px}
-header.band{background:var(--g);color:#fff;padding-top:6px;padding-bottom:18px}
+header.band{background:var(--g);color:#fff;padding-top:10px;padding-bottom:16px}
 .top{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;margin-bottom:10px}
 .meta{font-size:12px;opacity:.8;margin-bottom:2px}
 .out{background:#ffffff1f;border:0;color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:4px}
@@ -87,38 +87,52 @@ header.band{background:var(--g);color:#fff;padding-top:6px;padding-bottom:18px}
 .tab{border:1px solid #ffffff55;background:none;color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
 .tab.mon{font-size:13px;padding:4px 12px;min-height:32px;border-style:dashed}
 .tab[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700;border-color:#fff}
-#title{font-size:clamp(20px,2.8vw,28px);margin-bottom:2px}
-#sub{font-size:13px;opacity:.88;margin-bottom:12px}
-.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.k{background:#ffffff14;border-radius:14px;padding:14px 16px}
-.k b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.2}
-.k span{font-size:13px;opacity:.85}
+#title{font-size:clamp(19px,2.4vw,25px);margin-bottom:2px}
+#sub{font-size:13px;opacity:.88;margin-bottom:10px}
+.hdr-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 14px;margin-bottom:10px}
+.hdr-top #sub{margin-bottom:0}
+.daybar{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.daybar select{font:inherit;font-size:13px;font-weight:700;background:#ffffff1f;color:#fff;border:1px solid #ffffff38;border-radius:10px;padding:4px 10px;min-height:34px;cursor:pointer}
+.daybar select option{background:var(--card);color:var(--ink)}
+.daybar button{font:inherit;font-size:13px;font-weight:700;background:#ffffff1f;color:#fff;border:1px solid #ffffff34;border-radius:10px;padding:4px 10px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+.daybar button:hover:not(:disabled){background:#ffffff35}
+.daybar button:disabled{opacity:.38;cursor:default}
+.daybar .day-rst{background:#fff;color:var(--g);border-color:#fff}
+.daybar .day-rst:hover{background:#eef3ff}
+.snap-ban{background:#ffffff1c;border:1px solid #ffffff34;border-radius:11px;padding:7px 12px;margin-bottom:10px;font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.snap-ban:empty{display:none}
+.day-pick{background:none;border:0;color:var(--g);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.day-act{background:light-dark(#e6eefb,#1c2e4f)!important}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.k{background:#ffffff14;border:1px solid #ffffff1c;border-radius:12px;padding:10px 14px}
+.k b{display:block;font-size:clamp(19px,2.3vw,24px);line-height:1.2}
+.k span{font-size:12px;opacity:.86;display:block;margin-top:2px}
 @media(max-width:800px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.tg:empty{display:none}
-.tgc{background:linear-gradient(180deg,#fffdf6,#fef6df);color:#1f1907;border:1.5px solid #f4c34a;border-radius:16px;padding:16px 18px;display:grid;gap:10px;box-shadow:0 8px 24px #0000001f}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}.tg:empty{display:none}
+.tgc{background:light-dark(#fffffffa,#142320f5);color:var(--ink);border:1px solid light-dark(#dbe4f3,#283e38);border-radius:16px;padding:14px 16px;display:grid;gap:9px;box-shadow:0 8px 24px #0000001c}
 .tgc-h{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}
-.tgc-t{font-size:15px;font-weight:700;color:#2b1d00}.tgc-t small{display:block;font-size:12px;font-weight:400;color:#6e5a28}
+.tgc-t{font-size:15px;font-weight:700;color:var(--ink)}.tgc-t small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 .tgc-pct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.tgc-pct b{font-size:clamp(24px,3.6vw,34px);line-height:1;font-weight:700}
+.tgc-pct b{font-size:clamp(22px,3.2vw,30px);line-height:1;font-weight:700}
 .tgc-st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.tgc-st.ok{background:#dcfce7;color:#166534}.tgc-st.bad{background:#fee2e2;color:#991b1b}.tgc-st.warn{background:#fef3c7;color:#92400e}
-.tgc-bar{position:relative;height:14px;background:#e8dbb3;border-radius:7px;overflow:visible}
-.tgc-bar i{display:block;height:100%;border-radius:7px;transition:width .3s ease}
-.tgc-mk{position:absolute;top:-4px;bottom:-4px;width:2.5px;background:#2b1d00;border-radius:2px}
-.tgc-time{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#6e5a28;margin-top:-4px}
-.tgc-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#ffffffb8;border:1px solid #f0dd9d;border-radius:12px;padding:9px 12px}
+.tgc-st.ok{background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4)}.tgc-st.bad{background:light-dark(#fee2e2,#3a1b19);color:light-dark(#991b1b,#ffb4ab)}.tgc-st.warn{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.tgc-bar{position:relative;height:12px;background:var(--g2);border-radius:6px;overflow:visible}
+.tgc-bar i{display:block;height:100%;border-radius:6px;transition:width .3s ease}
+.tgc-mk{position:absolute;top:-4px;bottom:-4px;width:2.5px;background:var(--ink);border-radius:2px;opacity:.78}
+.tgc-time{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:-3px}
+.tgc-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 11px}
 .tgc-nums div{display:grid;gap:1px}
-.tgc-nums span{font-size:11px;color:#6e5a28}
-.tgc-nums b{font-size:clamp(15px,2vw,19px);line-height:1.2;color:#10231e}
-.tgc-fc{font-size:12.5px;color:#3d3012;background:#f4c34a2e;border-radius:10px;padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+.tgc-nums span{font-size:11px;color:var(--mute)}
+.tgc-nums b{font-size:clamp(15px,1.9vw,18px);line-height:1.2;color:var(--ink)}
+.tgc-fc{font-size:12px;color:var(--ink);background:var(--g2);border-radius:10px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
 .tgc-fc b{font-weight:700}
-@media(max-width:760px){.tg{grid-template-columns:minmax(0,1fr)}.tgc{padding:14px}.tgc-nums{padding:8px 10px}}
-.td{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.td:empty{display:none}
-.tdc{background:#fff;color:#10231e;border-radius:14px;padding:16px 20px}
-.tdc h3{font-size:16px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tdc h3 small{font-weight:400;color:#5b6f69;font-size:13px}
-.tdc .big{font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1.1}
-.tdc .tbar{height:14px;background:#dde5f5;border-radius:6px;overflow:hidden;margin:10px 0 8px}.tdc .tbar i{display:block;height:100%;border-radius:6px}
-.tdc .tl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#5b6f69}.tdc .tl b{color:#10231e}
+@media(max-width:760px){.tg{grid-template-columns:minmax(0,1fr)}.tgc{padding:13px}.tgc-nums{padding:8px 10px}}
+.td{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}.td:empty{display:none}
+.tdc{background:light-dark(#fffffffa,#142320f5);color:var(--ink);border:1px solid light-dark(#dbe4f3,#283e38);border-radius:14px;padding:13px 16px;box-shadow:0 6px 18px #00000018}
+.tdc h3{font-size:14.5px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--ink)}.tdc h3 small{font-weight:400;color:var(--mute);font-size:12px}
+.tdc .big{font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1.1;color:var(--ink)}
+.tdc .tbar{height:10px;background:var(--g2);border-radius:6px;overflow:hidden;margin:8px 0 6px}.tdc .tbar i{display:block;height:100%;border-radius:6px}
+.tdc .tl{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}.tdc .tl b{color:var(--ink)}
 @media(max-width:700px){.td{grid-template-columns:minmax(0,1fr)}}
 .mbar{position:relative;height:7px;background:var(--g2);border-radius:4px;min-width:76px;margin-top:4px}
 .mbar i{display:block;height:100%;border-radius:4px}
@@ -144,17 +158,29 @@ header.band{background:var(--g);color:#fff;padding-top:6px;padding-bottom:18px}
 </div></div>
 <header class="band"><div class="wrap">
  <div class="meta" id="meta"></div>
- <h1 id="title"></h1><div id="sub"></div>
+ <div class="hdr-top"><div><h1 id="title"></h1><div id="sub"></div></div><div class="daybar" id="daybar"></div></div>
+ <div class="snap-ban" id="snapban"></div>
  <div class="td" id="td"></div>
  <div class="tg" id="tg"></div>
  <div class="kp" id="kp"></div>
 </div></header>
 
 <style>
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;overflow:clip}
-.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;overflow:clip}
+.card.sec-grp{padding:0}
+.sec-hd{position:sticky;top:var(--th,0px);z-index:10;min-height:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 93%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.sec-hd h2{font-size:17.5px;margin:0}
+.sec-hd .small{margin:0}
+.sec-grp .sec-pad{padding:12px 18px 2px}
+.sec-grp thead th{top:calc(var(--th,0px) + var(--sgh,48px))}
+@media print{.sec-hd{position:static}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.card h2{font-size:20px;margin-bottom:4px}
+.card h2{font-size:18.5px;margin-bottom:4px}
+.sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.sum-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sum-box b{display:block;font-size:19px;line-height:1.25}.sum-box span{font-size:12px;color:var(--mute)}
+.sum-box.ok{background:light-dark(#ecfdf3,#10291e);border-color:light-dark(#bbf7d0,#1f5c3e)}.sum-box.ok b{color:light-dark(#166534,#7ee0b4)}
 .meter{position:relative;height:26px;background:var(--g2);border-radius:8px;margin:34px 0 10px}
 .meter i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:8px}
 .mk{position:absolute;top:-30px;bottom:-6px;width:2px;background:var(--ink)}
@@ -246,7 +272,7 @@ const word = v => v == null ? '' : v >= 1 ? 'متقدم' : v >= .9 ? 'على ا�
 const lpct = k => k.list_target ? k.list_need_daily / (k.list_target / D.days_in_month) : null;
 const dd = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-let D = null, view = null, CUR = null, ARCH = {};
+let D = null, SRC_D = null, PICK_DAY = '', view = null, CUR = null, ARCH = {};
 // «مبيعاتي في الليستة» (sales.html?v=list): the same data, only the preferred-list sales and incentives; open with the «list» permission
 const LV = new URLSearchParams(location.search).get('v') === 'list';
 if (LV) { document.title = 'مبيعاتي في الليستة'; document.documentElement.classList.add('lv'); document.querySelector('.lk h1').textContent = 'مبيعاتي في الليستة'; }
@@ -329,7 +355,83 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 })();
 $('out').addEventListener('click', async () => { D = null; CUR = null; PW = null; ARCH = {}; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('td').innerHTML = ''; $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
 
+const WDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const fmtDayAr = iso => {
+  if (!iso) return '';
+  const dt = new Date(iso + 'T12:00:00');
+  const wd = isFinite(dt) ? WDAYS[dt.getDay()] + ' ' : '';
+  return `${wd}${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+};
+function availDays(src) {
+  const s = new Set();
+  for (const b of (src && src.branches) || []) for (const r of b.daily || []) if (r && r.day) s.add(r.day);
+  return [...s].sort();
+}
+function snapForDay(src, day) {
+  if (!src || !day || (!src.complete && day === src.date)) return src;
+  const dim = src.days_in_month || 30, dayNum = Math.max(1, Math.min(dim, +day.slice(8, 10) || 1));
+  const elapsed = dayNum, remaining = Math.max(dim - elapsed, 0), f = elapsed / dim;
+  const mkKpi = (net, tg, lnet, ltg, base) => {
+    const due = tg * f, ldue = ltg * f, dt = dim ? tg / dim : 0;
+    const need = remaining ? Math.max(tg - net, 0) / remaining : 0;
+    return {
+      net, target: tg, due, ach_due: due ? net / due : null, ach_month: tg ? net / tg : null,
+      daily_target: dt, avg_daily: elapsed ? net / elapsed : 0, need_daily: need,
+      need_pct: dt ? need / dt : null, list_net: lnet, list_target: ltg,
+      list_ach_due: ldue ? lnet / ldue : null, list_ach_month: ltg ? lnet / ltg : null,
+      list_share: base ? lnet / base : null, list_need_daily: remaining ? Math.max(ltg - lnet, 0) / remaining : 0
+    };
+  };
+  const branches = src.branches.map(b => {
+    if (!b.has_data || !b.daily || !b.daily.length) return b;
+    const dRows = b.daily.filter(x => x.day <= day);
+    const dRow = b.daily.find(x => x.day === day) || null;
+    const netCum = dRows.reduce((a, x) => a + (x.net || 0), 0);
+    const hasL = dRows.some(x => x.list != null);
+    const listCum = hasL ? dRows.reduce((a, x) => a + (x.list || 0), 0) : b.kpi.list_net;
+    const todayNet = dRow ? (dRow.net || 0) : 0;
+    const todayList = dRow && dRow.list != null ? dRow.list : (hasL ? 0 : null);
+    const ratio = b.kpi.net > 0 ? netCum / b.kpi.net : 0;
+    const estBase = b.cat_total ? b.cat_total * ratio : netCum;
+    const kpi = mkKpi(netCum, b.kpi.target, listCum, b.kpi.list_target, estBase);
+    const phs = (b.pharmacists || []).map(p => {
+      const pCum = p.daily ? dRows.reduce((a, x) => a + (p.daily[x.day] || 0), 0) : dRows.reduce((a, x) => a + ((x.by && x.by[p.name]) || 0), 0);
+      const pToday = p.daily && p.daily[day] != null ? p.daily[day] : ((dRow && dRow.by && dRow.by[p.name]) || 0);
+      const hasPL = !!(p.list_daily || dRows.some(x => x.lby && x.lby[p.name] != null));
+      const pLCum = p.list_daily ? dRows.reduce((a, x) => a + (p.list_daily[x.day] || 0), 0) : hasPL ? dRows.reduce((a, x) => a + ((x.lby && x.lby[p.name]) || 0), 0) : p.list_net;
+      const pLToday = p.list_daily && p.list_daily[day] != null ? p.list_daily[day] : (dRow && dRow.lby && dRow.lby[p.name] != null ? dRow.lby[p.name] : null);
+      const pRatio = p.achieved > 0 ? pCum / p.achieved : 0;
+      const pBase = p.cat_total ? p.cat_total * pRatio : pCum;
+      const pk = mkKpi(pCum, p.kpi ? p.kpi.target : 0, pLCum, p.kpi ? p.kpi.list_target : 0, pBase);
+      return {...p, achieved: pCum, today: pToday, list_net: pLCum, list_today: pLToday, share: netCum ? pCum / netCum : null, kpi: pk, snapNoList: !hasPL};
+    });
+    return {...b, today: todayNet, list_today: todayList, kpi, pharmacists: phs};
+  }).sort((a, c) => (c.kpi.ach_due || 0) - (a.kpi.ach_due || 0));
+  return {...src, date: day, data_time: day + ' 23:59', elapsed, remaining, complete: false, isSnap: true, snapDay: day, snapFull: remaining === 0, branches};
+}
+function renderDayBar(src) {
+  const bar = $('daybar'), ban = $('snapban');
+  if (!bar || !ban) return;
+  const days = availDays(src);
+  if (LV || days.length < 2) { bar.innerHTML = ''; ban.innerHTML = ''; return; }
+  if (PICK_DAY && !days.includes(PICK_DAY)) PICK_DAY = '';
+  const curIdx = PICK_DAY ? days.indexOf(PICK_DAY) : days.length - 1;
+  const hasPrev = curIdx > 0, hasNext = !!PICK_DAY && curIdx < days.length - 1;
+  const defLbl = src.complete ? `الشهر كاملًا (${mname(src)})` : `اليوم الحالي (${src.date.slice(8, 10)}/${src.date.slice(5, 7)})`;
+  const opts = `<option value="" ${!PICK_DAY ? 'selected' : ''}>${esc(defLbl)}</option>` +
+    days.slice().reverse().filter(d => src.complete || d !== src.date).map(d => `<option value="${esc(d)}" ${d === PICK_DAY ? 'selected' : ''}>${esc(fmtDayAr(d))}</option>`).join('');
+  bar.innerHTML = `<button type="button" id="day_prev" title="اليوم السابق" aria-label="اليوم السابق"${hasPrev ? '' : ' disabled'}>◀</button><select id="day_sel" aria-label="استعراض يوم محدد">${opts}</select><button type="button" id="day_next" title="اليوم التالي" aria-label="اليوم التالي"${hasNext ? '' : ' disabled'}>▶</button>${PICK_DAY ? `<button type="button" class="day-rst" id="day_rst">${src.complete ? '↩ الشهر كاملًا' : '↩ العودة لليوم'}</button>` : ''}`;
+  $('day_sel').onchange = e => { PICK_DAY = e.target.value; render(); };
+  $('day_prev').onclick = () => { if (curIdx > 0) { PICK_DAY = days[curIdx - 1]; render(); } };
+  $('day_next').onclick = () => { if (PICK_DAY) { const ni = curIdx + 1; PICK_DAY = (!src.complete && days[ni] === src.date) || ni >= days.length ? '' : days[ni]; render(); } };
+  if ($('day_rst')) $('day_rst').onclick = () => { PICK_DAY = ''; render(); };
+  ban.innerHTML = PICK_DAY ? `<span>🕒 <b>وضع الاستعراض التاريخي:</b> يعرض مبيعات يوم <b>${esc(fmtDayAr(PICK_DAY))}</b> والتراكمي من أول الشهر حتى نهايته <small style="opacity:.85">(الفئات وتفاصيل أصناف الليستة تمثل إجمالي الشهر)</small>.</span>` : '';
+}
 function render() {
+  if (D && !D.isSnap) { if (SRC_D && SRC_D.month !== D.month) PICK_DAY = ''; SRC_D = D; }
+  const src = SRC_D;
+  if (PICK_DAY && !availDays(src).includes(PICK_DAY)) PICK_DAY = '';
+  D = (!LV && PICK_DAY) ? snapForDay(src, PICK_DAY) : src;
   const live = D.branches.filter(b => b.has_data);
   const arch = (CUR && CUR.archive_months) || [];
   $('months').innerHTML = arch.length ? [CUR.month, ...arch].map((m, i) => `<button class="tab mon" data-m="${esc(m)}" aria-pressed="${m === D.month}">${esc(mname({month: m}))}${i ? '' : ' · الحالي'}</button>`).join('') : '';
@@ -341,16 +443,29 @@ function render() {
       D = ARCH[m];
     }
     view = 'all'; render(); scrollTo({top: 0}); });
-  if (D.complete) { $('meta').innerHTML = `شهر ${esc(mname(D))} · مكتمل${D.has_target ? '' : ' · لا يوجد تارجت لهذا الشهر'} · آخر تحديث <span class="num">${esc(D.generated)}</span>`; }
+  if (D.isSnap) { $('meta').innerHTML = `استعراض يوم <b class="num">${esc(fmtDayAr(D.snapDay))}</b> · مضى ${dd(D.elapsed)} يوم من ${D.days_in_month} · آخر تحديث <span class="num">${esc(D.generated)}</span>`; }
+  else if (D.complete) { $('meta').innerHTML = `شهر ${esc(mname(D))} · مكتمل${D.has_target ? '' : ' · لا يوجد تارجت لهذا الشهر'} · آخر تحديث <span class="num">${esc(D.generated)}</span>`; }
   else $('meta').innerHTML = `البيانات حتى <span class="num">${esc(D.data_time || D.date)}</span> · مضى ${dd(D.elapsed)} يوم من ${D.days_in_month} · آخر تحديث <span class="num">${esc(D.generated)}</span>`;
+  renderDayBar(src);
   const tabs = (D.scope === 'all' ? [{key:'all', name:'كل الفروع'}] : []).concat(live);
   $('tabs').innerHTML = tabs.length > 1 ? tabs.map(t => `<button class="tab" data-k="${esc(t.key)}" aria-pressed="${t.key === view}">${esc(t.name)}</button>`).join('') : '';
   $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { view = b.dataset.k; render(); scrollTo({top:0}); });
   if (LV) view === 'all' ? renderListAll(live) : renderListBranch(D.branches.find(b => b.key === view));
   else view === 'all' ? renderAll(live) : renderBranch(D.branches.find(b => b.key === view));
+  $('body').querySelectorAll('[data-pick-day]').forEach(b => b.onclick = () => {
+    const d = b.dataset.pickDay;
+    PICK_DAY = (!src.complete && d === src.date) ? '' : d;
+    render(); scrollTo({top: 0, behavior: 'smooth'});
+  });
   syncSticky();
 }
-function syncSticky() { if (window.EB_STICKY) EB_STICKY.sync(); }
+function syncSticky() {
+  if (window.EB_STICKY) EB_STICKY.sync();
+  document.querySelectorAll('.sec-grp').forEach(g => {
+    const h = g.querySelector('.sec-hd');
+    if (h) g.style.setProperty('--sgh', h.getBoundingClientRect().height.toFixed(1) + 'px');
+  });
+}
 
 function sumK(bs) {
   const s = {net:0, target:0, list_net:0, list_target:0};
@@ -400,13 +515,13 @@ function targets(k, sub) {
     + card('تارجت الليستة', 'بدون الضريبة', k.list_net, k.list_target, k.list_ach_due, k.list_ach_month);
 }
 function kpis(k, inc) {
-  $('kp').innerHTML = [
-    [fm(k.net), `المحقق من أول الشهر · ${k.target ? pc1(k.ach_month) + ' من الشهر' : 'بالضريبة بعد النقاط'}`],
-    [pc(k.ach_due), `التحقيق حتى اليوم · ${word(k.ach_due)}`],
-    [fm(k.need_daily), `المطلوب يومياً للحاق · ${pc(k.need_pct)} من المعدل`],
-    [pc(k.list_ach_due), `تحقيق الليستة حتى اليوم · ${fm(k.list_net)}${k.list_target ? ' (' + pc1(k.list_ach_month) + ' من الشهر)' : ''}`],
-    [fm(k.list_need_daily), `المطلوب يومياً لليستة · ${pc(lpct(k))} من المعدل`]
-  ].map(([v, l]) => `<div class="k"><b class="num">${v}</b><span>${l}</span></div>`).join('');
+  const rows = [
+    [fm(k.need_daily), `المطلوب يوميًا للحاق · ${pc(k.need_pct)} من المعدل`],
+    [fm(k.list_need_daily), `المطلوب يوميًا لليستة · ${pc(lpct(k))} من المعدل`],
+    [fm(k.avg_daily), `متوسط البيع اليومي · التارجت ${fm(k.daily_target)}`],
+    [pc(k.list_share), `نسبة الليستة من المبيعات${inc != null ? ` · تحفيز ${fm(inc)}` : ''}`]
+  ];
+  $('kp').innerHTML = rows.map(([v, l]) => `<div class="k"><b class="num">${v}</b><span>${l}</span></div>`).join('');
 }
 
 function todayBlock(k, today, ltoday) {
@@ -414,14 +529,16 @@ function todayBlock(k, today, ltoday) {
   const day = +D.date.slice(8, 10), rem = Math.max(D.days_in_month - day + 1, 1), t = esc((D.data_time || '').slice(11));
   const req = Math.max(k.target - (k.net - today), 0) / rem;
   const lreq = ltoday == null ? null : Math.max(k.list_target - (k.list_net - ltoday), 0) / rem;
+  const dayLbl = D.isSnap ? `يوم ${esc(fmtDayAr(D.snapDay))}` : 'اليوم';
+  const timeLbl = D.isSnap ? 'يوم مكتمل' : `حتى الساعة <span class="num">${t}</span>`;
   const card = (title, v, rq, dt, note) => {
     const r = rq ? v / rq : null, c = r != null && r >= 1 ? 'var(--ok)' : 'var(--g)';
-    return `<div class="tdc"><h3>${title}<small>حتى الساعة <span class="num">${t}</span>${note}</small></h3><div class="big num">${fm(v)}</div>
+    return `<div class="tdc"><h3>${title}<small>${timeLbl}${note}</small></h3><div class="big num">${fm(v)}</div>
      <div class="tbar"><i style="width:${Math.min(r || 0, 1) * 100}%;background:${c}"></i></div>
-     <div class="tl"><span>المطلوب اليوم <b class="num">${fm(rq)}</b> · تحقق <b style="color:${c}">${pc(r)}</b></span><span>${r != null && r >= 1 ? '<b style="color:var(--ok)">تم تحقيق المطلوب اليوم ✓</b>' : `المتبقي <b class="num">${fm(Math.max(rq - v, 0))}</b>`}</span><span>المعدل اليومي العادي <b class="num">${fm(dt)}</b></span></div></div>`;
+     <div class="tl"><span>المطلوب ${dayLbl} <b class="num">${fm(rq)}</b> · تحقق <b style="color:${c}">${pc(r)}</b></span><span>${r != null && r >= 1 ? '<b style="color:var(--ok)">تم تحقيق المطلوب ✓</b>' : `المتبقي <b class="num">${fm(Math.max(rq - v, 0))}</b>`}</span><span>المعدل اليومي العادي <b class="num">${fm(dt)}</b></span></div></div>`;
   };
-  $('td').innerHTML = card('مبيعات اليوم · الإجمالي', today, req, k.daily_target, ' · بالضريبة بعد المرتجعات والنقاط')
-    + (ltoday == null ? '' : card('مبيعات الليستة اليوم', ltoday, lreq, k.list_target / D.days_in_month, ' · بدون الضريبة'));
+  $('td').innerHTML = card(`مبيعات ${dayLbl} · الإجمالي`, today, req, k.daily_target, ' · بالضريبة بعد المرتجعات والنقاط')
+    + (ltoday == null ? '' : card(`مبيعات الليستة · ${dayLbl}`, ltoday, lreq, k.list_target / D.days_in_month, ' · بدون الضريبة'));
 }
 
 function meter(k, list) {
@@ -437,13 +554,14 @@ function cats(list, total) {
 
 function renderAll(live) {
   const k = sumK(live);
-  $('title').textContent = D.complete && !D.has_target ? `مبيعات الفروع في ${mname(D)}: ${fm(k.net)}` : D.complete ? `الفروع حققت ${pc(k.ach_due)} من تارجت ${mname(D)}` : `الفروع حققت ${pc(k.ach_due)} من المستهدف حتى اليوم`;
+  $('title').textContent = D.isSnap ? `الفروع حتى ${fmtDayAr(D.snapDay)}: ${pc(k.ach_due)} من المستهدف` : D.complete && !D.has_target ? `مبيعات الفروع في ${mname(D)}: ${fm(k.net)}` : D.complete ? `الفروع حققت ${pc(k.ach_due)} من تارجت ${mname(D)}` : `الفروع حققت ${pc(k.ach_due)} من المستهدف حتى اليوم`;
   $('sub').textContent = `${live.length} فروع لها بيانات من ${D.branches.length}. الأفضل: ${live[0]?.name || '—'}.`;
-  targets(k, 'مجموع الفروع التي لها بيانات'); kpis(k);
+  const cat = {}; live.forEach(b => b.categories.forEach(c => cat[c.name] = (cat[c.name] || 0) + c.net));
+  const ct = live.reduce((a, b) => a + b.cat_total, 0); k.list_share = ct ? k.list_net / ct : null;
+  const incTot = live.reduce((a, b) => a + (b.incentive || 0), 0);
+  targets(k, 'مجموع الفروع التي لها بيانات'); kpis(k, incTot);
   const lt = live.some(b => b.list_today != null) ? live.reduce((a, b) => a + (b.list_today || 0), 0) : null;
   todayBlock(k, live.some(b => b.today != null) ? live.reduce((a, b) => a + (b.today || 0), 0) : null, lt);
-  const cat = {}; live.forEach(b => b.categories.forEach(c => cat[c.name] = (cat[c.name] || 0) + c.net));
-  const ct = live.reduce((a, b) => a + b.cat_total, 0); k.list_share = k.list_net / ct;
   const nv = live.reduce((a, b) => a + b.net_vat, 0), pt = live.reduce((a, b) => a + b.points, 0);
   const cl = Object.entries(cat).map(([name, net]) => ({name, net})).sort((a, b) => b.net - a.net);
   const timePct = D.days_in_month ? Math.min(D.elapsed / D.days_in_month, 1) * 100 : 0;
@@ -454,37 +572,52 @@ function renderAll(live) {
   };
   $('body').innerHTML = `
   <div class="grid2">
-   <div class="card"><h2>المبيعات الإجمالية مقابل التارجت</h2><div class="mute small">الصافي بالضريبة <span class="num">${fm(nv)}</span> − النقاط <span class="num">${fm(pt)}</span> = المحقق <span class="num">${fm(k.net)}</span></div>${meter(k)}
-     <h2 style="margin-top:28px">الليستة</h2>${meter(k, true)}</div>
    <div class="card"><h2>المبيعات حسب الفئة</h2><div class="mute small">صافي بعد المرتجعات بدون الضريبة</div>${cats(cl, ct)}</div>
+   <div class="card"><h2>ملخّص الصافي والليستة</h2><div class="mute small">الصافي بالضريبة مطروحًا منه النقاط المصروفة</div>
+     <div class="sum-grid">
+       <div class="sum-box"><b class="num">${fm(nv)}</b><span>الصافي شامل الضريبة</span></div>
+       <div class="sum-box"><b class="num">−${fm(pt)}</b><span>النقاط المخصومة</span></div>
+       <div class="sum-box"><b class="num">${fm(k.net)}</b><span>المحقق النهائي</span></div>
+       <div class="sum-box ok"><b class="num">${fm(incTot)}</b><span>إجمالي التحفيز المستحق</span></div>
+       <div class="sum-box"><b style="color:${col(k.ach_due)}" class="num">${pc(k.ach_due)}</b><span>التحقيق حتى اليوم · ${word(k.ach_due)}</span></div>
+       <div class="sum-box"><b style="color:${col(k.list_ach_due)}" class="num">${pc(k.list_ach_due)}</b><span>تحقيق الليستة حتى اليوم</span></div>
+     </div>
+   </div>
   </div>
   ${profitAll(live)}
-  <div class="card"><h2>ترتيب الفروع</h2>
+  <div class="card sec-grp"><div class="sec-hd"><h2>ترتيب الفروع</h2><span class="mute small">${live.length} فروع نشطة</span></div><div class="scroll">
    <table class="stack"><thead><tr><th>الفرع</th><th>المحقق</th>${D.complete ? '' : '<th>اليوم</th><th>ليستة اليوم</th>'}<th>التارجت الشهري</th><th>من تارجت الشهر</th><th>التحقيق حتى اليوم</th><th>المطلوب يومياً</th><th>الليستة</th><th>تحقيق الليستة</th><th>المطلوب يومياً لليستة</th><th>التحفيز</th><th>هامش الربح</th></tr></thead><tbody>
    ${D.branches.map(b => b.has_data ? `<tr><td><button class="rowbtn" data-k="${esc(b.key)}">${esc(b.name)}</button><small class="mute" style="display:block">نقاط مخصومة: <span class="num">${fm(b.points)}</span></small></td><td class="n num">${fm(b.kpi.net)}</td>${D.complete ? '' : `<td class="n num"><b>${fm(b.today)}</b></td><td class="n num"><b>${b.list_today == null ? '—' : fm(b.list_today)}</b></td>`}<td class="n num">${fm(b.kpi.target)}</td><td class="n">${monBar(b)}</td><td class="n" style="color:${col(b.kpi.ach_due)};font-weight:700">${pc(b.kpi.ach_due)}</td><td class="n num">${fm(b.kpi.need_daily)}</td><td class="n"><span class="num">${fm(b.kpi.list_net)}</span>${b.kpi.list_target ? `<small class="mute" style="display:block">${pc1(b.kpi.list_ach_month)} من الشهر</small>` : ''}</td><td class="n" style="color:${col(b.kpi.list_ach_due)};font-weight:700">${pc(b.kpi.list_ach_due)}</td><td class="n num">${fm(b.kpi.list_need_daily)}</td><td class="n num">${fm(b.incentive)}</td><td class="n">${pc(b.margin)}</td></tr>`
      : `<tr><td>${esc(b.name)}</td><td class="mute" colspan="${D.complete ? 10 : 12}">لا توجد تقارير لهذا الفرع بعد · التارجت ${fm(b.kpi.target)}</td></tr>`).join('')}
-   </tbody></table></div>
+   </tbody></table></div></div>
   <p class="note">المحقق = الصافي شامل الضريبة بعد المرتجعات من تقرير مبيعات الفروع، مخصوماً منه النقاط المصروفة. الليستة والفئات من تقاريرها بدون الضريبة. المستهدف حتى اليوم = التارجت الشهري ÷ ${D.days_in_month} × ${dd(D.elapsed)} يوم مضى. المطلوب يومياً = المتبقي من التارجت ÷ ${dd(D.remaining)} يوم متبقٍ.</p>`;
   $('body').querySelectorAll('.rowbtn').forEach(b => b.onclick = () => { view = b.dataset.k; render(); scrollTo({top:0}); });
 }
 
 function renderBranch(b) {
   const k = b.kpi;
-  $('title').textContent = D.complete && !D.has_target ? `${b.name} في ${mname(D)}: ${fm(k.net)}` : D.complete ? `${b.name}: ${pc(k.ach_due)} من تارجت ${mname(D)}` : `${b.name}: ${pc(k.ach_due)} من المستهدف حتى اليوم`;
+  $('title').textContent = D.isSnap ? `${b.name} حتى ${fmtDayAr(D.snapDay)}: ${pc(k.ach_due)} من المستهدف` : D.complete && !D.has_target ? `${b.name} في ${mname(D)}: ${fm(k.net)}` : D.complete ? `${b.name}: ${pc(k.ach_due)} من تارجت ${mname(D)}` : `${b.name}: ${pc(k.ach_due)} من المستهدف حتى اليوم`;
   $('sub').textContent = k.net >= k.due ? `متقدم بـ ${fm(k.net - k.due)} عن المستهدف حتى اليوم.` : `متأخر بـ ${fm(k.due - k.net)} عن المستهدف حتى اليوم. المطلوب ${fm(k.need_daily)} يومياً بدل ${fm(k.daily_target)}.`;
-  targets(k, `شهر ${D.date.slice(5, 7)}/${D.date.slice(0, 4)}`); kpis(k); todayBlock(k, b.today, b.list_today);
-  const n = b.pharmacists.length;
+  targets(k, `شهر ${D.date.slice(5, 7)}/${D.date.slice(0, 4)}`); kpis(k, b.incentive); todayBlock(k, b.today, b.list_today);
+  const phs = b.pharmacists.slice().sort((x, y) => (y.kpi.ach_due || 0) - (x.kpi.ach_due || 0) || (y.achieved || 0) - (x.achieved || 0));
+  const n = phs.length;
   $('body').innerHTML = `
   <div class="grid2">
-   <div class="card"><h2>المبيعات مقابل التارجت</h2><div class="mute small">الصافي بالضريبة <span class="num">${fm(b.net_vat)}</span> − النقاط <span class="num">${fm(b.points)}</span> = المحقق <span class="num">${fm(k.net)}</span></div>${meter(k)}
-     <div class="facts">${b.today != null && !D.complete ? `<div class="f"><b class="num">${fm(b.today)}</b><span>مبيعات اليوم حتى ${esc((D.data_time || '').slice(11))}</span></div>` : ''}<div class="f"><b class="num">${fm(k.avg_daily)}</b><span>متوسط البيع اليومي</span></div><div class="f"><b class="num">${fm(k.daily_target)}</b><span>التارجت اليومي</span></div></div>
-     <h2 style="margin-top:28px">الليستة</h2>${meter(k, true)}
-     <div class="facts"><div class="f"><b class="num">${fm(k.list_need_daily)}</b><span>المطلوب يومياً لليستة · ${pc(lpct(k))} من المعدل</span></div><div class="f"><b class="num">${fm(k.list_target / D.days_in_month)}</b><span>تارجت الليستة اليومي</span></div><div class="f"><b>${pc(k.list_share)}</b><span>نسبة الليستة من المبيعات</span></div><div class="f"><b class="num">${fm(b.incentive)}</b><span>قيمة التحفيز المستحقة</span></div></div></div>
    <div class="card"><h2>المبيعات حسب الفئة</h2><div class="mute small">صافي بعد المرتجعات بدون الضريبة</div>${cats(b.categories, b.cat_total)}</div>
+   <div class="card"><h2>ملخّص الفرع والليستة</h2><div class="mute small">الصافي بالضريبة <span class="num">${fm(b.net_vat)}</span> − النقاط <span class="num">${fm(b.points)}</span> = المحقق <span class="num">${fm(k.net)}</span></div>
+     <div class="sum-grid">
+       <div class="sum-box"><b style="color:${col(k.ach_due)}" class="num">${pc(k.ach_due)}</b><span>التحقيق حتى اليوم · ${word(k.ach_due)}</span></div>
+       <div class="sum-box"><b style="color:${col(k.list_ach_due)}" class="num">${pc(k.list_ach_due)}</b><span>تحقيق الليستة حتى اليوم</span></div>
+       <div class="sum-box"><b class="num">${fm(k.avg_daily)}</b><span>متوسط البيع اليومي (الهدف ${fm(k.daily_target)})</span></div>
+       <div class="sum-box ok"><b class="num">${fm(b.incentive)}</b><span>قيمة التحفيز المستحقة</span></div>
+       <div class="sum-box"><b class="num">${pc(k.list_share)}</b><span>نسبة الليستة من المبيعات</span></div>
+       <div class="sum-box"><b class="num">${fm(k.list_target / D.days_in_month)}</b><span>تارجت الليستة اليومي</span></div>
+     </div>
+   </div>
   </div>
   ${dailyCard(b)}${D.scope === 'all' && b.profit != null ? profitCard(b) : ''}
   <h2 style="margin:8px 0 12px;font-size:22px">الصيادلة</h2>
-  <div class="phs">${b.pharmacists.map(p => phCard(p, n)).join('')}</div>
+  <div class="phs">${phs.map((p, idx) => phCard(p, n, idx)).join('')}</div>
   <p class="note">${n > 1 ? `تارجت كل صيدلي مؤقتاً = تارجت الفرع ÷ ${n} بالتساوي، إلى أن يصلنا تارجت لكل صيدلي.` : ''} المحقق = الصافي شامل الضريبة بعد المرتجعات − النقاط المصروفة. الليستة والفئات بدون الضريبة.</p>`;
 }
 
@@ -492,7 +625,7 @@ function dailyCard(b) {
   if (!b.daily || !b.daily.length) return '';
   const dt = b.kpi.daily_target, names = b.pharmacists.map(p => p.name), mx = Math.max(dt, ...b.daily.map(d => d.net));
   const hasL = b.daily.some(d => d.list != null), ldt = b.kpi.list_target / D.days_in_month;
-  const fullDays = D.complete ? b.daily : b.daily.filter(d => d.day !== D.date);
+  const fullDays = D.isSnap ? b.daily.filter(d => d.day <= D.snapDay) : D.complete ? b.daily : b.daily.filter(d => d.day !== D.date);
   const srcDays = fullDays.length ? fullDays : b.daily;
   const hitN = dt > 0 ? srcDays.filter(d => d.net >= dt).length : 0;
   const hitL = hasL && ldt > 0 ? srcDays.filter(d => (d.list || 0) >= ldt).length : 0;
@@ -506,12 +639,14 @@ function dailyCard(b) {
     <div><b class="num">${fm(b.kpi.avg_daily)}</b><span>متوسط البيع اليومي${!D.complete && b.kpi.need_daily ? ` · المطلوب الآن ${fm(b.kpi.need_daily)}` : ''}</span></div>
   </div>`;
   const rows = b.daily.slice().reverse().map(d => {
-    const r = dt ? d.net / dt : null, now = d.day === D.date, c = now ? 'var(--mute)' : col(r);
+    const r = dt ? d.net / dt : null, now = !SRC_D.complete && d.day === SRC_D.date, sel = D.isSnap && d.day === D.snapDay;
+    const c = now ? 'var(--mute)' : col(r);
     const lr = hasL && ldt ? d.list / ldt : null, lc = now ? 'var(--mute)' : col(lr);
-    return `<tr${now ? ' style="background:var(--g2)"' : ''}><td class="num">${esc(d.day.slice(8, 10) + '/' + d.day.slice(5, 7))}${now ? ` <span class="small"><b>اليوم</b> حتى ${esc((D.data_time || '').slice(11))}</span>` : ''}</td><td><span class="dbar" style="width:${Math.max(d.net / mx * 120, 2)}px;background:${c}"></span><b class="num">${fm(d.net)}</b></td><td class="n" style="color:${c};font-weight:700">${pc(r)}</td>${hasL ? `<td class="n"><b class="num">${fm(d.list)}</b></td><td class="n" style="color:${lc};font-weight:700">${pc(lr)}</td>` : ''}${names.length > 1 ? names.map(n => `<td class="n num">${fm(d.by[n])}</td>`).join('') : ''}</tr>`;
+    const trCls = sel ? ' class="day-act"' : now ? ' style="background:var(--g2)"' : '';
+    return `<tr${trCls}><td><button type="button" class="day-pick num" data-pick-day="${esc(d.day)}" title="عرض لوحة المبيعات حتى نهاية هذا اليوم">${esc(d.day.slice(8, 10) + '/' + d.day.slice(5, 7))}</button>${now ? ` <span class="small"><b>اليوم</b> حتى ${esc((SRC_D.data_time || '').slice(11))}</span>` : sel ? ' <span class="small"><b>معروض الآن</b></span>' : ''}</td><td><span class="dbar" style="width:${Math.max(d.net / mx * 120, 2)}px;background:${c}"></span><b class="num">${fm(d.net)}</b></td><td class="n" style="color:${c};font-weight:700">${pc(r)}</td>${hasL ? `<td class="n"><b class="num">${fm(d.list)}</b></td><td class="n" style="color:${lc};font-weight:700">${pc(lr)}</td>` : ''}${names.length > 1 ? names.map(n => `<td class="n num">${fm(d.by[n])}</td>`).join('') : ''}</tr>`;
   }).join('');
-  return `<div class="card sec"><h2>المبيعات اليومية: الإجمالي والليستة</h2><div class="mute small">الإجمالي بالضريبة بعد المرتجعات والنقاط · التارجت اليومي <span class="num">${fm(dt)}</span>${hasL ? ` · الليستة بدون الضريبة · تارجت الليستة اليومي <span class="num">${fm(ldt)}</span>` : ''} · آخر يوم حتى ساعة التحديث</div>
-   ${dsum}
+  return `<div class="card sec sec-grp"><div class="sec-hd"><h2>المبيعات اليومية: الإجمالي والليستة</h2><span class="mute small">التارجت اليومي <span class="num">${fm(dt)}</span>${hasL ? ` · تارجت الليستة اليومي <span class="num">${fm(ldt)}</span>` : ''}</span></div>
+   <div class="sec-pad">${dsum}</div>
    <div class="scroll"><table class="stack"><thead><tr><th>اليوم</th><th>المبيعات الإجمالية</th><th>من التارجت اليومي</th>${hasL ? '<th>الليستة</th><th>من تارجت الليستة اليومي</th>' : ''}${names.length > 1 ? names.map(n => `<th>${esc(n)}</th>`).join('') : ''}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
@@ -625,7 +760,7 @@ function profitCard(b) {
    ${unc > 0.005 ? `<div class="warn">${pc(unc)} من مبيعات هذا الفرع (<span class="num">${fm(b.uncosted_net)}</span>) بدون تكلفة مرحّلة بعد، فالربح أعلى من الحقيقي. رحّل التكلفة من البرنامج: ملف ← حساب التكلفة ← ترحيل التكلفة.</div>` : ''}</div>`;
 }
 
-function phCard(p, n) {
+function phCard(p, n, idx = 0) {
   const k = p.kpi;
   const timePct = D.days_in_month ? Math.min(D.elapsed / D.days_in_month, 1) * 100 : 0;
   const pRow = (lbl, net, tg, achDue) => {
@@ -638,11 +773,10 @@ function phCard(p, n) {
     </div>`;
   };
   const prog = (k.target > 0 || k.list_target > 0) ? `<div class="ph-prog">${pRow('التارجت الشهري', p.achieved, k.target, k.ach_due)}${pRow('تارجت الليستة', p.list_net, k.list_target, k.list_ach_due)}</div>` : '';
-  return `<div class="card ph"><h3>${esc(p.name)}<span class="badge" style="background:${col(k.ach_due)}">${pc(k.ach_due)}</span></h3>
-   <div class="mute small">${n > 1 ? `${pc(p.share)} من مبيعات الفرع · ` : ''}${fm(p.invoices)} فاتورة · متوسط الفاتورة ${fm(p.invoices ? p.net_vat / p.invoices : 0)}</div>
+  return `<div class="card ph"><h3>${n > 1 ? `<span class="mute" style="font-size:15px;margin-inline-end:6px">#${idx + 1}</span>` : ''}${esc(p.name)}<span class="badge" style="background:${col(k.ach_due)}">${pc(k.ach_due)}</span></h3>
+   <div class="mute small">${n > 1 ? `${pc(p.share)} من الفرع · ` : ''}${fm(p.invoices)} فاتورة · متوسط ${fm(p.invoices ? p.net_vat / p.invoices : 0)}${p.points ? ` · نقاط ${fm(p.points)}` : ''}</div>
    ${prog}
-   <div class="facts"><div class="f"><b class="num">${fm(p.achieved)}</b><span>المحقق · بعد خصم ${fm(p.points)} نقاط</span></div>${p.today != null && !D.complete ? `<div class="f"><b class="num">${fm(p.today)}</b><span>مبيعات اليوم</span></div>` : ''}${p.list_today != null && !D.complete ? `<div class="f"><b class="num">${fm(p.list_today)}</b><span>ليستة اليوم</span></div>` : ''}<div class="f"><b class="num">${fm(k.need_daily)}</b><span>المطلوب يومياً · ${pc(k.need_pct)}</span></div>
-   <div class="f"><b class="num">${fm(p.list_net)}</b><span>الليستة · ${pc(k.list_ach_due)} تحقيق · ${pc(k.list_share)} من مبيعاته</span></div><div class="f"><b class="num">${fm(k.list_need_daily)}</b><span>المطلوب يومياً لليستة · ${pc(lpct(k))}</span></div><div class="f"><b class="num">${fm(p.incentive)}</b><span>قيمة التحفيز</span></div></div>
+   <div class="sum-grid">${p.today != null && !D.complete ? `<div class="sum-box"><b class="num">${fm(p.today)}</b><span>${D.isSnap ? `مبيعات ${esc(fmtDayAr(D.snapDay))}` : 'مبيعات اليوم'}${p.list_today != null ? ` · ليستة ${fm(p.list_today)}` : ''}</span></div>` : ''}<div class="sum-box"><b class="num">${fm(k.need_daily)}</b><span>المطلوب يوميًا · ${pc(k.need_pct)}</span></div><div class="sum-box"><b class="num">${fm(k.list_need_daily)}</b><span>مطلوب الليستة يوميًا · ${pc(k.list_share)} حصة</span></div><div class="sum-box ok"><b class="num">${fm(p.incentive)}</b><span>قيمة التحفيز${D.isSnap ? ' (الشهر)' : ' المستحقة'}</span></div></div>
    ${D.scope === 'all' && p.profit != null ? `<div class="warn" style="background:var(--g2)">الربح <b class="num">${fm(p.profit)}</b> · هامش <b>${pc(p.margin)}</b><span class="adm">للإدارة فقط</span></div>` : ''}
    ${cats(p.categories, p.cat_total || p.net)}
    <details><summary>أعلى أصناف الليستة مبيعاً</summary><ul class="items">${p.list_items.slice(0, 10).map(i => `<li><span>${esc(i.item)}</span><span class="num">${fm(i.net)} · ${fm(i.qty)} قطعة</span></li>`).join('')}</ul></details></div>`;
