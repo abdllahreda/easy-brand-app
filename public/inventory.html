@@ -314,10 +314,15 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-mdb{border:1px solid #f3d36b;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-radius:999px;padding:1px 8px;font:inherit;font-size:11px;line-height:1.45;font-weight:700;cursor:pointer;white-space:nowrap}
 .tb-mdb.ok{border-color:light-dark(#86efac,#1f5c3e);background:light-dark(#ecfdf3,#10291e);color:light-dark(#166534,#7ee0b4)}
 .tb-mdb.bad{border-color:light-dark(#fca5a5,#7f2f2a);background:light-dark(#fdecea,#3a1b19);color:light-dark(#9b2c1e,#ffb4ab)}
-.tb-mdp{margin-top:6px;min-width:210px;max-width:290px;background:var(--card);border:1.5px solid #f3d36b;border-radius:10px;box-shadow:0 4px 14px #0001;padding:7px 10px;font-size:12px;text-align:right}
+.tb-mdp{margin-top:6px;min-width:245px;max-width:320px;background:var(--card);border:1.5px solid #f3d36b;border-radius:10px;box-shadow:0 4px 14px #0001;padding:7px 10px;font-size:12px;text-align:right}
 .tb-mdp.ok{border-color:light-dark(#86efac,#1f5c3e)}
 .tb-mdp.bad{border-color:light-dark(#fca5a5,#7f2f2a)}
-.tb-mdp-r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--line)}.tb-mdp-r:first-child{border-top:0}
+.tb-mdp-r{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:4px 0;border-top:1px solid var(--line)}.tb-mdp-r:first-child{border-top:0}
+.tb-mdp-m{display:block;font-size:10.5px;color:var(--mute);margin-top:1px;line-height:1.3}
+.tb-mdp-nt{display:block;font-size:10.5px;color:var(--ink);opacity:.78;margin-top:1px;line-height:1.3}
+.tb-mdp-tag{display:inline-block;margin-inline-start:4px;padding:0 5px;border-radius:999px;font-size:10px;font-weight:700;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);vertical-align:middle}
+.tb-md-top{display:inline-block;margin-inline-start:5px;padding:0 6px;border-radius:999px;background:light-dark(#166534,#7ee0b4);color:light-dark(#fff,#0d241b);font-size:10.5px;font-weight:700;line-height:1.45}
+.tb-md-oth{opacity:.88;font-weight:600;margin-inline-start:4px}
 .tb-mdp-s{margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);font-size:11px;font-weight:700;color:light-dark(#8a5a00,#ffd97d)}
 .tb-mdp-s.ok{color:light-dark(#166534,#7ee0b4)}
 .tb-mdp-s.bad{color:light-dark(#9b2c1e,#ffb4ab)}
@@ -1715,11 +1720,40 @@ function trMultiDemand() {
   for (const r of TR) {
     if (r.status !== 'pending') continue;
     const k = r.to + '__' + String(r.code || r.name).toLowerCase();
-    let e = m.get(k); if (!e) { e = {tot: 0, by: new Map()}; m.set(k, e); }
-    e.tot += r.qty; e.by.set(r.from, (e.by.get(r.from) || 0) + r.qty);
+    let e = m.get(k); if (!e) { e = {code: r.code, tot: 0, by: new Map()}; m.set(k, e); }
+    e.tot += r.qty;
+    let b = e.by.get(r.from);
+    if (!b) { b = {b: r.from, qty: 0, at: r.at || Infinity, note: ''}; e.by.set(r.from, b); }
+    b.qty += r.qty;
+    if (r.at && r.at < b.at) b.at = r.at;
+    if (!b.note && r.note) b.note = r.note;
   }
-  const out = new Map();
-  for (const [k, e] of m) if (e.by.size > 1) out.set(k, {n: e.by.size, tot: e.tot, list: [...e.by.entries()]});
+  const BN = D && D.branches ? D.branches : [], out = new Map();
+  for (const [k, e] of m) {
+    if (e.by.size <= 1) continue;
+    const idx = itemIdxByCode(e.code), row = idx >= 0 ? stockRow(idx) : null;
+    const list = [...e.by.values()].map(o => {
+      const bi = BN.indexOf(o.b);
+      const st = row && bi >= 0 ? (row[1][bi] || 0) : null;
+      const mo = row && bi >= 0 ? (row[2][bi] || 0) : 0;
+      const zero = st != null ? st <= 0 : false;
+      const days = st == null ? Infinity : zero ? 0 : mo > 0 ? (st / mo) * 30 : Infinity;
+      const why = st == null ? '' : zero ? `نفد (0) · بيع ${fq(mo)}/شهر`
+        : mo > 0 ? `رصيد ${fq(st)} (~${fm(Math.max(1, Math.round(days)))} يوم) · بيع ${fq(mo)}/شهر`
+        : `رصيد ${fq(st)} · بيع 0/شهر`;
+      return {...o, st, mo, zero, days, why};
+    }).sort((a, b) => {
+      if (a.zero !== b.zero) return a.zero ? -1 : 1;
+      if (a.zero && b.zero && a.mo !== b.mo) return b.mo - a.mo;
+      if (!a.zero && !b.zero) {
+        if (a.days !== b.days) return a.days < b.days ? -1 : 1;
+        if (a.st != null && b.st != null && a.st !== b.st) return a.st - b.st;
+        if (a.mo !== b.mo) return b.mo - a.mo;
+      }
+      return (a.at || Infinity) - (b.at || Infinity);
+    });
+    out.set(k, {n: list.length, tot: e.tot, list, top: list[0]});
+  }
   return out;
 }
 
@@ -1831,7 +1865,10 @@ function rReqRow(r, mode, mdMap) {
   const chkCell = `<td data-l="${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}" style="text-align:center">${actHtml}</td>`;
 
   const mds = md ? trMdState(r, md) : null;
-  const mdHtml = md ? `<span class="tb-md"><button type="button" class="tb-mdb ${mds.lvl}" data-tpop="${id}" title="${esc(mds.tip)}">${mds.ic} مطلوب من ${fm(md.n)} فروع · إجمالي ${fm(md.tot)}</button>${TR_UI.pop === r.id ? `<div class="tb-mdp ${mds.lvl}"><div style="font-weight:700;margin-bottom:4px;color:var(--mute)">الفروع الطالبة (قيد الانتظار)</div>${md.list.map(([fb, fq_]) => `<div class="tb-mdp-r"><span><i class="tb-dot" style="background:${brCol(fb)}"></i> ${esc(brLbl(fb))}</span><b class="num">${fm(fq_)}</b></div>`).join('')}${mds.tip ? `<div class="tb-mdp-s ${mds.lvl}">${esc(mds.tip)}</div>` : ''}</div>` : ''}</span>` : '';
+  const mdPri = md && mode === 'fulfill' && mds.lvl !== 'ok' && md.top;
+  const mdPriTag = mdPri ? (r.from === md.top.b ? '<span class="tb-md-top">★ الأولى</span>' : `<span class="tb-md-oth">· ${esc(brLbl(md.top.b))} أولى</span>`) : '';
+  const mdTip = md ? [mds.tip, mdPri ? (r.from === md.top.b ? 'الأكثر احتياجًا بين الفروع الطالبة' : `الفرع الأكثر احتياجًا: ${brLbl(md.top.b)}`) : ''].filter(Boolean).join(' — ') : '';
+  const mdHtml = md ? `<span class="tb-md"><button type="button" class="tb-mdb ${mds.lvl}" data-tpop="${id}" title="${esc(mdTip)}">${mds.ic} مطلوب من ${fm(md.n)} فروع · إجمالي ${fm(md.tot)}${mdPriTag}</button>${TR_UI.pop === r.id ? `<div class="tb-mdp ${mds.lvl}"><div style="font-weight:700;margin-bottom:4px;color:var(--mute)">الفروع الطالبة (مرتّبة حسب الاحتياج)</div>${md.list.map((o, idx_) => `<div class="tb-mdp-r"><div><span><i class="tb-dot" style="background:${brCol(o.b)}"></i> <b>${esc(brLbl(o.b))}</b>${idx_ === 0 && mds.lvl !== 'ok' ? '<span class="tb-mdp-tag">★ الأولى</span>' : ''}</span>${o.why ? `<span class="tb-mdp-m">${esc(o.why)}</span>` : ''}${o.note ? `<span class="tb-mdp-nt">💬 ${esc(o.note)}</span>` : ''}</div><b class="num">${fm(o.qty)}</b></div>`).join('')}${mds.tip ? `<div class="tb-mdp-s ${mds.lvl}">${esc(mds.tip)}</div>` : ''}</div>` : ''}</span>` : '';
 
   const fs = mode === 'fulfill' && isPen ? trFulStock(r) : null;
   const fsLbl = fs && fs.lbl ? `<span class="tb-qs ${fs.lvl}" title="${esc(fs.tip)}">${esc(fs.lbl)}</span>` : '';
