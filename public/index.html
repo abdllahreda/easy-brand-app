@@ -10,30 +10,45 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#1d3c8f;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--bad:#b3402c}
+:root{color-scheme:light dark;--g:#1d3c8f;--gt:light-dark(#1d3c8f,#9ec0ff);--bg:light-dark(#f4f7f6,#0d1715);--card:light-dark(#fff,#14221f);--ink:light-dark(#10231e,#e8f0ed);--mute:light-dark(#5b6f69,#9cb0aa);--line:light-dark(#dfe8e5,#243833);--icbg:light-dark(#dde5f5,#1c2e4f);--bad:light-dark(#b3402c,#ff8b7e)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
-header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 14px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
 body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
-.wrap{max-width:720px;margin:auto}
-header .brand{display:flex;align-items:center;gap:12px}
-header img{width:46px;height:46px;border-radius:12px;box-shadow:0 0 0 2px #ffffff55}
-h1{margin:0;font-size:24px}
-header p{margin:2px 0 0;opacity:.85;font-size:14px}
-.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-.who button{font:inherit;font-size:14px;background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.wrap{max-width:810px;margin:auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+header .brand{display:flex;align-items:center;gap:11px;min-width:0}
+header img{width:40px;height:40px;border-radius:11px;box-shadow:0 0 0 2px #ffffff44;flex:none}
+h1{margin:0;font-size:20px;line-height:1.2}
+header p{margin:1px 0 0;opacity:.82;font-size:12.5px;line-height:1.3}
+.who{display:flex;align-items:center;gap:8px;margin:0;flex-wrap:wrap}
+#wname{font-size:13.5px;font-weight:500;background:#ffffff16;padding:4px 12px;border-radius:999px;border:1px solid #ffffff24}
+.who button{font:inherit;font-size:13px;font-weight:700;background:#ffffff22;color:#fff;border:1px solid #ffffff26;border-radius:999px;padding:4px 13px;min-height:32px;cursor:pointer;transition:background .15s}
+.who button:hover{background:#ffffff35}
 main{padding:18px 16px 32px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-decoration:none;color:inherit;min-height:150px;box-shadow:0 6px 20px #1d3c8f14}
+.secs{display:grid;gap:24px}
+.hsec-t{margin:0 0 12px;font-size:12.5px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:8px}
+.hsec-t::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tile{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;text-decoration:none;color:inherit;min-height:58px;box-shadow:0 3px 12px light-dark(#1d3c8f0c,#0004);transition:transform .16s cubic-bezier(.2,.8,.2,1),border-color .16s,box-shadow .16s,background .16s}
+.tile:hover,.tile:focus-visible{z-index:25;transform:translateY(-2px);border-color:color-mix(in srgb,var(--gt) 55%,var(--line))!important;background:color-mix(in srgb,var(--gt) 6%,var(--card))!important;box-shadow:0 14px 30px light-dark(#1d3c8f2b,#0009)!important}
 .tile:focus-visible{outline:3px solid #1d3c8f88;outline-offset:2px}
-.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#dde5f5}
-.ic svg{width:26px;height:26px;stroke:var(--g);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tile b{font-size:18px}
-.tile span{font-size:14px;color:var(--mute)}
+.tile-arr{position:absolute;inset-inline-end:10px;font-size:13px;color:var(--gt);opacity:0;transform:translateX(4px);transition:opacity .16s,transform .16s;pointer-events:none}
+.tile:hover .tile-arr,.tile:focus-visible .tile-arr{opacity:.85;transform:translateX(0)}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--icbg);flex:none;transition:background .16s,box-shadow .16s,transform .16s}
+.ic svg{width:19px;height:19px;stroke:var(--gt);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .16s}
+.tile:hover .ic,.tile:focus-visible .ic{background:linear-gradient(135deg,#2448ad,#163078)!important;box-shadow:0 5px 14px light-dark(#1d3c8f55,#0009)!important;transform:scale(1.05)}
+.tile:hover .ic svg,.tile:focus-visible .ic svg{stroke:#fff!important}
+.tile b{font-size:14.5px;line-height:1.3;min-width:0}
+.tile-tip{position:absolute;top:calc(100% + 7px);inset-inline:0;padding:7px 11px;border-radius:10px;background:light-dark(#10231ef0,#1c312cf5);color:#fff;font-size:12px;font-weight:500;line-height:1.45;box-shadow:0 10px 24px #0004;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s ease,transform .16s cubic-bezier(.2,.8,.2,1);z-index:30;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tile:hover .tile-tip,.tile:focus-visible .tile-tip{opacity:1;transform:translateY(0)}
+@media (hover:none){.tile-tip{display:none}}
 .soon{opacity:.6;pointer-events:none}
-.tag{align-self:flex-start;font-size:12px;background:#f4c34a;color:#2b1d00;border-radius:999px;padding:1px 10px;font-weight:700}
-.own{background:#10231e;color:#fff;border-color:#10231e}.own span{color:#c9d6d2}.own .ic{background:#ffffff1f}.own .ic svg{stroke:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 6px 20px #1d3c8f14;max-width:420px;margin:auto}
+.tag{font-size:11px;background:#f4c34a;color:#2b1d00;border-radius:999px;padding:1px 8px;font-weight:700;flex:none}
+.own{background:light-dark(#10231e,#0c1916);color:#fff;border-color:light-dark(#10231e,#29423c)}.own .ic{background:#ffffff1a}.own .ic svg{stroke:#fff}.own .tile-arr{color:#fff}
+.own:hover,.own:focus-visible{background:light-dark(#16312a,#122621)!important;border-color:#ffffff44!important;box-shadow:0 14px 30px #0008!important}
+.own:hover .ic,.own:focus-visible .ic{background:#ffffff36!important;box-shadow:0 5px 14px #0006!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 6px 20px light-dark(#1d3c8f14,#0005);max-width:420px;margin:auto}
 .card h2{margin:0 0 4px;font-size:22px}
 label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
 input[type=text],input[type=password]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
@@ -47,11 +62,12 @@ input:focus{outline:3px solid #1d3c8f55;outline-offset:1px}
 #err{color:var(--bad);min-height:22px;margin-top:10px;font-size:14px}
 .rem{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:14px;cursor:pointer;color:var(--ink)}.rem input{width:20px;height:20px;margin-top:2px;flex:none}.rem small{display:block;color:var(--mute);font-size:12px}
 .alt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
-.msg{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
 [hidden]{display:none!important}
+@media(max-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.grid{grid-template-columns:1fr}}
-@media(max-width:640px){header{padding:calc(12px + env(safe-area-inset-top)) 14px 12px}header img{width:40px;height:40px}h1{font-size:20px}}
+@media(max-width:640px){header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px}header img{width:36px;height:36px}h1{font-size:18px}.grid{gap:12px}.tile{padding:10px 11px;min-height:52px;gap:9px;border-radius:12px}.ic{width:34px;height:34px;border-radius:9px}.ic svg{width:18px;height:18px}.tile b{font-size:13.5px}.tile-arr{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="demo.js"></script>
@@ -77,7 +93,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
   <div class="alt"><a href="attendance.html">تسجيل الدوام للموظفين</a></div>
  </form>
  <div class="msg" id="blocked" hidden><b>هذا الحساب موقوف أو لم يُفعَّل بعد.</b><div style="color:var(--mute);margin-top:6px">راجع الإدارة.</div></div>
- <div class="grid" id="tiles" hidden></div>
+ <div class="secs" id="tiles" hidden></div>
 </div></main>
 <footer>صيدليات ايزي براند</footer>
 <script type="module">
@@ -99,7 +115,12 @@ const IC = {
   rep: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const tile = (href, ic, title, sub, cls = "", tag = "") => `<a class="tile ${cls}" href="${href}${window.EB_DEMO && !href.startsWith("#") ? (href.includes("?") ? "&" : "?") + "demo=1" : ""}"><div class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></div><b>${title}</b><span>${sub}</span>${tag ? `<i class="tag">${tag}</i>` : ""}</a>`;
+const T_GRP = {sales: 0, box: 0, star: 0, trans: 0, att: 0, inv: 1, count: 1, rep: 1, cart: 1, pay: 1};
+const T_SEC = ['العمل اليومي', 'المخزون والمشتريات والتقارير', 'الإدارة والنظام'];
+const tile = (href, ic, title, sub, cls = "", tag = "") => ({
+  g: cls === "own" ? 2 : (T_GRP[ic] ?? 1),
+  html: `<a class="tile ${cls}" href="${href}${window.EB_DEMO && !href.startsWith("#") ? (href.includes("?") ? "&" : "?") + "demo=1" : ""}"><div class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></div><b>${title}</b>${tag ? `<i class="tag">${tag}</i>` : ""}<span class="tile-arr" aria-hidden="true">←</span>${sub ? `<span class="tile-tip">${esc(sub)}</span>` : ""}</a>`
+});
 
 function showLogin() {
   try { const u = localStorage.getItem("eb_user"); if (u && !$("un").value) $("un").value = u; } catch (e) {}
@@ -112,23 +133,25 @@ function showHome(s) {
   if (s.kind === "blocked") { $("blocked").hidden = false; $("hsub").textContent = ""; return; }
   $("hsub").textContent = s.owner ? "كل الصلاحيات" : s.kind === "branch" ? "واجهة الفرع" : "واجهة المدير";
   const t = [];
-  if (s.can("sales")) t.push(tile("sales.html", "sales", "داشبورد المبيعات", "المبيعات والليستة اليوم ومن أول الشهر · يتحدث كل 5 دقائق تقريبًا"));
-  if (s.can("inventory")) t.push(tile("inventory.html?s=stock", "box", "أرصدة وأسعار الأصناف", "رصيد كل صنف في الفروع (يتحدث كل 5 دقائق تقريبًا)، وسعره من التشغيلة والعروض والسعر النهائي"));
-  if (s.can("list")) t.push(tile("list.html", "star", "أصناف الليستة ومبيعاتها", "أصناف التحفيز المصنّفة صيدلانيًا، ومبيعات الليستة في الفرع ولكل صيدلي مع التحفيز المستحق"));
-  if (s.can("inventory")) t.push(tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية · الأرصدة كل 5 دقائق تقريبًا"));
-  if (s.can("inventory") && s.scope === "all") t.push(tile("count.html", "count", "جرد الأصناف", "المباع والرصيد لأي فترة خلال 12 شهرًا: لقائمة أصناف دفعة واحدة أو لأصناف مورد كاملة"));
-  if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP، كل مستخدم يرى ما يخصه فقط"));
-  if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "اقتراحات التحويل، وطلب التحويل من الفروع واعتماده"));
-  if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "دخول وخروج بالموقع"));
-  if (["po_rfq", "po_match", "po_award"].some(m => s.can(m))) t.push(tile("purchasing.html", "cart", "المشتريات", "الطلبية وعروض الأسعار ومطابقتها والمقارنة والترسية · يتحدث كل 3 ساعات"));
-  if (s.can("payables") && s.kind !== "branch") t.push(tile("purchasing.html?v=pay", "pay", "المستحقات", "مديونية الموردين وأعمارها: شركات مدة السداد، تحت التصريف، المشاكل، وأخرى · المستحق والمتبقي"));
-  if (!s.owner && s.can("dev")) t.push(tile("dev.html", "dev", "طلبات التطوير", "اكتب طلبات التطوير، فتُحوَّل إلى مهام لـ Jules (Gemini) في GitHub", "own"));
+  if (s.can("sales")) t.push(tile("sales.html", "sales", "داشبورد المبيعات", "المبيعات والتارجت والليستة · يتحدث كل 5 دقائق"));
+  if (s.can("inventory")) t.push(tile("inventory.html?s=stock", "box", "أرصدة وأسعار الأصناف", "رصيد الفروع والأسعار والعروض وتحفيز الليستة"));
+  if (s.can("list")) t.push(tile("list.html", "star", "أصناف الليستة ومبيعاتها", "أصناف التحفيز المصنّفة صيدلانيًا ومبيعاتها"));
+  if (s.can("inventory")) t.push(tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية للفروع"));
+  if (s.can("inventory") && s.scope === "all") t.push(tile("count.html", "count", "جرد الأصناف", "المباع والرصيد خلال 12 شهرًا لقائمة أو مورد"));
+  if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP حسب صلاحياتك"));
+  if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "الطلبات اليومية، الاقتراحات، العاجلة، وسجل السيستم"));
+  if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));
+  if (["po_rfq", "po_match", "po_award"].some(m => s.can(m))) t.push(tile("purchasing.html", "cart", "المشتريات", "الطلبية وعروض الأسعار والمقارنة والترسية"));
+  if (s.can("payables") && s.kind !== "branch") t.push(tile("purchasing.html?v=pay", "pay", "المستحقات", "مديونية الموردين وأعمارها والمستحق والمتبقي"));
+  if (!s.owner && s.can("dev")) t.push(tile("dev.html", "dev", "طلبات التطوير", "إرسال طلبات التطوير ومتابعتها", "own"));
   if (s.owner) {
     t.push(tile("users.html", "users", "المستخدمون والصلاحيات", "إضافة الفروع والمديرين وتحديد ما يراه كل واحد", "own"));
     t.push(tile("admin.html", "gear", "إعدادات الدوام", "الفروع ومواقعها والموظفون وأرقامهم السرية", "own"));
     t.push(tile("dev.html", "dev", "طلبات التطوير", "اكتب ما تريد تغييره في البرنامج، وتابع ما نفّذه Claude، واقرأ اقتراحات المستخدمين", "own"));
   }
-  $("tiles").innerHTML = t.length ? t.join("") : '<div class="msg" style="grid-column:1/-1">لا توجد شاشات مفتوحة لهذا الحساب بعد. راجع الإدارة.</div>';
+  const byG = [0, 1, 2].map(g => t.filter(x => x.g === g));
+  const multi = byG.filter(a => a.length).length > 1;
+  $("tiles").innerHTML = t.length ? byG.map((a, g) => a.length ? `<section class="hsec">${multi ? `<h2 class="hsec-t">${T_SEC[g]}</h2>` : ""}<div class="grid">${a.map(x => x.html).join("")}</div></section>` : "").join("") : '<div class="msg">لا توجد شاشات مفتوحة لهذا الحساب بعد. راجع الإدارة.</div>';
   $("tiles").hidden = false;
   dispatchEvent(new Event("eb-session"));   // devbox.js shows the owner's «طلب تطوير» button
 }
