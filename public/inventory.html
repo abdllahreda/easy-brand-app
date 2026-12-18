@@ -46,7 +46,7 @@ header.band .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-conte
 #sub{width:100%;font-size:13px;opacity:.85;order:3}#sub:empty{display:none}
 nav.sub{position:sticky;top:var(--sh,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0001;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .flt-stick{position:sticky;top:var(--mh,var(--ch,0px));z-index:16;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.card.flt-stick,.tb-bar.flt-stick{background:color-mix(in srgb,var(--card) 93%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+.card.flt-stick,.tb-bar.flt-stick,.inc-flt.flt-stick{background:color-mix(in srgb,var(--card) 93%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 .flt-bar{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:8px 0 6px;margin:-8px 0 10px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .tb-mode+.flt-bar{margin-top:0}
 .flt-bar .tools{margin:0}
@@ -399,6 +399,35 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .inc-vno{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;color:var(--ink)}
 .inc-age{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 .inc-age.old{background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-color:light-dark(#f3d36b,#7a5c14)}
+.inc-st{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.inc-st.open{background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border:1px solid light-dark(#f3d36b,#7a5c14)}
+.inc-st.done{background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);border:1px solid light-dark(#86efac,#1f5c3e)}
+.tb-icp-v{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tb-wait-icp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);white-space:nowrap}
+.tb-rej-btn{border:1px solid light-dark(#f5c2be,#6e2c27);background:light-dark(#fff5f5,#2c1616);color:var(--badt);border-radius:8px;padding:2px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:26px;transition:background .15s,color .15s}
+.tb-rej-btn:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.inc-sep-grp{border-inline-start:1.5px solid var(--line);padding-inline-start:8px;margin-inline-start:2px}
+@media(max-width:640px){.inc-sep-grp{border-inline-start:0;padding-inline-start:0;margin-inline-start:0}}
+.inc-flt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;margin-bottom:10px;overflow:clip}
+.inc-tabs{display:flex;align-items:stretch;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.inc-tabs::-webkit-scrollbar{display:none}
+.inc-tab{position:relative;flex:none;border:0;background:transparent;color:var(--mute);padding:11px 14px 10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:color .15s}
+.inc-tab:hover{color:var(--ink)}
+.inc-tab[aria-pressed=true]{color:var(--pc,var(--br,var(--g)))}
+.inc-tab[aria-pressed=true]::after{content:"";position:absolute;inset-inline:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--pc,var(--br,var(--g)))}
+.inc-tab em{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--bg);color:var(--mute);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.inc-tab[aria-pressed=true] em{background:color-mix(in srgb,var(--pc,var(--br,var(--g))) 14%,transparent);color:var(--pc,var(--br,var(--g)));border-color:color-mix(in srgb,var(--pc,var(--br,var(--g))) 32%,transparent)}
+.inc-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 12px}
+.inc-fg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.inc-flbl{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.inc-sub-e{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.inc-dir{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.inc-dir button{border:0;background:transparent;color:var(--ink);border-radius:7px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:26px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background .15s,color .15s}
+.inc-dir button[aria-pressed=true]{background:var(--pc,var(--br,var(--g)));color:#fff}
+.inc-dir button em{font-style:normal;font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+.inc-mt-sel{height:30px;min-height:30px;padding:0 9px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.inc-mt-sel.on{border-color:var(--br,var(--g));background:color-mix(in srgb,var(--br,var(--g)) 10%,var(--card))}
+@media(max-width:640px){.inc-sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:10px}.inc-sub::-webkit-scrollbar{display:none}.inc-fg{flex-wrap:nowrap;flex:none}.inc-sub .tb-pills{flex-wrap:nowrap}.inc-sub-e{flex:none}}
 .inc-m{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .inc-m.ok{background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4)}
 .inc-m.less{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
@@ -734,6 +763,7 @@ addEventListener('resize', () => { hideSug(); if (typeof tbStHide === 'function'
 
 // ---------- render ----------
 function render() {
+  _icpMatchCache = null;
   if (typeof tbStHide === 'function') tbStHide(true);
   const names = Object.keys(D.b);
   $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
@@ -872,6 +902,7 @@ function render() {
     $('rqs').onkeydown = e => { if (e.key === 'Escape') { RQS = ''; TR_UI.srch = false; LIMIT = {}; render(); } };
   }
   $('body').querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { TR_UI.mode = b.dataset.tmode; TR_UI.cp = 'all'; TR_UI.st = 'all'; TR_UI.logDir = 'all'; TR_UI.fcat = {}; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; TR_UI.srch = false; RQS = ''; LIMIT = {}; render(); });
+  if (ONLY && D) trIcpSync();
   $('body').querySelectorAll('[data-trtab]').forEach(b => b.onclick = () => { TRANS_TAB = b.dataset.trtab; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { const gk = b.dataset.fgk, cv = b.dataset.fcat; TR_UI.fcat ||= {}; TR_UI.fcat[gk] = cv === 'all' ? 'all' : (TR_UI.fcat[gk] === cv ? 'all' : cv); LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-tst]').forEach(b => b.onclick = () => { TR_UI.st = b.dataset.tst; LIMIT = {}; render(); });
@@ -967,10 +998,13 @@ function render() {
   tbFabSync();
   $('body').querySelectorAll('.rqf textarea').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
   if ($('urgd')) $('urgd').onchange = e => { URG_DAYS = +e.target.value || 1; try { localStorage.setItem('eb_urg_days', URG_DAYS); } catch (x) {} LIMIT = {}; render(); };
-  // وارداتي / صادراتي (تحويلات ICP المنفّذة ولم تُستلم بعد)
+  // السجل الموحّد (30 يومًا: قيد الاستلام / تم الاستلام من ICP + المرفوضة)
+  $('body').querySelectorAll('[data-ist]').forEach(b => b.onclick = () => { INC_UI.st = b.dataset.ist; INC_UI.cp = 'all'; INC_UI.cdir = 'all'; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-idir]').forEach(b => b.onclick = () => { INC_UI.dir = b.dataset.idir; INC_UI.cp = 'all'; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
-  $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; INC_UI.vno = {}; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-icdir]').forEach(b => b.onclick = () => { INC_UI.cdir = b.dataset.icdir; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
+  $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; if (INC_UI.cp === 'all') INC_UI.cdir = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-imt]').forEach(b => b.onclick = () => { INC_UI.mt = b.dataset.imt; LIMIT = {}; render(); });
+  if ($('inc_mt')) $('inc_mt').onchange = e => { INC_UI.mt = e.target.value; LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-ivsel]').forEach(el => el.onchange = () => { INC_UI.vno ||= {}; INC_UI.vno[el.dataset.ivsel] = el.value; render(); });
   if ($('inc_srch_open')) $('inc_srch_open').onclick = () => { INC_UI.srch = true; render(); const el = $('inc_q'); if (el) el.focus(); };
   if ($('inc_srch_x')) $('inc_srch_x').onclick = () => { INC_UI.q = ''; INC_UI.srch = false; LIMIT = {}; render(); };
@@ -1307,12 +1341,14 @@ function rUrgent() {
 
 // ---------- وارداتي / صادراتي: تحويلات ICP المنفّذة فعليًا ولم تُستلم بعد من طرف المستلم ----------
 // مصدر البيانات (من جهاز الإدارة كل ~5 دقائق داخل dash/inv_live -> L.inc، أو احتياطيًا داخل D.inc):
-//   L.inc = [
+//   L.inc (و/أو D.inc) = [
 //     { no: "TR-1042", from: "جعرانة" /* أو رقم الفرع 0..4 */, to: "الزاهر", at: "2026-12-10 15:20", by: "د. أحمد",
+//       st: "open" /* أو "done" / 1 عند الاستلام */, recAt?: "2026-12-10 18:10", recBy?: "د. سارة",
 //       items: [ [itemIdxOrCode, qty, nameOptional?, batchOptional?, expOptional?], ... ] }
 //   ]
-//   كل فرع تصله الأذون التي يكون فيها راسلًا (from) أو مستلمًا (to) فقط، والإدارة تصلها كل الأذون غير المستلمة على ICP.
-let INC_UI = {dir: 'in', cp: 'all', mt: 'all', q: '', srch: false, vno: {}};
+//   يعرض آخر 30 يومًا (المعلّقة قيد الاستلام + المُستلمة)، ويطابقها تلقائيًا مع طلبات الفروع لتفعيل ✓ بدون تدخل يدوي.
+const INC_DAYS = 30;
+let INC_UI = {st: 'open', dir: 'in', cdir: 'all', cp: 'all', mt: 'all', q: '', srch: false, vno: {}};
 function incParseTs(v) {
   if (typeof v === 'number' && isFinite(v)) return v > 1e12 ? v : v * 1000;
   if (typeof v === 'string' && v.trim()) {
@@ -1329,7 +1365,7 @@ function demoIncVouchers() {
   if (!D || !D.items || !D.items.length) return [];
   const BN = D.branches || [];
   if (BN.length < 5) return [];
-  const now = Date.now(), h = n => now - n * 3600000;
+  const now = Date.now(), h = n => now - n * 3600000, d = n => now - n * 86400000;
   const pickCode = (idx, fb) => (D.items[idx] ? D.items[idx][0] : fb);
   const z = BN[0], j = BN[1], sh = BN[2], om = BN[3], bt = BN[4];
   const trPan = TR.find(r => r.from === z && r.to === j && ['pending', 'approved'].includes(r.status));
@@ -1339,41 +1375,63 @@ function demoIncVouchers() {
   const c1 = trSh[0] ? trSh[0].code : pickCode(1, '9000007');
   const c2 = trSh[1] ? trSh[1].code : pickCode(15, '9000105');
   const c3 = trBt ? trBt.code : pickCode(15, '9000105');
+  const afterReq = (r, fb) => r && r.at ? Math.max(fb, r.at + 60000) : fb;
   return [
-    {no: 'ICP-26-4812', from: sh, to: z, at: h(2.5), by: 'د. سارة', items: [
+    {no: 'ICP-26-4812', from: sh, to: z, at: afterReq(trSh[0], h(2.5)), by: 'د. سارة', st: 'open', items: [
       [c1, trSh[0] ? trSh[0].qty : 9],
       [c2, trSh[1] ? Math.max(1, trSh[1].qty - 1) : 1],
       [pickCode(4, '9000028'), 3]
     ]},
-    {no: 'ICP-26-4795', from: j, to: z, at: h(29), by: 'د. محمود', items: [
+    {no: 'ICP-26-4795', from: j, to: z, at: afterReq(trPan, h(29)), by: 'د. محمود', st: 'open', items: [
       [c0, trPan ? trPan.qty + 2 : 6],
       [pickCode(9, '9000063'), 2]
     ]},
-    {no: 'ICP-26-4819', from: bt, to: z, at: h(1.2), by: 'د. خالد', items: [
+    {no: 'ICP-26-4819', from: bt, to: z, at: afterReq(trBt, h(1.2)), by: 'د. خالد', st: 'open', items: [
       [c3, trBt ? trBt.qty : 4]
     ]},
-    {no: 'ICP-26-4808', from: z, to: om, at: h(4), by: 'د. عبدالله', items: [
+    {no: 'ICP-26-4808', from: z, to: om, at: h(4), by: 'د. عبدالله', st: 'open', items: [
       [pickCode(2, '9000014'), 2],
       [pickCode(7, '9000049'), 5]
     ]},
-    {no: 'ICP-26-4780', from: z, to: j, at: h(31), by: 'د. عبدالله', items: [
+    {no: 'ICP-26-4780', from: z, to: j, at: h(31), by: 'د. عبدالله', st: 'open', items: [
       [pickCode(12, '9000084'), 3]
     ]},
-    {no: 'ICP-26-4815', from: om, to: sh, at: h(5.5), by: 'د. طارق', items: [
+    {no: 'ICP-26-4815', from: om, to: sh, at: h(5.5), by: 'د. طارق', st: 'open', items: [
       [pickCode(3, '9000021'), 4],
       [pickCode(11, '9000077'), 2]
+    ]},
+    // أذون مُستلمة خلال آخر 30 يومًا (للعرض في السجل الموحّد)
+    {no: 'ICP-26-4755', from: j, to: z, at: d(2), recAt: d(2) + 3 * 3600000, by: 'د. محمود', recBy: 'د. عبدالله', st: 'done', items: [
+      [pickCode(5, '9000035'), 6],
+      [pickCode(8, '9000056'), 3]
+    ]},
+    {no: 'ICP-26-4690', from: z, to: sh, at: d(9), recAt: d(9) + 5 * 3600000, by: 'د. عبدالله', recBy: 'د. سارة', st: 'done', items: [
+      [pickCode(6, '9000042'), 4],
+      [pickCode(10, '9000070'), 2]
+    ]},
+    {no: 'ICP-26-4510', from: om, to: z, at: d(21), recAt: d(21) + 4 * 3600000, by: 'د. طارق', recBy: 'د. عبدالله', st: 'done', items: [
+      [pickCode(13, '9000091'), 5]
     ]}
   ];
 }
 function incRaw() {
-  if (LIVE_INC != null) return LIVE_INC;
-  if (D && Array.isArray(D.inc)) return D.inc;
+  const hasLive = LIVE_INC != null, hasD = D && Array.isArray(D.inc);
+  if (hasLive && hasD) {
+    const m = new Map();
+    const keyOf = (v, idx) => String(Array.isArray(v) ? (v[0] ?? idx) : (v.no ?? v.id ?? idx));
+    D.inc.forEach((v, idx) => { if (v) m.set(keyOf(v, 'd' + idx), v); });
+    LIVE_INC.forEach((v, idx) => { if (v) m.set(keyOf(v, 'l' + idx), v); });
+    return [...m.values()];
+  }
+  if (hasLive) return LIVE_INC;
+  if (hasD) return D.inc;
   if (window.EB_DEMO && D) return demoIncVouchers();
   return null;
 }
 function incVouchers() {
   const raw = incRaw();
   if (!raw) return null;
+  const now = Date.now(), maxAge = INC_DAYS * 86400000;
   const out = [];
   for (const v of raw) {
     if (!v) continue;
@@ -1386,6 +1444,12 @@ function incVouchers() {
     const atTxt = typeof rawAt === 'string' && !at ? rawAt : '';
     const by = String(isArr ? (v[4] ?? '') : (v.by ?? '')).trim();
     const rawItems = (isArr ? v[5] : v.items) || [];
+    const rawSt = isArr ? v[6] : (v.st ?? v.status ?? v.rec ?? v.received);
+    const rawRecAt = isArr ? v[7] : (v.recAt ?? v.rec_at);
+    const recAt = incParseTs(rawRecAt);
+    const recBy = String(isArr ? (v[8] ?? '') : (v.recBy ?? v.rec_by ?? '')).trim();
+    const received = rawSt === true || rawSt === 1 || rawSt === 'done' || rawSt === 'received' || rawSt === 'تم الاستلام' || !!recAt;
+    if (received && at && (now - at) > maxAge) continue;
     const items = [];
     for (const r of rawItems) {
       if (!r) continue;
@@ -1405,49 +1469,154 @@ function incVouchers() {
       items.push({i: idx, code, name, bc, cat, qty, batch, exp});
     }
     if (!items.length || !from || !to) continue;
-    out.push({no, from, to, at, atTxt, by, items});
+    out.push({no, from, to, at, atTxt, by, items, received, recAt, recBy});
   }
   return out.sort((a, b) => (b.at - a.at) || b.no.localeCompare(a.no));
 }
+// ---------- الربط التلقائي بين طلبات التطبيق وأذون سجل السيستم (ICP) ----------
+const ICP_SKEW_MS = 15 * 60000;
+let _icpMatchCache = null;
+function trIcpMatchMap() {
+  const vs = incVouchers();
+  if (!vs || !vs.length || !TR.length) return new Map();
+  // Build FIFO voucher lines sorted oldest -> newest
+  const lines = [];
+  for (const v of vs.slice().sort((a, b) => (a.at - b.at) || a.no.localeCompare(b.no))) {
+    for (const itm of v.items) {
+      lines.push({v, code: String(itm.code), total: itm.qty, rem: itm.qty, matchedReqs: []});
+    }
+  }
+  const activeReqs = TR.filter(r => ['pending', 'approved', 'received'].includes(r.status)).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+  // Rejected requests are matched second (only if sender actually transferred on ICP AFTER rejecting and within 48h, with no newer active request taking the voucher)
+  const rejReqs = TR.filter(r => r.status === 'rejected').slice().sort((a, b) => (b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0));
+  const reqs = [...activeReqs, ...rejReqs];
+  const REJ_OVER_MS = 48 * 3600000;
+  const out = new Map();
+  for (const r of reqs) {
+    const cd = String(r.code), isRej = r.status === 'rejected', rejTs = isRej ? (r.okAt || r.upd || r.at || 0) : 0;
+    let need = r.qty, alloc = 0;
+    const hitVs = [];
+    for (const ln of lines) {
+      if (!(need > 0)) break;
+      if (!(ln.rem > 0) || ln.v.from !== r.to || ln.v.to !== r.from || ln.code !== cd) continue;
+      if (ln.v.at && r.at && ln.v.at < r.at - ICP_SKEW_MS) continue;
+      if (isRej && (!ln.v.at || !rejTs || ln.v.at <= rejTs || (ln.v.at - rejTs) > REJ_OVER_MS)) continue;
+      const take = Math.min(ln.rem, need);
+      ln.rem -= take; need -= take; alloc += take;
+      ln.matchedReqs.push(r.id);
+      hitVs.push({no: ln.v.no, at: ln.v.at, recAt: ln.v.recAt, by: ln.v.by, recBy: ln.v.recBy, qty: take, received: ln.v.received, ln});
+    }
+    if (alloc > 0) {
+      out.set(r.id, {
+        qty: alloc,
+        okQty: Math.min(alloc, r.qty),
+        full: alloc >= r.qty,
+        partial: alloc < r.qty,
+        over: false,
+        received: hitVs.every(x => x.received),
+        vouchers: hitVs,
+        latestAt: Math.max(...hitVs.map(x => x.at || 0)),
+        latestRecAt: Math.max(...hitVs.map(x => x.recAt || 0))
+      });
+    }
+  }
+  // If a voucher line still has extra qty beyond all matched requests (sender sent more than requested), credit it to the last matched request for accurate display
+  for (const ln of lines) {
+    if (ln.rem > 0 && ln.matchedReqs.length) {
+      const m = out.get(ln.matchedReqs[ln.matchedReqs.length - 1]);
+      if (m) {
+        m.qty += ln.rem;
+        m.full = true;
+        m.partial = false;
+        m.over = m.qty > m.okQty;
+        const hv = m.vouchers.find(x => x.ln === ln);
+        if (hv) hv.qty += ln.rem;
+      }
+    }
+  }
+  return out;
+}
+function trEffMap() {
+  if (!_icpMatchCache) _icpMatchCache = trIcpMatchMap();
+  return _icpMatchCache;
+}
+function trEff(r) {
+  if (!r) return {status: 'pending', okQty: null, icp: null};
+  if (r.status === 'cancelled' || r.status === 'dismissed') return {status: r.status, okQty: r.okQty ?? null, icp: null};
+  const m = trEffMap().get(r.id) || null;
+  if (m && m.qty > 0) {
+    return {status: m.received && m.full ? 'received' : 'approved', okQty: m.qty, icp: m};
+  }
+  return {status: r.status, okQty: r.okQty ?? null, icp: null};
+}
+const _icpSyncing = new Set();
+async function trIcpSync() {
+  if (!window.EB_TR || !TR.length || !trMe()) return;
+  const map = trEffMap();
+  if (!map.size) return;
+  for (const r of TR) {
+    const m = map.get(r.id);
+    if (!m || !(m.qty > 0) || _icpSyncing.has(r.id)) continue;
+    const vNos = m.vouchers.map(x => x.no).filter(Boolean).join('، ');
+    const icpTag = ('ICP' + (vNos ? ' · ' + vNos : '')).slice(0, 80);
+    // 1. Sender / Admin: persist ICP approval (pending, rejected-then-transferred, or qty updated)
+    if (trCan(r.to) && (r.status === 'pending' || r.status === 'rejected' || (r.status === 'approved' && r.okQty !== m.okQty && String(r.okByName || '').startsWith('ICP')))) {
+      _icpSyncing.add(r.id);
+      EB_TR.update(r.id, {status: 'approved', okQty: Math.max(1, Math.min(Math.floor(m.okQty), r.qty)), reply: r.status === 'rejected' ? '' : (r.reply || ''), okBy: '@uid', okByName: icpTag, okAt: '@now'})
+        .catch(() => {}).finally(() => _icpSyncing.delete(r.id));
+    }
+    // 2. Requester / Admin: persist ICP receipt when fully received on ICP
+    else if (trCan(r.from) && r.status === 'approved' && m.received && m.full) {
+      _icpSyncing.add(r.id);
+      EB_TR.update(r.id, {status: 'received', recBy: '@uid', recAt: '@now'})
+        .catch(() => {}).finally(() => _icpSyncing.delete(r.id));
+    }
+  }
+}
 function incMatchItem(v, itm) {
   const cd = String(itm.code);
+  const win = INC_DAYS * 86400000, now = Date.now();
   const act = TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && ['pending', 'approved'].includes(r.status));
-  const seven = 7 * 86400000, now = Date.now();
-  const pool = act.length ? act : TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && r.status === 'received' && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= seven);
+  const pool = act.length ? act : TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && r.status === 'received' && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= win);
   if (!pool.length) return {kind: 'unreq', cls: 'none', lbl: 'بدون طلب مسبق', reqQty: null, sub: ''};
   const reqQty = pool.reduce((a, r) => a + (r.qty || 0), 0);
-  const okQty = pool.every(r => r.status === 'approved' && r.okQty != null) ? pool.reduce((a, r) => a + r.okQty, 0) : null;
   const note = (pool.find(r => r.note) || {}).note || '';
-  if (itm.qty === reqQty || (okQty != null && itm.qty === okQty)) {
-    return {kind: 'match', cls: 'ok', lbl: '✓ مطابق للطلب', reqQty, sub: okQty != null && okQty !== reqQty ? `المعتمد ${fm(okQty)} من ${fm(reqQty)}` : note};
+  if (itm.qty === reqQty) {
+    return {kind: 'match', cls: 'ok', lbl: '✓ مطابق للطلب', reqQty, sub: note};
   }
   if (itm.qty < reqQty) {
     return {kind: 'diff', cls: 'less', lbl: `⚡ أقل من المطلوب (${fq(itm.qty)} من ${fm(reqQty)})`, reqQty, sub: note};
   }
   return {kind: 'diff', cls: 'more', lbl: `⬆ أكثر من المطلوب (${fq(itm.qty)} بدل ${fm(reqQty)})`, reqQty, sub: note};
 }
-function incScoped(dir) {
+function incScoped(dir, st) {
   const allV = incVouchers();
   if (!allV) return null;
   const all = view === 'all';
-  return allV.filter(v => all ? true : (dir === 'out' ? v.from === view : v.to === view));
+  return allV.filter(v => {
+    if (st === 'open' && v.received) return false;
+    if (st === 'done' && !v.received) return false;
+    return all ? true : (dir === 'out' ? v.from === view : v.to === view);
+  });
 }
 function incBadgeCount() {
-  const list = incScoped('in');
+  const list = incScoped('in', 'open');
   return list ? list.length : null;
 }
-function incFiltered() {
-  const dir = view === 'all' ? 'in' : (INC_UI.dir || 'in');
-  const base = incScoped(dir);
+function incFiltered(st) {
+  const dir = view === 'all' ? 'in' : (INC_UI.dir || 'in'), cdir = INC_UI.cdir || 'all';
+  const base = incScoped(dir, st);
   if (!base) return null;
   const all = view === 'all', w = nrm(INC_UI.q).trim().split(/\s+/).filter(Boolean);
   const out = [];
   for (const v of base) {
     if (INC_UI.cp !== 'all') {
-      const cpOk = all ? (v.from === INC_UI.cp || v.to === INC_UI.cp) : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp);
+      const cpOk = all
+        ? (cdir === 'in' ? v.to === INC_UI.cp : cdir === 'out' ? v.from === INC_UI.cp : (v.from === INC_UI.cp || v.to === INC_UI.cp))
+        : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp);
       if (!cpOk) continue;
     }
-    const noHit = w.length ? w.every(tok => nrm(v.no + ' ' + v.from + ' ' + v.to + ' ' + v.by).includes(tok)) : false;
+    const noHit = w.length ? w.every(tok => nrm(v.no + ' ' + v.from + ' ' + v.to + ' ' + v.by + ' ' + v.recBy).includes(tok)) : false;
     const items = [];
     for (const itm of v.items) {
       const m = incMatchItem(v, itm);
@@ -1462,23 +1631,131 @@ function incFiltered() {
   }
   return out;
 }
+const trIsEffRej = r => r.status === 'dismissed' || trEff(r).status === 'rejected';
+function incRejFiltered() {
+  const all = view === 'all', dir = all ? 'all' : (INC_UI.dir || 'in'), cdir = INC_UI.cdir || 'all', maxAge = INC_DAYS * 86400000, now = Date.now();
+  const w = nrm(INC_UI.q).trim().split(/\s+/).filter(Boolean);
+  return TR.filter(r => {
+    if (!trIsEffRej(r)) return false;
+    const ts = r.okAt || r.upd || r.at || 0;
+    if (ts && (now - ts) > maxAge) return false;
+    if (!all) {
+      if (dir === 'in' && r.from !== view) return false;
+      if (dir === 'out' && r.to !== view) return false;
+    }
+    if (INC_UI.cp !== 'all') {
+      const cpOk = all
+        ? (cdir === 'in' ? r.from === INC_UI.cp : cdir === 'out' ? r.to === INC_UI.cp : (r.from === INC_UI.cp || r.to === INC_UI.cp))
+        : (dir === 'out' ? r.from === INC_UI.cp : r.to === INC_UI.cp);
+      if (!cpOk) return false;
+    }
+    if (w.length) {
+      const bc = barcodeOfCode(r.code);
+      const hay = nrm(r.name + ' ' + r.code + ' ' + bc + ' ' + (r.reply || '') + ' ' + (r.note || '') + ' ' + r.from + ' ' + r.to);
+      if (!w.every(tok => hay.includes(tok)) && !EB_SCAN.has(bc, INC_UI.q)) return false;
+    }
+    return true;
+  }).sort((a, b) => ((b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0)));
+}
 function rInc() {
-  const all = view === 'all', dir = all ? 'in' : (INC_UI.dir || 'in');
-  const raw = incRaw();
+  const all = view === 'all', dir = all ? 'in' : (INC_UI.dir || 'in'), cdir = INC_UI.cdir || 'all', st = INC_UI.st || 'open';
+  const raw = incRaw(), now = Date.now(), maxAge = INC_DAYS * 86400000;
+  const openIn = raw ? (incScoped('in', 'open') || []) : [], openOut = !all && raw ? (incScoped('out', 'open') || []) : [];
+  const doneIn = raw ? (incScoped('in', 'done') || []) : [], doneOut = !all && raw ? (incScoped('out', 'done') || []) : [];
+  const openAll = dir === 'out' ? openOut : openIn, doneAll = dir === 'out' ? doneOut : doneIn;
+  const openTot = all ? openIn.length : openIn.length + openOut.length;
+  const doneTot = all ? doneIn.length : doneIn.length + doneOut.length;
+  const rejIn = TR.filter(r => trIsEffRej(r) && (!(r.okAt || r.upd || r.at) || (now - (r.okAt || r.upd || r.at)) <= maxAge) && (all || r.from === view));
+  const rejOut = !all ? TR.filter(r => trIsEffRej(r) && (!(r.okAt || r.upd || r.at) || (now - (r.okAt || r.upd || r.at)) <= maxAge) && r.to === view) : [];
+  const rejBase = dir === 'out' ? rejOut : rejIn;
+  const rejTot = all ? rejIn.length : rejIn.length + rejOut.length;
+  const inCnt = st === 'rej' ? rejIn.length : st === 'done' ? doneIn.length : openIn.length;
+  const outCnt = st === 'rej' ? rejOut.length : st === 'done' ? doneOut.length : openOut.length;
+
+  const others = all ? D.branches : D.branches.filter(b => b !== view);
+  const srchEl = (INC_UI.srch || INC_UI.q)
+    ? `<div class="tb-sbox"><input type="search" id="inc_q" placeholder="ابحث بالصنف أو الكود أو الباركود أو رقم الإذن..." value="${esc(INC_UI.q)}" aria-label="بحث في السجل"><button type="button" class="tb-scls" id="inc_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
+    : `<button type="button" class="tb-sbtn" id="inc_srch_open" title="بحث في السجل والأذون" aria-label="بحث">🔍</button>`;
+
+  const inTotAll = openIn.length + doneIn.length + rejIn.length;
+  const outTotAll = openOut.length + doneOut.length + rejOut.length;
+  const topTabs = !all
+    ? `<div class="inc-tabs" role="tablist" aria-label="اتجاه التحويل">
+        <button type="button" class="inc-tab" data-idir="in" aria-pressed="${dir === 'in'}" style="--pc:#13865f"><i class="tb-dot" style="background:#13865f"></i>وارداتي <em>${fm(inTotAll)}</em></button>
+        <button type="button" class="inc-tab" data-idir="out" aria-pressed="${dir === 'out'}" style="--pc:#d97706"><i class="tb-dot" style="background:#d97706"></i>صادراتي <em>${fm(outTotAll)}</em></button>
+      </div>`
+    : `<div class="inc-tabs" role="tablist" aria-label="أقسام السجل">
+        <button type="button" class="inc-tab" data-ist="open" aria-pressed="${st === 'open'}" style="--pc:#c98a00"><i class="tb-dot" style="background:#d97706"></i>قيد الاستلام <em>${fm(openTot)}</em></button>
+        <button type="button" class="inc-tab" data-ist="done" aria-pressed="${st === 'done'}" style="--pc:#13865f"><i class="tb-dot" style="background:#13865f"></i>تم الاستلام <em>${fm(doneTot)}</em></button>
+        <button type="button" class="inc-tab" data-ist="rej" aria-pressed="${st === 'rej'}" style="--pc:#b3402c"><i class="tb-dot" style="background:#b3402c"></i>المرفوضة <em>${fm(rejTot)}</em></button>
+      </div>`;
+
+  // Secondary step: status toggle inside chosen direction (branch view) OR direction toggle inside chosen branch (company view)
+  const step2For = (cBase, isRej) => {
+    if (!all) {
+      return `<div class="inc-fg"><span class="inc-flbl">الحالة:</span><div class="inc-dir" role="tablist" aria-label="حالة التحويل">
+        <button type="button" data-ist="open" aria-pressed="${st === 'open'}" style="--pc:#c98a00">قيد الاستلام <em>(${fm(openAll.length)})</em></button>
+        <button type="button" data-ist="done" aria-pressed="${st === 'done'}" style="--pc:#13865f">تم الاستلام <em>(${fm(doneAll.length)})</em></button>
+        <button type="button" data-ist="rej" aria-pressed="${st === 'rej'}" style="--pc:#b3402c">${dir === 'out' ? 'رفضتُها' : 'المرفوضة'} <em>(${fm(rejBase.length)})</em></button>
+      </div></div>`;
+    }
+    if (INC_UI.cp === 'all') return '';
+    const cp = INC_UI.cp;
+    const cIn = cBase.filter(x => isRej ? x.from === cp : x.to === cp).length;
+    const cOut = cBase.filter(x => isRej ? x.to === cp : x.from === cp).length;
+    return `<div class="inc-fg"><span class="inc-flbl">الاتجاه:</span><div class="inc-dir" role="tablist" aria-label="اتجاه تحويل الفرع">
+      <button type="button" data-icdir="all" aria-pressed="${cdir === 'all'}">الكل <em>(${fm(cIn + cOut)})</em></button>
+      <button type="button" data-icdir="in" aria-pressed="${cdir === 'in'}" style="--pc:#13865f">${isRej ? `مرفوض لـ ${esc(cp)}` : `وارد لـ ${esc(cp)}`} <em>(${fm(cIn)})</em></button>
+      <button type="button" data-icdir="out" aria-pressed="${cdir === 'out'}" style="--pc:#d97706">${isRej ? `رفضه ${esc(cp)}` : `صادر من ${esc(cp)}`} <em>(${fm(cOut)})</em></button>
+    </div></div>`;
+  };
+
+  // Rejected slice (30 days)
+  if (st === 'rej') {
+    const rows = incRejFiltered();
+    const cpCntR = b => rejBase.filter(r => all ? (r.from === b || r.to === b) : (dir === 'out' ? r.from === b : r.to === b)).length;
+    let h = `<div class="inc-sum">
+      <span><b class="num">${fm(rows.length)}</b> ${all ? 'طلب مرفوض' : dir === 'out' ? 'طلب رفضتَه' : 'طلب مرفوض من طلباتك'} خلال آخر ${INC_DAYS} يومًا</span>
+      ${window.EB_DEMO ? '<span style="margin-inline-start:auto;font-size:11px;opacity:.75">بيانات تجريبية</span>' : ''}
+    </div>`;
+    h += `<div class="inc-flt flt-stick">
+      ${topTabs}
+      <div class="inc-sub">
+        ${step2For(rejBase, true)}
+        <div class="inc-fg"><span class="inc-flbl">الفرع:</span><div class="tb-pills">
+          <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل</button>
+          ${others.map(b => { const n = cpCntR(b); return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`; }).join('')}
+        </div></div>
+        <div class="inc-sub-e">${srchEl}</div>
+      </div>
+    </div>`;
+    h += `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><div class="tb-gh-s"><span>${all ? `الطلبات المرفوضة (آخر ${INC_DAYS} يومًا)` : dir === 'out' ? `طلبات رفضتَها (آخر ${INC_DAYS} يومًا)` : `طلباتي المرفوضة (آخر ${INC_DAYS} يومًا)`}</span><span class="tb-gh-c">${fm(rows.length)} طلب</span></div></div></div>
+      ${rows.length ? `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>التاريخ والوقت</th><th>${all ? 'الفرع الراسل ← الطالب' : dir === 'out' ? 'الفرع الطالب' : 'الفرع الراسل'}</th><th>الصنف</th><th class="n">المطلوب</th><th>ملاحظة الطالب</th><th>سبب الرفض</th></tr></thead><tbody>
+      ${lim('tlog', rows).map(r => {
+        const bc = barcodeOfCode(r.code), ts = r.okAt || r.upd || r.at;
+        const brTxt = all ? `<span style="color:${brCol(r.to)}">${esc(brLbl(r.to))}</span> ← <span style="color:${brCol(r.from)}">${esc(brLbl(r.from))}</span>` : `<span style="color:${brCol(dir === 'out' ? r.from : r.to)}">${esc(brLbl(dir === 'out' ? r.from : r.to))}</span>`;
+        return `<tr><td data-l="التاريخ" class="small">${dtStack(ts)}</td><td data-l="الفرع"><b>${brTxt}</b></td>
+          <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div></div></td>
+          <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
+          <td data-l="ملاحظة الطالب" class="small">${esc(r.note || '—')}</td>
+          <td data-l="سبب الرفض" class="small" style="color:var(--badt);font-weight:600">${esc(r.reply || '—')}</td></tr>`;
+      }).join('')}</tbody></table></div>${more('tlog', rows.length)}` : `<div class="empty">لا توجد طلبات مرفوضة خلال آخر ${INC_DAYS} يومًا.</div>`}</section>`;
+    return h;
+  }
+
+  // ICP vouchers slice (open / done)
   if (!raw) {
-    return `<div class="card inc-wait">
-      <h3>🖥️ السجل من السيستم (تحويلات ICP قيد الاستلام)</h3>
-      <p>تعرض هذه الشاشة تلقائيًا التحويلات التي <b>تم تنفيذها فعليًا على نظام ICP</b> (الواردة لفرعك والصادرة منه) ولم تُستلم بعد على النظام، مجمّعة حسب الفرع ورقم الإذن، مع مقارنة تلقائية مع طلباتك في التطبيق.</p>
-      <p>بمجرد تفعيل سحب التحويلات غير المستلمة من قاعدة بيانات <b>ICP</b> على جهاز الإدارة داخل تحديث الأرصدة اللحظي (كل 5 دقائق)، ستظهر الأذون هنا تلقائيًا لكل فرع وللإدارة بدون أي تعديل إضافي في الواجهة.</p>
-      <div class="inc-spec">dash/inv_live → inc: [{ no, from, to, at, by?, items: [[itemIdxOrCode, qty, name?, batch?, exp?]] }]</div>
+    return `<div class="inc-flt flt-stick">${topTabs}${!all ? `<div class="inc-sub">${step2For([], false)}</div>` : ''}</div>
+      <div class="card inc-wait">
+      <h3>🖥️ سجل التحويلات الموحّد من نظام ICP (آخر ${INC_DAYS} يومًا)</h3>
+      <p>تعرض هذه الشاشة تلقائيًا أذون التحويل المنفّذة على نظام <b>ICP</b> (قيد الاستلام + المُستلمة خلال آخر ${INC_DAYS} يومًا) وتُفعّل علامة <b>✓</b> تلقائيًا عند الطرفين بدون ضغط يدوي.</p>
+      <p>بمجرد إرسال أذون آخر ${INC_DAYS} يومًا من جهاز الإدارة داخل <code>inv_live</code> (أو <code>D.inc</code>) مع خانة الحالة <code>st: "open" | "done"</code>، ستظهر كل الأذون هنا وتعمل المطابقة والأرشفة التلقائية فورًا.</p>
+      <div class="inc-spec">inv_live → inc: [{ no, from, to, at, by?, st: "open"|"done", recAt?, recBy?, items: [[itemIdxOrCode, qty, name?, batch?, exp?]] }]</div>
     </div>`;
   }
-  const inList = incScoped('in') || [], outList = incScoped('out') || [];
-  const base = dir === 'out' ? outList : inList;
-  const shown = incFiltered() || [];
-  const now = Date.now();
-  // Match counts across base (respecting branch filter only so pills stay informative)
-  const cpBase = base.filter(v => INC_UI.cp === 'all' ? true : (all ? (v.from === INC_UI.cp || v.to === INC_UI.cp) : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp)));
+  const base = st === 'done' ? doneAll : openAll;
+  const shown = incFiltered(st) || [];
+  const cpBase = base.filter(v => INC_UI.cp === 'all' ? true : (all ? (cdir === 'in' ? v.to === INC_UI.cp : cdir === 'out' ? v.from === INC_UI.cp : (v.from === INC_UI.cp || v.to === INC_UI.cp)) : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp)));
   let cItemsAll = 0, cOk = 0, cDiff = 0, cUnreq = 0;
   for (const v of cpBase) for (const itm of v.items) {
     cItemsAll++;
@@ -1488,55 +1765,54 @@ function rInc() {
   const totV = shown.length;
   const totItems = shown.reduce((a, v) => a + v.items.length, 0);
   const totQty = shown.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
-  const oldV = shown.filter(v => v.at && (now - v.at) >= 86400000).length;
+  const oldV = st === 'open' ? shown.filter(v => v.at && (now - v.at) >= 86400000).length : 0;
 
+  const isOutMode = all ? (INC_UI.cp !== 'all' && cdir === 'out') : dir === 'out';
+  const sumLbl = st === 'done'
+    ? (all ? `إذن مُستلم (آخر ${INC_DAYS} يومًا)` : dir === 'out' ? `إذن صادر مُستلم (آخر ${INC_DAYS} يومًا)` : `إذن وارد مُستلم (آخر ${INC_DAYS} يومًا)`)
+    : (all ? 'إذن قيد الاستلام' : dir === 'out' ? 'إذن صادر قيد الاستلام' : 'إذن وارد قيد الاستلام');
   let h = `<div class="inc-sum">
-    <span><b class="num">${fm(totV)}</b> ${all ? 'إذن قيد الاستلام' : dir === 'out' ? 'إذن صادر قيد الاستلام' : 'إذن وارد قيد الاستلام'}</span>
+    <span><b class="num">${fm(totV)}</b> ${sumLbl}</span>
     <span class="inc-sum-sep">·</span>
     <span><b class="num">${fm(totItems)}</b> صنف${cOk ? ` (<span style="color:var(--okt);font-weight:700">${fm(cOk)} مطابق</span>${cDiff ? ` · <span style="color:var(--warnt);font-weight:700">${fm(cDiff)} فرق</span>` : ''})` : cDiff ? ` (<span style="color:var(--warnt);font-weight:700">${fm(cDiff)} فرق</span>)` : ''}</span>
     <span class="inc-sum-sep">·</span>
-    <span><b class="num">${fq(totQty)}</b> علبة في الطريق</span>
+    <span><b class="num">${fq(totQty)}</b> ${st === 'done' ? 'علبة مُستلمة' : 'علبة في الطريق'}</span>
     ${oldV ? `<span class="inc-sum-sep">·</span><span style="color:var(--warnt);font-weight:700">⚠ ${fm(oldV)} فوق 24 ساعة</span>` : ''}
     ${window.EB_DEMO ? '<span style="margin-inline-start:auto;font-size:11px;opacity:.75">بيانات تجريبية</span>' : ''}
   </div>`;
 
-  const others = all ? D.branches : D.branches.filter(b => b !== view);
   const cpCnt = b => base.filter(v => all ? (v.from === b || v.to === b) : (dir === 'out' ? v.to === b : v.from === b)).length;
-  const srchEl = (INC_UI.srch || INC_UI.q)
-    ? `<div class="tb-sbox"><input type="search" id="inc_q" placeholder="ابحث بالصنف أو الكود أو الباركود أو رقم الإذن..." value="${esc(INC_UI.q)}" aria-label="بحث في السجل من السيستم"><button type="button" class="tb-scls" id="inc_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
-    : `<button type="button" class="tb-sbtn" id="inc_srch_open" title="بحث في الأذون والأصناف" aria-label="بحث">🔍</button>`;
-
-  h += `<div class="tb-bar flt-stick">
-    <div class="tb-bar-s">
-      ${!all ? `<div class="tb-pills">
-        <button type="button" class="tb-pill" data-idir="in" aria-pressed="${dir === 'in'}" style="--pc:#13865f"><i class="tb-dot" style="background:#13865f"></i>وارداتي (${fm(inList.length)})</button>
-        <button type="button" class="tb-pill" data-idir="out" aria-pressed="${dir === 'out'}" style="--pc:#d97706"><i class="tb-dot" style="background:#d97706"></i>صادراتي (${fm(outList.length)})</button>
-      </div>` : ''}
-      <div class="tb-pills">
-        <button type="button" class="tb-pill" data-imt="all" aria-pressed="${INC_UI.mt === 'all'}">الكل (${fm(cItemsAll)})</button>
-        ${cOk ? `<button type="button" class="tb-pill" data-imt="match" aria-pressed="${INC_UI.mt === 'match'}" style="--pc:#13865f"><i class="tb-dot" style="background:#13865f"></i>مطابق (${fm(cOk)})</button>` : ''}
-        ${cDiff ? `<button type="button" class="tb-pill" data-imt="diff" aria-pressed="${INC_UI.mt === 'diff'}" style="--pc:#c98a00"><i class="tb-dot" style="background:#c98a00"></i>فرق كمية (${fm(cDiff)})</button>` : ''}
-        ${cUnreq ? `<button type="button" class="tb-pill" data-imt="unreq" aria-pressed="${INC_UI.mt === 'unreq'}" style="--pc:#6b7a76">بدون طلب (${fm(cUnreq)})</button>` : ''}
-      </div>
-    </div>
-    <div class="tb-bar-e">
-      <div class="tb-pills">
-        <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">كل الفروع</button>
+  const mtSel = `<select id="inc_mt" class="inc-mt-sel${INC_UI.mt !== 'all' ? ' on' : ''}" aria-label="فلتر المطابقة مع طلبات التطبيق">
+    <option value="all" ${INC_UI.mt === 'all' ? 'selected' : ''}>المطابقة: الكل (${fm(cItemsAll)})</option>
+    ${cOk || INC_UI.mt === 'match' ? `<option value="match" ${INC_UI.mt === 'match' ? 'selected' : ''}>✓ مطابق للطلب (${fm(cOk)})</option>` : ''}
+    ${cDiff || INC_UI.mt === 'diff' ? `<option value="diff" ${INC_UI.mt === 'diff' ? 'selected' : ''}>⚡ فرق كمية (${fm(cDiff)})</option>` : ''}
+    ${cUnreq || INC_UI.mt === 'unreq' ? `<option value="unreq" ${INC_UI.mt === 'unreq' ? 'selected' : ''}>بدون طلب مسبق (${fm(cUnreq)})</option>` : ''}
+  </select>`;
+  h += `<div class="inc-flt flt-stick">
+    ${topTabs}
+    <div class="inc-sub">
+      ${step2For(base, false)}
+      <div class="inc-fg"><span class="inc-flbl">الفرع:</span><div class="tb-pills">
+        <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل</button>
         ${others.map(b => { const n = cpCnt(b); return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`; }).join('')}
-      </div>
-      ${srchEl}
+      </div></div>
+      <div class="inc-sub-e">${mtSel}${srchEl}</div>
     </div>
   </div>`;
 
   if (!shown.length) {
-    h += `<div class="card empty">${base.length ? 'لا توجد أصناف أو أذون مطابقة للفلتر الحالي.' : (all ? 'لا توجد تحويلات غير مستلمة على ICP حاليًا 👍' : dir === 'out' ? `كل التحويلات التي أرسلها فرع ${esc(view)} تم استلامها على ICP 👍` : `لا توجد واردات في الطريق لفرع ${esc(view)} حاليًا 👍`)}</div>`;
+    const emptyMsg = base.length
+      ? 'لا توجد أصناف أو أذون مطابقة للفلتر الحالي.'
+      : st === 'done'
+        ? (all ? `لا توجد أذون مُستلمة من ICP خلال آخر ${INC_DAYS} يومًا بعد.` : dir === 'out' ? `لا توجد صادرات مُستلمة من فرع ${esc(view)} خلال آخر ${INC_DAYS} يومًا.` : `لا توجد واردات مُستلمة لفرع ${esc(view)} خلال آخر ${INC_DAYS} يومًا.`)
+        : (all ? 'لا توجد تحويلات غير مستلمة على ICP حاليًا 👍' : dir === 'out' ? `كل التحويلات التي أرسلها فرع ${esc(view)} تم استلامها على ICP 👍` : `لا توجد واردات في الطريق لفرع ${esc(view)} حاليًا 👍`);
+    h += `<div class="card empty">${emptyMsg}</div>`;
     return h;
   }
 
-  // Group by counterpart branch (sender in incoming/all, receiver in outgoing)
   const byBr = new Map();
   for (const v of shown) {
-    const gb = dir === 'out' ? v.to : v.from;
+    const gb = isOutMode ? v.to : v.from;
     if (!byBr.has(gb)) byBr.set(gb, []);
     byBr.get(gb).push(v);
   }
@@ -1548,7 +1824,7 @@ function rInc() {
     const shownVs = selV === 'all' ? vs : vs.filter((v, idx_) => vKey(v, idx_) === selV);
     const gItems = shownVs.reduce((a, v) => a + v.items.length, 0);
     const gQty = shownVs.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
-    const gPrefix = dir === 'out' ? 'صادر إلى ' : 'وارد من ';
+    const gPrefix = isOutMode ? 'صادر إلى ' : 'وارد من ';
     const gSub = selV === 'all'
       ? `${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة`
       : `إذن ${esc(selV)} من ${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة`;
@@ -1562,16 +1838,20 @@ function rInc() {
       <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${brCol(gb)};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${brCol(gb)}">${gPrefix}${esc(brLbl(gb))}</span><span class="tb-gh-c">${gSub}</span></div></div>${vSelHtml}</div>`;
     for (const v of shownVs) {
       const vQty = v.items.reduce((a, x) => a + x.qty, 0);
-      const isOld = v.at && (now - v.at) >= 86400000;
-      const ageTxt = v.at ? 'منذ ' + trSince(v.at) : '';
+      const isOld = !v.received && v.at && (now - v.at) >= 86400000;
+      const ageTxt = !v.received && v.at ? 'منذ ' + trSince(v.at) : '';
       const timeTxt = v.at ? dt(v.at) : v.atTxt;
+      const recTxt = v.received && v.recAt ? dt(v.recAt) : '';
       const toTag = all ? `<span class="small">← إلى <b style="color:${brCol(v.to)}">${esc(brLbl(v.to))}</b></span>` : '';
+      const stBadge = v.received ? '<span class="inc-st done">✓ تم الاستلام</span>' : '<span class="inc-st open">⏳ قيد الاستلام</span>';
       h += `<div class="inc-v">
         <div class="inc-vh">
           <div class="inc-vh-s">
             <span class="inc-vno">إذن <span class="num">${esc(v.no || '—')}</span></span>
+            ${stBadge}
             ${toTag}
             ${timeTxt ? `<span class="small mute num">${esc(timeTxt)}</span>` : ''}
+            ${recTxt ? `<span class="small mute">· استُلم <span class="num">${esc(recTxt)}</span>${v.recBy ? ' (' + esc(v.recBy) + ')' : ''}</span>` : ''}
             ${ageTxt ? `<span class="inc-age${isOld ? ' old' : ''}">${isOld ? '⚠ ' : ''}${esc(ageTxt)}</span>` : ''}
             ${v.by ? `<span class="small mute">${esc(v.by)}</span>` : ''}
           </div>
@@ -1597,9 +1877,9 @@ function rInc() {
 }
 
 // ---------- طلبات الفروع (لوحة التحويلات اليومية الموحدة + السلة + السجل + التنبيهات الذكية) ----------
-const RS = {pending: 'قيد الانتظار', approved: 'مكتمل', rejected: 'مرفوض', dismissed: 'مرفوض', cancelled: 'ملغي', received: 'مؤرشف (تم الاستلام)'};
-const isPartial = r => r.status === 'approved' && r.okQty != null && r.okQty < r.qty;
-const isFullOk = r => r.status === 'approved' && (r.okQty == null || r.okQty >= r.qty);
+const RS = {pending: 'قيد الانتظار', approved: 'مكتمل (ICP)', rejected: 'مرفوض', dismissed: 'مرفوض', cancelled: 'ملغي', received: 'مؤرشف (تم الاستلام)'};
+const isPartial = r => { const e = trEff(r); return e.status === 'approved' && e.okQty != null && e.okQty < r.qty; };
+const isFullOk = r => { const e = trEff(r); return e.status === 'approved' && (e.okQty == null || e.okQty >= r.qty); };
 const BR_META = {'الزاهر': {c: 'EB1', col: '#006876'}, 'جعرانة': {c: 'EB2', col: '#B61B1B'}, 'الشرايع': {c: 'EB3', col: '#009587'}, 'العمرة': {c: 'EB4', col: '#FF5621'}, 'بطحاء': {c: 'EB5', col: '#8E4856'}};
 const BR_ORD = ['الزاهر', 'جعرانة', 'الشرايع', 'العمرة', 'بطحاء'];
 const brRank = b => { const k = BR_ORD.indexOf(b); return k >= 0 ? k : 99; };
@@ -1614,13 +1894,13 @@ const TR_INST = [
   '2. تسجيل الطلب: من قسم «+ تسجيل طلب جديد»، ابحث باسم الصنف أو الكود أو امسح الباركود بالكاميرا، ويظهر رصيد كل فرع ومبيعاته الشهرية والفائض ★، ويمكنك إرسال صنف واحد أو عدة أصناف دفعة واحدة.',
   '3. منع التكرار وتنبيه آخر 7 أيام: يمنع النظام تكرار طلب نفس الصنف من نفس الفرع ما دام الطلب قائماً، كما يعرض تنبيهاً إذا تم تحويل الصنف لك خلال آخر 7 أيام.',
   '4. تنبيه تعدد الطلبات: عند طلب نفس الصنف من أكثر من فرع، تظهر شارة تنبيه بذلك؛ يُرجى من الفرع المُحوّل مراجعة رصيده وتقسيم الكميات بتوازن وعدالة بين الفروع الطالبة قبل التنفيذ.',
-  '5. متابعة «المطلوب مني»: يجب على كل فرع متابعة قسم «المطلوب مني» للاطلاع على الطلبات الموجهة إليه لحظياً وتنفيذها.',
-  '6. التنفيذ والردود السريعة: عند إتمام التحويل اضغط مربع «تم التنفيذ؟» للتأكيد الفوري، وفي حال عدم التوفر أو التعذر استخدم الردود السريعة أو أضف تعليقاً يوضح السبب.',
-  '7. التحويل الجزئي: يمكنك اعتماد كمية أقل عبر زر «جزئي / رفض» مع توضيح السبب في الرد السريع حتى يتمكن الفرع الطالب من التصرف في الكمية المتبقية.',
+  '5. متابعة «المطلوب مني»: يجب على كل فرع متابعة قسم «المطلوب مني» للاطلاع على الطلبات الموجهة إليه لحظياً وتنفيذها على نظام ICP.',
+  '6. التأكيد التلقائي من ICP والرفض: لا يحتاج الراسل للضغط على ✓ يدويًا؛ بمجرد تنفيذ إذن التحويل على نظام ICP يتفعّل ✓ تلقائيًا عند الطرفين بالكمية الفعلية ورقم الإذن خلال ~5 دقائق. وفي حال التعذر اضغط «رفض» واكتب السبب.',
+  '7. التحويل الجزئي: إذا حوّلت على ICP كمية أقل من المطلوب يظهر تلقائيًا «جزئي (ICP)» عند الطرفين ويستطيع الفرع الطالب طلب المتبقي من فرع آخر بضغطة واحدة.',
   '8. الصلاحية القريبة: يُمنع تحويل أي صنف تاريخ انتهائه أقل من ستة أشهر إلا بعد كتابة تعليق يفيد بذلك وانتظار موافقة الفرع الطالب قبل التنفيذ.',
   '9. طباعة التحويل: يُرجى طباعة كل تحويل يتم تنفيذه وإرسال الورقة مع البضاعة لتسهيل مراجعتها عند الاستلام.',
-  '10. مراجعة «السجل»: يمكنك الاطلاع على كافة التحويلات المنفذة وحالاتها وتوقيتها خلال آخر 7 أيام في أي وقت عبر قسم «السجل».',
-  '11. «تنظيف المكتمل»: استخدم زر «تنظيف المكتمل» في «طلباتي» لتأكيد استلام الطلبات المنتهية وأرشفتها في السجل، مع إبقاء الطلبات المعلقة للمتابعة.'
+  '10. مراجعة «السجل (30 يومًا)»: يجمع السجل الموحّد أذون ICP قيد الاستلام، والأذون المُستلمة خلال آخر 30 يومًا، والطلبات المرفوضة بأسبابها.',
+  '11. الأرشفة التلقائية وتنظيف المنتهي: بمجرد استلام الإذن على ICP يتأرشف الطلب تلقائيًا في «السجل (30 يومًا)»، ويمكنك استخدام «تنظيف المنتهي» لإزالة الطلبات المرفوضة أو المكتملة القديمة من القائمة النشطة.'
 ];
 let TR = [], TR_OFF = null, TR_BOFF = null, TR_BAN = null, TR_ERR = '', RQ = {txt: '', pick: null, for: '', defTo: '', autoTo: true, defQty: '1', defNote: ''}, TR_ASK = {}, DRAFT = {}, RQS = '';
 let TR_UI = {mode: 'track', st: 'all', cp: 'all', logDir: 'all', fcat: {}, srch: false, infoOff: {}, inst: false, banEd: false, clean: false, warn: null, ed: null, reask: null, pop: null};
@@ -1628,8 +1908,8 @@ const trSrchHtml = ph => (TR_UI.srch || RQS)
   ? `<div class="tb-sbox"><input type="search" id="rqs" placeholder="${esc(ph)}" value="${esc(RQS)}" aria-label="${esc(ph)}"><button type="button" class="tb-scls" id="tb_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
   : `<button type="button" class="tb-sbtn" id="tb_srch_open" title="${esc(ph)}" aria-label="${esc(ph)}">🔍</button>`;
 const trAskDraft = (dk, defTo, defQty) => (TR_ASK[dk] ||= {to: defTo, qty: String(defQty), note: ''});
-const trActiveMatch = (fromB, toB, code) => TR.find(r => r.from === fromB && r.to === toB && String(r.code) === String(code) && ['pending', 'approved', 'rejected'].includes(r.status));
-const trAskDoneTag = ex => `<span class="rs ${ex.status === 'rejected' ? 'rs-rejected' : 'rs-received'}">${ex.status === 'rejected' ? '✕ مرفوض' : ex.status === 'approved' ? `✓ مكتمل (${fm(ex.okQty ?? ex.qty)})` : `✓ تم الطلب (${fm(ex.qty)})`}</span>`;
+const trActiveMatch = (fromB, toB, code) => TR.find(r => r.from === fromB && r.to === toB && String(r.code) === String(code) && ['pending', 'approved', 'rejected'].includes(trEff(r).status));
+const trAskDoneTag = ex => { const e = trEff(ex); return `<span class="rs ${e.status === 'rejected' ? 'rs-rejected' : 'rs-received'}">${e.status === 'rejected' ? '✕ مرفوض' : e.status === 'approved' ? `✓ حُوّل (${fm(e.okQty ?? ex.qty)})` : `✓ تم الطلب (${fm(ex.qty)})`}</span>`; };
 const trAskNoteCell = (dk, val) => `<div class="tbf-nt tb-ant"><input type="text" class="tb-an" maxlength="300" placeholder="ملاحظة (اختياري)..." autocomplete="off" value="${esc(val)}" data-an="${esc(dk)}"><div class="tbf-nt-pop" aria-label="ملاحظات سريعة"><div class="tbf-nt-box">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${val === qn ? ' on' : ''}" data-aqn="${esc(dk)}" data-v="${esc(qn)}">${esc(qn)}</button>`).join('')}</div></div></div>`;
 const trSince = ms => {
   if (!ms) return '—';
@@ -1750,24 +2030,27 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && _stBtn) tbStHide(true); });
 addEventListener('scroll', () => { if (_stBtn) tbStHide(true); }, {passive: true});
-const trWaiting = () => TR.filter(r => r.status === 'pending' && (view === 'all' ? trCan(r.to) : r.to === view)).length;
-const trTrackOpen = () => TR.filter(r => ['pending', 'approved', 'rejected'].includes(r.status) && (view === 'all' ? true : r.from === view)).length;
+const trWaiting = () => TR.filter(r => trEff(r).status === 'pending' && (view === 'all' ? trCan(r.to) : r.to === view)).length;
+const trTrackOpen = () => TR.filter(r => ['pending', 'approved', 'rejected'].includes(trEff(r).status) && (view === 'all' ? true : r.from === view)).length;
 
 // active transfer rows matching current mode (track / fulfill / log), counterpart filter, status filter & search
 function trScoped(mode) {
-  const w = nrm(RQS).trim(), all = view === 'all', seven = 7 * 86400000, now = Date.now();
+  const w = nrm(RQS).trim(), all = view === 'all', maxAge = INC_DAYS * 86400000, now = Date.now();
   return TR.filter(r => {
+    const st = trEff(r).status;
     if (mode === 'log') {
-      if (!['approved', 'received', 'rejected', 'dismissed'].includes(r.status)) return false;
+      if (!['approved', 'received', 'rejected', 'dismissed'].includes(st)) return false;
       const ts = r.okAt || r.recAt || r.at || 0;
-      if (ts && now - ts > seven) return false;
+      if (ts && now - ts > maxAge) return false;
       if (!all && r.from !== view && r.to !== view) return false;
     } else if (mode === 'track') {
       if (!all && r.from !== view) return false;
-      if (['cancelled', 'received', 'dismissed'].includes(r.status)) return false;
+      if (['cancelled', 'received', 'dismissed'].includes(st)) return false;
     } else if (mode === 'fulfill') {
       if (!all && r.to !== view) return false;
-      if (['cancelled', 'received', 'dismissed'].includes(r.status)) return false;
+      if (['cancelled', 'received', 'dismissed'].includes(st)) return false;
+      const icp = trEff(r).icp;
+      if (icp && icp.received) return false;
     }
     if (mode !== 'log' && TR_UI.cp !== 'all') {
       const cp = mode === 'track' ? r.to : r.from;
@@ -1799,14 +2082,15 @@ function trRows() {
     return filt.sort((a, b) => ((b.okAt || b.recAt || b.at || 0) - (a.okAt || a.recAt || a.at || 0)));
   }
   const list = base.filter(r => {
-    if (TR_UI.st === 'pending') return r.status === 'pending';
+    const st = trEff(r).status;
+    if (TR_UI.st === 'pending') return st === 'pending';
     if (TR_UI.st === 'done') return isFullOk(r);
     if (TR_UI.st === 'part') return isPartial(r);
-    if (TR_UI.st === 'rej') return r.status === 'rejected';
-    return ['pending', 'approved', 'rejected'].includes(r.status);
+    if (TR_UI.st === 'rej') return st === 'rejected';
+    return ['pending', 'approved', 'rejected'].includes(st);
   });
   if (TR_UI.mode === 'fulfill') {
-    const ord = r => r.status === 'pending' ? 0 : isPartial(r) ? 1 : isFullOk(r) ? 2 : 3;
+    const ord = r => trEff(r).status === 'pending' ? 0 : isPartial(r) ? 1 : isFullOk(r) ? 2 : 3;
     return list.sort((a, b) => ord(a) - ord(b) || (b.at || 0) - (a.at || 0));
   }
   return list;
@@ -1837,7 +2121,7 @@ function trMdState(r, md) {
 function trMultiDemand() {
   const m = new Map();
   for (const r of TR) {
-    if (r.status !== 'pending') continue;
+    if (trEff(r).status !== 'pending') continue;
     const k = r.to + '__' + String(r.code || r.name).toLowerCase();
     let e = m.get(k); if (!e) { e = {code: r.code, tot: 0, by: new Map()}; m.set(k, e); }
     e.tot += r.qty;
@@ -1943,11 +2227,19 @@ function rqForm(forB) {
 const IC_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const IC_REPLY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>';
 const IC_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+const trCleanable = r => {
+  if (!r || !trCan(r.from)) return false;
+  const e = trEff(r);
+  if (e.status === 'rejected') return true;
+  if (r.status === 'approved') return !e.icp || (e.icp.partial && e.icp.received);
+  return false;
+};
 function rReqRow(r, mode, mdMap) {
-  const id = esc(r.id), st = r.status, fullOk = isFullOk(r), partOk = isPartial(r), isRej = st === 'rejected', isPen = st === 'pending';
+  const id = esc(r.id), eff = trEff(r), st = eff.status, icp = eff.icp, effQty = eff.okQty ?? r.qty;
+  const fullOk = isFullOk(r), partOk = isPartial(r), isRej = st === 'rejected', isPen = st === 'pending';
   const sup = trCan(r.to), ask = trCan(r.from);
   const canEditNote = mode === 'track' && ask && (isPen || fullOk || partOk || isRej);
-  const canEditQty = canEditNote;
+  const canEditQty = canEditNote && isPen;
   const canEditReply = mode === 'fulfill' && sup && (isPen || fullOk || partOk || isRej);
   const bc = barcodeOfCode(r.code);
   const mdKey = r.to + '__' + String(r.code || r.name).toLowerCase();
@@ -1957,29 +2249,38 @@ function rReqRow(r, mode, mdMap) {
   const rowCls = mode === 'fulfill'
     ? (fullOk ? 'tb-f-done' : partOk ? 'tb-f-part' : isRej ? 'tb-f-rej' : '')
     : (fullOk ? 'tb-done' : partOk ? 'tb-part' : isRej ? 'tb-rej' : '');
-  const delAct = isPen ? 'cancel' : isRej ? 'dismiss' : 'received';
-  const delTitle = isPen ? 'إلغاء الطلب' : isRej ? 'إزالة من القائمة (يبقى في السجل)' : 'تأكيد الاستلام وإزالة من القائمة';
-  const delCell = mode === 'track' ? `<td data-l="حذف" style="text-align:center">${ask ? `<button type="button" class="tb-del" data-tdel="${id}" data-tdel-act="${delAct}" title="${delTitle}" aria-label="${delTitle}">${IC_DEL}</button>` : ''}</td>` : '';
+  const canDel = ask && (r.status === 'pending' ? !icp : trCleanable(r));
+  const delAct = r.status === 'pending' ? 'cancel' : r.status === 'rejected' ? 'dismiss' : 'received';
+  const delTitle = r.status === 'pending' ? 'إلغاء الطلب' : r.status === 'rejected' ? 'إزالة من القائمة (يبقى في السجل)' : 'أرشفة وإزالة من القائمة';
+  const delCell = mode === 'track' ? `<td data-l="حذف" style="text-align:center">${canDel ? `<button type="button" class="tb-del" data-tdel="${id}" data-tdel-act="${delAct}" title="${delTitle}" aria-label="${delTitle}">${IC_DEL}</button>` : ''}</td>` : '';
 
-  // Action / Status cell
+  const icpNos = icp ? icp.vouchers.map(v => v.no).filter(Boolean) : [];
+  const icpTip = icp ? icp.vouchers.map(v => `إذن ${v.no || '—'}${v.at ? ' · ' + dt(v.at) : ''}${v.by ? ' · ' + v.by : ''}${v.received ? ' (تم الاستلام)' : ' (قيد الاستلام)'}`).join(' | ') : '';
+  const icpChip = icpNos.length ? `<span class="tb-icp-v" title="${esc(icpTip)}">إذن <span class="num">${esc(icpNos[0])}</span>${icpNos.length > 1 ? ` +${icpNos.length - 1}` : ''}</span>` : '';
+
+  // Action / Status cell (ICP auto-check at BOTH sender & requester; sender only rejects manually)
   let actHtml = '';
   if (mode === 'fulfill' && sup) {
     if (isPen) {
-      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">
-        <button type="button" class="tb-chk" data-tchk="${id}" title="قبول وتنفيذ كامل (${fm(r.qty)})" aria-checked="false">✓</button>
-        <div style="display:inline-flex;gap:6px"><button type="button" class="lnk" style="font-size:11px;padding:0" data-ted="${id}" data-tf="part" data-tv="${r.qty}">جزئي</button><button type="button" class="lnk" style="font-size:11px;padding:0;color:var(--badt)" data-trej="${id}">رفض</button></div></div>`;
+      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:5px">
+        <span class="tb-wait-icp" title="يُعلَّم ✓ تلقائيًا بمجرد تنفيذ إذن التحويل على نظام ICP">⏳ بانتظار ICP</span>
+        <button type="button" class="tb-rej-btn" data-trej="${id}" title="رفض الطلب مع كتابة السبب">✕ رفض</button></div>`;
+    } else if (isRej) {
+      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><span class="rs rs-rejected">✕ مرفوض</span><button type="button" class="lnk" style="font-size:11px;padding:0" data-tpend="${id}" title="إرجاع الطلب لقيد الانتظار">↺ تراجع</button></div>`;
     } else {
-      const badge = fullOk ? '<span class="rs rs-received">✓ مكتمل</span>' : partOk ? '<span class="rs rs-pending">⚡ جزئي</span>' : '<span class="rs rs-rejected">✕ مرفوض</span>';
-      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">${badge}<button type="button" class="lnk" style="font-size:11px;padding:0" data-ted="${id}" data-tf="part" data-tv="${r.okQty != null && !isRej ? r.okQty : r.qty}">تغيير القرار</button></div>`;
-    }
-    if (ed && ed.field === 'part') {
-      actHtml += `<div style="margin-top:6px;text-align:start;min-width:165px"><div class="tb-ied" style="flex-wrap:wrap;gap:4px"><input type="number" id="tb_ed_inp" min="1" max="${r.qty}" step="1" value="${esc(ed.val)}" style="width:62px;text-align:center" title="الكمية المقبول تحويلها"><button type="button" style="background:var(--ok);color:#fff" data-tpart-ok="${id}">✓ اعتماد</button>${!isRej ? `<button type="button" style="background:var(--bad);color:#fff" data-trej="${id}">رفض</button>` : ''}${!isPen ? `<button type="button" style="background:var(--g2);color:var(--gt)" data-tpend="${id}" title="إرجاع لقيد الانتظار">↺</button>` : ''}<button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div></div>`;
+      const badge = fullOk ? '<span class="rs rs-received">✓ حُوّل (ICP)</span>' : '<span class="rs rs-pending">⚡ جزئي (ICP)</span>';
+      actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px">${badge}${icpChip}</div>`;
     }
   } else {
-    const badge = fullOk ? '<span class="rs rs-received">✓ مكتمل</span>' : partOk ? '<span class="rs rs-pending">⚡ مقبول جزئيًا</span>' : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>' : '<span class="rs rs-pending">قيد الانتظار</span>';
+    const badge = fullOk
+      ? `<span class="rs rs-received" title="${esc(icpTip || 'تم التحويل على نظام ICP')}">${icp ? '✓ حُوّل (ICP)' : '✓ مكتمل'}</span>`
+      : partOk
+      ? `<span class="rs rs-pending" title="${esc(icpTip)}">${icp && icp.received ? '⚡ استُلم جزئيًا' : '⚡ جزئي (ICP)'}</span>`
+      : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>' : '<span class="rs rs-pending">قيد الانتظار</span>';
     const isRaOpen = TR_UI.reask && TR_UI.reask.id === r.id;
-    const reaskBtn = mode === 'track' && ask && (isRej || partOk) ? `<br><button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}">${isRaOpen ? '✕ إغلاق' : isRej ? '🔄 فرع آخر' : `🔄 طلب المتبقي (${fm(r.qty - r.okQty)})`}</button>` : '';
-    actHtml = badge + reaskBtn;
+    const remQ = Math.max(1, r.qty - (eff.okQty || 0));
+    const reaskBtn = mode === 'track' && ask && (isRej || partOk) ? `<button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}">${isRaOpen ? '✕ إغلاق' : isRej ? '🔄 فرع آخر' : `🔄 طلب المتبقي (${fm(remQ)})`}</button>` : '';
+    actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px">${badge}${icpChip}${reaskBtn}</div>`;
   }
   const chkCell = `<td data-l="${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}" style="text-align:center">${actHtml}</td>`;
 
@@ -1997,12 +2298,12 @@ function rReqRow(r, mode, mdMap) {
     : canEditQty ? `<button type="button" class="tb-qbtn" data-ted="${id}" data-tf="qty" data-tv="${r.qty}" title="اضغط لتعديل الكمية المطلوبة"><span class="num">${fm(r.qty)}</span><span class="tb-qe" aria-hidden="true">✎</span></button>` : `<b class="num">${fm(r.qty)}</b>${fsLbl}`}
   </td>`;
 
-  // Separate dedicated Approved Quantity column (shown at BOTH sides!)
-  const okQtyVal = fullOk ? `<span class="tb-okv full">✓ <span class="num">${fm(r.okQty ?? r.qty)}</span></span>`
-    : partOk ? `<span class="tb-okv part"><span class="num">${fm(r.okQty)}</span> من <span class="num">${fm(r.qty)}</span></span><br><small class="mute">متبقي <span class="num">${fm(r.qty - r.okQty)}</span></small>`
+  // Separate dedicated Transferred Quantity column (from ICP, shown at BOTH sides!)
+  const okQtyVal = fullOk ? `<span class="tb-okv full">✓ <span class="num">${fq(effQty)}</span></span>${icp && icp.over ? `<br><small class="mute">المطلوب <span class="num">${fm(r.qty)}</span></small>` : ''}`
+    : partOk ? `<span class="tb-okv part"><span class="num">${fq(effQty)}</span> من <span class="num">${fm(r.qty)}</span></span><br><small class="mute">متبقي <span class="num">${fq(r.qty - effQty)}</span></small>`
     : isRej ? `<span class="tb-okv rej"><span class="num">0</span></span>`
-    : (mode === 'fulfill' && sup ? `<button type="button" class="tb-qbtn small mute" data-ted="${id}" data-tf="part" data-tv="${r.qty}" title="اكتب الكمية المقبول تحويلها">—</button>` : '<span class="mute">—</span>');
-  const okQtyCell = `<td data-l="المقبول تحويله" class="n">${okQtyVal}</td>`;
+    : '<span class="mute">—</span>';
+  const okQtyCell = `<td data-l="المحوّل (ICP)" class="n">${okQtyVal}</td>`;
 
   const noteCell = `<td data-l="الملاحظات"${ed && ed.field === 'note' ? ' style="min-width:175px"' : ''}>
     ${ed && ed.field === 'note' ? `<div class="tb-ied"><input type="text" id="tb_ed_inp" maxlength="500" placeholder="اكتب ملاحظة..." value="${esc(ed.val)}"><button type="button" id="tb_ed_ok" style="background:var(--br);color:#fff">✓</button><button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div>
@@ -2027,7 +2328,7 @@ function rReqRow(r, mode, mdMap) {
     const raOth = selTo ? TR.filter(x => x.status === 'pending' && x.to === selTo && x.from !== ra.from && String(x.code) === cd) : [];
     const raRej = selTo ? TR.filter(x => (x.status === 'rejected' || x.status === 'dismissed') && x.to === selTo && String(x.code) === cd && ((x.okAt || x.upd || x.at) && now - (x.okAt || x.upd || x.at) <= rejWin)).sort((a, b) => (b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0)) : [];
     raRow = `<tr class="tb-ra-tr"><td colspan="7"><div class="tb-ra-box">
-      <div class="tb-ra-hd"><span>🔄 ${ra.isRej ? `اختيار فرع آخر بدلًا من ${esc(brLbl(ra.excl))}` : `طلب المتبقي (${fm(r.qty - r.okQty)}) من فرع آخر`}</span>${ra.isRej ? '<span class="small mute" style="font-weight:400">سيُحذف الطلب المرفوض تلقائيًا بمجرد التسجيل (ويبقى في السجل)</span>' : ''}</div>
+      <div class="tb-ra-hd"><span>🔄 ${ra.isRej ? `اختيار فرع آخر بدلًا من ${esc(brLbl(ra.excl))}` : `طلب المتبقي (${fm(Math.max(1, r.qty - (eff.okQty || 0)))}) من فرع آخر`}</span>${ra.isRej ? '<span class="small mute" style="font-weight:400">سيُحذف الطلب المرفوض تلقائيًا بمجرد التسجيل (ويبقى في السجل)</span>' : ''}</div>
       <div class="tb-ra-row">
         <div class="tbf-f tb-ra-br"><label for="tb_ra_to">الفرع الراسل البديل (الأفضل فائضًا أولًا ★)</label><select id="tb_ra_to"><option value="">اختر الفرع...</option>${alts.map(o => `<option value="${esc(o.b)}" ${o.b === selTo ? 'selected' : ''}>${trBrOptLbl(o, oMap, rMap, 24)}</option>`).join('')}</select></div>
         <div class="tbf-f tb-ra-qt"><label for="tb_ra_qty">الكمية</label><input type="number" id="tb_ra_qty" min="1" step="1" inputmode="numeric" value="${esc(ra.qty)}" style="text-align:center;font-weight:700"></div>
@@ -2095,8 +2396,7 @@ function rReq() {
     <button type="button" data-tmode="track" aria-pressed="${mode === 'track'}">طلباتي${trkCnt ? `<i>${fm(trkCnt)}</i>` : ''}</button>
     <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
    </div><div class="tb-mode-e"><div class="tb-seg" role="tablist">
-    <button type="button" data-tmode="log" aria-pressed="${mode === 'log'}">السجل (7 أيام)</button>
-    <button type="button" data-tmode="icp" aria-pressed="${mode === 'icp'}">السجل من السيستم${icpCnt ? `<i>${fm(icpCnt)}</i>` : ''}</button>
+    <button type="button" data-tmode="log" aria-pressed="${mode === 'log' || mode === 'icp'}">السجل (${INC_DAYS} يومًا)${icpCnt ? `<i>${fm(icpCnt)}</i>` : ''}</button>
    </div>${canEditBan && (!banTxt || banHide) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div></div>`;
 
   // Smart urgent pending (>=urgLim) & heavy cleanup (>=clnLim) banners with dynamic live counts
@@ -2104,9 +2404,10 @@ function rReq() {
   if (!all) {
     const urgM = new Map(), clnM = new Map();
     for (const r of TR) {
-      if (r.to === view && r.status === 'pending') urgM.set(r.from, (urgM.get(r.from) || 0) + 1);
-      if (r.from === view && ['pending', 'approved', 'rejected'].includes(r.status)) {
-        const s = clnM.get(r.to) || {t: 0, d: 0}; s.t++; if (r.status === 'approved' || r.status === 'rejected') s.d++; clnM.set(r.to, s);
+      const est = trEff(r).status;
+      if (r.to === view && est === 'pending') urgM.set(r.from, (urgM.get(r.from) || 0) + 1);
+      if (r.from === view && ['pending', 'approved', 'rejected'].includes(est)) {
+        const s = clnM.get(r.to) || {t: 0, d: 0}; s.t++; if (trCleanable(r)) s.d++; clnM.set(r.to, s);
       }
     }
     const urgs = [...urgM.entries()].filter(([, n]) => n >= urgLim).sort((a, b) => b[1] - a[1]);
@@ -2127,20 +2428,18 @@ function rReq() {
   if (TR_ERR) h += `<div class="card empty" style="color:var(--bad)">${esc(TR_ERR)}</div>`;
   if (mode === 'track' && canAsk) h += rqForm(forB);
 
-  if (mode === 'icp') {
+  if (mode === 'icp' || mode === 'log') {
     h += rInc();
-  } else if (mode === 'log') {
-    const scoped = trScoped(mode), rows = trRows();
-    h += rReqLog(rows, scoped);
   } else {
     const scoped = trScoped(mode), rows = trRows();
-    const cPen = scoped.filter(r => r.status === 'pending').length;
+    const cPen = scoped.filter(r => trEff(r).status === 'pending').length;
     const cDone = scoped.filter(isFullOk).length;
     const cPart = scoped.filter(isPartial).length;
-    const cRej = scoped.filter(r => r.status === 'rejected').length;
+    const cRej = scoped.filter(r => trEff(r).status === 'rejected').length;
     const cAll = cPen + cDone + cPart + cRej;
     const rate = cAll ? Math.round((cDone + cPart + cRej) * 100 / cAll) : 0;
-    const doneVisible = mode === 'track' ? rows.filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from)) : [];
+    const doneVisible = mode === 'track' ? rows.filter(trCleanable) : [];
+    const cleanLbl = doneVisible.length && doneVisible.every(r => r.status === 'rejected') ? 'إزالة المرفوض' : 'إزالة المرفوض والمنتهي';
     const others = all ? D.branches : D.branches.filter(b => b !== view);
     h += `<div class="tb-bar flt-stick">
       <div class="tb-bar-s">
@@ -2152,7 +2451,7 @@ function rReq() {
           ${cPart ? `<button type="button" class="tb-pill" data-tst="part" aria-pressed="${TR_UI.st === 'part'}" style="--pc:#c98a00"><i class="tb-dot" style="background:#c98a00"></i>جزئي (${fm(cPart)})</button>` : ''}
           ${cRej ? `<button type="button" class="tb-pill" data-tst="rej" aria-pressed="${TR_UI.st === 'rej'}" style="--pc:#b3402c"><i class="tb-dot" style="background:#b3402c"></i>مرفوض (${fm(cRej)})</button>` : ''}
         </div>
-        ${doneVisible.length ? `<button type="button" class="tb-clean" id="tb_clean_open">تنظيف المنتهي (${fm(doneVisible.length)})</button>` : ''}
+        ${doneVisible.length ? `<button type="button" class="tb-clean" id="tb_clean_open">${cleanLbl} (${fm(doneVisible.length)})</button>` : ''}
       </div>
       <div class="tb-bar-e">
         <div class="tb-pills">
@@ -2187,7 +2486,7 @@ function rReq() {
           }
         }
         h += `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${g.col};width:11px;height:11px"></i><div class="tb-gh-s"><span class="tb-btx" style="--gc:${g.col}">${esc(g.title)}</span><span class="tb-gh-c">${cntTxt}</span></div></div>${gCatHtml}</div>
-          <div class="scroll"><table class="stack tb-tbl"><thead><tr>${mode === 'track' ? '<th style="text-align:center;width:50px">حذف</th>' : ''}<th style="text-align:center;width:115px">${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}</th><th>الصنف</th><th class="n" style="width:88px">المطلوب</th><th class="n" style="width:105px">المقبول تحويله</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
+          <div class="scroll"><table class="stack tb-tbl"><thead><tr>${mode === 'track' ? '<th style="text-align:center;width:50px">حذف</th>' : ''}<th style="text-align:center;width:125px">${mode === 'fulfill' ? 'التنفيذ (ICP)' : 'الحالة'}</th><th>الصنف</th><th class="n" style="width:88px">المطلوب</th><th class="n" style="width:105px">المحوّل (ICP)</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
           ${lim(gKey, shownItems).map(r => rReqRow(r, mode, mdMap)).join('')}</tbody></table></div>${more(gKey, shownItems.length)}</section>`;
       }
     }
@@ -2205,8 +2504,9 @@ function rReq() {
     <div class="act"><button type="button" class="b2" id="tb_ban_save">حفظ ونشر للجميع</button><button type="button" class="b2 no" id="tb_ban_clr">مسح الإعلام</button></div></div></div>`;
   if (TR_UI.inst) h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3><span>📖 تعليمات تحويلات الفروع</span><button type="button" class="b2 gh sm" id="tb_inst_x">إغلاق</button></h3><div class="tb-inst">${TR_INST.map(x => `<div>${esc(x)}</div>`).join('')}</div></div></div>`;
   if (TR_UI.clean) {
-    const cntC = trRows().filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from)).length;
-    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>تأكيد تنظيف الطلبات المنتهية</h3><p class="mute">سيتم إزالة <b>${fm(cntC)}</b> صنف (مكتمل أو مرفوض) من قائمتك ومن قائمة الفرع الراسل مع بقائها محفوظة بالكامل في «السجل».</p><div class="act"><button type="button" class="b2 ok" id="tb_clean_go">✓ تأكيد التنظيف</button><button type="button" class="b2 gh" id="tb_clean_x">إلغاء</button></div></div></div>`;
+    const clList = trRows().filter(trCleanable), nRej = clList.filter(r => r.status === 'rejected').length, nOld = clList.length - nRej;
+    const parts = [nRej ? `<b>${fm(nRej)}</b> طلب مرفوض` : '', nOld ? `<b>${fm(nOld)}</b> طلب مكتمل قديم` : ''].filter(Boolean).join(' و');
+    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>تأكيد إزالة المرفوض والمنتهي</h3><p style="margin:0 0 8px">سيتم إزالة ${parts || `<b>${fm(clList.length)}</b> طلب`} من قائمة «طلباتي» فقط، مع بقائها محفوظة في «السجل (${INC_DAYS} يومًا)».</p><p class="small" style="margin:0 0 12px;padding:8px 10px;border-radius:10px;background:light-dark(#ecfdf3,#10291e);color:light-dark(#166534,#7ee0b4);font-weight:600">✓ لن يُحذف أو يتأثر أي طلب «قيد الانتظار» أو «قيد الاستلام على ICP» — الطلبات التي في الطريق تتأرشف تلقائيًا فور استلامها على ICP.</p><div class="act"><button type="button" class="b2 ok" id="tb_clean_go">✓ تأكيد الإزالة</button><button type="button" class="b2 gh" id="tb_clean_x">إلغاء</button></div></div></div>`;
   }
   h += `<button type="button" class="tb-inst-f" data-tb-inst aria-label="التعليمات" title="تعليمات تحويلات الفروع"><span class="tbi-ic" aria-hidden="true">📖</span><span class="tbi-lbl">التعليمات</span></button></div>`;
   return h;
@@ -2240,19 +2540,31 @@ async function trSendOne(p, skipRecent, btn) {
   const item = it(i), cd = String(item[0]);
   const dup = trActiveMatch(from, to, cd);
   if (dup) {
-    return toast(dup.status === 'approved'
-      ? `تنبيه: "${dup.name}" مكتمل بالفعل من ${brLbl(to)} وموجود في القائمة؛ استخدم «تنظيف المنتهي» أولًا.`
-      : dup.status === 'rejected'
+    const dst = trEff(dup).status;
+    return toast(dst === 'approved'
+      ? `تنبيه: "${dup.name}" تم تحويله بالفعل من ${brLbl(to)} على ICP وموجود في القائمة.`
+      : dst === 'rejected'
       ? `تنبيه: "${dup.name}" مرفوض حاليًا من ${brLbl(to)}؛ استخدم زر «🔄 فرع آخر» أو احذفه من القائمة أولًا.`
       : `تنبيه: "${dup.name}" مطلوب بالفعل من ${brLbl(to)} وقيد الانتظار حاليًا (الكمية: ${fm(dup.qty)}).`);
   }
   if (!skipRecent) {
     const now = Date.now(), seven = 7 * 86400000;
-    const rec = TR.filter(r => r.from === from && r.to === to && String(r.code) === cd && ['approved', 'received'].includes(r.status) && (r.okAt || r.at) && (now - (r.okAt || r.at)) <= seven)
+    const rec = TR.filter(r => r.from === from && r.to === to && String(r.code) === cd && ['approved', 'received'].includes(trEff(r).status) && (r.okAt || r.at) && (now - (r.okAt || r.at)) <= seven)
       .sort((a, b) => (b.okAt || b.at || 0) - (a.okAt || a.at || 0))[0];
+    const icpVs = (incVouchers() || []).filter(v => v.from === to && v.to === from && v.at && (now - v.at) <= seven);
+    let recIcp = null;
+    for (const v of icpVs) {
+      const hit = v.items.find(x => String(x.code) === cd);
+      if (hit && (!recIcp || v.at > recIcp.at)) recIcp = {qty: hit.qty, at: v.at, no: v.no};
+    }
+    const trTs = rec ? (rec.okAt || rec.at || 0) : 0;
+    if (recIcp && recIcp.at >= trTs) {
+      TR_UI.warn = {name: item[1], to, qty: recIcp.qty, reqAt: rec ? rec.at : null, okAt: recIcp.at, dur: trSince(recIcp.at), payload: p};
+      render(); return;
+    }
     if (rec) {
       const refMs = rec.okAt || rec.at;
-      TR_UI.warn = {name: item[1], to, qty: rec.okQty || rec.qty, reqAt: rec.at || null, okAt: rec.okAt || null, dur: trSince(refMs), payload: p};
+      TR_UI.warn = {name: item[1], to, qty: trEff(rec).okQty || rec.qty, reqAt: rec.at || null, okAt: rec.okAt || null, dur: trSince(refMs), payload: p};
       render(); return;
     }
   }
@@ -2320,11 +2632,11 @@ function trReask(id) {
   if (TR_UI.reask && TR_UI.reask.id === id) { TR_UI.reask = null; render(); return; }
   const r = TR.find(x => x.id === id); if (!r) return;
   const i = itemIdxByCode(r.code); if (i < 0) return toast('تعذّر إيجاد الصنف في القائمة الحالية.');
-  const forB = view !== 'all' ? view : r.from;
-  const rem = r.status === 'rejected' ? r.qty : Math.max(1, r.qty - (r.okQty || 0));
+  const forB = view !== 'all' ? view : r.from, eff = trEff(r);
+  const rem = eff.status === 'rejected' ? r.qty : Math.max(1, r.qty - (eff.okQty || 0));
   const alts = branchOpts(i, forB).filter(o => o.b !== r.to);
   const best = alts.find(o => o.surplus && Math.floor(o.st) > rem) || alts.find(o => o.surplus) || alts.find(o => Math.floor(o.st) > rem) || alts.find(o => Math.floor(o.st) >= 2);
-  TR_UI.reask = {id: r.id, i, from: forB, excl: r.to, isRej: r.status === 'rejected', to: best ? best.b : '', qty: String(rem), note: r.note || ''};
+  TR_UI.reask = {id: r.id, i, from: forB, excl: r.to, isRej: eff.status === 'rejected', to: best ? best.b : '', qty: String(rem), note: r.note || ''};
   TR_UI.ed = null;
   render();
 }
@@ -2333,7 +2645,7 @@ async function trReaskGo() {
   await trSendOne({i: ra.i, from: ra.from, to: ra.to, qty: ra.qty, note: ra.note, dismissId: ra.isRej ? ra.id : null}, false, $('tb_ra_go'));
 }
 async function trCleanDone() {
-  const list = trRows().filter(r => (r.status === 'approved' || r.status === 'rejected') && trCan(r.from));
+  const list = trRows().filter(trCleanable);
   TR_UI.clean = false; const done = [];
   for (const r of list) {
     try {
@@ -2868,15 +3180,21 @@ function sheetsFor() {
   } else if (sec === 'urgent') {
     add('تحويلات عاجلة', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'البيع (' + URG_LBL[URG_DAYS] + ')', 'الرصيد الآن', 'الحد الأدنى', 'الحالة', 'متوفر عند'],
       urgentRows().map(r => [r.b, ...I3(r.i), r.sold, r.st, r.mn || '', r.zero ? 'نفد' : 'أقل من الحد الأدنى', r.from.length ? r.from.map(o => (o.surplus ? '★ ' : '') + o.b + ' ' + o.st + (o.surplus ? ' (فائض ' + fq(o.extra) + ')' : '')).join(' · ') : r.low.length ? 'رصيد 1 فقط: ' + r.low.map(o => o.b).join('، ') : '']));
-  } else if (sec === 'req' && TR_UI.mode === 'icp') {
-    const vs = incFiltered() || [], rows = [];
-    for (const v of vs) for (const itm of v.items) {
-      rows.push([v.no, v.at ? dt(v.at) : v.atTxt, v.from, v.to, itm.code, itm.bc, itm.name, itm.qty, itm.match.lbl, itm.match.reqQty ?? '', v.by]);
+  } else if (sec === 'req' && (TR_UI.mode === 'icp' || TR_UI.mode === 'log')) {
+    const st = INC_UI.st || 'open';
+    if (st === 'rej') {
+      add(`المرفوضة (${INC_DAYS} يومًا)`, ['التاريخ والوقت', 'الفرع الطالب', 'الفرع الراسل', 'كود الصنف', 'الصنف', 'الكمية المطلوبة', 'ملاحظة الطالب', 'سبب الرفض'],
+        incRejFiltered().map(r => [dt(r.okAt || r.upd || r.at), r.from, r.to, r.code, r.name, r.qty, r.note || '', r.reply || '']));
+    } else {
+      const vs = incFiltered(st) || [], rows = [];
+      for (const v of vs) for (const itm of v.items) {
+        rows.push([v.no, v.received ? 'تم الاستلام' : 'قيد الاستلام', v.at ? dt(v.at) : v.atTxt, v.recAt ? dt(v.recAt) : '', v.from, v.to, itm.code, itm.bc, itm.name, itm.qty, itm.match.lbl, itm.match.reqQty ?? '', v.by, v.recBy || '']);
+      }
+      add(st === 'done' ? `تم الاستلام (${INC_DAYS} يومًا)` : 'قيد الاستلام (ICP)', ['رقم الإذن (ICP)', 'الحالة', 'تاريخ التحويل', 'تاريخ الاستلام', 'الفرع الراسل', 'الفرع المستلم', 'كود الصنف', 'الباركود', 'الصنف', 'الكمية المحوّلة', 'المطابقة مع طلبات التطبيق', 'الكمية المطلوبة بالتطبيق', 'المنفّذ على ICP', 'المستلم على ICP'], rows);
     }
-    add('السجل من السيستم (ICP)', ['رقم الإذن (ICP)', 'التاريخ والوقت', 'الفرع الراسل', 'الفرع المستلم', 'كود الصنف', 'الباركود', 'الصنف', 'الكمية المحوّلة', 'المطابقة مع طلبات التطبيق', 'الكمية المطلوبة بالتطبيق', 'المنفّذ على ICP'], rows);
   } else if (sec === 'req') {
-    add('طلبات الفروع', ['الحالة', 'الفرع الطالب', 'من فرع', 'كود الصنف', 'الصنف', 'الكمية المطلوبة', 'الكمية المعتمدة', 'ملاحظة الطالب', 'ملاحظة المرسل', 'تاريخ الطلب', 'طلبه', 'اعتمد/رفض', 'تاريخ الاعتماد', 'تاريخ الاستلام'],
-      trRows().map(r => [RS[r.status] || r.status, r.from, r.to, r.code, r.name, r.qty, r.okQty ?? '', r.note || '', r.reply || '', dt(r.at), r.byName || '', r.okByName || '', dt(r.okAt), dt(r.recAt)]));
+    add('طلبات الفروع', ['الحالة', 'الفرع الطالب', 'من فرع', 'كود الصنف', 'الصنف', 'الكمية المطلوبة', 'المحوّل (ICP)', 'رقم إذن ICP', 'ملاحظة الطالب', 'ملاحظة المرسل', 'تاريخ الطلب', 'طلبه'],
+      trRows().map(r => { const e = trEff(r); return [RS[e.status] || e.status, r.from, r.to, r.code, r.name, r.qty, e.okQty ?? '', e.icp ? e.icp.vouchers.map(v => v.no).filter(Boolean).join('، ') : '', r.note || '', r.reply || '', dt(r.at), r.byName || '']; }));
   } else if (sec === 'order') {
     const BN = D.branches, by = {};
     for (const r of D.order) if (match(r[2])) (by[r[0]] ||= []).push([r[1], ...I3(r[2]).slice(0, 2), ...r[3].map(q => q || ''), r[4], r[5]]);
