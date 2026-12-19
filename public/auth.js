@@ -82,8 +82,10 @@ async function fetchLiveSession(opts = {}) {
     fs.getDoc(fs.doc(db, "users", u.uid)).catch(() => null),
     fs.getDoc(fs.doc(db, "keys", u.uid)).catch(() => null),
   ]);
+  if (!uSnap) { _sessP = null; _sessUid = undefined; }
   const p = uSnap && uSnap.exists() ? uSnap.data() : null;
   if (!p || !p.active) return { kind: "blocked", name: p ? p.name : "", user: u, keys: [], can: () => false };
+  if (!kSnap) { _sessP = null; _sessUid = undefined; }
   const keys = kSnap && kSnap.exists() ? (kSnap.data().k || []) : [];
   return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || allowed(p.perm, p.kind, m, a) };
 }
