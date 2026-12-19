@@ -347,7 +347,7 @@ async function applySession(s) {
   if (SESS && !VAULT) { $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   let saved = null; try { saved = localStorage.getItem(EB_LS); } catch (e) {}
   if (saved && VAULT && await login(saved, false)) return;
-  if (window.EB_LOGIN_URL) { location.replace(EB_LOGIN_URL()); return; }
+  if (!SESS && window.EB_LOGIN_URL) { location.replace(EB_LOGIN_URL()); return; }
   $('lock').classList.remove('loading');
 }
 (async () => {
