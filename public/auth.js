@@ -64,11 +64,13 @@ function demoSession() {
   return { kind: "branch", name: "فرع " + DEMO_BR[n] + " (تجريبي)", scope: DEMO_BR[n], uid: n, keys: [n], can: (m, a = "v") => OPEN.includes(m) || allowed(TEMPLATES.branch.perm, "branch", m, a) };
 }
 
-// the signed-in user, or null. kind: owner | branch | manager | blocked
-export async function getSession() {
-  if (window.EB_DEMO) return demoSession();
-  try { await adminRedirectResult(); } catch (e) {}
+const NEED_REDIR = /(^|\/)(index\.html|admin\.html)?$/i.test(location.pathname);
+let _sessP = null, _sessUid = undefined;
+
+async function fetchLiveSession(opts = {}) {
+  if (opts.checkRedirect || NEED_REDIR) { try { await adminRedirectResult(); } catch (e) {} }
   const u = await waitUser();
+  _sessUid = u && !u.isAnonymous ? u.uid : null;
   if (!u || u.isAnonymous) return null;
   window.EB_TOKEN = () => u.getIdToken();
   if (isOwnerUser(u)) {
@@ -76,16 +78,30 @@ export async function getSession() {
     try { const s = await fs.getDoc(fs.doc(db, "secure", "scopes")); if (s.exists()) keys = [JSON.parse(s.data().v)[KEY_ALL]].filter(Boolean); } catch (e) {}
     return { kind: "owner", owner: true, name: "المدير العام", scope: "all", uid: u.uid, user: u, keys, can: () => true };
   }
-  let p = null;
-  try { const d = await fs.getDoc(fs.doc(db, "users", u.uid)); p = d.exists() ? d.data() : null; } catch (e) {}
+  const [uSnap, kSnap] = await Promise.all([
+    fs.getDoc(fs.doc(db, "users", u.uid)).catch(() => null),
+    fs.getDoc(fs.doc(db, "keys", u.uid)).catch(() => null),
+  ]);
+  const p = uSnap && uSnap.exists() ? uSnap.data() : null;
   if (!p || !p.active) return { kind: "blocked", name: p ? p.name : "", user: u, keys: [], can: () => false };
-  let keys = [];
-  try { const k = await fs.getDoc(fs.doc(db, "keys", u.uid)); keys = k.exists() ? (k.data().k || []) : []; } catch (e) {}
+  const keys = kSnap && kSnap.exists() ? (kSnap.data().k || []) : [];
   return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || allowed(p.perm, p.kind, m, a) };
+}
+
+// the signed-in user, or null. kind: owner | branch | manager | blocked
+export function getSession(opts = {}) {
+  if (window.EB_DEMO) return Promise.resolve(demoSession());
+  const curUid = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : null;
+  if (opts.fresh || !_sessP || (_sessUid !== undefined && curUid !== _sessUid)) {
+    _sessUid = undefined;
+    _sessP = fetchLiveSession(opts).catch(e => { _sessP = null; _sessUid = undefined; throw e; });
+  }
+  return _sessP;
 }
 
 // remember = stay signed in on this device after the browser is closed; otherwise the sign-in ends with the browser
 export async function userLogin(username, pw, remember = true) {
+  _sessP = null; _sessUid = undefined;
   const name = String(username || "").trim().toLowerCase();
   if (!name || !pw) throw new Error("اكتب اسم المستخدم وكلمة المرور.");
   if (window.EB_DEMO) {
@@ -108,6 +124,7 @@ export async function userLogin(username, pw, remember = true) {
 export const ownerLogin = () => adminLogin();
 
 export async function logoutAll() {
+  _sessP = null; _sessUid = undefined;
   try { sessionStorage.removeItem("eb_demo_user"); localStorage.removeItem("eb_dash"); localStorage.removeItem("eb_demo"); } catch (e) {}
   if (!window.EB_DEMO) await signOut(auth);
 }
