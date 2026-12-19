@@ -152,18 +152,27 @@ const warnBox = () => K.rules && K.rules.warn && K.rules.warn.length ? `<div cla
 function show() { if (TAB === "search") searchView(); else if (TAB === "an") anView(); else rulesView(); if (window.EB_STICKY) EB_STICKY.sync(); }
 
 // ---------- search by phone ----------
+// Name search and the list of all customers: managers only (cust_dir + management data password). Everyone else types the full number.
+const canDir = () => !!(S.can("cust_dir") && K.ak);
 function searchView(msg = "") {
-  $("body").innerHTML = warnBox() + `<div class="card" style="overflow:visible;position:relative;z-index:5"><h2>ابحث برقم الجوال أو اسم العميل</h2><div class="note">اكتب جزءًا من الرقم أو الاسم واختر العميل من القائمة. يظهر كل ما اشتراه من كل الفروع، ورصيد نقاطه كما في ICP.</div>
-   <form class="srch" id="sf" autocomplete="off"><input id="ph" type="search" autocomplete="off" placeholder="رقم الجوال أو اسم العميل" aria-label="رقم الجوال أو اسم العميل" role="combobox" aria-expanded="false" aria-controls="sugg" value="${esc(C ? C.ph : "")}"><button class="btn" type="submit">بحث</button><ul class="sugg" id="sugg" role="listbox" hidden></ul></form>
+  const D = canDir();
+  $("body").innerHTML = warnBox() + `<div class="card" style="overflow:visible;position:relative;z-index:5"><h2>${D ? "ابحث برقم الجوال أو اسم العميل" : "ابحث برقم جوال العميل"}</h2><div class="note">${D ? "اكتب جزءًا من الرقم أو الاسم واختر العميل من القائمة." : "اكتب رقم الجوال كاملًا كما يقوله العميل."} يظهر كل ما اشتراه من كل الفروع، ورصيد نقاطه كما في ICP.</div>
+   <form class="srch" id="sf" autocomplete="off"><input id="ph" type="search" autocomplete="off" ${D ? "" : 'inputmode="tel" '}placeholder="${D ? "رقم الجوال أو اسم العميل" : "رقم الجوال كاملًا، مثل 05xxxxxxxx"}" aria-label="${D ? "رقم الجوال أو اسم العميل" : "رقم جوال العميل"}" role="combobox" aria-expanded="false" aria-controls="sugg" value="${esc(C ? C.ph : "")}"><button class="btn" type="submit">بحث</button><ul class="sugg" id="sugg" role="listbox" hidden></ul></form>
    ${msg ? `<div class="empty">${msg}</div>` : ""}</div><div id="cres"></div>`;
-  $("sf").onsubmit = e => { e.preventDefault(); if (SEL >= 0 && SUG[SEL]) pick(SUG[SEL]); else searchAll($("ph").value); };
-  wireSuggest();
+  $("sf").onsubmit = e => { e.preventDefault(); if (!D) { findFull($("ph").value); return; } if (SEL >= 0 && SUG[SEL]) pick(SUG[SEL]); else searchAll($("ph").value); };
+  if (D) wireSuggest();
   if (C && !msg) card();
 }
 // ---------- suggestions while typing: matching numbers or names from the search list ----------
 let DIR_P = null, SUG = [], SEL = -1;
 const nrm = t => String(t ?? "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
-const searchList = () => DIR_P ||= (K.dirIds.length ? Promise.all(K.dirIds.map(id => get(id).then(d => sv(d, "part")))).then(p => open(K.ckey, p.join(""))).then(l => l.map(x => ({ n: x[0], ph: x[1], last: x[2], c: x[3], k: nrm(x[0]), d: String(x[1] ?? "").replace(/\D/g, "") }))) : Promise.resolve([]));
+const searchList = () => DIR_P ||= (canDir() && K.dirIds.length ? Promise.all(K.dirIds.map(id => get(id).then(d => sv(d, "part")))).then(p => open(K.ak, p.join(""))).then(l => l.map(x => ({ n: x[0], ph: x[1], last: x[2], c: x[3], k: nrm(x[0]), d: String(x[1] ?? "").replace(/\D/g, "") }))) : Promise.resolve([]));
+// Branches: only a whole mobile number (9 digits after 05 / 966 are removed) opens a customer.
+function findFull(raw) {
+  const d = String(raw || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "").replace(/^00/, "").replace(/^966/, "").replace(/^0+/, "");
+  if (d.length < 9) { toast("اكتب رقم الجوال كاملًا (10 أرقام تبدأ بـ 05)."); return; }
+  find(raw);
+}
 function pick(x) { $("ph").value = x.ph; closeSugg(); find(x.ph); }
 function closeSugg() { SUG = []; SEL = -1; const u = $("sugg"); if (u) { u.hidden = true; u.innerHTML = ""; } $("ph") && $("ph").setAttribute("aria-expanded", "false"); }
 // Customers whose number or name contains what was typed (null if too short or list not ready).
@@ -216,8 +225,8 @@ async function find(raw) {
   $("cres").innerHTML = '<div class="card empty">جارٍ البحث…</div>';
   try {
     const d = await get(await docId(k));
-    if (!d) { C = null; searchView(`لا يوجد عميل مسجّل بالرقم <span class="num">${esc(raw)}</span> في ICP، أو لم يشترِ خلال آخر سنتين.`); $("ph").value = raw; return; }
-    C = await open(K.ckey, sv(d, "v")); CTAB = "inv"; CBR = ""; logAct("بحث عن عميل برقم الجوال");
+    if (!d) { C = null; logAct(`بحث برقم غير مسجل (…${String(k).slice(-4)})`); searchView(`لا يوجد عميل مسجّل بالرقم <span class="num">${esc(raw)}</span> في ICP، أو لم يشترِ خلال آخر سنتين.`); $("ph").value = raw; return; }
+    C = await open(K.ckey, sv(d, "v")); CTAB = "inv"; CBR = ""; logAct(`فتح عميل: ${String(C.n || "بدون اسم").slice(0, 60)} (…${String(C.ph || k).replace(/\D/g, "").slice(-4)})`);
     TAB = "search"; tabs(); searchView();
   } catch (e) { console.error(e); $("cres").innerHTML = '<div class="card empty">تعذّر البحث، تأكد من الإنترنت وحاول مرة أخرى.</div>'; }
 }

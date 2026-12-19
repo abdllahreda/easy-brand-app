@@ -227,7 +227,10 @@ service cloud.firestore {
     // يقرأ بطاقة واحدة بعينها من فُتحت له الشاشة، ولا يستطيع أحد سرد كل العملاء إلا جهاز الإدارة (حساب الرفع).
     match /cust/{id} {
       // البحث (cust) مفتوح لكل مستخدم نشط حتى يقفله المالك؛ التحليلات (cust_an / cust_pts) لمن يفتحها له فقط
-      allow get: if isAdmin() || (activeUser() && profile().get('perm', {}).get('cust', {}).get('v', true) == true) || canSc('cust_an') || canSc('cust_pts') || uploader();
+      // قائمة كل العملاء (dir_*) للمديرين فقط (cust_dir)؛ باقي الكروت للبحث برقم الجوال
+      allow get: if isAdmin() || uploader()
+        || (id.matches('dir_.*') && canSc('cust_dir'))
+        || (!id.matches('dir_.*') && ((activeUser() && profile().get('perm', {}).get('cust', {}).get('v', true) == true) || canSc('cust_an') || canSc('cust_pts')));
       allow list: if uploader();
       allow write: if uploader();
     }

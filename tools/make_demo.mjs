@@ -376,7 +376,7 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
   const ck = crypto.createHash('sha256').update('demo customers key').digest(), ak = crypto.createHash('sha256').update('demo analytics key').digest(), cw = (id, fields) => fs.writeFileSync(path.join(CDIR, id + '.json'), JSON.stringify(doc(fields)));
   for (const [k, card] of out.docs) cw(CS.docId(ck, k), { v: CS.seal(ck, card) });
   const an = CS.split(CS.seal(ak, { ...out.an, data_time: NOW }), 'an_').map(([id, part]) => (cw(id, { part }), id));
-  const dir = CS.split(CS.seal(ck, out.dir), 'dir_').map(([id, part]) => (cw(id, { part }), id));
+  const dir = CS.split(CS.seal(ak, out.dir), 'dir_').map(([id, part]) => (cw(id, { part }), id));
   cw('index', { vault: JSON.stringify(CS.vault([[PW.admin, true], ...BR.map(b => [PW[b], false])], ck, ak)), an: JSON.stringify(an), dir: JSON.stringify(dir), rules: CS.seal(ck, out.rules), data_time: NOW });
   console.log('customers demo:', out.docs.size, 'cards,', normPhone('0500000001'));
 }
