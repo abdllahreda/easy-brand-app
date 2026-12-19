@@ -117,7 +117,7 @@ async function fetchLiveSession(opts = {}) {
 
 // the signed-in user, or null. kind: owner | branch | manager | blocked
 export function getSession(opts = {}) {
-  if (opts.fresh || !_sessP) _sessP = fetchLiveSession(opts).catch(e => { _sessP = null; throw e; });
+  if (opts.fresh || !_sessP) _sessP = fetchLiveSession(opts).then(s => { if (window.EB_FAST) window.EB_FAST.setLive(s).catch(() => {}); return s; }).catch(e => { _sessP = null; throw e; });
   return _sessP;
 }
 

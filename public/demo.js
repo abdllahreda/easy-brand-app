@@ -4,7 +4,9 @@ window.EB_DEMO = /[?&]demo=1\b/.test(location.search);
 window.EB_LS = window.EB_DEMO ? 'eb_demo' : 'eb_dash';
 // session hand-off from session.js (module) to the pages' classic scripts
 window.EB_SESS_P = new Promise(r => { window.EB_SESS_SET = r; });
-window.EB_SESS = () => Promise.race([window.EB_SESS_P, new Promise(r => setTimeout(() => r(null), 8000))]);
+// signed in on this tab (fast.js keeps the summary): wait for the live check however slow the connection is,
+// so a slow network never sends a signed-in user back to the sign-in page in a loop
+window.EB_SESS = () => (window.EB_FAST && window.EB_FAST.peekSession()) ? window.EB_SESS_P : Promise.race([window.EB_SESS_P, new Promise(r => setTimeout(() => r(null), 8000))]);
 window.EB_HDR = async () => { try { const t = window.EB_TOKEN && await window.EB_TOKEN(); return t ? { Authorization: 'Bearer ' + t } : {}; } catch (e) { return {}; } };
 window.EB_URL = (fs, id, key) => window.EB_DEMO ? 'demo/' + id + '.json' : fs + id + '?key=' + key;
 if (window.EB_DEMO) document.addEventListener('DOMContentLoaded', () => {

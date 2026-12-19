@@ -122,6 +122,21 @@
     try { const k = await sessionSecret(); if (!k || !rec || !rec.iv || !rec.ct) return null; return await crypto.subtle.decrypt({ name: "AES-GCM", iv: rec.iv }, k, rec.ct); }
     catch (e) { return null; }
   }
+  // the live, server-verified fingerprint of this user's access (uid + kind + scope + permissions + data keys).
+  // Cached data is shown only after the live check and only if it was saved under the same fingerprint, so a user
+  // whose branch, permissions or keys were changed never sees data from before the change.
+  let liveR; const liveP = new Promise(r => { liveR = r; });
+  const FP_KEY = "eb_fast_fp";
+  async function setLive(s) {
+    if (!s || !s.uid || s.kind === "blocked") { liveR(null); return; }
+    const src = JSON.stringify([String(s.uid), s.kind || "", s.scope || "", (s.profile && s.profile.perm) || {}, !!(s.profile && s.profile.cost), [...(s.keys || [])].map(String).sort()]);
+    const fp = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(src)))].map(x => x.toString(16).padStart(2, "0")).join("");
+    let prev = null; try { prev = sessionStorage.getItem(FP_KEY); } catch (e) {}
+    if (prev && prev !== fp) await clearStores();
+    try { sessionStorage.setItem(FP_KEY, fp); } catch (e) {}
+    liveR(fp);
+  }
+  const liveFp = () => Promise.race([liveP, new Promise(r => setTimeout(() => r(null), 20000))]);
   const noCost = () => !costSess;
   function setCostSession(v) { costSess = !!v; if (costSess) clearData().catch(() => {}); }
   async function clearData() {
@@ -212,7 +227,7 @@
 
   async function clearAll() {
     pwHashCache.clear();
-    try { sessionStorage.removeItem(SESS_KEY); sessionStorage.removeItem(UID_KEY); sessionStorage.removeItem(SK_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SESS_KEY); sessionStorage.removeItem(UID_KEY); sessionStorage.removeItem(SK_KEY); sessionStorage.removeItem(FP_KEY); } catch (e) {}
     skP = null;
     await clearStores();
   }
@@ -239,16 +254,22 @@
   async function getData(uid, name) {
     if (!uid || !name || NO_CACHE.includes(name) || !noCost()) return null;
     const su = scopeUid(uid);
+    const fp = await liveFp();
+    if (!fp || !noCost()) return null;
     const rec = await idbGet("data", `${su}|${name}`);
     if (!rec || !rec.ts || Date.now() - rec.ts > DATA_MAX_MS) return null;
     const payload = await open_(rec);
-    return payload ? { ...payload, ts: rec.ts } : null;
+    if (!payload || payload.__fp !== fp) return null;
+    delete payload.__fp;
+    return { ...payload, ts: rec.ts };
   }
 
   async function setData(uid, name, payload) {
     if (!uid || !name || !payload || NO_CACHE.includes(name) || !noCost()) return false;
     const su = scopeUid(uid);
-    const w = await seal(payload);
+    const fp = await liveFp();
+    if (!fp || !noCost()) return false;
+    const w = await seal({ ...payload, __fp: fp });
     if (!w) return false;
     return idbPut("data", { id: `${su}|${name}`, uid: su, ts: Date.now(), ...w });
   }
@@ -287,6 +308,7 @@
     getData,
     setData,
     setCostSession,
+    setLive,
     safeNext,
     loginUrl,
     redirectToLogin
