@@ -1464,9 +1464,10 @@ function demoIncVouchers() {
   const now = Date.now(), h = n => now - n * 3600000, d = n => now - n * 86400000;
   const pickCode = (idx, fb) => (D.items[idx] ? D.items[idx][0] : fb);
   const z = BN[0], j = BN[1], sh = BN[2], om = BN[3], bt = BN[4];
-  const trPan = TR.find(r => r.from === z && r.to === j && ['pending', 'approved'].includes(r.status));
-  const trSh = TR.filter(r => r.from === z && r.to === sh && ['pending', 'approved'].includes(r.status));
-  const trBt = TR.find(r => r.from === z && r.to === bt && ['pending', 'approved'].includes(r.status));
+  const trAsc = TR.slice().reverse();
+  const trPan = trAsc.find(r => r.from === z && r.to === j && ['pending', 'approved'].includes(r.status));
+  const trSh = trAsc.filter(r => r.from === z && r.to === sh && ['pending', 'approved'].includes(r.status));
+  const trBt = trAsc.find(r => r.from === z && r.to === bt && ['pending', 'approved'].includes(r.status));
   const c0 = trPan ? trPan.code : '9999999';
   const c1 = trSh[0] ? trSh[0].code : pickCode(1, '9000007');
   const c2 = trSh[1] ? trSh[1].code : pickCode(15, '9000105');
@@ -1968,7 +1969,7 @@ const TR_DUAA = '«اللَّهُمَّ إِنِّي عَبْدُكَ، ابْن
 const TR_INST = [
   '1. اختيار الفرع: افتح شاشة «تحويلات الفروع»؛ يفتح فرعك تلقائيًا (وللإدارة اختيار أي فرع أو كل الفروع من الأعلى).',
   '2. تسجيل الطلب: من قسم «+ تسجيل طلب جديد»، ابحث باسم الصنف أو الكود أو امسح الباركود بالكاميرا، ويظهر رصيد كل فرع ومبيعاته الشهرية والفائض ★، ويمكنك إرسال صنف واحد أو عدة أصناف دفعة واحدة.',
-  '3. منع التكرار وتنبيه آخر 7 أيام: يمنع النظام تكرار طلب نفس الصنف من نفس الفرع ما دام الطلب قائماً، كما يعرض تنبيهاً إذا تم تحويل الصنف لك خلال آخر 7 أيام.',
+  '3. منع التكرار وتنبيه التحويل القائم/الحديث: يمنع النظام تكرار طلب نفس الصنف من نفس الفرع ما دام الطلب «قيد الانتظار» أو «مرفوضًا». أما إذا تم تحويله بالفعل على ICP وما زال «قيد الاستلام» (أو تم تحويله خلال آخر 7 أيام)، فينبهك النظام ويسألك إن كنت تريد طلب كمية إضافية.',
   '4. تنبيه تعدد الطلبات: عند طلب نفس الصنف من أكثر من فرع، تظهر شارة تنبيه بذلك؛ يُرجى من الفرع المُحوّل مراجعة رصيده وتقسيم الكميات بتوازن وعدالة بين الفروع الطالبة قبل التنفيذ.',
   '5. متابعة «المطلوب مني»: يجب على كل فرع متابعة قسم «المطلوب مني» للاطلاع على الطلبات الموجهة إليه لحظياً وتنفيذها على نظام ICP.',
   '6. التأكيد التلقائي من ICP والرفض: لا يحتاج الراسل للضغط على ✓ يدويًا؛ بمجرد تنفيذ إذن التحويل على نظام ICP يتفعّل ✓ تلقائيًا عند الطرفين بالكمية الفعلية ورقم الإذن خلال ~5 دقائق. وفي حال التعذر اضغط «رفض» واكتب السبب.',
@@ -1984,7 +1985,9 @@ const trSrchHtml = ph => (TR_UI.srch || RQS)
   ? `<div class="tb-sbox"><input type="search" id="rqs" placeholder="${esc(ph)}" value="${esc(RQS)}" aria-label="${esc(ph)}"><button type="button" class="tb-scls" id="tb_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
   : `<button type="button" class="tb-sbtn" id="tb_srch_open" title="${esc(ph)}" aria-label="${esc(ph)}">🔍</button>`;
 const trAskDraft = (dk, defTo, defQty) => (TR_ASK[dk] ||= {to: defTo, qty: String(defQty), note: ''});
-const trActiveMatch = (fromB, toB, code) => TR.find(r => r.from === fromB && r.to === toB && String(r.code) === String(code) && ['pending', 'approved', 'rejected'].includes(trEff(r).status));
+const trBlockMatch = (fromB, toB, code) => TR.find(r => r.from === fromB && r.to === toB && String(r.code) === String(code) && ['pending', 'rejected'].includes(trEff(r).status));
+const trInTransitMatch = (fromB, toB, code) => TR.find(r => r.from === fromB && r.to === toB && String(r.code) === String(code) && trEff(r).status === 'approved');
+const trActiveMatch = (fromB, toB, code) => trBlockMatch(fromB, toB, code) || trInTransitMatch(fromB, toB, code);
 const trAskDoneTag = ex => { const e = trEff(ex); return `<span class="rs ${e.status === 'rejected' ? 'rs-rejected' : 'rs-received'}">${e.status === 'rejected' ? '✕ مرفوض' : e.status === 'approved' ? `✓ حُوّل (${fm(e.okQty ?? ex.qty)})` : `✓ تم الطلب (${fm(ex.qty)})`}</span>`; };
 const trAskNoteCell = (dk, val) => `<div class="tbf-nt tb-ant"><input type="text" class="tb-an" maxlength="300" placeholder="ملاحظة (اختياري)..." autocomplete="off" value="${esc(val)}" data-an="${esc(dk)}"><div class="tbf-nt-pop" aria-label="ملاحظات سريعة"><div class="tbf-nt-box">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${val === qn ? ' on' : ''}" data-aqn="${esc(dk)}" data-v="${esc(qn)}">${esc(qn)}</button>`).join('')}</div></div></div>`;
 const trSince = ms => {
@@ -2002,15 +2005,21 @@ const trSince = ms => {
 const trWarnModal = () => {
   if (!TR_UI.warn) return '';
   const w = TR_UI.warn;
-  return `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>⚠ تنبيه تكرار تحويل حديث</h3>
-    <p style="margin:0 0 10px">تم تحويل <b>${esc(w.name)}</b> لفرعك مؤخرًا من <b><i class="tb-dot" style="background:${brCol(w.to)};margin-inline-end:5px"></i>${esc(brLbl(w.to))}</b> بكمية (<b>${fm(w.qty)}</b> علبة):</p>
+  const isTr = !!w.inTransit;
+  return `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>${isTr ? '⚠ تنبيه: الصنف محوّل بالفعل (قيد الاستلام)' : '⚠ تنبيه تكرار تحويل حديث'}</h3>
+    <p style="margin:0 0 10px">${isTr
+      ? `تم تحويل <b>${esc(w.name)}</b> لفرعك من <b><i class="tb-dot" style="background:${brCol(w.to)};margin-inline-end:5px"></i>${esc(brLbl(w.to))}</b> على ICP بكمية (<b>${fm(w.qty)}</b> علبة) وما زال <b>قيد الاستلام</b>:`
+      : `تم تحويل <b>${esc(w.name)}</b> لفرعك مؤخرًا من <b><i class="tb-dot" style="background:${brCol(w.to)};margin-inline-end:5px"></i>${esc(brLbl(w.to))}</b> بكمية (<b>${fm(w.qty)}</b> علبة):`}</p>
     <div class="tb-inst" style="margin:8px 0 12px">
+      ${w.no ? `<div><b>رقم الإذن (ICP):</b> <span class="num">${esc(w.no)}</span></div>` : ''}
       ${w.reqAt ? `<div><b>وقت الطلب:</b> <span class="num">${dt(w.reqAt)}</span></div>` : ''}
       ${w.okAt ? `<div><b>وقت التنفيذ:</b> <span class="num">${dt(w.okAt)}</span></div>` : ''}
       <div><b>المدة المنقضية ${w.okAt ? 'منذ التنفيذ' : 'منذ الطلب'}:</b> <b style="color:var(--warnt)">منذ ${esc(w.dur)}</b></div>
     </div>
-    <p class="small mute" style="margin:0 0 10px">هل تريد المتابعة وتسجيل الطلب رغم التحويل الحديث؟</p>
-    <div class="act"><button type="button" class="b2" id="tb_warn_go">نعم، متابعة</button><button type="button" class="b2 gh" id="tb_warn_x">إلغاء</button></div></div></div>`;
+    <p class="small" style="margin:0 0 10px;${isTr ? 'font-weight:700;color:var(--ink)' : 'color:var(--mute)'}">${isTr
+      ? `هل تريد طلب كمية إضافية (${fm(w.newQty || 1)} علبة) من ${esc(brLbl(w.to))}؟`
+      : 'هل تريد المتابعة وتسجيل الطلب رغم التحويل الحديث؟'}</p>
+    <div class="act"><button type="button" class="b2" id="tb_warn_go">${isTr ? 'نعم، اطلب كمية إضافية' : 'نعم، متابعة'}</button><button type="button" class="b2 gh" id="tb_warn_x">إلغاء</button></div></div></div>`;
 };
 const trMe = () => SESS && SESS.scope ? SESS.scope : '';
 const trCan = b => trMe() === 'all' || trMe() === b;
@@ -2294,8 +2303,18 @@ function rqForm(forB) {
   const pOther = pi != null && effTo ? TR.filter(r => r.status === 'pending' && r.to === effTo && r.from !== forB && String(r.code) === String(it(pi)[0])) : [];
   const rejWin = 86400000, now = Date.now();
   const {otherByTo, rejByTo} = pi != null ? trBranchSignals(String(it(pi)[0]), forB) : {otherByTo: new Map(), rejByTo: new Map()};
-  const pMine = pi != null && forB ? TR.filter(r => ['pending', 'approved', 'rejected'].includes(r.status) && r.from === forB && String(r.code) === String(it(pi)[0])) : [];
-  const pSame = effTo ? pMine.find(r => r.to === effTo) : null;
+  const pMine = pi != null && forB ? TR.filter(r => ['pending', 'approved', 'rejected'].includes(trEff(r).status) && r.from === forB && String(r.code) === String(it(pi)[0])) : [];
+  const pSame = effTo ? (pMine.find(r => r.to === effTo && ['pending', 'rejected'].includes(trEff(r).status)) || pMine.find(r => r.to === effTo)) : null;
+  const pSameEff = pSame ? trEff(pSame) : null;
+  const pIcpTr = (!pSame && pi != null && effTo && forB) ? (() => {
+    const cd0 = String(it(pi)[0]);
+    for (const v of (incVouchers() || [])) {
+      if (v.received || v.from !== effTo || v.to !== forB) continue;
+      const hit = v.items.find(x => String(x.code) === cd0);
+      if (hit) return {qty: hit.qty, no: v.no};
+    }
+    return null;
+  })() : null;
   const pDiff = pMine.filter(r => r.to !== effTo);
   const pRej = pi != null && effTo ? TR.filter(r => (r.status === 'rejected' || r.status === 'dismissed') && r.to === effTo && String(r.code) === String(it(pi)[0]) && ((r.okAt || r.upd || r.at) && now - (r.okAt || r.upd || r.at) <= rejWin) && !(pSame && pSame.id === r.id)).sort((a, b) => (b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0)) : [];
   const pRow = pi != null ? stockRow(pi) : null;
@@ -2310,8 +2329,11 @@ function rqForm(forB) {
    </div>
    ${pi != null ? `<div class="small ${pSel && pSel.surplus ? 'oktx' : 'mute'}" style="margin-top:8px">${esc(it(pi)[0])} · ${esc(it(pi)[2])}${me >= 0 ? ` · عندك ${pRow ? fq(pRow[1][me]) : '0'}، تبيع ${pRow ? fq(pRow[2][me]) : '0'}/شهر` : ''}${pSel ? (pSel.surplus ? ` · ★ عند ${esc(brLbl(pSel.b))} فائض ${fq(pSel.extra)} علبة` : ` · ${esc(brLbl(pSel.b))} ليس عنده فائض`) : ''}</div>` : ''}
    ${pi != null && pSel ? `<div id="rq_zwarn" class="small" style="color:var(--badt);margin-top:4px;font-weight:700" data-zst="${Math.floor(pSel.st)}" data-zb="${esc(brLbl(pSel.b))}">${pSel.st <= 0 ? `⚠ رصيد ${esc(brLbl(pSel.b))} حاليًا 0.` : (+RQ.defQty || 1) >= Math.floor(pSel.st) ? `⚠ تنبيه تصفير رصيد: طلب ${fm(+RQ.defQty || 1)} سيُصفّر رصيد ${esc(brLbl(pSel.b))} (رصيده الحالي ${fq(pSel.st)}).` : ''}</div>` : ''}
-   ${pSame ? `<div class="small" style="color:var(--badt);margin-top:4px;font-weight:700">⛔ تكرار: هذا الصنف موجود بالفعل في طلباتك من ${esc(brLbl(effTo))} (${RS[pSame.status]} · المطلوب: ${fm(pSame.qty)})${pSame.status === 'rejected' && pSame.reply ? ` — الرد: «${esc(pSame.reply)}»` : ''}</div>` : ''}
-   ${pDiff.length ? `<div class="small" style="color:var(--warnt);margin-top:4px">ℹ ملحوظة: فرعك طالب هذا الصنف بالفعل من فرع آخر: ${pDiff.map(x => `${esc(brLbl(x.to))} (${fm(x.qty)} · ${RS[x.status]})`).join('، ')}</div>` : ''}
+   ${pSame ? (pSameEff.status === 'approved'
+     ? `<div class="small" style="color:var(--warnt);margin-top:4px;font-weight:700">⚠ تنبيه: هذا الصنف محوّل بالفعل من ${esc(brLbl(effTo))} على ICP (كمية ${fm(pSameEff.okQty ?? pSame.qty)} · قيد الاستلام) — يمكنك المتابعة إذا كنت تحتاج كمية إضافية.</div>`
+     : `<div class="small" style="color:var(--badt);margin-top:4px;font-weight:700">⛔ تكرار: هذا الصنف موجود بالفعل في طلباتك من ${esc(brLbl(effTo))} (${RS[pSameEff.status]} · المطلوب: ${fm(pSame.qty)})${pSameEff.status === 'rejected' && pSame.reply ? ` — الرد: «${esc(pSame.reply)}»` : ''}</div>`)
+     : pIcpTr ? `<div class="small" style="color:var(--warnt);margin-top:4px;font-weight:700">⚠ تنبيه: هذا الصنف محوّل بالفعل من ${esc(brLbl(effTo))} على ICP${pIcpTr.no ? ` (إذن ${esc(pIcpTr.no)})` : ''} بكمية ${fm(pIcpTr.qty)} (قيد الاستلام) — يمكنك المتابعة إذا كنت تحتاج كمية إضافية.</div>` : ''}
+   ${pDiff.length ? `<div class="small" style="color:var(--warnt);margin-top:4px">ℹ ملحوظة: فرعك طالب هذا الصنف بالفعل من فرع آخر: ${pDiff.map(x => `${esc(brLbl(x.to))} (${fm(x.qty)} · ${RS[trEff(x).status]})`).join('، ')}</div>` : ''}
    ${pOther.length ? `<div class="small" style="color:var(--warnt);margin-top:4px">⚠ تقاطع طلبات: هذا الصنف مطلوب حاليًا من ${esc(brLbl(effTo))} بواسطة: ${pOther.map(x => `${esc(brLbl(x.from))} (${fm(x.qty)})`).join('، ')}</div>` : ''}
    ${pRej.length ? `<div class="small" style="color:var(--badt);margin-top:4px">✕ تنبيه رفض سابق من ${esc(brLbl(effTo))}: ${pRej.slice(0, 2).map(x => { const ts = x.okAt || x.upd || x.at; return `رُفض ${x.from === forB ? 'لفرعك' : 'لطلب ' + esc(brLbl(x.from))} (${fm(x.qty)})${ts ? ' منذ ' + esc(trSince(ts)) : ''}${x.reply ? ` — الرد: «${esc(x.reply)}»` : ' (بدون رد مسجّل)'}`; }).join(' | ')}</div>` : ''}</div>`;
 }
@@ -2432,7 +2454,9 @@ function rReqRow(r, mode, mdMap) {
       </div>
       <div class="tb-qchips" style="margin-top:0">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${ra.note === qn ? ' on' : ''}" data-ra-qn="${esc(qn)}">${esc(qn)}</button>`).join('')}</div>
       ${raSel && (raSel.st <= 0 || (+ra.qty || 1) >= Math.floor(raSel.st)) ? `<div class="small" style="color:var(--badt);font-weight:700">${raSel.st <= 0 ? `⚠ رصيد ${esc(brLbl(raSel.b))} حاليًا 0.` : `⚠ تنبيه تصفير رصيد: طلب ${fm(+ra.qty || 1)} سيُصفّر رصيد ${esc(brLbl(raSel.b))} (رصيده الحالي ${fq(raSel.st)}).`}</div>` : ''}
-      ${raDup ? `<div class="small" style="color:var(--badt);font-weight:700">⛔ تكرار: الصنف موجود بالفعل في طلباتك من ${esc(brLbl(selTo))} (${RS[raDup.status]} · المطلوب: ${fm(raDup.qty)})</div>` : ''}
+      ${raDup ? (trEff(raDup).status === 'approved'
+        ? `<div class="small" style="color:var(--warnt);font-weight:700">⚠ تنبيه: الصنف محوّل بالفعل من ${esc(brLbl(selTo))} على ICP (كمية ${fm(trEff(raDup).okQty ?? raDup.qty)} · قيد الاستلام) — يمكنك المتابعة لطلب كمية إضافية.</div>`
+        : `<div class="small" style="color:var(--badt);font-weight:700">⛔ تكرار: الصنف موجود بالفعل في طلباتك من ${esc(brLbl(selTo))} (${RS[trEff(raDup).status]} · المطلوب: ${fm(raDup.qty)})</div>`) : ''}
       ${raOth.length ? `<div class="small" style="color:var(--warnt)">⚠ تقاطع طلبات: مطلوب حاليًا من ${esc(brLbl(selTo))} بواسطة: ${raOth.map(x => `${esc(brLbl(x.from))} (${fm(x.qty)})`).join('، ')}</div>` : ''}
       ${raRej.length ? `<div class="small" style="color:var(--badt)">✕ تنبيه رفض سابق من ${esc(brLbl(selTo))}: ${raRej.slice(0, 2).map(x => { const ts = x.okAt || x.upd || x.at; return `رُفض ${x.from === ra.from ? 'لفرعك' : 'لطلب ' + esc(brLbl(x.from))} (${fm(x.qty)})${ts ? ' منذ ' + esc(trSince(ts)) : ''}${x.reply ? ` — الرد: «${esc(x.reply)}»` : ' (بدون رد مسجّل)'}`; }).join(' | ')}</div>` : ''}
     </div></td></tr>`;
@@ -2634,16 +2658,21 @@ async function trSendOne(p, skipRecent, btn) {
   const qVal = Math.floor(+qty);
   if (!(qVal > 0 && qVal <= 100000)) return toast('اكتب كمية صحيحة.');
   const item = it(i), cd = String(item[0]);
-  const dup = trActiveMatch(from, to, cd);
-  if (dup) {
-    const dst = trEff(dup).status;
-    return toast(dst === 'approved'
-      ? `تنبيه: "${dup.name}" تم تحويله بالفعل من ${brLbl(to)} على ICP وموجود في القائمة.`
-      : dst === 'rejected'
-      ? `تنبيه: "${dup.name}" مرفوض حاليًا من ${brLbl(to)}؛ استخدم زر «🔄 فرع آخر» أو احذفه من القائمة أولًا.`
-      : `تنبيه: "${dup.name}" مطلوب بالفعل من ${brLbl(to)} وقيد الانتظار حاليًا (الكمية: ${fm(dup.qty)}).`);
+  const blk = trBlockMatch(from, to, cd);
+  if (blk) {
+    const dst = trEff(blk).status;
+    return toast(dst === 'rejected'
+      ? `تنبيه: "${blk.name}" مرفوض حاليًا من ${brLbl(to)}؛ استخدم زر «🔄 فرع آخر» أو احذفه من القائمة أولًا.`
+      : `تنبيه: "${blk.name}" مطلوب بالفعل من ${brLbl(to)} وقيد الانتظار حاليًا (الكمية: ${fm(blk.qty)}).`);
   }
   if (!skipRecent) {
+    const trIn = trInTransitMatch(from, to, cd);
+    if (trIn) {
+      const ef = trEff(trIn), okAt = (ef.icp && ef.icp.latestAt) || trIn.okAt || null;
+      const vNo = ef.icp ? ef.icp.vouchers.map(x => x.no).filter(Boolean).join('، ') : '';
+      TR_UI.warn = {inTransit: true, name: item[1], to, qty: ef.okQty || trIn.qty, newQty: qVal, no: vNo, reqAt: trIn.at || null, okAt, dur: trSince(okAt || trIn.at), payload: p};
+      render(); return;
+    }
     const now = Date.now(), seven = 7 * 86400000;
     const rec = TR.filter(r => r.from === from && r.to === to && String(r.code) === cd && ['approved', 'received'].includes(trEff(r).status) && (r.okAt || r.at) && (now - (r.okAt || r.at)) <= seven)
       .sort((a, b) => (b.okAt || b.at || 0) - (a.okAt || a.at || 0))[0];
@@ -2651,16 +2680,16 @@ async function trSendOne(p, skipRecent, btn) {
     let recIcp = null;
     for (const v of icpVs) {
       const hit = v.items.find(x => String(x.code) === cd);
-      if (hit && (!recIcp || v.at > recIcp.at)) recIcp = {qty: hit.qty, at: v.at, no: v.no};
+      if (hit && (!recIcp || v.at > recIcp.at)) recIcp = {qty: hit.qty, at: v.at, no: v.no, received: !!v.received};
     }
     const trTs = rec ? (rec.okAt || rec.at || 0) : 0;
     if (recIcp && recIcp.at >= trTs) {
-      TR_UI.warn = {name: item[1], to, qty: recIcp.qty, reqAt: rec ? rec.at : null, okAt: recIcp.at, dur: trSince(recIcp.at), payload: p};
+      TR_UI.warn = {inTransit: !recIcp.received, name: item[1], to, qty: recIcp.qty, newQty: qVal, no: recIcp.no || '', reqAt: rec ? rec.at : null, okAt: recIcp.at, dur: trSince(recIcp.at), payload: p};
       render(); return;
     }
     if (rec) {
       const refMs = rec.okAt || rec.at;
-      TR_UI.warn = {name: item[1], to, qty: trEff(rec).okQty || rec.qty, reqAt: rec.at || null, okAt: rec.okAt || null, dur: trSince(refMs), payload: p};
+      TR_UI.warn = {inTransit: trEff(rec).status === 'approved', name: item[1], to, qty: trEff(rec).okQty || rec.qty, newQty: qVal, reqAt: rec.at || null, okAt: rec.okAt || null, dur: trSince(refMs), payload: p};
       render(); return;
     }
   }
