@@ -362,6 +362,9 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-qs.bad{color:light-dark(#9b2c1e,#ffb4ab)}
 #tb_stpop{position:fixed;z-index:62;display:none;width:min(290px,90vw);background:light-dark(#fffffffa,#13211efa);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 30px light-dark(#0003,#0009);padding:7px 9px;font-size:11px;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 #tb_stpop.on{display:block}
+#tb_stpop.md-ok{border-color:light-dark(#86efac,#1f5c3e)}
+#tb_stpop.md-warn{border-color:#f3d36b}
+#tb_stpop.md-bad{border-color:light-dark(#fca5a5,#7f2f2a)}
 #tb_stpop .stp-h{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
 #tb_stpop .stp-nm{font-weight:700;font-size:11.5px;direction:ltr;unicode-bidi:isolate;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 #tb_stpop .stp-tot{flex:none;font-size:10px;font-weight:700;background:var(--g2);color:var(--gt);border-radius:999px;padding:1px 6px;white-space:nowrap}
@@ -981,7 +984,6 @@ function render() {
     catch (e) { toast('تعذّر التعديل. تأكد من الاتصال.'); }
     render();
   };
-  $('body').querySelectorAll('[data-tpop]').forEach(b => b.onclick = e => { e.stopPropagation(); TR_UI.pop = TR_UI.pop === b.dataset.tpop ? null : b.dataset.tpop; render(); });
   $('body').querySelectorAll('[data-ted]').forEach(el => el.onclick = e => { e.stopPropagation(); TR_UI.ed = {id: el.dataset.ted, field: el.dataset.tf, val: el.dataset.tv || ''}; render(); const inp = $('tb_ed_inp'); if (inp) { inp.focus(); inp.select && inp.select(); } });
   if ($('tb_ed_inp')) {
     $('tb_ed_inp').oninput = e => { if (TR_UI.ed) TR_UI.ed.val = e.target.value; };
@@ -1970,7 +1972,18 @@ function tbStHide(force) {
   if (!force && _stPin) return;
   _stPin = false;
   if (_stBtn) { _stBtn.setAttribute('aria-expanded', 'false'); _stBtn = null; }
-  const pop = $('tb_stpop'); if (pop) { pop.classList.remove('on'); pop.setAttribute('aria-hidden', 'true'); }
+  const pop = $('tb_stpop'); if (pop) { pop.classList.remove('on', 'md-ok', 'md-warn', 'md-bad'); pop.setAttribute('aria-hidden', 'true'); }
+}
+function tbPopPlace(btn, pop, pin) {
+  if (_stBtn && _stBtn !== btn) _stBtn.setAttribute('aria-expanded', 'false');
+  _stBtn = btn; _stPin = !!pin;
+  btn.setAttribute('aria-expanded', 'true');
+  pop.classList.add('on'); pop.setAttribute('aria-hidden', 'false');
+  const r = btn.getBoundingClientRect(), popW = pop.offsetWidth || 290, popH = pop.offsetHeight || 190;
+  const left = Math.max(8, Math.min(r.right - popW, innerWidth - popW - 8));
+  const spaceBelow = innerHeight - r.bottom - 10;
+  const top = spaceBelow >= popH || spaceBelow >= r.top ? Math.min(innerHeight - popH - 8, r.bottom + 6) : Math.max(8, r.top - popH - 6);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
 }
 function tbStShow(btn, pin) {
   clearTimeout(_stTm);
@@ -1983,6 +1996,7 @@ function tbStShow(btn, pin) {
     return {b, st, mo, extra, surplus: Math.floor(st) >= 2 && extra > 0};
   }).sort((a, b) => brRank(a.b) - brRank(b.b));
   const tot = list.reduce((a, o) => a + o.st, 0);
+  pop.classList.remove('md-ok', 'md-warn', 'md-bad');
   pop.innerHTML = `<div class="stp-h"><span class="stp-nm">${esc(x[1])}</span><span class="stp-tot">الإجمالي: <span class="num">${fq(tot)}</span></span></div>
     <table><thead><tr><th>الفرع</th><th class="n">الرصيد</th><th class="n">بيع/شهر</th><th class="n">الفائض</th></tr></thead><tbody>
     ${list.map(o => {
@@ -1993,31 +2007,35 @@ function tbStShow(btn, pin) {
         <td class="n">${o.surplus ? `<span class="stp-sur">★ +<span class="num">${fq(o.extra)}</span></span>` : o.st <= 0 ? '<span class="small" style="color:var(--badt)">نفد</span>' : '<span class="mute">—</span>'}</td></tr>`;
     }).join('')}</tbody></table>
     <div class="stp-ft"><span>★ الفائض = فوق بيع شهرين (مع إبقاء علبة على الأقل)</span>${LIVE_T ? `<span>محدّث <span class="num">${esc(LIVE_T.slice(11) || LIVE_T)}</span></span>` : ''}</div>`;
-  if (_stBtn && _stBtn !== btn) _stBtn.setAttribute('aria-expanded', 'false');
-  _stBtn = btn; _stPin = !!pin;
-  btn.setAttribute('aria-expanded', 'true');
-  pop.classList.add('on'); pop.setAttribute('aria-hidden', 'false');
-  const r = btn.getBoundingClientRect(), popW = pop.offsetWidth || 340, popH = pop.offsetHeight || 220;
-  const left = Math.max(8, Math.min(r.right - popW, innerWidth - popW - 8));
-  const spaceBelow = innerHeight - r.bottom - 10;
-  const top = spaceBelow >= popH || spaceBelow >= r.top ? Math.min(innerHeight - popH - 8, r.bottom + 6) : Math.max(8, r.top - popH - 6);
-  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  tbPopPlace(btn, pop, pin);
+}
+function tbMdShow(btn, pin) {
+  clearTimeout(_stTm);
+  const pop = $('tb_stpop'); if (!pop || !D) return;
+  const md = trMultiDemand().get(btn.dataset.mdkey); if (!md) return;
+  const mds = trMdState({to: btn.dataset.mdto || '', code: btn.dataset.mdcode || ''}, md);
+  pop.classList.remove('md-ok', 'md-warn', 'md-bad');
+  pop.classList.add('md-' + mds.lvl);
+  pop.innerHTML = `<div class="stp-h"><span style="font-weight:700;font-size:11.5px;color:var(--ink)">الفروع الطالبة (مرتّبة حسب الاحتياج)</span><span class="stp-tot">إجمالي <span class="num">${fm(md.tot)}</span></span></div>
+    ${md.list.map((o, idx_) => `<div class="tb-mdp-r"><div><span><i class="tb-dot" style="background:${brCol(o.b)};width:7px;height:7px"></i> <b>${esc(brLbl(o.b))}</b>${idx_ === 0 && mds.lvl !== 'ok' ? '<span class="tb-mdp-tag">★ الأولى</span>' : ''}</span>${o.why ? `<span class="tb-mdp-m">${esc(o.why)}</span>` : ''}${o.note ? `<span class="tb-mdp-nt">💬 ${esc(o.note)}</span>` : ''}</div><b class="num">${fm(o.qty)}</b></div>`).join('')}
+    ${mds.tip ? `<div class="tb-mdp-s ${mds.lvl}">${esc(mds.tip)}</div>` : ''}`;
+  tbPopPlace(btn, pop, pin);
 }
 document.addEventListener('mouseover', e => {
-  const b = e.target && e.target.closest ? e.target.closest('.tb-stb') : null;
-  if (b) { tbStShow(b, _stPin && _stBtn === b); return; }
+  const b = e.target && e.target.closest ? e.target.closest('.tb-stb, .tb-mdb') : null;
+  if (b) { (b.classList.contains('tb-mdb') ? tbMdShow : tbStShow)(b, _stPin && _stBtn === b); return; }
   if (e.target && e.target.closest && e.target.closest('#tb_stpop')) { clearTimeout(_stTm); return; }
 });
 document.addEventListener('mouseout', e => {
-  const b = e.target && e.target.closest ? e.target.closest('.tb-stb, #tb_stpop') : null;
+  const b = e.target && e.target.closest ? e.target.closest('.tb-stb, .tb-mdb, #tb_stpop') : null;
   if (!b || _stPin) return;
   const rel = e.relatedTarget;
-  if (rel && rel.closest && rel.closest('.tb-stb, #tb_stpop')) return;
+  if (rel && rel.closest && rel.closest('.tb-stb, .tb-mdb, #tb_stpop')) return;
   clearTimeout(_stTm); _stTm = setTimeout(() => tbStHide(false), 140);
 });
 document.addEventListener('click', e => {
-  const b = e.target && e.target.closest ? e.target.closest('.tb-stb') : null;
-  if (b) { e.stopPropagation(); if (_stPin && _stBtn === b) tbStHide(true); else tbStShow(b, true); return; }
+  const b = e.target && e.target.closest ? e.target.closest('.tb-stb, .tb-mdb') : null;
+  if (b) { e.stopPropagation(); if (_stPin && _stBtn === b) tbStHide(true); else (b.classList.contains('tb-mdb') ? tbMdShow : tbStShow)(b, true); return; }
   if (e.target && e.target.closest && e.target.closest('#tb_stpop')) return;
   if (_stBtn) tbStHide(true);
 });
@@ -2231,9 +2249,12 @@ function rReqRow(r, mode, mdMap) {
   const id = esc(r.id), eff = trEff(r), st = eff.status, icp = eff.icp, effQty = eff.okQty ?? r.qty;
   const fullOk = isFullOk(r), partOk = isPartial(r), isRej = st === 'rejected', isPen = st === 'pending';
   const sup = trCan(r.to), ask = trCan(r.from);
-  const canEditNote = mode === 'track' && ask && (isPen || fullOk || partOk || isRej);
-  const canEditQty = canEditNote && isPen;
-  const canEditReply = mode === 'fulfill' && sup && (isPen || fullOk || partOk || isRej);
+  const REPLY_GRACE_MS = 10 * 60000;
+  const doneTs = (fullOk || partOk) ? ((icp && icp.latestAt) || r.okAt || 0) : 0;
+  const replyLeftMin = doneTs > 0 ? Math.ceil((REPLY_GRACE_MS - (Date.now() - doneTs)) / 60000) : 0;
+  const canEditNote = mode === 'track' && ask && isPen;
+  const canEditQty = canEditNote;
+  const canEditReply = mode === 'fulfill' && sup && (isPen || isRej || ((fullOk || partOk) && replyLeftMin > 0));
   const bc = barcodeOfCode(r.code);
   const mdKey = r.to + '__' + String(r.code || r.name).toLowerCase();
   const md = isPen ? mdMap.get(mdKey) : null;
@@ -2281,7 +2302,7 @@ function rReqRow(r, mode, mdMap) {
   const mdPri = md && mode === 'fulfill' && mds.lvl !== 'ok' && md.top;
   const mdPriTag = mdPri ? (r.from === md.top.b ? '<span class="tb-md-top">★ الأولى</span>' : `<span class="tb-md-oth">· ${esc(brLbl(md.top.b))} أولى</span>`) : '';
   const mdTip = md ? [mds.tip, mdPri ? (r.from === md.top.b ? 'الأكثر احتياجًا بين الفروع الطالبة' : `الفرع الأكثر احتياجًا: ${brLbl(md.top.b)}`) : ''].filter(Boolean).join(' — ') : '';
-  const mdHtml = md ? `<span class="tb-md"><button type="button" class="tb-mdb ${mds.lvl}" data-tpop="${id}" title="${esc(mdTip)}">${mds.ic} مطلوب من ${fm(md.n)} فروع · إجمالي ${fm(md.tot)}${mdPriTag}</button>${TR_UI.pop === r.id ? `<div class="tb-mdp ${mds.lvl}"><div style="font-weight:700;margin-bottom:4px;color:var(--mute)">الفروع الطالبة (مرتّبة حسب الاحتياج)</div>${md.list.map((o, idx_) => `<div class="tb-mdp-r"><div><span><i class="tb-dot" style="background:${brCol(o.b)}"></i> <b>${esc(brLbl(o.b))}</b>${idx_ === 0 && mds.lvl !== 'ok' ? '<span class="tb-mdp-tag">★ الأولى</span>' : ''}</span>${o.why ? `<span class="tb-mdp-m">${esc(o.why)}</span>` : ''}${o.note ? `<span class="tb-mdp-nt">💬 ${esc(o.note)}</span>` : ''}</div><b class="num">${fm(o.qty)}</b></div>`).join('')}${mds.tip ? `<div class="tb-mdp-s ${mds.lvl}">${esc(mds.tip)}</div>` : ''}</div>` : ''}</span>` : '';
+  const mdHtml = md ? `<span class="tb-md"><button type="button" class="tb-mdb ${mds.lvl}" data-mdkey="${esc(mdKey)}" data-mdto="${esc(r.to)}" data-mdcode="${esc(r.code)}" aria-expanded="false" title="${esc(mdTip)}">${mds.ic} مطلوب من ${fm(md.n)} فروع · إجمالي ${fm(md.tot)}${mdPriTag}</button></span>` : '';
 
   const fs = mode === 'fulfill' && isPen ? trFulStock(r) : null;
   const fsLbl = fs && fs.lbl ? `<span class="tb-qs ${fs.lvl}" title="${esc(fs.tip)}">${esc(fs.lbl)}</span>` : '';
@@ -2308,7 +2329,7 @@ function rReqRow(r, mode, mdMap) {
   const replyCell = `<td data-l="الردود"${ed && (ed.field === 'reply' || isRejEd) ? ' style="min-width:195px"' : ''}>
     ${ed && (ed.field === 'reply' || isRejEd) ? `<div class="tb-ied${isRejEd ? ' rej' : ''}"><input type="text" id="tb_ed_inp" maxlength="500" placeholder="${isRejEd ? 'اكتب سبب الرفض (مطلوب)...' : 'اكتب ردًا...'}" value="${esc(ed.val)}"><button type="button" id="tb_ed_ok" style="background:${isRejEd ? 'var(--bad)' : 'var(--br)'};color:#fff" title="${isRejEd ? 'تأكيد الرفض مع السبب' : 'حفظ الرد'}">${isRejEd ? '✕ رفض' : '✓'}</button><button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)" title="إلغاء">×</button></div>
       <div class="tb-qchips">${(isRejEd ? Q_REJ_REPLIES : Q_REPLIES).map(qr => `<button type="button" class="tb-qc" data-tqc="${esc(qr)}">${esc(qr)}</button>`).join('')}</div>`
-    : canEditReply ? `<span class="tb-cell${r.reply ? '' : ' empty'}" data-ted="${id}" data-tf="reply" data-tv="${esc(r.reply || '')}" title="${r.reply ? 'اضغط لتعديل الرد' : 'إضافة رد سريع'}" aria-label="${r.reply ? 'تعديل الرد' : 'إضافة رد سريع'}">${r.reply ? esc(r.reply) : IC_REPLY}</span>`
+    : canEditReply ? `<span class="tb-cell${r.reply ? '' : ' empty'}" data-ted="${id}" data-tf="reply" data-tv="${esc(r.reply || '')}" title="${(fullOk || partOk) ? `متاح إضافة/تعديل الرد لمدة ${fm(replyLeftMin)} دقيقة بعد التحويل` : (r.reply ? 'اضغط لتعديل الرد' : 'إضافة رد سريع')}" aria-label="${r.reply ? 'تعديل الرد' : 'إضافة رد سريع'}">${r.reply ? esc(r.reply) : IC_REPLY}</span>`
     : `<span class="small">${r.reply ? esc(r.reply) : '<span class="mute">—</span>'}</span>`}
   </td>`;
   let raRow = '';
@@ -2563,19 +2584,25 @@ async function trSendOne(p, skipRecent, btn) {
     }
   }
   if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الإرسال…'; }
+  const prevRQ = clearQuick ? {...RQ} : null;
+  const prevRa = TR_UI.reask && (!dismissId || TR_UI.reask.id === dismissId) ? {...TR_UI.reask} : null;
+  if (clearQuick) { RQ.pick = null; RQ.txt = ''; RQ.defTo = ''; RQ.autoTo = true; RQ.defQty = '1'; RQ.defNote = ''; }
+  if (prevRa) TR_UI.reask = null;
   try {
     const newId = await EB_TR.create({from, to, code: cd.slice(0, 40), name: String(item[1]).slice(0, 200), qty: qVal, note: String(note || '').trim().slice(0, 300), byName: nm});
     let dismissedOk = false;
     if (dismissId) { try { await EB_TR.update(dismissId, {status: 'dismissed'}); dismissedOk = true; } catch (e) {} }
-    if (TR_UI.reask && (!dismissId || TR_UI.reask.id === dismissId)) TR_UI.reask = null;
     if (dk) { if (dk.startsWith('u_') || dk.startsWith('t_')) TR_ASK[dk] = {to, qty: String(qVal), note: ''}; else delete TR_ASK[dk]; }
-    if (clearQuick) { RQ.pick = null; RQ.txt = ''; RQ.defTo = ''; RQ.autoTo = true; RQ.defQty = '1'; RQ.defNote = ''; }
     if (window.EB_LOG) EB_LOG('طلب تحويل: ' + cd);
     toast(
       dismissId ? `تم تسجيل الطلب من ${brLbl(to)} وحذف الطلب المرفوض تلقائيًا.` : dk ? `تم تسجيل طلب "${item[1]}" من ${brLbl(to)} — ظهر في «طلباتي».` : `تم تسجيل طلب "${item[1]}" من ${brLbl(to)}.`,
       newId ? async () => { await EB_TR.update(newId, {status: 'cancelled'}); if (dismissedOk) await EB_TR.update(dismissId, {status: 'rejected'}); } : null
     );
-  } catch (e) { toast('تعذّر الإرسال. تأكد من الاتصال وحاول مرة أخرى.'); }
+  } catch (e) {
+    if (prevRQ) Object.assign(RQ, prevRQ);
+    if (prevRa) TR_UI.reask = prevRa;
+    toast('تعذّر الإرسال. تأكد من الاتصال وحاول مرة أخرى.');
+  }
   render();
 }
 
@@ -2602,11 +2629,14 @@ async function trSaveEd() {
   const r = TR.find(x => x.id === ed.id); TR_UI.ed = null; if (!r) return render();
   try {
     if (ed.field === 'note') {
+      if (trEff(r).status !== 'pending') { toast('لا يمكن تعديل الملاحظة بعد تحويل أو رفض الطلب.'); return render(); }
       const prev = r.note || '', next = String(ed.val || '').trim().slice(0, 500);
       if (next === prev) return render();
       await EB_TR.update(r.id, {note: next});
       toast('تم حفظ الملاحظة.', () => EB_TR.update(r.id, {note: prev}));
     } else if (ed.field === 'reply') {
+      const ef = trEff(r), dt0 = ef.status === 'approved' ? ((ef.icp && ef.icp.latestAt) || r.okAt || 0) : 0;
+      if (ef.status === 'approved' && (!dt0 || (Date.now() - dt0) > 10 * 60000)) { toast('انتهت مهلة الرد (10 دقائق بعد التحويل).'); return render(); }
       const prev = r.reply || '', next = String(ed.val || '').trim().slice(0, 500);
       if (next === prev) return render();
       await EB_TR.update(r.id, {reply: next});
