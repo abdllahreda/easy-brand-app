@@ -116,7 +116,8 @@ function render() {
 }
 const s = await whoAmI();
 const ME_ID = s ? String(s.uid || "") : "";
-if (!s || !(reqOk() || may.sug())) $("body").innerHTML = '<div class="empty">هذه الصفحة غير مفتوحة لحسابك. <a href="./">ادخل من الرئيسية</a></div>';
+if (!s) { if (window.EB_LOGIN_URL) location.replace(EB_LOGIN_URL()); else $("body").innerHTML = '<div class="empty">هذه الصفحة غير مفتوحة لحسابك. <a href="./">ادخل من الرئيسية</a></div>'; }
+else if (!(reqOk() || may.sug())) $("body").innerHTML = '<div class="empty">هذه الصفحة غير مفتوحة لحسابك. <a href="./">ادخل من الرئيسية</a></div>';
 else {
   if (isDevOnly()) {
     $("claude").remove();

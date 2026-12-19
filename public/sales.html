@@ -337,21 +337,30 @@ $('rf').addEventListener('click', async () => {
   b.classList.remove('spin');
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-(async () => {
-  const [, s] = await Promise.all([
-    loadVault().catch(() => { $('stamp').textContent = 'تعذّر التحميل'; }),
-    EB_SESS()
-  ]);
+async function applySession(s) {
   SESS = s;
   if (SESS && VAULT) {
-    if (!SESS.can(LV ? 'list' : 'sales')) { $('err').textContent = LV ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المبيعات. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+    if (SESS.kind === 'blocked' || !SESS.can(LV ? 'list' : 'sales')) { $('err').textContent = LV ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المبيعات. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
     for (const k of SESS.keys) if (await login(k, false, true)) return;
     if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   }
   if (SESS && !VAULT) { $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   let saved = null; try { saved = localStorage.getItem(EB_LS); } catch (e) {}
   if (saved && VAULT && await login(saved, false)) return;
+  if (window.EB_LOGIN_URL) { location.replace(EB_LOGIN_URL()); return; }
   $('lock').classList.remove('loading');
+}
+(async () => {
+  const [, s] = await Promise.all([
+    loadVault().catch(() => { $('stamp').textContent = 'تعذّر التحميل'; }),
+    window.EB_SESS_EX ? EB_SESS_EX() : EB_SESS()
+  ]);
+  if (s && s.timeout) {
+    $('err').textContent = 'الاتصال بطيء حاليًا، جارٍ استكمال التحقق…';
+    if (window.EB_SESS_P) EB_SESS_P.then(s2 => { $('err').textContent = ''; applySession(s2); }, () => applySession(null));
+    return;
+  }
+  await applySession(s);
 })();
 $('out').addEventListener('click', async () => { D = null; CUR = null; PW = null; ARCH = {}; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('td').innerHTML = ''; $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
 

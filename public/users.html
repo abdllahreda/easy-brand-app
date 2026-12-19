@@ -277,7 +277,8 @@ let tt; function toast(m) { let t = $("toast"); if (!t) { document.body.insertAd
 // ---------- start: owner only ----------
 (async () => {
   const s = await getSession();
-  if (!s || !s.owner) { $("gate").innerHTML = 'هذه الصفحة للمدير العام فقط. <a href="./">الرئيسية</a>'; return; }
+  if (!s) { if (window.EB_LOGIN_URL) { location.replace(EB_LOGIN_URL()); return; } $("gate").innerHTML = 'هذه الصفحة للمدير العام فقط. <a href="./">الرئيسية</a>'; return; }
+  if (!s.owner) { $("gate").innerHTML = 'هذه الصفحة للمدير العام فقط. <a href="./">الرئيسية</a>'; return; }
   if (!window.EB_DEMO) { try { const d = await fs.getDoc(fs.doc(db, "secure", "scopes")); SC = d.exists() ? JSON.parse(d.data().v) : null; } catch (e) { SC = null; } }
   $("nokeys").hidden = !!SC || !!window.EB_DEMO;
   try { USERS = await store.list(); } catch (e) { $("gate").textContent = "تعذّر تحميل المستخدمين: " + (e.code || e.message); return; }

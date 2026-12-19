@@ -578,21 +578,30 @@ async function login(pw, typed, fromSession) {
 }
 $('lf').addEventListener('submit', e => { e.preventDefault(); const pw = $('pw').value.trim(); if (pw) login(pw, true); });
 $('out').addEventListener('click', async () => { D = null; PW = null; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
-(async () => {
-  const [, s] = await Promise.all([
-    loadIndex().catch(() => { $('stamp').textContent = 'لا توجد بيانات بعد'; }),
-    EB_SESS()
-  ]);
+async function applySession(s) {
   SESS = s;
   if (SESS && IDX) {
-    if (!SESS.can(ONLY ? 'transfers' : LIST ? 'list' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : LIST ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+    if (SESS.kind === 'blocked' || !SESS.can(ONLY ? 'transfers' : LIST ? 'list' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : LIST ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
     for (const k of SESS.keys) if (await login(k, false, true)) return;
     if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   }
   if (SESS && !IDX) { $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
   let saved = null; try { saved = localStorage.getItem(EB_LS); } catch (e) {}
   if (saved && IDX && await login(saved, false)) return;
+  if (window.EB_LOGIN_URL) { location.replace(EB_LOGIN_URL()); return; }
   $('lock').classList.remove('loading');
+}
+(async () => {
+  const [, s] = await Promise.all([
+    loadIndex().catch(() => { $('stamp').textContent = 'لا توجد بيانات بعد'; }),
+    window.EB_SESS_EX ? EB_SESS_EX() : EB_SESS()
+  ]);
+  if (s && s.timeout) {
+    $('err').textContent = 'الاتصال بطيء حاليًا، جارٍ استكمال التحقق…';
+    if (window.EB_SESS_P) EB_SESS_P.then(s2 => { $('err').textContent = ''; applySession(s2); }, () => applySession(null));
+    return;
+  }
+  await applySession(s);
 })();
 let tt, _tUndo = null;
 const toast = (m, undoFn) => {

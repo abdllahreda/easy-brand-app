@@ -619,7 +619,7 @@ wire.pay = () => {
 // ---------- start ----------
 (async () => {
   S = await getSession();
-  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
+  if (!S) { location.replace(window.EB_LOGIN_URL ? EB_LOGIN_URL() : "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
   if (PAYMODE) { document.title = "المستحقات"; $("tabs").hidden = true; document.querySelector("header h1").textContent = "المستحقات"; document.querySelector("header small").textContent = "ايزي براند · مستحقات الموردين"; }
   if (PAYMODE ? !payOk() : !anyPo()) { $("body").innerHTML = `<div class="card empty">${PAYMODE ? "المستحقات للمديرين فقط. راجع الإدارة." : "ليس لديك صلاحية على المشتريات. راجع الإدارة."}</div>`; return; }

@@ -83,7 +83,7 @@ const $ = id => document.getElementById(id);
 const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
 for (const id of ["d_items", "d_out", "d_sales", "home"]) $(id).href = dq($(id).getAttribute("href"));
 const s = await getSession();
-if (!s) location.replace(dq("./"));
+if (!s) location.replace(window.EB_LOGIN_URL ? EB_LOGIN_URL() : dq("./"));
 else {
   $("wait").hidden = true;
   if (s.kind === "blocked" || !s.can("list")) $("denied").hidden = false;

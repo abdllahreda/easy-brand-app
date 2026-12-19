@@ -158,7 +158,17 @@ function showHome(s) {
   $("tiles").hidden = false;
   dispatchEvent(new Event("eb-session"));   // devbox.js shows the owner's «طلب تطوير» button
 }
-async function boot() { const s = await getSession(); s ? showHome(s) : showLogin(); }
+function goNext() {
+  const dest = window.EB_SAFE_NEXT ? EB_SAFE_NEXT(new URLSearchParams(location.search).get("next")) : "";
+  if (!dest) return false;
+  location.replace(dest + (window.EB_DEMO ? (dest.includes("?") ? "&" : "?") + "demo=1" : ""));
+  return true;
+}
+async function boot() {
+  const s = await getSession();
+  if (s && s.kind !== "blocked" && goNext()) return;
+  s ? showHome(s) : showLogin();
+}
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault(); $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "جارٍ الدخول…";
