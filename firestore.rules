@@ -226,7 +226,8 @@ service cloud.firestore {
     // «مبيعات العملاء والنقاط» (customers.html): بطاقات العملاء مشفّرة، اسم كل بطاقة لا يُعرف إلا بمفتاح العملاء.
     // يقرأ بطاقة واحدة بعينها من فُتحت له الشاشة، ولا يستطيع أحد سرد كل العملاء إلا جهاز الإدارة (حساب الرفع).
     match /cust/{id} {
-      allow get: if isAdmin() || canSc('cust') || canSc('cust_an') || uploader();
+      // البحث (cust) مفتوح لكل مستخدم نشط حتى يقفله المالك؛ التحليلات (cust_an / cust_pts) لمن يفتحها له فقط
+      allow get: if isAdmin() || (activeUser() && profile().get('perm', {}).get('cust', {}).get('v', true) == true) || canSc('cust_an') || canSc('cust_pts') || uploader();
       allow list: if uploader();
       allow write: if uploader();
     }

@@ -144,7 +144,7 @@ let SM = "", SU = "", S = null, K = null, TAB = "search", TODAY = new Date().toI
 const pv = () => (K.rules && K.rules.point_value) || 0;
 
 function tabs() {
-  const t = [...(S.can("cust") ? [["search", "بحث عن عميل"]] : []), ...(K.ak && S.can("cust_an") ? [["an", "التحليلات"]] : []), ["rules", "قواعد النقاط"]];
+  const t = [...(S.can("cust") ? [["search", "بحث عن عميل"]] : []), ...(K.ak && (S.can("cust_an") || S.can("cust_pts")) ? [["an", "التحليلات"]] : []), ["rules", "قواعد النقاط"]];
   $("tabs").innerHTML = t.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${TAB === k}">${l}</button>`).join("");
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; tabs(); show(); });
 }
@@ -156,7 +156,7 @@ function searchView(msg = "") {
   $("body").innerHTML = warnBox() + `<div class="card" style="overflow:visible;position:relative;z-index:5"><h2>ابحث برقم الجوال أو اسم العميل</h2><div class="note">اكتب جزءًا من الرقم أو الاسم واختر العميل من القائمة. يظهر كل ما اشتراه من كل الفروع، ورصيد نقاطه كما في ICP.</div>
    <form class="srch" id="sf" autocomplete="off"><input id="ph" type="search" autocomplete="off" placeholder="رقم الجوال أو اسم العميل" aria-label="رقم الجوال أو اسم العميل" role="combobox" aria-expanded="false" aria-controls="sugg" value="${esc(C ? C.ph : "")}"><button class="btn" type="submit">بحث</button><ul class="sugg" id="sugg" role="listbox" hidden></ul></form>
    ${msg ? `<div class="empty">${msg}</div>` : ""}</div><div id="cres"></div>`;
-  $("sf").onsubmit = e => { e.preventDefault(); const l = SUG[SEL >= 0 ? SEL : 0]; if (!normPhone($("ph").value) && l) pick(l); else find($("ph").value); };
+  $("sf").onsubmit = e => { e.preventDefault(); if (SEL >= 0 && SUG[SEL]) pick(SUG[SEL]); else searchAll($("ph").value); };
   wireSuggest();
   if (C && !msg) card();
 }
@@ -166,17 +166,40 @@ const nrm = t => String(t ?? "").toLowerCase().replace(/[أإآ]/g, "ا").replac
 const searchList = () => DIR_P ||= (K.dirIds.length ? Promise.all(K.dirIds.map(id => get(id).then(d => sv(d, "part")))).then(p => open(K.ckey, p.join(""))).then(l => l.map(x => ({ n: x[0], ph: x[1], last: x[2], c: x[3], k: nrm(x[0]), d: String(x[1] ?? "").replace(/\D/g, "") }))) : Promise.resolve([]));
 function pick(x) { $("ph").value = x.ph; closeSugg(); find(x.ph); }
 function closeSugg() { SUG = []; SEL = -1; const u = $("sugg"); if (u) { u.hidden = true; u.innerHTML = ""; } $("ph") && $("ph").setAttribute("aria-expanded", "false"); }
+// Customers whose number or name contains what was typed (null if too short or list not ready).
+async function matches(raw, max) {
+  const q = String(raw || "").trim(), qd = q.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""), qn = nrm(q);
+  const digits = !!qd && !/[^\d\s+٠-٩]/.test(q);
+  if (digits ? qd.length < 3 : qn.length < 2) return null;
+  let L; try { L = await searchList(); } catch (e) { return null; }
+  const qk = digits ? qd.replace(/^00/, "").replace(/^966/, "").replace(/^0+/, "") : "";
+  const out = [];
+  for (const x of L) { if (digits ? (qk && x.d.includes(qk)) || x.d.includes(qd) : x.k.includes(qn)) { out.push(x); if (out.length >= max) break; } }
+  return out;
+}
+// Enter / بحث with part of a number or a name: list every customer that contains it.
+async function searchAll(raw) {
+  const q = String(raw || "").trim(); if (!q) return;
+  const k = normPhone(q), m = await matches(q, 200);
+  if (m && m.length === 1) { pick(m[0]); return; }
+  if (m && k && m.some(x => x.d === k)) { closeSugg(); find(q); return; }
+  if (!m) { if (k) { closeSugg(); find(q); } else toast("اكتب 3 أرقام على الأقل من الرقم، أو حرفين من الاسم."); return; }
+  closeSugg(); C = null;
+  if (!m.length) { $("cres").innerHTML = `<div class="card empty">لا يوجد عميل رقمه أو اسمه فيه «${esc(q)}».</div>`; return; }
+  $("cres").innerHTML = `<div class="card"><h2>نتائج البحث عن «${esc(q)}» <span class="mute" style="font-size:14px">${m.length >= 200 ? "أول 200 عميل، اكتب أكثر لتضييق البحث" : m.length + " عميل"}</span></h2>
+   <div class="scroll"><table><thead><tr><th>اسم العميل</th><th class="n">رقم الجوال</th><th class="n">آخر شراء</th></tr></thead><tbody>
+   ${m.map((x, i) => `<tr class="pickrow" data-i="${i}" style="cursor:pointer"><td><b style="color:var(--g)">${esc(x.n || "بدون اسم")}</b></td><td class="n num">${esc(x.ph)}</td><td class="n num">${esc(x.last || "—")}</td></tr>`).join("")}
+   </tbody></table></div><p class="mute" style="margin:8px 0 0">اضغط على العميل لعرض مشترياته.</p></div>`;
+  document.querySelectorAll("#cres tr.pickrow").forEach(r => r.addEventListener("click", () => pick(m[+r.dataset.i])));
+}
 function wireSuggest() {
   const inp = $("ph"), ul = $("sugg"); let t;
   const draw = () => { ul.innerHTML = SUG.map((x, i) => `<li role="option" data-i="${i}" aria-selected="${i === SEL}"><b>${esc(x.n || "بدون اسم")}</b><span class="num">${esc(x.ph)}</span><small>${x.last ? "آخر شراء " + esc(x.last) : "بلا مشتريات"}</small></li>`).join(""); ul.hidden = !SUG.length; inp.setAttribute("aria-expanded", String(!!SUG.length)); };
   inp.addEventListener("focus", () => { searchList().catch(() => {}); });
   inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
-    const q = inp.value.trim(), qd = q.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""), qn = nrm(q);
-    if ((qd && qd.length < 3 && !/[^\d\s+]/.test(q)) || (!qd && qn.length < 2)) { closeSugg(); return; }
-    let L; try { L = await searchList(); } catch (e) { return; }
-    const digits = qd && !/[^\d\s+٠-٩]/.test(q), qk = digits ? normPhone(qd) || qd.replace(/^0+/, "") : "";
-    SUG = []; for (const x of L) { if (digits ? x.d.includes(qk) || x.d.includes(qd) : x.k.includes(qn)) { SUG.push(x); if (SUG.length >= 10) break; } }
-    SEL = -1; draw();
+    const q = inp.value.trim(), m = await matches(q, 10);
+    if (!m) { closeSugg(); return; }
+    SUG = m; SEL = -1; draw();
   }, 120); });
   inp.addEventListener("keydown", e => {
     if (ul.hidden) return;
@@ -209,9 +232,9 @@ function card() {
     <div class="kpi ${since > 120 ? "bad" : since > 60 ? "warn" : ""}"><span>آخر زيارة</span><b><span class="num">${esc(c.last || "—")}</span></b><span>${since == null ? "" : `منذ ${since} يوم`}</span></div>
     <div class="kpi"><span>أول زيارة</span><b><span class="num">${esc(c.first || "—")}</span></b></div>
     <div class="kpi"><span>الفرع الأكثر شراءً منه</span><b>${esc(c.fav || "—")}</b></div>
-    <div class="kpi pt"><span>رصيد النقاط (ICP)</span><b>${N(c.bal, n2)}</b>${pv() ? `<span>قيمته ${n2(c.bal * pv())}</span>` : ""}</div>
-    <div class="kpi pt"><span>نقاط مكتسبة</span><b>${N(c.earned, n2)}</b></div>
-    <div class="kpi pt"><span>نقاط مصروفة</span><b>${N(c.spent, n2)}</b></div>
+    ${S.can("cust_pv") ? `<div class="kpi pt"><span>رصيد النقاط الحالي</span><b>${N(c.bal, n2)} <small style="font-size:12px;font-weight:500">نقطة</small></b>${pv() ? `<span>قيمته <b class="num">${n2(c.bal * pv())}</b> ريال</span>` : ""}</div>
+    <div class="kpi pt"><span>نقاط اكتسبها</span><b>${N(c.earned, n2)} <small style="font-size:12px;font-weight:500">نقطة</small></b>${pv() ? `<span>قيمتها ${n2(c.earned * pv())} ريال</span>` : ""}</div>
+    <div class="kpi pt"><span>نقاط صرفها</span><b>${N(c.spent, n2)} <small style="font-size:12px;font-weight:500">نقطة</small></b>${pv() ? `<span>قيمتها ${n2(c.spent * pv())} ريال</span>` : ""}</div>` : ""}
    </div>
    <div class="sub" id="ctabs">${[["inv", `الفواتير (${c.inv.length})`], ["top", "الأصناف المتكررة"], ["chr", `الأدوية المزمنة (${c.chronic.length})`]].map(([k, l]) => `<button type="button" data-c="${k}" aria-pressed="${CTAB === k}">${l}</button>`).join("")}</div>
    <div id="cbody"></div></div>`;
@@ -220,7 +243,7 @@ function card() {
   if (CTAB === "inv") {
     const list = c.inv.filter(v => !CBR || v[2] === CBR);
     el.innerHTML = (brs.length > 1 ? `<div class="row"><select id="cbr" aria-label="الفرع"><option value="">كل الفروع (${brs.length})</option>${brs.map(b => `<option ${b === CBR ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>` : "")
-      + (list.length ? list.map(v => `<details class="inv${v[7] ? " ret" : ""}"><summary><span class="num">${esc(v[1])}</span><span class="pill">${esc(v[2])}</span><span class="mute small">${esc(v[3])}</span>${v[7] ? '<span class="pill bad">مرتجع</span>' : ""}<b class="num" style="margin-inline-start:auto">${n2(v[4])}</b>${v[5] ? `<span class="pill ok">+${n2(v[5])} نقطة</span>` : ""}${v[6] ? `<span class="pill warn">صرف ${n2(v[6])} نقطة</span>` : ""}</summary>
+      + (list.length ? list.map(v => `<details class="inv${v[7] ? " ret" : ""}"><summary><span class="num">${esc(v[1])}</span><span class="pill">${esc(v[2])}</span><span class="mute small">${esc(v[3])}</span>${v[7] ? '<span class="pill bad">مرتجع</span>' : ""}<b class="num" style="margin-inline-start:auto">${n2(v[4])}</b>${S.can("cust_pv") && v[5] ? `<span class="pill ok">+${n2(v[5])} نقطة</span>` : ""}${S.can("cust_pv") && v[6] ? `<span class="pill warn">صرف ${n2(v[6])} نقطة${pv() ? ` = ${n2(v[6] * pv())} ريال` : ""}</span>` : ""}</summary>
         <table><thead><tr><th>الصنف</th><th class="n">الكمية</th><th class="n">القيمة</th></tr></thead><tbody>${v[8].map(l => `<tr><td>${esc(l[1])} <span class="mute small num">${esc(l[0])}</span></td><td class="n num">${n2(l[2])}</td><td class="n num">${n2(l[3])}</td></tr>`).join("")}</tbody></table></details>`).join("") : '<div class="empty">لا توجد فواتير.</div>');
     if ($("cbr")) $("cbr").onchange = e => { CBR = e.target.value; card(); };
   } else if (CTAB === "top") {
@@ -237,12 +260,16 @@ function tableOf(cols, rows, phoneCol, lim = 300) {
   if (!rows.length) return '<div class="empty">لا توجد بيانات.</div>';
   return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(c => `<th class="${c[1] ? "n" : ""}">${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, lim).map(r => `<tr>${r.map((v, j) => `<td class="${cols[j][1] ? "n num" : ""}" data-l="${esc(cols[j][0])}">${j === phoneCol ? `<a class="ph num" data-ph="${esc(v)}">${esc(v)}</a>` : esc(typeof v === "number" ? (cols[j][1] === 2 ? n2(v) : n0(v)) : v ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
+const STAFF_COLS = [["الفرع"], ["الصيدلي"], ["عملاء جدد سجّلهم", 1], ["كل فواتيره", 1], ["أدخل رقم العميل في", 1], ["النسبة من فواتيره %", 2], ["عملاء مختلفون", 1], ["نقاط أعطاها", 1], ["فواتير صرف نقاط", 1], ["نقاط صرفها", 1], ["قيمتها بالريال", 2]];
 const xlBtn = id => `<button type="button" class="btn" data-xl="${id}">تنزيل Excel</button>`;
 async function anView() {
   $("body").innerHTML = '<div class="card empty">جارٍ تحميل التحليلات…</div>';
   let A; try { A = await analytics(); } catch (e) { console.error(e); $("body").innerHTML = '<div class="card empty">تعذّر تحميل التحليلات.</div>'; return; }
   logAct("تحليلات العملاء والنقاط");
-  const T = [["sum", "الملخص الشهري"], ["seg", "شرائح العملاء"], ["chr", `المزمن المتأخر (${A.overdue.length})`], ["pts", "النقاط"], ["staff", "الصيادلة والنقاط"], ["reg", "تسجيل رقم العميل"], ["bsk", "سلة المشتريات"]];
+  // cust_an = customer analytics, cust_pts = points and what each pharmacist redeemed (the owner opens each one per user)
+  const PT = new Set(["pts", "staff"]), okT = k => PT.has(k) ? S.can("cust_pts") : S.can("cust_an");
+  const T = [["sum", "الملخص الشهري"], ["seg", "شرائح العملاء"], ["chr", `المزمن المتأخر (${A.overdue.length})`], ["pts", "النقاط"], ["staff", "الصيادلة والنقاط"], ["reg", "تسجيل رقم العميل"], ["bsk", "سلة المشتريات"]].filter(([k]) => okT(k));
+  if (!okT(ANT)) ANT = T[0][0];
   const L = { vip: A.vip, risk: A.risk, lost: A.lost };
   let h = warnBox() + `<div class="card"><div class="kpis">
     <div class="kpi"><span>عملاء مسجّلون</span><b>${N(A.customers)}</b></div>
@@ -267,10 +294,13 @@ async function anView() {
   }
   if (ANT === "staff") {
     const ms = [...new Set((A.staff || []).map(r => r[0]))], m = ms.includes(SM) ? SM : ms[0];
-    const rows = (A.staff || []).filter(r => r[0] === m).map(r => r.slice(1)), red = (A.redeem || []).filter(r => !SU || r[2] === SU);
+    const pct = r => r[3] ? Math.round(r[4] / r[3] * 1000) / 10 : null;
+    const rows = (A.staff || []).filter(r => r[0] === m).map(r => [r[1], r[2], r[6], r[3], r[4], pct(r), r[5], r[7], r[8], r[9], r[10]]);
+    const mine = SU ? (A.staff || []).filter(r => r[2] === SU).map(r => [r[0], r[1], r[6], r[3], r[4], pct(r), r[5], r[8], r[9], r[10]]) : [], red = (A.redeem || []).filter(r => !SU || r[2] === SU);
     h += `<div class="card"><div class="row" style="justify-content:space-between"><h2>كل صيدلي: العملاء والنقاط</h2><span class="row" style="margin:0"><select id="sm" aria-label="الشهر">${ms.map(x => `<option ${x === m ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${xlBtn("staff")}</span></div>
-     <div class="note">فواتير عليها عميل = رقم العميل مسجّل على الفاتورة. كروت جديدة = عملاء سجّلهم الصيدلي في ICP. اضغط اسم الصيدلي لعرض من صرف لهم نقاطًا.</div>
-     ${tableOf([["الفرع"], ["الصيدلي"], ["كل فواتيره", 1], ["فواتير عليها عميل", 1], ["عملاء مختلفون", 1], ["كروت جديدة سجّلها", 1], ["نقاط أعطاها", 1], ["فواتير صرف نقاط", 1], ["نقاط صرفها", 1], ["قيمة ما صرفه", 2]], rows, -1, 500).replace(/<td class="" data-l="الصيدلي">([^<]*)<\/td>/g, (x, u) => `<td data-l="الصيدلي"><a class="ph" data-su="${u}">${u}</a></td>`)}</div>
+     <div class="note">عملاء جدد = كروت نقاط سجّلها الصيدلي في ICP. أدخل رقم العميل في = فواتير عليها رقم عميل، والنسبة من كل فواتيره. اضغط اسم الصيدلي لعرض كل شهر له ومن صرف لهم نقاطًا.</div>
+     ${tableOf(STAFF_COLS, rows, -1, 500).replace(/<td class="" data-l="الصيدلي">([^<]*)<\/td>/g, (x, u) => `<td data-l="الصيدلي"><a class="ph" data-su="${u}">${u}</a></td>`)}</div>
+     ${SU ? `<div class="card"><h2>${esc(SU)}: كل شهر</h2>${tableOf([["الشهر"], ["الفرع"], ["عملاء جدد سجّلهم", 1], ["كل فواتيره", 1], ["أدخل رقم العميل في", 1], ["النسبة من فواتيره %", 2], ["عملاء مختلفون", 1], ["فواتير صرف نقاط", 1], ["نقاط صرفها", 1], ["قيمتها بالريال", 2]], mine, -1, 50)}</div>` : ""}
      <div class="card"><div class="row" style="justify-content:space-between"><h2>صرف النقاط آخر 90 يوم${SU ? `: ${esc(SU)}` : ""} (${red.length})</h2><span class="row" style="margin:0">${SU ? '<button type="button" class="btn" id="suall">كل الصيادلة</button>' : ""}${xlBtn("redeem")}</span></div>
      <div class="note">مين صرف نقاط لمين، وإمتى، وبكام. اضغط رقم العميل لفتح مشترياته.</div>
      ${tableOf([["التاريخ"], ["الفرع"], ["الصيدلي"], ["العميل"], ["الجوال"], ["نقاط مصروفة", 1], ["قيمتها", 2], ["قيمة الفاتورة", 2]], red, 4, 500)}</div>`;
@@ -286,7 +316,7 @@ async function anView() {
   document.querySelectorAll("[data-xl]").forEach(b => b.onclick = () => {
     const k = b.dataset.xl;
     if (k === "overdue") excel("المزمن المتأخر", ["الاسم", "الجوال", "الفرع الأكثر", "الصنف", "كل كم يوم", "آخر شراء", "الموعد المتوقع", "متأخر (يوم)"], A.overdue);
-    else if (k === "staff") excel("الصيادلة والنقاط", ["الشهر", "الفرع", "الصيدلي", "كل فواتيره", "فواتير عليها عميل", "عملاء مختلفون", "كروت جديدة", "نقاط أعطاها", "فواتير صرف نقاط", "نقاط صرفها", "قيمة ما صرفه"], A.staff);
+    else if (k === "staff") excel("الصيادلة والنقاط", ["الشهر", ...STAFF_COLS.map(c => c[0])], (A.staff || []).map(r => [r[0], r[1], r[2], r[6], r[3], r[4], r[3] ? Math.round(r[4] / r[3] * 1000) / 10 : null, r[5], r[7], r[8], r[9], r[10]]));
     else if (k === "redeem") excel("صرف النقاط", ["التاريخ", "الفرع", "الصيدلي", "العميل", "الجوال", "نقاط مصروفة", "قيمتها", "قيمة الفاتورة"], (A.redeem || []).filter(r => !SU || r[2] === SU));
     else if (k === "pairs") excel("أصناف تشترى معا", ["الصنف الأول", "الصنف الثاني", "مرات معًا", "% الأول→الثاني", "% الثاني→الأول", "القوة"], A.pairs);
     else excel({ vip: "عملاء VIP", risk: "معرضون للانقطاع", lost: "منقطعون" }[k], LCOLS.map(c => c[0]), L[k]);
@@ -314,7 +344,7 @@ function rulesView() {
   S = await getSession();
   if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (S.kind === "blocked" || !(S.can("cust") || S.can("cust_an"))) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">شاشة العملاء والنقاط غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
+  if (S.kind === "blocked" || !(S.can("cust") || S.can("cust_an") || S.can("cust_pts"))) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">شاشة العملاء والنقاط غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
   try { K = await unlock(S.keys); } catch (e) { console.error(e); K = null; }
   if (!K) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">بيانات العملاء غير متاحة لحسابك بعد. تُرفع من جهاز الإدارة كل ساعة.</div>'; return; }
   if (window.EB_DEMO) TODAY = (K.data_time || TODAY).slice(0, 10);
