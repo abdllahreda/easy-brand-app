@@ -73,6 +73,7 @@ a.ph{color:var(--g);font-weight:700;text-decoration:none;cursor:pointer}
 .segs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.seg{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}.seg b{font-size:18px}.seg p{margin:4px 0 0;font-size:12px;color:var(--mute)}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <link rel="stylesheet" href="glass.css">
@@ -86,7 +87,7 @@ a.ph{color:var(--g);font-weight:700;text-decoration:none;cursor:pointer}
 <main><div class="wrap" id="body"><div class="card empty">جارٍ فتح البيانات…</div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { getSession, logoutAll, logAct } from "./auth.js";
+import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -113,14 +114,22 @@ async function open(key, b64s) {
   const b = b64(b64s), pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12));
   return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
 }
-async function unlock(keys) {
+async function getStamp() {
+  const u = window.EB_DEMO ? "demo/cust/index.json" : FS + "index?key=" + KEY + "&mask.fieldPaths=data_time";
+  const r = await fetch(u, { cache: "no-store", headers: await EB_HDR() });
+  if (!r.ok) return "";
+  const j = await r.json(); return sv(j, "data_time") || "";
+}
+async function unlock(keys, uid) {
   const ix = await get("index"); if (!ix) return null;
   const v = JSON.parse(sv(ix, "vault")); let ck = null, ak = null;
   for (const pw of keys) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     for (const e of v.entries) {
       if (ck && (ak || !e.a)) continue;
-      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: v.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, v.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: v.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
       const raw = async s => { const b = b64(s); return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12))); };
       const c = await raw(e.k); ck ||= c; if (e.a && !ak) ak = await raw(e.a);
@@ -348,18 +357,44 @@ function rulesView() {
    ${tableOf([["التصنيف"], ["نسبة النقاط %", 2], ["ملاحظة"]], (r.cats || []).filter(c => c.rate).map(c => [c.cat, c.rate, c.note || ""]))}` : '<div class="empty">لم تُقرأ قواعد النقاط من ICP بعد.</div>'}</div>`;
 }
 
-(async () => {
-  for (const id of ["home"]) if (window.EB_DEMO) $(id).href = "./?demo=1";
-  S = await getSession();
-  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
-  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (S.kind === "blocked" || !(S.can("cust") || S.can("cust_an") || S.can("cust_pts"))) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">شاشة العملاء والنقاط غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
-  try { K = await unlock(S.keys); } catch (e) { console.error(e); K = null; }
-  if (!K) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">بيانات العملاء غير متاحة لحسابك بعد. تُرفع من جهاز الإدارة كل ساعة.</div>'; return; }
+function applyK(k) {
+  K = k;
   if (window.EB_DEMO) TODAY = (K.data_time || TODAY).slice(0, 10);
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(K.data_time)}</span>`;
   if (!S.can("cust") && K.ak) TAB = "an";
   tabs(); show();
+}
+(async () => {
+  for (const id of ["home"]) if (window.EB_DEMO) $(id).href = "./?demo=1";
+  const fast = getFastSession();
+  let fromCache = false;
+  if (fast && (fast.can("cust") || fast.can("cust_an") || fast.can("cust_pts")) && window.EB_FAST) {
+    S = fast;
+    const c = await EB_FAST.getData(fast.uid, "cust_idx");
+    if (c && c.data && c.data.ckey) { fromCache = true; applyK(c.data); }
+  }
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (S.kind === "blocked" || !(S.can("cust") || S.can("cust_an") || S.can("cust_pts"))) { $("meta").textContent = ""; $("tabs").innerHTML = ""; $("body").innerHTML = '<div class="card empty">شاشة العملاء والنقاط غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
+  if (!fromCache && window.EB_FAST && S.uid) {
+    const c = await EB_FAST.getData(S.uid, "cust_idx");
+    if (c && c.data && c.data.ckey) { fromCache = true; applyK(c.data); }
+  }
+  if (fromCache) {
+    try {
+      const dt = await getStamp();
+      if (dt && dt !== (K && K.data_time)) {
+        const nk = await unlock(S.keys, S.uid);
+        if (nk) { EB_FAST.setData(S.uid, "cust_idx", { stamp: nk.data_time, data: nk }).catch(() => {}); AN_P = null; DIR_P = null; applyK(nk); }
+      }
+    } catch (e) {}
+    return;
+  }
+  try { K = await unlock(S.keys, S.uid); } catch (e) { console.error(e); K = null; }
+  if (!K) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">بيانات العملاء غير متاحة لحسابك بعد. تُرفع من جهاز الإدارة كل ساعة.</div>'; return; }
+  if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "cust_idx", { stamp: K.data_time, data: K }).catch(() => {});
+  applyK(K);
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
 </script>

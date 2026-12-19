@@ -40,6 +40,7 @@ main{padding:20px 16px 32px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <link rel="stylesheet" href="glass.css">
@@ -78,16 +79,18 @@ main{padding:20px 16px 32px}
  </div>
 </div></main>
 <script type="module">
-import { getSession } from "./auth.js";
+import { getSession, getFastSession } from "./auth.js";
 const $ = id => document.getElementById(id);
 const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
 for (const id of ["d_items", "d_out", "d_sales", "home"]) $(id).href = dq($(id).getAttribute("href"));
+const fast = getFastSession();
+if (fast && fast.can("list")) { $("wait").hidden = true; $("doors").hidden = false; }
 const s = await getSession();
-if (!s) location.replace(dq("./"));
+if (!s) { window.EB_FAST ? EB_FAST.redirectToLogin() : location.replace(dq("./")); }
 else {
   $("wait").hidden = true;
-  if (s.kind === "blocked" || !s.can("list")) $("denied").hidden = false;
-  else $("doors").hidden = false;
+  if (s.kind === "blocked" || !s.can("list")) { $("doors").hidden = true; $("denied").hidden = false; }
+  else { $("denied").hidden = true; $("doors").hidden = false; }
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>

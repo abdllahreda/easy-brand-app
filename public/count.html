@@ -63,6 +63,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 @media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <script src="scan.js"></script>
@@ -78,7 +79,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 <main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { getSession, logoutAll, logAct } from "./auth.js";
+import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -92,16 +93,24 @@ const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/dat
 
 // ---------- load the encrypted count data (management keys only) ----------
 async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
-async function unlock(keys) {
-  const f = await getDoc("cnt_index"), idx = JSON.parse(f.vault.stringValue);
+async function getStamp(id) {
+  const u = EB_URL(FS, id, KEY);
+  const r = await fetch(window.EB_DEMO ? u : u + "&mask.fieldPaths=stamp", { cache: "no-store", headers: await EB_HDR() });
+  if (!r.ok) return "";
+  const f = (await r.json()).fields || {}; return f.stamp ? f.stamp.stringValue : "";
+}
+async function unlock(keys, uid) {
+  const f = await getDoc("cnt_index"), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "";
   for (const pw of keys) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     for (const e of idx.entries) {
-      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
       const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
-      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+      return { data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()), stamp };
     }
   }
   return null;
@@ -234,17 +243,44 @@ async function excel() {
 }
 
 // ---------- start ----------
-(async () => {
-  S = await getSession();
-  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
-  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (!S.can("count")) { $("body").innerHTML = '<div class="card empty">جرد الأصناف غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
-  try { C = await unlock(S.keys); } catch (e) { C = null; }
-  if (!C) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+function applyC(data) {
+  C = data;
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(C.data_time)}</span> · الجرد متاح من <span class="num">${esc(C.from)}</span>`;
-  const t = C.to; F.to = t; F.from = t.slice(0, 8) + "01"; if (F.from < C.from) F.from = C.from;
-  logAct("فتح جرد الأصناف");
+  if (!F.to) { const t = C.to; F.to = t; F.from = t.slice(0, 8) + "01"; if (F.from < C.from) F.from = C.from; }
   tabs(); render();
+}
+(async () => {
+  const fast = getFastSession();
+  let fromCache = false, cStamp = "";
+  if (fast && fast.can("count") && window.EB_FAST) {
+    S = fast;
+    const c = await EB_FAST.getData(fast.uid, "cnt");
+    if (c && c.data) { fromCache = true; cStamp = c.stamp || ""; applyC(c.data); }
+  }
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (S.kind === "blocked" || !S.can("count")) { $("btabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">جرد الأصناف غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
+  if (!fromCache && window.EB_FAST && S.uid) {
+    const c = await EB_FAST.getData(S.uid, "cnt");
+    if (c && c.data) { fromCache = true; cStamp = c.stamp || ""; applyC(c.data); }
+  }
+  if (fromCache) {
+    logAct("فتح جرد الأصناف");
+    try {
+      const st = await getStamp("cnt_index");
+      if (st && st !== cStamp) {
+        const res = await unlock(S.keys, S.uid);
+        if (res) { EB_FAST.setData(S.uid, "cnt", { stamp: res.stamp, data: res.data }).catch(() => {}); applyC(res.data); }
+      }
+    } catch (e) {}
+    return;
+  }
+  let res = null; try { res = await unlock(S.keys, S.uid); } catch (e) { res = null; }
+  if (!res) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+  if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "cnt", { stamp: res.stamp, data: res.data }).catch(() => {});
+  logAct("فتح جرد الأصناف");
+  applyC(res.data);
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
 </script>

@@ -69,6 +69,7 @@ td.pick{cursor:pointer}td.pick:hover{outline:2px solid var(--g);outline-offset:-
 @media print{header,.flt-stick{position:static;box-shadow:none;transform:none!important}.scroll,.scroll.wide{max-height:none;overflow:visible}thead th{position:static}}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <script src="scan.js"></script>
@@ -84,7 +85,7 @@ td.pick{cursor:pointer}td.pick:hover{outline:2px solid var(--g);outline-offset:-
 <main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { getSession, logoutAll, logAct } from "./auth.js";
+import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 
 const $ = id => document.getElementById(id);
@@ -101,16 +102,24 @@ const anyPo = () => ["po_rfq", "po_match", "po_award"].some(m => can(m));
 
 // ---------- load the encrypted purchasing data ----------
 async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
-async function unlock(keys) {
-  const f = await getDoc("po_index"), idx = JSON.parse(f.vault.stringValue);
+async function getStamp(id) {
+  const u = EB_URL(FS, id, KEY);
+  const r = await fetch(window.EB_DEMO ? u : u + "&mask.fieldPaths=stamp", { cache: "no-store", headers: await EB_HDR() });
+  if (!r.ok) return "";
+  const f = (await r.json()).fields || {}; return f.stamp ? f.stamp.stringValue : "";
+}
+async function unlock(keys, uid) {
+  const f = await getDoc("po_index"), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "";
   for (const pw of keys) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     for (const e of idx.entries) {
-      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
       const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
-      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+      return { data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()), stamp };
     }
   }
   return null;
@@ -618,13 +627,32 @@ wire.pay = () => {
 
 // ---------- start ----------
 (async () => {
-  S = await getSession();
-  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
-  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
   if (PAYMODE) { document.title = "المستحقات"; $("tabs").hidden = true; document.querySelector("header h1").textContent = "المستحقات"; document.querySelector("header small").textContent = "ايزي براند · مستحقات الموردين"; }
-  if (PAYMODE ? !payOk() : !anyPo()) { $("body").innerHTML = `<div class="card empty">${PAYMODE ? "المستحقات للمديرين فقط. راجع الإدارة." : "ليس لديك صلاحية على المشتريات. راجع الإدارة."}</div>`; return; }
-  try { P = await unlock(S.keys); } catch (e) { P = null; }
+  const fast = getFastSession();
+  const cP = fast && window.EB_FAST ? EB_FAST.getData(fast.uid, "po") : Promise.resolve(null);
+  const [s, c0] = await Promise.all([getSession(), cP]);
+  S = s;
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (S.kind === "blocked" || (PAYMODE ? !payOk() : !anyPo())) { $("body").innerHTML = `<div class="card empty">${PAYMODE ? "المستحقات للمديرين فقط. راجع الإدارة." : "ليس لديك صلاحية على المشتريات. راجع الإدارة."}</div>`; return; }
+  const c = (c0 && c0.data && fast && fast.uid === S.uid) ? c0 : (window.EB_FAST && S.uid ? await EB_FAST.getData(S.uid, "po") : null);
+  if (c && c.data) {
+    P = c.data;
+    logAct(PAYMODE ? "فتح المستحقات" : "فتح المشتريات");
+    render();
+    try {
+      const st = await getStamp("po_index");
+      if (st && st !== (c.stamp || "")) {
+        const res = await unlock(S.keys, S.uid);
+        if (res) { P = res.data; EB_FAST.setData(S.uid, "po", { stamp: res.stamp, data: res.data }).catch(() => {}); render(); }
+      }
+    } catch (e) {}
+    return;
+  }
+  let res = null; try { res = await unlock(S.keys, S.uid); } catch (e) { res = null; }
+  P = res ? res.data : null;
   if (!P) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات المشتريات بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل 3 ساعات من جهاز الإدارة.</div>'; return; }
+  if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "po", { stamp: res.stamp, data: res.data }).catch(() => {});
   logAct(PAYMODE ? "فتح المستحقات" : "فتح المشتريات");
   render();
 })();

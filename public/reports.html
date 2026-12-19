@@ -55,6 +55,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 @media print{header,.row,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll,.scroll.wide{max-height:none;overflow:visible}thead th{position:static}}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <link rel="stylesheet" href="glass.css">
@@ -72,7 +73,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 // management PC after the owner approved them, encrypted per password and uploaded to dash/rep_index + rep_p*.
 // This page shows each user only the reports (and, for branch reports, only the rows) his data keys open.
 // A report may ship its own screen: public/reports/<id>.js exporting render(el, report, h); otherwise a table is shown.
-import { getSession, logoutAll, logAct } from "./auth.js";
+import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -84,13 +85,21 @@ let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.ad
 const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
 
 async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+async function getStamp(id) {
+  const u = EB_URL(FS, id, KEY);
+  const r = await fetch(window.EB_DEMO ? u : u + "&mask.fieldPaths=stamp", { cache: "no-store", headers: await EB_HDR() });
+  if (!r.ok) return "";
+  const f = (await r.json()).fields || {}; return f.stamp ? f.stamp.stringValue : "";
+}
 // every key of this user may open a different part (e.g. a manager: all branches without cost); the reports are merged
-async function unlockAll(keys) {
-  const f = await getDoc("rep_index"), idx = JSON.parse(f.vault.stringValue), out = [];
+async function unlockAll(keys, uid) {
+  const f = await getDoc("rep_index"), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "", out = [];
   for (const pw of keys) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     for (const e of idx.entries) {
-      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
       const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
@@ -101,7 +110,7 @@ async function unlockAll(keys) {
   if (!out.length) return null;
   const by = new Map();   // the widest copy of each report wins (management rows over a branch's own rows)
   for (const d of out) for (const r of d.reports) { const o = by.get(r.id); if (!o || r.rows.length > o.rows.length) by.set(r.id, r); }
-  return { data_time: out[0].data_time, reports: [...by.values()].sort((a, b) => a.title.localeCompare(b.title, "ar")) };
+  return { stamp, data: { data_time: out[0].data_time, reports: [...by.values()].sort((a, b) => a.title.localeCompare(b.title, "ar")) } };
 }
 
 // R = { data_time, reports: [{ id, title, description, audience, screen, data_time, columns: [[key, Arabic label]], totals: [keys], rows: [[...]] }] }
@@ -153,17 +162,43 @@ async function excel(cols, rows, r) {
 }
 helpers.excel = (cols, rows, r) => excel(cols, rows, r);
 
-(async () => {
-  S = await getSession();
-  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
-  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (!S.can("reports")) { $("body").innerHTML = '<div class="card empty">التقارير غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
-  try { R = await unlockAll(S.keys); } catch (e) { R = null; }
-  if (!R || !R.reports.length) { $("body").innerHTML = '<div class="card empty">لا توجد تقارير متاحة لحسابك بعد. تُحدَّث التقارير كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+function applyR(data) {
+  R = data;
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(R.data_time)}</span>`;
-  const want = new URLSearchParams(location.search).get("r");
+  const want = (CUR && CUR.id) || new URLSearchParams(location.search).get("r");
   CUR = R.reports.find(r => r.id === want) || R.reports[0];
   tabs(); show();
+}
+(async () => {
+  const fast = getFastSession();
+  let fromCache = false, cStamp = "";
+  if (fast && fast.can("reports") && window.EB_FAST) {
+    S = fast;
+    const c = await EB_FAST.getData(fast.uid, "rep");
+    if (c && c.data && c.data.reports && c.data.reports.length) { fromCache = true; cStamp = c.stamp || ""; applyR(c.data); }
+  }
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (S.kind === "blocked" || !S.can("reports")) { $("tabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">التقارير غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
+  if (!fromCache && window.EB_FAST && S.uid) {
+    const c = await EB_FAST.getData(S.uid, "rep");
+    if (c && c.data && c.data.reports && c.data.reports.length) { fromCache = true; cStamp = c.stamp || ""; applyR(c.data); }
+  }
+  if (fromCache) {
+    try {
+      const st = await getStamp("rep_index");
+      if (st && st !== cStamp) {
+        const res = await unlockAll(S.keys, S.uid);
+        if (res && res.data.reports.length) { EB_FAST.setData(S.uid, "rep", { stamp: res.stamp, data: res.data }).catch(() => {}); applyR(res.data); }
+      }
+    } catch (e) {}
+    return;
+  }
+  let res = null; try { res = await unlockAll(S.keys, S.uid); } catch (e) { res = null; }
+  if (!res || !res.data.reports.length) { $("body").innerHTML = '<div class="card empty">لا توجد تقارير متاحة لحسابك بعد. تُحدَّث التقارير كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+  if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "rep", { stamp: res.stamp, data: res.data }).catch(() => {});
+  applyR(res.data);
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
 </script>

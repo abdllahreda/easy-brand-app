@@ -71,6 +71,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="sticky.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -97,7 +98,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
 </div></main>
 <footer>صيدليات ايزي براند</footer>
 <script type="module">
-import { getSession, userLogin, logoutAll } from "./auth.js";
+import { getSession, getFastSession, userLogin, logoutAll } from "./auth.js";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const IC = {
@@ -123,7 +124,9 @@ const tile = (href, ic, title, sub, cls = "", tag = "") => ({
   html: `<a class="tile ${cls}" href="${href}${window.EB_DEMO && !href.startsWith("#") ? (href.includes("?") ? "&" : "?") + "demo=1" : ""}"><div class="ic"><svg viewBox="0 0 24 24">${IC[ic]}</svg></div><b>${title}</b>${tag ? `<i class="tag">${tag}</i>` : ""}<span class="tile-arr" aria-hidden="true">←</span>${sub ? `<span class="tile-tip">${esc(sub)}</span>` : ""}</a>`
 });
 
+let _homeHtml = "";
 function showLogin() {
+  _homeHtml = "";
   try { const u = localStorage.getItem("eb_user"); if (u && !$("un").value) $("un").value = u; } catch (e) {}
   $("hsub").textContent = "سجّل الدخول للمتابعة";
   $("login").hidden = false; $("tiles").hidden = true; $("who").hidden = true; $("blocked").hidden = true;
@@ -154,11 +157,28 @@ function showHome(s) {
   }
   const byG = [0, 1, 2].map(g => t.filter(x => x.g === g));
   const multi = byG.filter(a => a.length).length > 1;
-  $("tiles").innerHTML = t.length ? byG.map((a, g) => a.length ? `<section class="hsec">${multi ? `<h2 class="hsec-t">${T_SEC[g]}</h2>` : ""}<div class="grid">${a.map(x => x.html).join("")}</div></section>` : "").join("") : '<div class="msg">لا توجد شاشات مفتوحة لهذا الحساب بعد. راجع الإدارة.</div>';
+  const html = t.length ? byG.map((a, g) => a.length ? `<section class="hsec">${multi ? `<h2 class="hsec-t">${T_SEC[g]}</h2>` : ""}<div class="grid">${a.map(x => x.html).join("")}</div></section>` : "").join("") : '<div class="msg">لا توجد شاشات مفتوحة لهذا الحساب بعد. راجع الإدارة.</div>';
+  if (html !== _homeHtml || $("tiles").hidden) { _homeHtml = html; $("tiles").innerHTML = html; }
   $("tiles").hidden = false;
-  dispatchEvent(new Event("eb-session"));   // devbox.js shows the owner's «طلب تطوير» button
+  if (!s.fast) dispatchEvent(new Event("eb-session"));   // devbox.js shows the owner's «طلب تطوير» button
 }
-async function boot() { const s = await getSession(); s ? showHome(s) : showLogin(); }
+function goNext() {
+  const raw = new URLSearchParams(location.search).get("next");
+  const dest = window.EB_FAST ? window.EB_FAST.safeNext(raw) : "";
+  if (!dest) return false;
+  location.replace(dest + (window.EB_DEMO ? (dest.includes("?") ? "&" : "?") + "demo=1" : ""));
+  return true;
+}
+async function boot(fresh = false) {
+  if (!fresh) {
+    const fast = getFastSession();
+    if (fast) { if (goNext()) return; showHome(fast); }
+  }
+  const s = await getSession({ checkRedirect: true, fresh });
+  if (s && s.kind !== "blocked") { if (goNext()) return; showHome(s); }
+  else if (s) showHome(s);
+  else showLogin();
+}
 
 $("login").addEventListener("submit", async e => {
   e.preventDefault(); $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "جارٍ الدخول…";
@@ -168,7 +188,7 @@ $("login").addEventListener("submit", async e => {
     try { rem ? localStorage.setItem("eb_user", un.trim().toLowerCase()) : localStorage.removeItem("eb_user"); } catch (e) {}
     // offer the browser's own password manager to save the password (Chrome / Edge / Android); the app itself never stores it
     if (rem && window.PasswordCredential && !window.EB_DEMO) { try { await navigator.credentials.store(new PasswordCredential({ id: un.trim().toLowerCase(), password: pw, name: un.trim() })); } catch (e) {} }
-    $("pw").value = ""; $("pw").type = "password"; await boot();
+    $("pw").value = ""; $("pw").type = "password"; await boot(true);
   }
   catch (x) { $("err").textContent = x.message; }
   $("go").disabled = false; $("go").textContent = "دخول";

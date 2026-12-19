@@ -24,6 +24,7 @@ h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}.num{font-variant-numeric:t
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <script type="module" src="session.js"></script>
@@ -281,16 +282,43 @@ const mname = m => m && m.month ? MN[+m.month.slice(5, 7) - 1] + ' ' + m.month.s
 
 async function unlock(pw, vault) {
   vault = vault || VAULT;
+  const uid = SESS && SESS.uid ? SESS.uid : null;
   const enc = new TextEncoder();
   const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
   for (const v of vault.blobs) {
     try {
-      const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(v.s), iterations:vault.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, v.s, vault.iter, base)
+        : await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(v.s), iterations:vault.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
       const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(v.i)}, key, b64(v.c));
       return JSON.parse(new TextDecoder().decode(pt));
     } catch (e) {}
   }
   return null;
+}
+async function unlockAny(vault) {
+  const ks = PW ? [PW] : (SESS && SESS.keys ? SESS.keys : []);
+  for (const k of ks) { const d = await unlock(k, vault); if (d) { PW = k; return d; } }
+  return null;
+}
+function showAppShell() {
+  $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
+  if (!D) {
+    $('title').textContent = LV ? 'مبيعاتي في الليستة' : 'داشبورد مبيعات الصيدليات';
+    $('sub').textContent = '';
+    $('body').innerHTML = '<div class="card" style="text-align:center;color:var(--mute);padding:28px">جارٍ تحميل البيانات…</div>';
+  }
+}
+function showDenied(msg) {
+  D = null; CUR = null; $('app').style.display = 'none'; $('err').textContent = msg;
+  $('lock').classList.remove('loading'); $('lock').classList.add('denied'); $('lock').style.display = 'grid';
+}
+function openData(d, stamp, fromCache) {
+  D = d; CUR = d; if (stamp != null) { STAMP = stamp; $('stamp').textContent = STAMP; }
+  $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
+  if (!view || (view !== 'all' && !D.branches.some(b => b.key === view))) view = D.scope === 'all' ? 'all' : D.branches[0].key;
+  if (!fromCache && SESS && SESS.uid && window.EB_FAST) EB_FAST.setData(SESS.uid, 'sales', {stamp: STAMP, data: d}).catch(() => {});
+  render();
 }
 
 $('lf').addEventListener('submit', async e => {
@@ -305,32 +333,32 @@ async function login(pw, typed, fromSession) {
   $('go').disabled = false; $('go').textContent = 'دخول';
   if (!d) { if (typed) $('err').textContent = 'كلمة المرور غير صحيحة.'; if (!fromSession) try { localStorage.removeItem(EB_LS); } catch (e) {} return false; }
   PW = pw; if (!fromSession) try { $('rem').checked ? localStorage.setItem(EB_LS, pw) : localStorage.removeItem(EB_LS); } catch (e) {}
-  D = d; CUR = d; $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
-  view = D.scope === 'all' ? 'all' : D.branches[0].key; render();
+  openData(d, STAMP, false);
   if (fromSession && window.EB_LOG) EB_LOG('فتح المبيعات');
   return true;
 }
 // تحديث تلقائي: كل دقيقة نتحقق من ختم البيانات فقط، ونحمّل البيانات عند تغيّرها (تصل من جهاز الإدارة كل 5 دقائق تقريبًا)
 async function refresh() {
-  if (!PW || document.hidden) return;
+  if ((!PW && !(SESS && SESS.keys && SESS.keys.length)) || document.hidden) return;
   try {
     let s0 = null; try { s0 = await fetchStamp('current'); } catch (e) {}   // on any problem: the full check below
     if (s0 === STAMP) return;
     const d0 = await fetchDoc('current'); if (d0.stamp === STAMP) return;
-    const d = await unlock(PW, d0.vault); if (!d) return;
+    const d = await unlockAny(d0.vault); if (!d) return;
     VAULT = d0.vault; STAMP = d0.stamp; $('stamp').textContent = STAMP;
-    const onCur = D === CUR; CUR = d; if (onCur) { D = d; if (view !== 'all' && !D.branches.some(b => b.key === view)) view = D.scope === 'all' ? 'all' : D.branches[0].key; render(); }
+    if (SESS && SESS.uid && window.EB_FAST) EB_FAST.setData(SESS.uid, 'sales', {stamp: STAMP, data: d}).catch(() => {});
+    const onCur = D === CUR || (SRC_D && SRC_D === CUR); CUR = d; if (onCur) { D = d; if (view !== 'all' && !D.branches.some(b => b.key === view)) view = D.scope === 'all' ? 'all' : D.branches[0].key; render(); }
   } catch (e) {}
 }
 setInterval(refresh, 60 * 1000);
 let tt; const toast = m => { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 4000); };
 $('rf').addEventListener('click', async () => {
-  const b = $('rf'); if (b.classList.contains('spin') || !PW) return; b.classList.add('spin');
+  const b = $('rf'); if (b.classList.contains('spin') || (!PW && !(SESS && SESS.keys && SESS.keys.length))) return; b.classList.add('spin');
   try {
     const d0 = await fetchDoc('current');
     if (d0.stamp !== STAMP) {
-      const d = await unlock(PW, d0.vault);
-      if (d) { VAULT = d0.vault; STAMP = d0.stamp; $('stamp').textContent = STAMP; const onCur = D === CUR; CUR = d; if (onCur) { D = d; if (view !== 'all' && !D.branches.some(x => x.key === view)) view = D.scope === 'all' ? 'all' : D.branches[0].key; } render(); toast('تم التحديث: البيانات حتى ' + d.data_time); }
+      const d = await unlockAny(d0.vault);
+      if (d) { VAULT = d0.vault; STAMP = d0.stamp; $('stamp').textContent = STAMP; if (SESS && SESS.uid && window.EB_FAST) EB_FAST.setData(SESS.uid, 'sales', {stamp: STAMP, data: d}).catch(() => {}); const onCur = D === CUR || (SRC_D && SRC_D === CUR); CUR = d; if (onCur) { D = d; if (view !== 'all' && !D.branches.some(x => x.key === view)) view = D.scope === 'all' ? 'all' : D.branches[0].key; } render(); toast('تم التحديث: البيانات حتى ' + d.data_time); }
       else toast('تعذّر فك البيانات الجديدة. اخرج وادخل مرة أخرى.');
     } else toast('البيانات محدّثة. آخر سحب من ICP: ' + CUR.data_time + ' (يتحدث كل 5 دقائق تقريبًا)');
   } catch (e) { toast('تعذّر التحديث. تأكد من الاتصال بالإنترنت.'); }
@@ -338,22 +366,44 @@ $('rf').addEventListener('click', async () => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 (async () => {
-  const [, s] = await Promise.all([
-    loadVault().catch(() => { $('stamp').textContent = 'تعذّر التحميل'; }),
-    EB_SESS()
-  ]);
-  SESS = s;
-  if (SESS && VAULT) {
-    if (!SESS.can(LV ? 'list' : 'sales')) { $('err').textContent = LV ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المبيعات. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
-    for (const k of SESS.keys) if (await login(k, false, true)) return;
-    if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+  const needMod = LV ? 'list' : 'sales';
+  const denyMsg = LV ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المبيعات. راجع الإدارة.';
+  const fast = window.EB_FAST ? EB_FAST.peekSession() : null;
+  let fromCache = false;
+  if (fast && fast.can(needMod)) {
+    SESS = fast; showAppShell();
+    const c = await EB_FAST.getData(fast.uid, 'sales');
+    if (c && c.data) { fromCache = true; openData(c.data, c.stamp || '', true); }
   }
-  if (SESS && !VAULT) { $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+  const s = await EB_SESS();
+  SESS = s;
+  if (SESS) {
+    if (SESS.kind === 'blocked' || !SESS.can(needMod)) { showDenied(denyMsg); return; }
+    if (!fromCache && window.EB_FAST && SESS.uid) {
+      showAppShell();
+      const c = await EB_FAST.getData(SESS.uid, 'sales');
+      if (c && c.data) { fromCache = true; openData(c.data, c.stamp || '', true); }
+    }
+    if (fromCache) {
+      if (window.EB_LOG) EB_LOG('فتح المبيعات');
+      refresh();
+      return;
+    }
+    showAppShell();
+    try { await loadVault(); } catch (e) { $('stamp').textContent = 'تعذّر التحميل'; showDenied('تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'); return; }
+    for (const k of SESS.keys) if (await login(k, false, true)) return;
+    if (SESS.kind !== 'owner') { showDenied('لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'); return; }
+    $('app').style.display = 'none'; $('lock').style.display = 'grid'; $('lock').classList.remove('loading');
+    return;
+  }
   let saved = null; try { saved = localStorage.getItem(EB_LS); } catch (e) {}
-  if (saved && VAULT && await login(saved, false)) return;
+  if (saved) {
+    try { await loadVault(); if (await login(saved, false)) return; } catch (e) {}
+  }
+  if (window.EB_FAST) { EB_FAST.redirectToLogin(); return; }
   $('lock').classList.remove('loading');
 })();
-$('out').addEventListener('click', async () => { D = null; CUR = null; PW = null; ARCH = {}; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('td').innerHTML = ''; $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
+$('out').addEventListener('click', async () => { D = null; CUR = null; PW = null; ARCH = {}; try { localStorage.removeItem(EB_LS); } catch (e) {} if (window.EB_FAST) await EB_FAST.clearAll().catch(() => {}); if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('td').innerHTML = ''; $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
 
 const WDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const fmtDayAr = iso => {
@@ -439,7 +489,7 @@ function render() {
     const m = x.dataset.m;
     if (m === CUR.month) D = CUR;
     else {
-      if (!ARCH[m]) { x.textContent = 'جارٍ التحميل…'; try { const a = await fetchDoc('arch_' + m); ARCH[m] = await unlock(PW, a.vault); } catch (e) {} if (!ARCH[m]) { x.textContent = 'تعذّر التحميل'; return; } }
+      if (!ARCH[m]) { x.textContent = 'جارٍ التحميل…'; try { const a = await fetchDoc('arch_' + m); ARCH[m] = await unlockAny(a.vault); } catch (e) {} if (!ARCH[m]) { x.textContent = 'تعذّر التحميل'; return; } }
       D = ARCH[m];
     }
     view = 'all'; render(); scrollTo({top: 0}); });
