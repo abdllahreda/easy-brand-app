@@ -225,6 +225,10 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-seg button[aria-pressed=true]{background:var(--br);border-color:var(--br);color:#fff}
 .tb-seg i{font-style:normal;font-size:12px;background:light-dark(#00000018,#ffffff22);color:var(--ink);border-radius:999px;padding:0 7px}
 .tb-seg button[aria-pressed=true] i{background:#ffffff33;color:#fff}
+.tb-log-btn{position:relative}
+.tb-tip{position:absolute;inset-inline-end:0;top:calc(100% + 7px);padding:4px 10px;border-radius:9px;background:light-dark(#10231ef0,#182c27f5);color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(-3px);transition:opacity .16s ease,transform .16s ease;box-shadow:0 8px 20px #0004;z-index:30}
+@media(hover:hover){.tb-log-btn:hover .tb-tip,.tb-log-btn:focus-visible .tb-tip{opacity:1;transform:none}}
+@media(hover:none){.tb-tip{display:none}}
 .tb-alert{border-radius:14px;border:2px solid;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 .tb-alert>div:first-child{flex:1 1 320px;min-width:0}
 .tb-alert.red{background:light-dark(#fdecea,#351816);border-color:light-dark(#f5b7b1,#7a2e28);color:light-dark(#9b2c1e,#ffb4ab)}
@@ -235,7 +239,8 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-apills{display:flex;flex-wrap:wrap;gap:6px;flex:0 1 auto;align-items:center}
 .tb-apill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px}
 .tb-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
-.rqf.tbf{border-inline-start:3px solid var(--br);background:color-mix(in srgb,var(--br) 5%,var(--card));padding:10px 12px;margin-bottom:10px}
+.card.rqf.tbf{border:1.8px solid color-mix(in srgb,var(--br) 58%,var(--line))!important;border-inline-start:4px solid var(--br)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--br) 7%,var(--card)),color-mix(in srgb,var(--br) 3.5%,var(--card)))!important;box-shadow:0 6px 20px color-mix(in srgb,var(--br) 13%,transparent),inset 0 1px 0 rgba(255,255,255,.7)!important;padding:11px 13px;margin-bottom:11px;transition:border-color .18s,box-shadow .18s}
+.card.rqf.tbf:focus-within{border-color:var(--br)!important;box-shadow:0 8px 24px color-mix(in srgb,var(--br) 18%,transparent),0 0 0 3px color-mix(in srgb,var(--br) 12%,transparent)!important}
 .tbf-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tbf-f{display:flex;flex-direction:column;gap:3px;min-width:0}
 .tbf-f label{font-size:12px;font-weight:700;color:var(--mute);margin:0}
@@ -317,6 +322,13 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-itc{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;width:100%}
 .tb-itc-r{min-width:0;flex:1 1 auto;text-align:right}
 .tb-itc-l{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px;text-align:left;margin-inline-start:auto}
+.tb-tbl.tb-rev th.tb-it-th{text-align:end}
+.tb-tbl.tb-rev th.n,.tb-tbl.tb-rev td.n{text-align:center}
+.tb-tbl.tb-rev td.tb-it-td .tb-itc{flex-direction:row-reverse}
+.tb-tbl.tb-rev td.tb-it-td .tb-itc-r,.tb-tbl.tb-rev td.tb-it-td .nm,.tb-tbl.tb-rev td.tb-it-td .cd{text-align:left}
+.tb-tbl.tb-rev td.tb-it-td .cd{direction:ltr;unicode-bidi:isolate}
+.tb-tbl.tb-rev td.tb-it-td .tb-itc-l{margin-inline-start:0;margin-inline-end:auto;justify-content:flex-start;text-align:right;padding-inline-start:8px}
+@media(max-width:640px){.tb-tbl.tb-rev td.tb-it-td{order:-1}.tb-tbl.tb-rev td.tb-it-td .tb-itc{flex-direction:row}.tb-tbl.tb-rev td.tb-it-td .tb-itc-r,.tb-tbl.tb-rev td.tb-it-td .nm,.tb-tbl.tb-rev td.tb-it-td .cd{text-align:right;direction:rtl}.tb-tbl.tb-rev td.tb-it-td .tb-itc-l{padding-inline-start:0}}
 .tb-itc-t{font-size:11px;color:var(--mute);white-space:nowrap}
 .tb-dt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;font-size:10.5px;color:var(--mute);white-space:nowrap}
 .tb-dt b{font-weight:600;color:var(--ink);opacity:.78;font-size:11.5px}
@@ -347,23 +359,23 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-qs{display:block;font-size:10.5px;font-weight:700;line-height:1.25;margin-top:2px;white-space:nowrap}
 .tb-qs.warn{color:light-dark(#8a5a00,#ffd97d)}
 .tb-qs.bad{color:light-dark(#9b2c1e,#ffb4ab)}
-#tb_stpop{position:fixed;z-index:62;display:none;width:min(365px,92vw);background:light-dark(#fffffffa,#13211efa);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 36px light-dark(#0003,#0009);padding:10px 12px;font-size:12px;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+#tb_stpop{position:fixed;z-index:62;display:none;width:min(290px,90vw);background:light-dark(#fffffffa,#13211efa);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 30px light-dark(#0003,#0009);padding:7px 9px;font-size:11px;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 #tb_stpop.on{display:block}
-#tb_stpop .stp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-#tb_stpop .stp-nm{font-weight:700;font-size:13px;direction:ltr;unicode-bidi:isolate;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-#tb_stpop .stp-tot{flex:none;font-size:11px;font-weight:700;background:var(--g2);color:var(--gt);border-radius:999px;padding:2px 8px;white-space:nowrap}
-#tb_stpop table{width:100%;border-collapse:collapse;font-size:12px}
-#tb_stpop th{position:static;background:none;box-shadow:none;padding:3px 6px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}
-#tb_stpop td{padding:5px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
+#tb_stpop .stp-h{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#tb_stpop .stp-nm{font-weight:700;font-size:11.5px;direction:ltr;unicode-bidi:isolate;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#tb_stpop .stp-tot{flex:none;font-size:10px;font-weight:700;background:var(--g2);color:var(--gt);border-radius:999px;padding:1px 6px;white-space:nowrap}
+#tb_stpop table{width:100%;border-collapse:collapse;font-size:11px}
+#tb_stpop th{position:static;background:none;box-shadow:none;padding:2px 4px;font-size:10px;color:var(--mute);border-bottom:1px solid var(--line)}
+#tb_stpop td{padding:3.5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
 #tb_stpop th.n,#tb_stpop td.n{text-align:center}
 #tb_stpop tr:last-child td{border-bottom:0}
 #tb_stpop tr.stp-sup td{background:light-dark(color-mix(in srgb,var(--rc,var(--g)) 12%,transparent),color-mix(in srgb,var(--rc,var(--g)) 24%,transparent))}
-#tb_stpop tr.stp-sup td:first-child{border-start-start-radius:8px;border-end-start-radius:8px;box-shadow:inset -3px 0 0 var(--rc,var(--g))}
-#tb_stpop tr.stp-sup td:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
-#tb_stpop .stp-role{display:inline-block;font-size:10px;font-weight:700;border-radius:6px;padding:0 5px;margin-inline-start:4px}
+#tb_stpop tr.stp-sup td:first-child{border-start-start-radius:6px;border-end-start-radius:6px;box-shadow:inset -3px 0 0 var(--rc,var(--g))}
+#tb_stpop tr.stp-sup td:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
+#tb_stpop .stp-role{display:inline-block;font-size:9px;font-weight:700;border-radius:5px;padding:0 4px;margin-inline-start:3px}
 #tb_stpop .stp-role.ask{background:var(--g2);color:var(--gt)}
-#tb_stpop .stp-sur{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
-#tb_stpop .stp-ft{margin-top:6px;padding-top:5px;border-top:1px dashed var(--line);font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+#tb_stpop .stp-sur{display:inline-block;font-size:10px;font-weight:700;border-radius:999px;padding:0 6px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
+#tb_stpop .stp-ft{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:10px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
 @media print{.tb-stb,#tb_stpop{display:none!important}}
 .tb-qbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:4px;transition:.15s}
 .tb-qbtn:hover{border-color:var(--brt);color:var(--brt)}
@@ -1714,11 +1726,7 @@ function rInc() {
   if (st === 'rej') {
     const rows = incRejFiltered();
     const cpCntR = b => rejBase.filter(r => all ? (r.from === b || r.to === b) : (dir === 'out' ? r.from === b : r.to === b)).length;
-    let h = `<div class="inc-sum">
-      <span><b class="num">${fm(rows.length)}</b> ${all ? 'طلب مرفوض' : dir === 'out' ? 'طلب رفضتَه' : 'طلب مرفوض من طلباتك'} خلال آخر ${INC_DAYS} يومًا</span>
-      ${window.EB_DEMO ? '<span style="margin-inline-start:auto;font-size:11px;opacity:.75">بيانات تجريبية</span>' : ''}
-    </div>`;
-    h += `<div class="inc-flt flt-stick">
+    let h = `<div class="inc-flt flt-stick">
       ${topTabs}
       <div class="inc-sub">
         ${step2For(rejBase, true)}
@@ -1762,24 +1770,8 @@ function rInc() {
     const k = incMatchItem(v, itm).kind;
     if (k === 'match') cOk++; else if (k === 'diff') cDiff++; else cUnreq++;
   }
-  const totV = shown.length;
-  const totItems = shown.reduce((a, v) => a + v.items.length, 0);
-  const totQty = shown.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
-  const oldV = st === 'open' ? shown.filter(v => v.at && (now - v.at) >= 86400000).length : 0;
-
   const isOutMode = all ? (INC_UI.cp !== 'all' && cdir === 'out') : dir === 'out';
-  const sumLbl = st === 'done'
-    ? (all ? `إذن مُستلم (آخر ${INC_DAYS} يومًا)` : dir === 'out' ? `إذن صادر مُستلم (آخر ${INC_DAYS} يومًا)` : `إذن وارد مُستلم (آخر ${INC_DAYS} يومًا)`)
-    : (all ? 'إذن قيد الاستلام' : dir === 'out' ? 'إذن صادر قيد الاستلام' : 'إذن وارد قيد الاستلام');
-  let h = `<div class="inc-sum">
-    <span><b class="num">${fm(totV)}</b> ${sumLbl}</span>
-    <span class="inc-sum-sep">·</span>
-    <span><b class="num">${fm(totItems)}</b> صنف${cOk ? ` (<span style="color:var(--okt);font-weight:700">${fm(cOk)} مطابق</span>${cDiff ? ` · <span style="color:var(--warnt);font-weight:700">${fm(cDiff)} فرق</span>` : ''})` : cDiff ? ` (<span style="color:var(--warnt);font-weight:700">${fm(cDiff)} فرق</span>)` : ''}</span>
-    <span class="inc-sum-sep">·</span>
-    <span><b class="num">${fq(totQty)}</b> ${st === 'done' ? 'علبة مُستلمة' : 'علبة في الطريق'}</span>
-    ${oldV ? `<span class="inc-sum-sep">·</span><span style="color:var(--warnt);font-weight:700">⚠ ${fm(oldV)} فوق 24 ساعة</span>` : ''}
-    ${window.EB_DEMO ? '<span style="margin-inline-start:auto;font-size:11px;opacity:.75">بيانات تجريبية</span>' : ''}
-  </div>`;
+  let h = '';
 
   const cpCnt = b => base.filter(v => all ? (v.from === b || v.to === b) : (dir === 'out' ? v.to === b : v.from === b)).length;
   const mtSel = `<select id="inc_mt" class="inc-mt-sel${INC_UI.mt !== 'all' ? ' on' : ''}" aria-label="فلتر المطابقة مع طلبات التطبيق">
@@ -2327,7 +2319,7 @@ function rReqRow(r, mode, mdMap) {
     const raDup = selTo ? trActiveMatch(ra.from, selTo, cd) : null;
     const raOth = selTo ? TR.filter(x => x.status === 'pending' && x.to === selTo && x.from !== ra.from && String(x.code) === cd) : [];
     const raRej = selTo ? TR.filter(x => (x.status === 'rejected' || x.status === 'dismissed') && x.to === selTo && String(x.code) === cd && ((x.okAt || x.upd || x.at) && now - (x.okAt || x.upd || x.at) <= rejWin)).sort((a, b) => (b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0)) : [];
-    raRow = `<tr class="tb-ra-tr"><td colspan="7"><div class="tb-ra-box">
+    raRow = `<tr class="tb-ra-tr"><td colspan="9"><div class="tb-ra-box">
       <div class="tb-ra-hd"><span>🔄 ${ra.isRej ? `اختيار فرع آخر بدلًا من ${esc(brLbl(ra.excl))}` : `طلب المتبقي (${fm(Math.max(1, r.qty - (eff.okQty || 0)))}) من فرع آخر`}</span>${ra.isRej ? '<span class="small mute" style="font-weight:400">سيُحذف الطلب المرفوض تلقائيًا بمجرد التسجيل (ويبقى في السجل)</span>' : ''}</div>
       <div class="tb-ra-row">
         <div class="tbf-f tb-ra-br"><label for="tb_ra_to">الفرع الراسل البديل (الأفضل فائضًا أولًا ★)</label><select id="tb_ra_to"><option value="">اختر الفرع...</option>${alts.map(o => `<option value="${esc(o.b)}" ${o.b === selTo ? 'selected' : ''}>${trBrOptLbl(o, oMap, rMap, 24)}</option>`).join('')}</select></div>
@@ -2342,9 +2334,10 @@ function rReqRow(r, mode, mdMap) {
       ${raRej.length ? `<div class="small" style="color:var(--badt)">✕ تنبيه رفض سابق من ${esc(brLbl(selTo))}: ${raRej.slice(0, 2).map(x => { const ts = x.okAt || x.upd || x.at; return `رُفض ${x.from === ra.from ? 'لفرعك' : 'لطلب ' + esc(brLbl(x.from))} (${fm(x.qty)})${ts ? ' منذ ' + esc(trSince(ts)) : ''}${x.reply ? ` — الرد: «${esc(x.reply)}»` : ' (بدون رد مسجّل)'}`; }).join(' | ')}</div>` : ''}
     </div></td></tr>`;
   }
-  return `<tr class="${rowCls}">${delCell}${chkCell}
-    <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r, fs)}</span></div><div class="tb-itc-l">${mdHtml}${dtStack(r.at)}</div></div></td>
-    ${qtyCell}${okQtyCell}${noteCell}${replyCell}</tr>${raRow}`;
+  const stCell = `<td data-l="الأرصدة" style="text-align:center">${tbStBtn(r, fs)}</td>`;
+  const dtCell = `<td data-l="وقت الطلب" style="text-align:center">${dtStack(r.at)}</td>`;
+  return `<tr class="${rowCls}">${delCell}${stCell}${chkCell}${replyCell}${noteCell}${okQtyCell}${qtyCell}${dtCell}
+    <td class="tb-it-td" data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div>${mdHtml ? `<div class="tb-itc-l">${mdHtml}</div>` : ''}</div></td></tr>${raRow}`;
 }
 
 function rReqLog(rows, base) {
@@ -2396,7 +2389,7 @@ function rReq() {
     <button type="button" data-tmode="track" aria-pressed="${mode === 'track'}">طلباتي${trkCnt ? `<i>${fm(trkCnt)}</i>` : ''}</button>
     <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
    </div><div class="tb-mode-e"><div class="tb-seg" role="tablist">
-    <button type="button" data-tmode="log" aria-pressed="${mode === 'log' || mode === 'icp'}">السجل (${INC_DAYS} يومًا)${icpCnt ? `<i>${fm(icpCnt)}</i>` : ''}</button>
+    <button type="button" class="tb-log-btn" data-tmode="log" aria-pressed="${mode === 'log' || mode === 'icp'}">السجل<span class="tb-tip" role="tooltip">آخر ${INC_DAYS} يومًا</span></button>
    </div>${canEditBan && (!banTxt || banHide) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div></div>`;
 
   // Smart urgent pending (>=urgLim) & heavy cleanup (>=clnLim) banners with dynamic live counts
@@ -2486,7 +2479,7 @@ function rReq() {
           }
         }
         h += `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${g.col};width:11px;height:11px"></i><div class="tb-gh-s"><span class="tb-btx" style="--gc:${g.col}">${esc(g.title)}</span><span class="tb-gh-c">${cntTxt}</span></div></div>${gCatHtml}</div>
-          <div class="scroll"><table class="stack tb-tbl"><thead><tr>${mode === 'track' ? '<th style="text-align:center;width:50px">حذف</th>' : ''}<th style="text-align:center;width:125px">${mode === 'fulfill' ? 'التنفيذ (ICP)' : 'الحالة'}</th><th>الصنف</th><th class="n" style="width:88px">المطلوب</th><th class="n" style="width:105px">المحوّل (ICP)</th><th>الملاحظات</th><th>الردود</th></tr></thead><tbody>
+          <div class="scroll"><table class="stack tb-tbl tb-rev"><thead><tr>${mode === 'track' ? '<th style="text-align:center;width:46px">حذف</th>' : ''}<th style="text-align:center;width:42px" title="أرصدة الفروع">الأرصدة</th><th style="text-align:center;width:125px">${mode === 'fulfill' ? 'التنفيذ (ICP)' : 'الحالة'}</th><th>الردود</th><th>الملاحظات</th><th class="n" style="width:105px">المحوّل (ICP)</th><th class="n" style="width:88px">المطلوب</th><th style="text-align:center;width:86px">وقت الطلب</th><th class="tb-it-th">الصنف</th></tr></thead><tbody>
           ${lim(gKey, shownItems).map(r => rReqRow(r, mode, mdMap)).join('')}</tbody></table></div>${more(gKey, shownItems.length)}</section>`;
       }
     }
