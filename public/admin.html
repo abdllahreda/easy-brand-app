@@ -9,6 +9,7 @@
 <link rel="icon" href="icons/logo-v2.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script src="fast.js"></script>
 <script src="sticky.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -77,8 +78,8 @@
  </div>
 </div>
 <script type="module">
-import { auth, db, fs, $, esc, adminLogin, adminRedirectResult, adminEmailLogin, adminResetEmail, adminSetPassword, logout, pinHash, getPosition, fmtTime, fmtDate, ymd } from "./common.js";
-import { getSession } from "./auth.js";
+import { auth, db, fs, $, esc, adminLogin, adminRedirectResult, adminEmailLogin, adminResetEmail, adminSetPassword, pinHash, getPosition, fmtTime, fmtDate, ymd } from "./common.js";
+import { getSession, getFastSession, logoutAll } from "./auth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const SEED_BR = [
@@ -97,10 +98,17 @@ $("elogin").onclick = async () => { const pw = $("apw").value; if (!pw) return m
   msg("lmsg", "جارٍ الدخول…", "info"); try { await adminEmailLogin(pw); $("apw").value = ""; } catch (e) { msg("lmsg", e.message, "err"); } };
 $("apw").onkeydown = e => { if (e.key === "Enter") $("elogin").click(); };
 $("reset").onclick = async () => { try { await adminResetEmail(); msg("lmsg", "أرسلنا رابطاً إلى بريد dr.moh.saqr.gh@gmail.com. افتحه واختر كلمة مرور جديدة، ثم ارجع وادخل بها. (إن لم تجده، افحص مجلد Spam)", "ok"); } catch (e) { msg("lmsg", "تعذّر الإرسال: " + (e.code || e.message), "err"); } };
-$("out").onclick = () => logout();
+$("out").onclick = () => logoutAll();
+const _fast = getFastSession();
+if (_fast && (_fast.owner || _fast.can("att_admin"))) {
+  const _ed = !!(_fast.owner || _fast.can("att_admin", "e"));
+  $("loading").style.display = "none"; $("login").style.display = "none"; $("panel").style.display = ""; $("out").style.display = "";
+  $("pwcard").style.display = _fast.owner ? "" : "none";
+  document.querySelectorAll('#tabs [data-t="staff"], #tabs [data-t="br"]').forEach(b => b.style.display = _ed ? "" : "none");
+}
 // the owner, or a user the owner gave «إعدادات الدوام» (view = hours report; edit = staff, PINs and branch locations)
 onAuthStateChanged(auth, async () => {
-  const s = await getSession().catch(() => null), ok = !!(s && (s.owner || s.can("att_admin")));
+  const s = await getSession({ checkRedirect: true, fresh: true }).catch(() => null), ok = !!(s && (s.owner || s.can("att_admin")));
   EDIT = !!(s && (s.owner || s.can("att_admin", "e")));
   $("loading").style.display = "none";
   if (!ok && s) msg("lmsg", `أنت داخل باسم ${s.name || "مستخدم"}، و«إعدادات الدوام» غير مفتوحة لحسابك.`, "err");

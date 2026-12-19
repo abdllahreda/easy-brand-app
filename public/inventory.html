@@ -475,6 +475,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 }
 </style>
 <script src="demo.js"></script>
+<script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="scan.js"></script>
 <script type="module" src="session.js"></script>
@@ -553,9 +554,12 @@ async function loadIndex() {
   $('stamp').textContent = STAMP;
 }
 async function unlock(pw) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const uid = SESS && SESS.uid ? SESS.uid : null;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey', 'deriveBits']);
   for (const e of IDX.entries) {
-    const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.s), iterations: IDX.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    const key = window.EB_FAST
+      ? await EB_FAST.deriveKey(uid, pw, e.s, IDX.iter, base)
+      : await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.s), iterations: IDX.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
     try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.ci)}, key, b64(e.cc)); } catch (x) { continue; }
     const parts = await Promise.all(e.parts.map(id => getDoc(id).then(f => f.part.stringValue)));
     const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.i)}, key, b64(parts.join('')));
@@ -564,6 +568,30 @@ async function unlock(pw) {
   }
   return null;
 }
+async function unlockAny() {
+  const ks = PW ? [PW] : (SESS && SESS.keys ? SESS.keys : []);
+  for (const k of ks) { const d = await unlock(k); if (d) { PW = k; return d; } }
+  return null;
+}
+function showAppShell() {
+  $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
+  if (!D) {
+    $('title').textContent = ONLY ? 'تحويلات الفروع' : STOCK ? 'أرصدة وأسعار الأصناف' : LIST ? 'أصناف الليستة' : 'المخزون والنواقص';
+    $('sub').textContent = '';
+    $('body').innerHTML = '<div class="card" style="text-align:center;color:var(--mute);padding:28px">جارٍ تحميل البيانات…</div>';
+  }
+}
+function showDenied(msg) {
+  D = null; $('app').style.display = 'none'; $('err').textContent = msg;
+  $('lock').classList.remove('loading'); $('lock').classList.add('denied'); $('lock').style.display = 'grid';
+}
+function openData(d, stamp, fromCache) {
+  D = d; if (stamp != null) { STAMP = stamp; $('stamp').textContent = STAMP; }
+  $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
+  if (!view || (view !== 'all' && !D.b[view])) view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0];
+  if (!fromCache && SESS && SESS.uid && window.EB_FAST) EB_FAST.setData(SESS.uid, 'inv', {stamp: STAMP, data: d}).catch(() => {});
+  render();
+}
 async function login(pw, typed, fromSession) {
   $('go').disabled = true; $('go').textContent = 'جارٍ التحقق والتحميل…'; $('err').textContent = '';
   try { if (!IDX) await loadIndex(); } catch (e) { $('go').disabled = false; $('go').textContent = 'دخول'; $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت.'; return; }
@@ -571,27 +599,70 @@ async function login(pw, typed, fromSession) {
   $('go').disabled = false; $('go').textContent = 'دخول';
   if (!d) { if (typed && !$('err').textContent) $('err').textContent = 'كلمة المرور غير صحيحة.'; return false; }
   PW = pw; if (!fromSession) try { $('rem').checked ? localStorage.setItem(EB_LS, pw) : 0; } catch (e) {}
-  D = d; $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
-  view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0]; render(); trStart(); listStart(); liveCheck();
+  openData(d, STAMP, false); trStart(); listStart(); liveCheck();
   if (fromSession && window.EB_LOG) EB_LOG('فتح المخزون');
   return true;
 }
 $('lf').addEventListener('submit', e => { e.preventDefault(); const pw = $('pw').value.trim(); if (pw) login(pw, true); });
-$('out').addEventListener('click', async () => { D = null; PW = null; try { localStorage.removeItem(EB_LS); } catch (e) {} if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
+$('out').addEventListener('click', async () => { D = null; PW = null; try { localStorage.removeItem(EB_LS); } catch (e) {} if (window.EB_FAST) await EB_FAST.clearAll().catch(() => {}); if (SESS && window.EB_LOGOUT) { await EB_LOGOUT(); location.href = './' + (EB_DEMO ? '?demo=1' : ''); return; } $('app').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('lock').style.display = 'grid'; $('body').innerHTML = ''; });
 (async () => {
-  const [, s] = await Promise.all([
-    loadIndex().catch(() => { $('stamp').textContent = 'لا توجد بيانات بعد'; }),
-    EB_SESS()
-  ]);
-  SESS = s;
-  if (SESS && IDX) {
-    if (!SESS.can(ONLY ? 'transfers' : LIST ? 'list' : 'inventory')) { $('err').textContent = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : LIST ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
-    for (const k of SESS.keys) if (await login(k, false, true)) return;
-    if (SESS.kind !== 'owner') { $('err').textContent = 'لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+  const needMod = ONLY ? 'transfers' : LIST ? 'list' : 'inventory';
+  const denyMsg = ONLY ? 'ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.' : LIST ? 'ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.' : 'ليس لديك صلاحية على المخزون. راجع الإدارة.';
+  const fast = window.EB_FAST ? EB_FAST.peekSession() : null;
+  let fromCache = false;
+  if (fast && fast.can(needMod)) {
+    SESS = fast; showAppShell();
+    const [cInv, cLive] = await Promise.all([EB_FAST.getData(fast.uid, 'inv'), EB_FAST.getData(fast.uid, 'inv_live')]);
+    if (cInv && cInv.data) {
+      fromCache = true;
+      D = cInv.data; STAMP = cInv.stamp || ''; $('stamp').textContent = STAMP;
+      view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0];
+      if (cLive && cLive.data && cLive.base === STAMP) { liveApply(cLive.data); LIVE = cLive.stamp || ''; }
+      openData(D, STAMP, true);
+    }
   }
-  if (SESS && !IDX) { $('err').textContent = 'تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'; $('lock').classList.remove('loading'); $('lock').classList.add('denied'); return; }
+  const s = await EB_SESS();
+  SESS = s;
+  if (SESS) {
+    if (SESS.kind === 'blocked' || !SESS.can(needMod)) { showDenied(denyMsg); return; }
+    if (!fromCache && window.EB_FAST && SESS.uid) {
+      showAppShell();
+      const [cInv, cLive] = await Promise.all([EB_FAST.getData(SESS.uid, 'inv'), EB_FAST.getData(SESS.uid, 'inv_live')]);
+      if (cInv && cInv.data) {
+        fromCache = true;
+        D = cInv.data; STAMP = cInv.stamp || ''; $('stamp').textContent = STAMP;
+        view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0];
+        if (cLive && cLive.data && cLive.base === STAMP) { liveApply(cLive.data); LIVE = cLive.stamp || ''; }
+        openData(D, STAMP, true);
+      }
+    }
+    if (fromCache) {
+      trStart(); listStart();
+      if (window.EB_LOG) EB_LOG('فتح المخزون');
+      try {
+        const [st] = await getStamp('inv_index');
+        if (st && st !== STAMP) {
+          await loadIndex();
+          const d = await unlockAny();
+          if (d) { liveReset(); openData(d, STAMP, false); }
+        }
+      } catch (e) {}
+      liveCheck();
+      return;
+    }
+    showAppShell();
+    try { await loadIndex(); } catch (e) { $('stamp').textContent = 'لا توجد بيانات بعد'; showDenied('تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.'); return; }
+    for (const k of SESS.keys) if (await login(k, false, true)) return;
+    if (SESS.kind !== 'owner') { showDenied('لم تُفعَّل بيانات حسابك بعد. راجع الإدارة.'); return; }
+    $('app').style.display = 'none'; $('lock').style.display = 'grid'; $('lock').classList.remove('loading');
+    return;
+  }
+  // Not signed in via Firebase session: try legacy saved password, otherwise redirect to single login screen (index.html)
   let saved = null; try { saved = localStorage.getItem(EB_LS); } catch (e) {}
-  if (saved && IDX && await login(saved, false)) return;
+  if (saved) {
+    try { await loadIndex(); if (await login(saved, false)) return; } catch (e) {}
+  }
+  if (window.EB_FAST) { EB_FAST.redirectToLogin(); return; }
   $('lock').classList.remove('loading');
 })();
 let tt, _tUndo = null;
@@ -619,12 +690,12 @@ $('rf').addEventListener('click', async () => {
   const b = $('rf'); if (b.classList.contains('spin')) return; b.classList.add('spin');
   try {
     const f = await getDoc('inv_index'), st = f.stamp ? f.stamp.stringValue : '';
-    if (st && st !== STAMP) { IDX = null; await loadIndex(); const d = await unlock(PW); if (d) { D = d; render(); toast('تم التحديث: بيانات المخزون حتى ' + D.data_time); } else toast('تعذّر فك البيانات الجديدة. اخرج وادخل مرة أخرى.'); }
+    if (st && st !== STAMP) { IDX = null; await loadIndex(); const d = await unlockAny(); if (d) { liveReset(); openData(d, STAMP, false); toast('تم التحديث: بيانات المخزون حتى ' + D.data_time); } else toast('تعذّر فك البيانات الجديدة. اخرج وادخل مرة أخرى.'); }
     else { await liveCheck(true); toast('البيانات محدّثة. الأرصدة حتى ' + (LIVE_T || D.data_time) + ' (تتحدث كل 5 دقائق تقريبًا، والنواقص والتحليل كل 3 ساعات)'); }
   } catch (e) { toast('تعذّر التحديث. تأكد من الاتصال بالإنترنت.'); }
   b.classList.remove('spin');
 });
-setInterval(async () => { if (!PW || document.hidden) return; try { const f = await getDoc('inv_index'); if ((f.stamp && f.stamp.stringValue) !== STAMP) { IDX = null; await loadIndex(); const d = await unlock(PW); if (d) { D = d; render(); } } } catch (e) {} }, 10 * 60 * 1000);
+setInterval(async () => { if ((!PW && !(SESS && SESS.keys && SESS.keys.length)) || document.hidden) return; try { const [st] = await getStamp('inv_index'); if (st && st !== STAMP) { IDX = null; await loadIndex(); const d = await unlockAny(); if (d) { liveReset(); openData(d, STAMP, false); } } } catch (e) {} }, 10 * 60 * 1000);
 
 // ---------- live stock: every ~5 minutes the management PC uploads only the items whose stock changed since the last
 // full upload (dash/inv_live, encrypted per password like the rest); they are shown on top of the full data ----------
@@ -637,17 +708,25 @@ async function getStamp(id) {
   return [f.stamp ? f.stamp.stringValue : '', f.base ? f.base.stringValue : ''];
 }
 async function openLive(v) {
-  if (LKPW !== PW) { LK.clear(); LKPW = PW; }
-  for (const e of v.entries) {
-    let key = LK.get(e.s); if (key === null) continue;
-    if (!key) {
-      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(PW), 'PBKDF2', false, ['deriveKey']);
-      key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.s), iterations: v.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
-      try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.ci)}, key, b64(e.cc)); } catch (x) { LK.set(e.s, null); continue; }
-      LK.set(e.s, key);
+  const uid = SESS && SESS.uid ? SESS.uid : null;
+  const ks = PW ? [PW] : (SESS && SESS.keys ? SESS.keys : []);
+  for (const pw of ks) {
+    if (LKPW !== pw) { LK.clear(); LKPW = pw; }
+    let base = null;
+    for (const e of v.entries) {
+      let key = LK.get(e.s); if (key === null) continue;
+      if (!key) {
+        if (!base) base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey', 'deriveBits']);
+        key = window.EB_FAST
+          ? await EB_FAST.deriveKey(uid, pw, e.s, v.iter, base)
+          : await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.s), iterations: v.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+        try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.ci)}, key, b64(e.cc)); } catch (x) { LK.set(e.s, null); continue; }
+        LK.set(e.s, key);
+      }
+      const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.i)}, key, b64(e.c));
+      PW = pw;
+      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     }
-    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.i)}, key, b64(e.c));
-    return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   }
   return null;
 }
@@ -668,7 +747,7 @@ function liveRender(now) {
   LIVE_WAIT = false; render();
 }
 async function liveCheck(now) {
-  if (!PW || !D) return;
+  if ((!PW && !(SESS && SESS.keys && SESS.keys.length)) || !D) return;
   if (LIVE_D !== D) { ORIG.clear(); LIVE = ''; LIVE_T = ''; LIVE_D = D; }
   try {
     const [st, base] = await getStamp('inv_live');
@@ -676,7 +755,9 @@ async function liveCheck(now) {
     if (st === LIVE) { if (LIVE_WAIT) liveRender(now); return; }
     const g = await getDoc('inv_live'); if (!g.base || g.base.stringValue !== STAMP || !g.vault) return;
     const L = await openLive(JSON.parse(g.vault.stringValue)); if (!L || L.base !== STAMP || LIVE_D !== D) return;
-    liveApply(L); LIVE = g.stamp.stringValue; liveRender(now);
+    liveApply(L); LIVE = g.stamp.stringValue;
+    if (SESS && SESS.uid && window.EB_FAST) EB_FAST.setData(SESS.uid, 'inv_live', {stamp: LIVE, base: STAMP, data: L}).catch(() => {});
+    liveRender(now);
   } catch (e) {}
 }
 setInterval(() => { if (!document.hidden) liveCheck(); }, 2 * 60 * 1000);
