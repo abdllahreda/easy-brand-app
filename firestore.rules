@@ -223,6 +223,14 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // «مبيعات العملاء والنقاط» (customers.html): بطاقات العملاء مشفّرة، اسم كل بطاقة لا يُعرف إلا بمفتاح العملاء.
+    // يقرأ بطاقة واحدة بعينها من فُتحت له الشاشة، ولا يستطيع أحد سرد كل العملاء إلا جهاز الإدارة (حساب الرفع).
+    match /cust/{id} {
+      allow get: if isAdmin() || canSc('cust') || canSc('cust_an') || uploader();
+      allow list: if uploader();
+      allow write: if uploader();
+    }
+
     // داشبورد المبيعات: بيانات مشفّرة بكلمة مرور كل فرع، تُقرأ فقط بعد فكّها بكلمة المرور الصحيحة.
     // يرفعها جهاز الإدارة كل نصف ساعة بحساب الرفع فقط.
     match /dash/{id} {

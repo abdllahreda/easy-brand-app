@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+import { buildCustomers, normPhone } from './cust_build.mjs';
+import * as CS from './cust_seal.mjs';
 
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'demo');
 const ITER = 250000;
@@ -328,5 +330,53 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
     return { s: s0.toString('base64'), ci, cc, i: iv, c: ct };
   });
   write('inv_live', { vault: JSON.stringify({ iter: ITER, entries }), stamp: NOW + ' demo', base: NOW, data_time: NOW });
+}
+
+// =====================================================================
+// «مبيعات العملاء والنقاط»: invented customers with phone numbers 0500000001.. (cust/*, see tools/cust_seal.mjs)
+// Test number: 0500000001 (a monthly chronic medicine whose refill is late)
+// =====================================================================
+{
+  const CDIR = path.join(OUT, 'cust'); fs.mkdirSync(CDIR, { recursive: true });
+  for (const f of fs.readdirSync(CDIR)) fs.unlinkSync(path.join(CDIR, f));
+  const FN = ['أحمد', 'محمد', 'خالد', 'سارة', 'نورة', 'فهد', 'ريم', 'عبدالله', 'منى', 'ياسر', 'هند', 'سلطان', 'لمى', 'تركي', 'دانة'];
+  const LN = ['التجريبي', 'المثالي', 'النموذجي', 'الافتراضي', 'الوهمي'];
+  const USERS = Object.fromEntries(BR.map((b, j) => [b, [1, 2, 3].map(k => `صيدلي ${j + 1}-${k} (تجريبي)`)]));
+  const RATE = { 'دواء': 10, 'تجميل': 30, 'حليب': 20, 'حفايض': 20, 'مستلزمات': 20, 'شركات': 10 };   // PointPercentage %
+  const customers = [], invoices = [], lines = [], counts = [];
+  const NC = 400; let invNo = 1;
+  const sale = (cid, dt, br, its) => {
+    const id = 'S' + (invNo++), ln = its.map(i => { const q = ri(1, 2); return { inv: id, code: items[i][0], name: items[i][1], cat: items[i][2], qty: q, net: r1(price[i] * q) }; });
+    const net = r1(ln.reduce((a, l) => a + l.net, 0)), earned = r1(ln.reduce((a, l) => a + l.net * (RATE[l.cat] || 1) / 100, 0)), spent = rnd() < 0.12 ? ri(5, 40) : 0;
+    invoices.push({ id, cid, dt, br, user: pick(USERS[br]), net, earned, spent, ret: false }); lines.push(...ln);
+    if (rnd() < 0.03) invoices.push({ id: id + 'R', cid, dt: addDays(dt.slice(0, 10), ri(0, 3)) + ' 12:00', br, user: pick(USERS[br]), net: ln[0].net, earned: 0, spent: 0, ret: true });
+  };
+  const hm = () => ` ${String(ri(9, 23)).padStart(2, '0')}:${String(ri(0, 59)).padStart(2, '0')}`;
+  for (let c = 0; c < NC; c++) {
+    const cid = 'C' + (c + 1), phone = '05' + String(c + 1).padStart(8, '0'), home = pick(BR);
+    customers.push({ cid, name: `${pick(FN)} ${pick(LN)}`, phone });
+    const kind = c === 0 ? 'chronic' : rnd() < 0.25 ? 'chronic' : rnd() < 0.5 ? 'regular' : 'casual';
+    const start = ri(5, 700), lost = c === 0 ? 0 : rnd() < 0.18 ? ri(130, 400) : rnd() < 0.2 ? ri(50, 110) : kind === 'chronic' && rnd() < 0.4 ? ri(35, 80) : 0, med = ri(0, items.length - 1);
+    const gap = kind === 'chronic' ? ri(25, 35) : kind === 'regular' ? ri(20, 60) : ri(60, 200);
+    for (let d = start; d >= Math.max(lost, c === 0 ? 40 : 0); d -= Math.max(5, gap + ri(-3, 3))) {
+      const br = rnd() < 0.8 ? home : pick(BR), its = new Set(kind === 'chronic' ? [med] : []);
+      while (its.size < ri(1, 4)) its.add(ri(0, items.length - 1));
+      sale(cid, addDays(TODAY, -d) + hm(), br, [...its]);
+    }
+  }
+  // all invoices per month / branch / pharmacist (customer invoices are about 35% of them)
+  const mk = new Map();
+  for (const v of invoices) { if (v.ret) continue; const k = v.dt.slice(0, 7) + '|' + v.br + '|' + v.user, o = mk.get(k) || { month: v.dt.slice(0, 7), br: v.br, user: v.user, inv: 0, net: 0, cinv: 0, cnet: 0 }; o.cinv++; o.cnet += v.net; mk.set(k, o); }
+  for (const o of mk.values()) { const f = 1.8 + rnd() * 2.2; o.inv = Math.round(o.cinv * f); o.net = r1(o.cnet * f * (0.75 + rnd() * 0.15)); o.cnet = r1(o.cnet); counts.push(o); }
+  const bal = new Map(); for (const v of invoices) { const b = bal.get(v.cid) || { cid: v.cid, bal: 0, earned: 0, spent: 0 }; b.earned += v.earned; b.spent += v.spent; bal.set(v.cid, b); }
+  const balances = [...bal.values()].map(b => ({ ...b, earned: r1(b.earned), spent: r1(b.spent), bal: r1(Math.max(0, b.earned - b.spent)) }));
+  const rules = { point_value: 0.1, point_count: 100, point_money: 10, cats: Object.entries(RATE).map(([cat, r]) => ({ cat, rate: r, note: 'تجريبي' })) };
+  const out = buildCustomers({ customers, invoices, lines, balances, counts, rules, today: TODAY });
+  out.rules.warn = [['بطحاء', '2026-11-20']];   // the screen's warning for a branch whose customer numbers stopped reaching ICP (as the PC adds it)
+  const ck = crypto.createHash('sha256').update('demo customers key').digest(), ak = crypto.createHash('sha256').update('demo analytics key').digest(), cw = (id, fields) => fs.writeFileSync(path.join(CDIR, id + '.json'), JSON.stringify(doc(fields)));
+  for (const [k, card] of out.docs) cw(CS.docId(ck, k), { v: CS.seal(ck, card) });
+  const an = CS.split(CS.seal(ak, { ...out.an, data_time: NOW }), 'an_').map(([id, part]) => (cw(id, { part }), id));
+  cw('index', { vault: JSON.stringify(CS.vault([[PW.admin, true], ...BR.map(b => [PW[b], false])], ck, ak)), an: JSON.stringify(an), rules: CS.seal(ck, out.rules), data_time: NOW });
+  console.log('customers demo:', out.docs.size, 'cards,', normPhone('0500000001'));
 }
 console.log('demo written to', OUT, fs.readdirSync(OUT).join(' '));

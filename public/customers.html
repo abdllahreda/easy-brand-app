@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مبيعات العملاء والنقاط</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(6px + env(safe-area-inset-top)) 16px 6px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.flt-stick{position:sticky;top:var(--sh,0px);z-index:16;background:color-mix(in srgb,var(--card) 93%,transparent);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border-bottom:1px solid var(--line);padding:8px 14px;margin:0 -16px 10px;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 16px));pointer-events:none}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:19px}h2{margin:0 0 6px;font-size:17px}
+header small{color:#dde5f5;font-size:12px}header a,header button.l{color:#fff;font:inherit;font-size:13px;background:#ffffff1f;border:0;border-radius:8px;padding:4px 10px;text-decoration:none;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:4px}
+nav.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs:empty{display:none;margin:0}
+nav.tabs button{flex:none;white-space:nowrap;font:inherit;font-size:13px;color:#fff;background:#ffffff14;border:1px solid #ffffff38;border-radius:999px;padding:4px 12px;min-height:32px;cursor:pointer;transition:background .15s,border-color .15s}
+nav.tabs button:hover{background:#ffffff24;border-color:#ffffff66}
+nav.tabs button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--g);font-weight:700}
+main{padding:12px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}.note{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 14px;min-height:42px;cursor:pointer;background:var(--g2);color:var(--g)}
+input[type=search],select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.scroll{overflow-x:clip}
+.scroll.wide{overflow:auto;max-height:calc(100vh - var(--dh,0px) - 24px)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);cursor:pointer;user-select:none;white-space:nowrap;transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.scroll.wide thead th{top:0;z-index:2}
+@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.more{display:block;margin:10px auto 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.row,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll,.scroll.wide{max-height:none;overflow:visible}thead th{position:static}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--bg);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:19px}.kpi span{font-size:12px;color:var(--mute)}
+.kpi.pt{background:#eef3ff}.kpi.warn{background:var(--warnbg)}.kpi.bad{background:var(--badbg)}.kpi.ok{background:var(--okbg)}
+.srch{display:flex;gap:8px;flex-wrap:wrap}.srch input{flex:1 1 150px;min-width:0;font:inherit;font-size:20px;letter-spacing:.04em;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:50px;direction:ltr;text-align:center}
+.srch .btn{min-height:50px;background:var(--g);color:#fff;padding-inline:22px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.sub button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer}.sub button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+details.inv{border-bottom:1px solid var(--line);padding:8px 0}details.inv summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;list-style:none}details.inv summary::-webkit-details-marker{display:none}
+details.inv summary::before{content:"◂";color:var(--mute);transition:transform .15s}details.inv[open] summary::before{transform:rotate(-90deg)}
+details.inv.ret summary{color:var(--bad)}details.inv table{margin-top:6px;font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;background:var(--g2);color:var(--g)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:8em 1fr auto;gap:8px;align-items:center;font-size:13px}.bar i{display:block;height:12px;border-radius:6px;background:var(--g);min-width:2px}
+a.ph{color:var(--g);font-weight:700;text-decoration:none;cursor:pointer}
+.segs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.seg{border-radius:12px;padding:10px 12px;border:1px solid var(--line)}.seg b{font-size:18px}.seg p{margin:4px 0 0;font-size:12px;color:var(--mute)}
+</style>
+<script src="demo.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><h1>مبيعات العملاء والنقاط</h1><small id="meta">جارٍ التحميل…</small></div>
+  <div style="display:flex;gap:6px"><button type="button" class="l" data-back>رجوع</button><a href="./" id="home">الرئيسية</a><button type="button" class="l" id="out">خروج</button></div></div>
+ <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main><div class="wrap" id="body"><div class="card empty">جارٍ فتح البيانات…</div></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { getSession, logoutAll, logAct } from "./auth.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = v => v == null ? "—" : Math.round(v).toLocaleString("en-US");
+const n2 = v => v == null ? "—" : (Math.round(v * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const N = (v, f = n0) => `<span class="num">${f(v)}</span>`;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 3800); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/cust/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+const DAY = 864e5, daysSince = d => d ? Math.round((Date.parse(TODAY) - Date.parse(d)) / DAY) : null;
+// same rule as tools/cust_build.mjs normPhone: digits only, without 00 / 966 / leading 0, the last 9 digits
+const normPhone = p => { let d = String(p ?? "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""); d = d.replace(/^00/, "").replace(/^966/, "").replace(/^0+/, ""); return d.length >= 7 ? d.slice(-9) : ""; };
+
+// ---------- data: cust/index -> customers key (CK) for every data password, analytics key (AK) for management passwords ----------
+async function get(id) {
+  const r = await fetch(window.EB_DEMO ? "demo/cust/" + id + ".json" : FS + id + "?key=" + KEY, { cache: "no-store", headers: await EB_HDR() });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json(); return j.fields ? j : null;
+}
+const sv = (d, k) => d && d.fields[k] ? d.fields[k].stringValue : null;
+async function aes(raw) { return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); }
+async function open(key, b64s) {
+  const b = b64(b64s), pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12));
+  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
+async function unlock(keys) {
+  const ix = await get("index"); if (!ix) return null;
+  const v = JSON.parse(sv(ix, "vault")); let ck = null, ak = null;
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    for (const e of v.entries) {
+      if (ck && (ak || !e.a)) continue;
+      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: v.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const raw = async s => { const b = b64(s); return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12))); };
+      const c = await raw(e.k); ck ||= c; if (e.a && !ak) ak = await raw(e.a);
+      break;
+    }
+    if (ck && ak) break;
+  }
+  if (!ck) return null;
+  const ckey = await aes(ck), hkey = await crypto.subtle.importKey("raw", ck, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return { ckey, hkey, ak: ak && await aes(ak), anIds: JSON.parse(sv(ix, "an") || "[]"), rules: sv(ix, "rules") ? await open(ckey, sv(ix, "rules")) : null, data_time: sv(ix, "data_time") || "" };
+}
+async function docId(phoneKey) {
+  const s = new Uint8Array(await crypto.subtle.sign("HMAC", K.hkey, new TextEncoder().encode("eb-cust|" + phoneKey)));
+  return "c_" + [...s].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}
+let AN_P = null;
+const analytics = () => AN_P ||= Promise.all(K.anIds.map(id => get(id).then(d => sv(d, "part")))).then(p => open(K.ak, p.join("")));
+
+// ---------- state ----------
+let S = null, K = null, TAB = "search", TODAY = new Date().toISOString().slice(0, 10), C = null, CTAB = "inv", CBR = "", ANT = "sum";
+const pv = () => (K.rules && K.rules.point_value) || 0;
+
+function tabs() {
+  const t = [...(S.can("cust") ? [["search", "بحث عن عميل"]] : []), ...(K.ak && S.can("cust_an") ? [["an", "التحليلات"]] : []), ["rules", "قواعد النقاط"]];
+  $("tabs").innerHTML = t.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${TAB === k}">${l}</button>`).join("");
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; tabs(); show(); });
+}
+const warnBox = () => K.rules && K.rules.warn && K.rules.warn.length ? `<div class="card" style="background:var(--warnbg);border-color:#f0d58a"><b>تنبيه: بيانات ناقصة في بعض الفروع</b><div class="small" style="margin-top:4px">رقم العميل لم يعد يصل من ICP لفواتير هذه الفروع منذ: ${K.rules.warn.map(w => `${esc(w[0])} (<span class="num">${esc(w[1])}</span>)`).join("، ")}. مشتريات العملاء من هذه الفروع بعد هذه التواريخ لا تظهر هنا، وقد يظهر بعضهم كمنقطع وهو ما زال يشتري.</div></div>` : "";
+function show() { if (TAB === "search") searchView(); else if (TAB === "an") anView(); else rulesView(); if (window.EB_STICKY) EB_STICKY.sync(); }
+
+// ---------- search by phone ----------
+function searchView(msg = "") {
+  $("body").innerHTML = warnBox() + `<div class="card"><h2>ابحث برقم جوال العميل</h2><div class="note">يظهر كل ما اشتراه العميل من كل الفروع، ورصيد نقاطه كما في ICP.</div>
+   <form class="srch" id="sf"><input id="ph" type="tel" inputmode="numeric" autocomplete="off" placeholder="05xxxxxxxx" aria-label="رقم الجوال" value="${esc(C ? C.ph : "")}"><button class="btn" type="submit">بحث</button></form>
+   ${msg ? `<div class="empty">${msg}</div>` : ""}</div><div id="cres"></div>`;
+  $("sf").onsubmit = e => { e.preventDefault(); find($("ph").value); };
+  if (C && !msg) card();
+}
+async function find(raw) {
+  const k = normPhone(raw); if (!k) { toast("اكتب رقم جوال صحيح."); return; }
+  $("cres").innerHTML = '<div class="card empty">جارٍ البحث…</div>';
+  try {
+    const d = await get(await docId(k));
+    if (!d) { C = null; searchView(`لا يوجد عميل مسجّل بالرقم <span class="num">${esc(raw)}</span> في ICP، أو لم يشترِ خلال آخر سنتين.`); $("ph").value = raw; return; }
+    C = await open(K.ckey, sv(d, "v")); CTAB = "inv"; CBR = ""; logAct("بحث عن عميل برقم الجوال");
+    TAB = "search"; tabs(); searchView();
+  } catch (e) { console.error(e); $("cres").innerHTML = '<div class="card empty">تعذّر البحث، تأكد من الإنترنت وحاول مرة أخرى.</div>'; }
+}
+function card() {
+  const c = C, avg = c.count ? c.total / c.count : null, since = daysSince(c.last);
+  const brs = [...new Set(c.inv.map(v => v[2]))];
+  $("cres").innerHTML = `<div class="card"><h2>${esc(c.n || "عميل بدون اسم")} <span class="num mute" style="font-size:14px">${esc(c.ph)}</span></h2>
+   <div class="kpis">
+    <div class="kpi"><span>إجمالي المشتريات (سنتان)</span><b>${N(c.total, n2)}</b></div>
+    <div class="kpi"><span>عدد الفواتير</span><b>${N(c.count)}</b></div>
+    <div class="kpi"><span>متوسط الفاتورة</span><b>${N(avg, n2)}</b></div>
+    <div class="kpi ${since > 120 ? "bad" : since > 60 ? "warn" : ""}"><span>آخر زيارة</span><b><span class="num">${esc(c.last || "—")}</span></b><span>${since == null ? "" : `منذ ${since} يوم`}</span></div>
+    <div class="kpi"><span>أول زيارة</span><b><span class="num">${esc(c.first || "—")}</span></b></div>
+    <div class="kpi"><span>الفرع الأكثر شراءً منه</span><b>${esc(c.fav || "—")}</b></div>
+    <div class="kpi pt"><span>رصيد النقاط (ICP)</span><b>${N(c.bal, n2)}</b>${pv() ? `<span>قيمته ${n2(c.bal * pv())}</span>` : ""}</div>
+    <div class="kpi pt"><span>نقاط مكتسبة</span><b>${N(c.earned, n2)}</b></div>
+    <div class="kpi pt"><span>نقاط مصروفة</span><b>${N(c.spent, n2)}</b></div>
+   </div>
+   <div class="sub" id="ctabs">${[["inv", `الفواتير (${c.inv.length})`], ["top", "الأصناف المتكررة"], ["chr", `الأدوية المزمنة (${c.chronic.length})`]].map(([k, l]) => `<button type="button" data-c="${k}" aria-pressed="${CTAB === k}">${l}</button>`).join("")}</div>
+   <div id="cbody"></div></div>`;
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { CTAB = b.dataset.c; card(); });
+  const el = $("cbody");
+  if (CTAB === "inv") {
+    const list = c.inv.filter(v => !CBR || v[2] === CBR);
+    el.innerHTML = (brs.length > 1 ? `<div class="row"><select id="cbr" aria-label="الفرع"><option value="">كل الفروع (${brs.length})</option>${brs.map(b => `<option ${b === CBR ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>` : "")
+      + (list.length ? list.map(v => `<details class="inv${v[7] ? " ret" : ""}"><summary><span class="num">${esc(v[1])}</span><span class="pill">${esc(v[2])}</span><span class="mute small">${esc(v[3])}</span>${v[7] ? '<span class="pill bad">مرتجع</span>' : ""}<b class="num" style="margin-inline-start:auto">${n2(v[4])}</b>${v[5] ? `<span class="pill ok">+${n2(v[5])} نقطة</span>` : ""}${v[6] ? `<span class="pill warn">صرف ${n2(v[6])} نقطة</span>` : ""}</summary>
+        <table><thead><tr><th>الصنف</th><th class="n">الكمية</th><th class="n">القيمة</th></tr></thead><tbody>${v[8].map(l => `<tr><td>${esc(l[1])} <span class="mute small num">${esc(l[0])}</span></td><td class="n num">${n2(l[2])}</td><td class="n num">${n2(l[3])}</td></tr>`).join("")}</tbody></table></details>`).join("") : '<div class="empty">لا توجد فواتير.</div>');
+    if ($("cbr")) $("cbr").onchange = e => { CBR = e.target.value; card(); };
+  } else if (CTAB === "top") {
+    el.innerHTML = c.top.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">مرات الشراء</th><th class="n">الكمية</th><th>آخر شراء</th></tr></thead><tbody>${c.top.map(x => `<tr><td data-l="الصنف">${esc(x[1])} <span class="mute small num">${esc(x[0])}</span></td><td class="n num" data-l="مرات الشراء">${n0(x[2])}</td><td class="n num" data-l="الكمية">${n2(x[3])}</td><td class="num" data-l="آخر شراء">${esc(x[4])}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">لا توجد أصناف.</div>';
+  } else {
+    el.innerHTML = `<div class="note">أصناف يشتريها العميل بانتظام (3 مرات أو أكثر في السنة بفاصل ثابت تقريبًا). الموعد المتوقع = آخر شراء + متوسط الفاصل.</div>` + (c.chronic.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">كل كم يوم</th><th>آخر شراء</th><th>الموعد المتوقع</th><th>الحالة</th></tr></thead><tbody>${c.chronic.map(x => { const late = daysSince(x[4]); return `<tr><td data-l="الصنف">${esc(x[1])}</td><td class="n num" data-l="كل كم يوم">${x[2]}</td><td class="num" data-l="آخر شراء">${esc(x[3])}</td><td class="num" data-l="الموعد المتوقع">${esc(x[4])}</td><td data-l="الحالة">${late > 0 ? `<span class="pill bad">متأخر ${late} يوم</span>` : late > -7 ? `<span class="pill warn">خلال ${-late} يوم</span>` : `<span class="pill ok">بعد ${-late} يوم</span>`}</td></tr>`; }).join("")}</tbody></table></div>` : '<div class="empty">لا توجد أصناف مزمنة واضحة لهذا العميل.</div>');
+  }
+}
+
+// ---------- analytics (management) ----------
+const SEG = { vip: ["عملاء VIP", "أعلى 10% قيمة واشتروا خلال 60 يوم", "ok"], loyal: ["منتظمون", "4 فواتير أو أكثر في السنة وآخرها خلال 60 يوم", "ok"], new: ["جدد", "أول شراء خلال 30 يوم", ""], casual: ["عابرون", "يشترون أحيانًا", ""], risk: ["معرّضون للانقطاع", "تأخروا أكثر من ضعف عادتهم (45 يوم على الأقل)", "warn"], lost: ["منقطعون", "لم يشتروا منذ أكثر من 120 يوم", "bad"], once: ["زيارة واحدة قديمة", "اشتروا مرة واحدة منذ أكثر من 120 يوم", ""], none: ["بلا مشتريات", "مسجّلون بلا فواتير في آخر سنتين", ""] };
+const LCOLS = [["الاسم"], ["الجوال"], ["الفرع الأكثر"], ["آخر شراء"], ["منذ (يوم)", 1], ["فواتير السنة", 1], ["مشتريات السنة", 1], ["عادته كل (يوم)", 1], ["رصيد النقاط", 1]];
+function tableOf(cols, rows, phoneCol, lim = 300) {
+  if (!rows.length) return '<div class="empty">لا توجد بيانات.</div>';
+  return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(c => `<th class="${c[1] ? "n" : ""}">${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, lim).map(r => `<tr>${r.map((v, j) => `<td class="${cols[j][1] ? "n num" : ""}" data-l="${esc(cols[j][0])}">${j === phoneCol ? `<a class="ph num" data-ph="${esc(v)}">${esc(v)}</a>` : esc(typeof v === "number" ? (cols[j][1] === 2 ? n2(v) : n0(v)) : v ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+const xlBtn = id => `<button type="button" class="btn" data-xl="${id}">تنزيل Excel</button>`;
+async function anView() {
+  $("body").innerHTML = '<div class="card empty">جارٍ تحميل التحليلات…</div>';
+  let A; try { A = await analytics(); } catch (e) { console.error(e); $("body").innerHTML = '<div class="card empty">تعذّر تحميل التحليلات.</div>'; return; }
+  logAct("تحليلات العملاء والنقاط");
+  const T = [["sum", "الملخص الشهري"], ["seg", "شرائح العملاء"], ["chr", `المزمن المتأخر (${A.overdue.length})`], ["pts", "النقاط"], ["reg", "تسجيل رقم العميل"], ["bsk", "سلة المشتريات"]];
+  const L = { vip: A.vip, risk: A.risk, lost: A.lost };
+  let h = warnBox() + `<div class="card"><div class="kpis">
+    <div class="kpi"><span>عملاء مسجّلون</span><b>${N(A.customers)}</b></div>
+    <div class="kpi"><span>اشتروا خلال 12 شهر</span><b>${N(A.active12)}</b></div>
+    <div class="kpi"><span>متوسط ما يصرفه العميل في السنة</span><b>${N(A.clv, n2)}</b></div>
+    <div class="kpi pt"><span>نقاط لم تُصرف بعد (مستحقة للعملاء)</span><b>${N(A.outstanding)}</b>${A.point_value ? `<span>قيمتها ${n2(A.outstanding_value)}</span>` : ""}</div>
+   </div><div class="sub">${T.map(([k, l]) => `<button type="button" data-a="${k}" aria-pressed="${ANT === k}">${l}</button>`).join("")}</div><div class="note">بيانات حتى <span class="num">${esc(A.data_time || K.data_time)}</span></div></div>`;
+  const M = A.months;
+  if (ANT === "sum") h += `<div class="card"><h2>العملاء شهريًا</h2><div class="note">الاستمرار = من اشتروا الشهر السابق ورجعوا هذا الشهر. التسجيل = نسبة الفواتير التي عليها رقم عميل.</div>${tableOf([["الشهر"], ["عملاء نشطون", 1], ["جدد", 1], ["راجعون", 1], ["الاستمرار %", 2], ["التسجيل %", 2], ["متوسط فاتورة المسجّل", 2], ["متوسط فاتورة غير المسجّل", 2], ["نقاط مكتسبة", 1], ["نقاط مصروفة", 1]], M.slice().reverse().map(m => [m.m, m.active, m.new, m.back, m.ret, m.reg, m.tc, m.tn, m.earned, m.spent]))}</div>`;
+  if (ANT === "seg") {
+    const tot = Object.values(A.segs).reduce((a, s) => a + s[0], 0) || 1;
+    h += `<div class="card"><h2>شرائح العملاء (RFM)</h2><div class="note">حسب آخر شراء، وعدد الفواتير، وقيمة المشتريات خلال 12 شهر.</div><div class="segs">${Object.keys(SEG).filter(k => A.segs[k]).map(k => `<div class="seg kpi ${SEG[k][2]}"><span>${SEG[k][0]}</span><b class="num">${n0(A.segs[k][0])}</b> <span class="mute small">(${Math.round(A.segs[k][0] / tot * 100)}%)</span><p>${SEG[k][1]} · مشتريات السنة ${n0(A.segs[k][1])}</p></div>`).join("")}</div></div>`;
+    for (const [k, t, note] of [["risk", "معرّضون للانقطاع: اتصل بهم الآن", "مرتبون بالأعلى قيمة. اضغط الرقم لفتح مشترياته."], ["lost", "منقطعون", "كانوا يشترون أكثر من مرة ثم توقفوا أكثر من 120 يوم."], ["vip", "عملاء VIP", "أعلى العملاء قيمة خلال السنة."]])
+      h += `<div class="card"><div class="row" style="justify-content:space-between"><h2>${t} (${L[k].length})</h2>${xlBtn(k)}</div><div class="note">${note}</div>${tableOf(LCOLS, L[k], 1)}</div>`;
+  }
+  if (ANT === "chr") h += `<div class="card"><div class="row" style="justify-content:space-between"><h2>أدوية مزمنة تأخر موعد تجديدها</h2>${xlBtn("overdue")}</div><div class="note">عميل يشتري الصنف بانتظام وفات موعده المتوقع (حتى 90 يوم). ذكّره أو اسأله إن كان يشتريه من مكان آخر.</div>${tableOf([["الاسم"], ["الجوال"], ["الفرع الأكثر"], ["الصنف"], ["كل كم يوم", 1], ["آخر شراء"], ["الموعد المتوقع"], ["متأخر (يوم)", 1]], A.overdue, 1, 500)}</div>`;
+  if (ANT === "pts") {
+    const e = A.pts_effect, mx = Math.max(...A.cat_pts.map(c => c[2]), 1);
+    h += `<div class="card"><h2>النقاط حسب الفرع (12 شهر)</h2>${tableOf([["الفرع"], ["نقاط مكتسبة", 1], ["نقاط مصروفة", 1], ["مبيعات العملاء المسجّلين", 1]], A.br_pts)}${A.point_value ? `<div class="note">قيمة النقطة في ICP = ${n2(A.point_value)}، فقيمة المصروف في السنة ≈ ${n2(A.br_pts.reduce((a, b) => a + b[2], 0) * A.point_value)}.</div>` : ""}</div>
+     <div class="card"><h2>النقاط حسب التصنيف (تقدير من نسبة كل تصنيف في ICP)</h2><div class="bars">${A.cat_pts.map(c => `<div class="bar"><span>${esc(c[0])}</span><i style="width:${Math.round(c[2] / mx * 100)}%"></i><span class="num">${n0(c[2])} نقطة · مبيعات ${n0(c[1])}</span></div>`).join("")}</div></div>
+     <div class="card"><h2>هل صرف النقاط يرجّع العميل؟</h2><div class="note">مقارنة العملاء الذين صرفوا نقاطًا ولو مرة بمن لم يصرفوا (12 شهر).</div>${tableOf([["المجموعة"], ["عدد العملاء", 1], ["فواتير العميل في السنة", 2], ["متوسط الفاتورة", 2], ["مشتريات العميل في السنة", 2]], [["صرفوا نقاطًا", e.used.n, e.used.f, e.used.t, e.used.y], ["لم يصرفوا", e.not.n, e.not.f, e.not.t, e.not.y]])}</div>`;
+  }
+  if (ANT === "reg") h += `<div class="card"><h2>نسبة تسجيل رقم العميل لكل صيدلي: ${esc(A.month_this)}</h2><div class="note">كل فاتورة بلا رقم عميل = عميل لا نعرفه ونقاط لم تُحسب له.</div>${tableOf([["الفرع"], ["الصيدلي"], ["الفواتير", 1], ["عليها رقم عميل", 1], ["النسبة %", 2]], A.reg_this)}</div><div class="card"><h2>الشهر السابق: ${esc(A.month_prev)}</h2>${tableOf([["الفرع"], ["الصيدلي"], ["الفواتير", 1], ["عليها رقم عميل", 1], ["النسبة %", 2]], A.reg_prev)}</div>`;
+  if (ANT === "bsk") h += `<div class="card"><div class="row" style="justify-content:space-between"><h2>أصناف تُشترى معًا (آخر 6 شهور)</h2>${xlBtn("pairs")}</div><div class="note">«من يشتري الأول يشتري الثاني» = نسبة فواتير الصنف الأول التي فيها الثاني. القوة = كم مرة أكثر من الصدفة. اقترح الصنف الثاني على من يشتري الأول.</div>${tableOf([["الصنف الأول"], ["الصنف الثاني"], ["مرات معًا", 1], ["من يشتري الأول يشتري الثاني %", 2], ["من يشتري الثاني يشتري الأول %", 2], ["القوة", 2]], A.pairs)}</div>`;
+  $("body").innerHTML = h;
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { ANT = b.dataset.a; anView(); });
+  document.querySelectorAll("[data-ph]").forEach(a => a.onclick = () => { TAB = "search"; tabs(); searchView(); $("ph").value = a.dataset.ph; find(a.dataset.ph); });
+  document.querySelectorAll("[data-xl]").forEach(b => b.onclick = () => {
+    const k = b.dataset.xl;
+    if (k === "overdue") excel("المزمن المتأخر", ["الاسم", "الجوال", "الفرع الأكثر", "الصنف", "كل كم يوم", "آخر شراء", "الموعد المتوقع", "متأخر (يوم)"], A.overdue);
+    else if (k === "pairs") excel("أصناف تشترى معا", ["الصنف الأول", "الصنف الثاني", "مرات معًا", "% الأول→الثاني", "% الثاني→الأول", "القوة"], A.pairs);
+    else excel({ vip: "عملاء VIP", risk: "معرضون للانقطاع", lost: "منقطعون" }[k], LCOLS.map(c => c[0]), L[k]);
+  });
+  if (window.EB_STICKY) EB_STICKY.sync();
+}
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+async function excel(title, head, rows) {
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const ws = X.utils.aoa_to_sheet([[title], [], head, ...rows]), wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  X.utils.book_append_sheet(wb, ws, "البيانات"); X.writeFile(wb, `${title}.xlsx`);
+}
+
+// ---------- point rules (read-only, from ICP) ----------
+function rulesView() {
+  const r = K.rules;
+  $("body").innerHTML = `<div class="card"><h2>قواعد النقاط كما هي في ICP</h2><div class="note">ICP هو المرجع في حساب النقاط وصرفها. هذه الشاشة للعرض فقط.</div>
+   ${r ? `<div class="kpis"><div class="kpi pt"><span>قيمة النقطة الواحدة</span><b>${N(r.point_value, n2)}</b>${r.point_count ? `<span>كل ${n2(r.point_count)} نقطة = ${n2(r.point_money)}</span>` : ""}</div></div>
+   ${tableOf([["التصنيف"], ["نسبة النقاط %", 2], ["ملاحظة"]], (r.cats || []).filter(c => c.rate).map(c => [c.cat, c.rate, c.note || ""]))}` : '<div class="empty">لم تُقرأ قواعد النقاط من ICP بعد.</div>'}</div>`;
+}
+
+(async () => {
+  for (const id of ["home"]) if (window.EB_DEMO) $(id).href = "./?demo=1";
+  S = await getSession();
+  if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (S.kind === "blocked" || !(S.can("cust") || S.can("cust_an"))) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">شاشة العملاء والنقاط غير مفعّلة لحسابك. راجع الإدارة.</div>'; return; }
+  try { K = await unlock(S.keys); } catch (e) { console.error(e); K = null; }
+  if (!K) { $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">بيانات العملاء غير متاحة لحسابك بعد. تُرفع من جهاز الإدارة كل ساعة.</div>'; return; }
+  if (window.EB_DEMO) TODAY = (K.data_time || TODAY).slice(0, 10);
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(K.data_time)}</span>`;
+  if (!S.can("cust") && K.ak) TAB = "an";
+  tabs(); show();
+})();
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+</body>
+</html>
