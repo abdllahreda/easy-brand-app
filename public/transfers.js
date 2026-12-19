@@ -15,7 +15,7 @@ const dSave = a => { try { localStorage.setItem(DK, JSON.stringify(a)); } catch 
 const demoUid = () => { try { return sessionStorage.getItem("eb_demo_user") || "demo"; } catch (e) { return "demo"; } };
 const DEMO = {
   watch(scope, cb) {
-    const go = () => cb(dLoad().filter(r => scope === "all" || r.from === scope || r.to === scope || r.status === "pending" || r.status === "rejected" || r.status === "dismissed"));
+    const go = () => cb(dLoad().filter(r => scope === "all" || r.from === scope || r.to === scope));
     addEventListener("eb_tr", go); addEventListener("storage", go); setTimeout(go);
     return () => { removeEventListener("eb_tr", go); removeEventListener("storage", go); };
   },
@@ -44,15 +44,14 @@ const DEMO = {
 const col = () => fs.collection(db, "tr_req");
 const bDoc = () => fs.doc(db, "tr_cfg", "banner");
 const LIVE = {
-  // all-branches users see every request; a branch sees its own incoming/outgoing requests plus pending/rejected requests across branches (for overlap & rejection-reason alerts)
+  // all-branches users see every request; a branch sees only its own incoming/outgoing requests (owner's decision)
   watch(scope, cb, onErr) {
     const parts = {}, send = () => { const m = new Map(); for (const p of Object.values(parts)) for (const r of p) m.set(r.id, r); cb([...m.values()]); };
     const qs = scope === "all" ? { all: col() } : {
       from: fs.query(col(), fs.where("from", "==", scope)),
       to: fs.query(col(), fs.where("to", "==", scope)),
-      shared: fs.query(col(), fs.where("status", "in", ["pending", "rejected", "dismissed"])),
     };
-    const offs = Object.entries(qs).map(([k, q]) => onSnapshot(q, s => { parts[k] = s.docs.map(d => fix(d.id, d.data())); send(); }, e => { if (k !== "shared" && onErr) onErr(e); }));
+    const offs = Object.entries(qs).map(([k, q]) => onSnapshot(q, s => { parts[k] = s.docs.map(d => fix(d.id, d.data())); send(); }, e => { if (onErr) onErr(e); }));
     return () => offs.forEach(f => f());
   },
   async create(d) {

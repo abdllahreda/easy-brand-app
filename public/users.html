@@ -146,7 +146,7 @@ function edit(u) {
   SEL = u; renderList();
   const isNew = !u.uid;
   const perm = u.perm || {};
-  const box = (m, a) => m.acts.includes(a) ? `<input type="checkbox" data-m="${m.id}" data-a="${a}" ${allowed(perm, u.kind || "branch", m.id, a, u.scope || "") ? "checked" : ""} aria-label="${ACT_NAME[a]}: ${esc(m.name)}">` : '<span class="na">—</span>';
+  const box = (m, a) => m.acts.includes(a) ? `<input type="checkbox" data-m="${m.id}" data-a="${a}" ${allowed(perm, u.kind || "branch", m.id, a) ? "checked" : ""} aria-label="${ACT_NAME[a]}: ${esc(m.name)}">` : '<span class="na">—</span>';
   $("ed").innerHTML = `
   ${PW_SHOWN ? `<div class="pwbox" role="status"><b>كلمة المرور لـ <span dir="ltr">${esc(PW_SHOWN.user)}</span>: تظهر الآن فقط، انسخها وسلّمها لصاحبها</b><code>${esc(PW_SHOWN.pw)}</code><div class="chips"><button class="btn okb" type="button" id="cp">نسخ اسم المستخدم وكلمة المرور</button><span class="note">لن تظهر مرة أخرى. إذا ضاعت، ولّد كلمة مرور جديدة.</span></div></div>` : ""}
   <div class="card">
@@ -196,9 +196,7 @@ function edit(u) {
 
   const scopeVal = () => (document.querySelector('input[name=scope]:checked') || {}).value;
   const syncCost = () => { const all = scopeVal() === "all"; $("fcost").disabled = !all; if (!all) $("fcost").checked = false; $("costnote").textContent = all ? "" : "الفرع الواحد يرى الأسعار فقط، بدون تكلفة."; };
-  // items that come on with «كل الفروع» (جرد الأصناف، تصنيف الليستة، إعلام التحويلات) follow the scope when it changes
-  const syncSc = () => { const all = scopeVal() === "all"; MODS.filter(m => m.sc).forEach(m => { const c = $("ed").querySelector(`input[data-m="${m.id}"][data-a="v"]`); if (c) c.checked = all; }); };
-  document.querySelectorAll("input[name=scope]").forEach(r => r.onchange = () => { syncCost(); syncSc(); }); syncCost();
+  document.querySelectorAll("input[name=scope]").forEach(r => r.onchange = syncCost); syncCost();
   // view is required for edit/approve; un-checking view clears the rest
   $("ed").querySelectorAll("input[data-m]").forEach(c => c.onchange = () => {
     const m = c.dataset.m, get = a => $("ed").querySelector(`input[data-m="${m}"][data-a="${a}"]`);
@@ -228,7 +226,7 @@ function readForm(base) {
   const perm = {};
   $("ed").querySelectorAll("input[data-m]:checked").forEach(c => { (perm[c.dataset.m] ||= {})[c.dataset.a] = true; });
   // screens on by default for managers keep an explicit «off», so turning them off sticks
-  for (const m of MODS.filter(x => x.mgr || x.all || x.sc)) if (!perm[m.id]) perm[m.id] = { v: false };
+  for (const m of MODS.filter(x => x.mgr || x.all)) if (!perm[m.id]) perm[m.id] = { v: false };
   const scope = (document.querySelector('input[name=scope]:checked') || {}).value;
   return { ...base, name: $("fname").value.trim(), kind: document.querySelector('input[name=kind]:checked').value, scope, cost: scope === "all" && $("fcost").checked, perm };
 }

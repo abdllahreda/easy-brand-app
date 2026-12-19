@@ -50,8 +50,8 @@ service cloud.firestore {
     function activeUser() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().active == true; }
     function perm(m, a) { return activeUser() && profile().perm.get(m, {}).get(a, false) == true; }
     function can(m) { return perm(m, 'v'); }
-    // items that are on for «كل الفروع» users until the owner turns them off (and that he can turn on for anyone)
-    function canSc(m) { return activeUser() && profile().get('perm', {}).get(m, {}).get('v', profile().get('scope', '') == 'all') == true; }
+    // items the owner turns on per user (off for everyone until he does)
+    function canSc(m) { return activeUser() && profile().get('perm', {}).get(m, {}).get('v', false) == true; }
     function anyPo() { return can('po_rfq') || can('po_match') || can('po_award'); }
 
     // ملف كل مستخدم وصلاحياته: يقرؤه صاحبه والمالك، ويكتبه المالك فقط
@@ -118,8 +118,8 @@ service cloud.firestore {
     function trText(d, k, n) { return !d.keys().hasAny([k]) || (d[k] is string && d[k].size() <= n); }
     function trChanged() { return request.resource.data.diff(resource.data).affectedKeys(); }
     match /tr_req/{id} {
-      // كل فرع يقرأ طلباته الصادرة والواردة بالكامل، والطلبات المعلّقة أو المرفوضة لباقي الفروع لإظهار تنبيهات التقاطع وأسباب الرفض أثناء التسجيل
-      allow read: if isAdmin() || (activeUser() && (trScope() == 'all' || resource.data.from == trScope() || resource.data.to == trScope() || resource.data.status in ['pending', 'rejected', 'dismissed']));
+      // كل فرع يقرأ طلباته الصادرة والواردة فقط (قرار المالك 2026-12-19: الفرع لا يرى طلبات باقي الفروع)
+      allow read: if isAdmin() || (activeUser() && (trScope() == 'all' || resource.data.from == trScope() || resource.data.to == trScope()));
       allow create: if trSide(request.resource.data.from)
         && request.resource.data.keys().hasAll(['from','to','code','name','qty','by','at','upd','status'])
         && request.resource.data.keys().hasOnly(['from','to','code','name','qty','note','by','byName','at','upd','status'])
@@ -173,12 +173,12 @@ service cloud.firestore {
       );
       allow delete: if isAdmin();
     }
-    // إعلامات وتنبيهات تحويلات الفروع: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من معه صلاحية tr_cfg (مفتوحة افتراضيًا لمدير «كل الفروع»)
+    // إعلامات وتنبيهات تحويلات الفروع: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من فتح له صلاحية tr_cfg
     match /tr_cfg/{id} {
       allow read: if isAdmin() || activeUser();
       allow write: if isAdmin() || canSc('tr_cfg');
     }
-    // تعديلات التصنيف الصيدلاني لأصناف الليستة: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من معه صلاحية list_cat (مفتوحة افتراضيًا لمدير «كل الفروع»)
+    // تعديلات التصنيف الصيدلاني لأصناف الليستة: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من فتح له صلاحية list_cat
     match /list_cat/{code} {
       allow read: if isAdmin() || activeUser();
       allow write: if isAdmin() || canSc('list_cat');
