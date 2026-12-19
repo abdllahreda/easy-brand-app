@@ -41,7 +41,8 @@ th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;verti
 thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);cursor:pointer;user-select:none;white-space:nowrap;transition:top .22s cubic-bezier(.2,.8,.2,1)}
 .scroll.wide thead th{top:0;z-index:2}
 @media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
-td.n,th.n{text-align:end}
+td.n,th.n{text-align:center}
+thead th{text-align:center}
 tfoot td{font-weight:700;background:var(--bg)}
 .empty{padding:24px;text-align:center;color:var(--mute)}
 .more{display:block;margin:10px auto 0}
@@ -56,7 +57,11 @@ tfoot td{font-weight:700;background:var(--bg)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
 .kpi{background:var(--bg);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:19px}.kpi span{font-size:12px;color:var(--mute)}
 .kpi.pt{background:#eef3ff}.kpi.warn{background:var(--warnbg)}.kpi.bad{background:var(--badbg)}.kpi.ok{background:var(--okbg)}
-.srch{display:flex;gap:8px;flex-wrap:wrap}.srch input{flex:1 1 150px;min-width:0;font:inherit;font-size:20px;letter-spacing:.04em;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:50px;direction:ltr;text-align:center}
+.srch{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.sugg{position:absolute;top:calc(100% + 4px);inset-inline:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0003;max-height:340px;overflow:auto;margin:0;padding:4px;list-style:none}
+.sugg li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer}.sugg li[aria-selected=true],.sugg li:hover{background:var(--g2)}
+.sugg li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sugg li small{color:var(--mute)}
+@media(max-width:560px){.sugg li{flex-wrap:wrap;gap:2px 10px}.sugg li b{flex-basis:100%;white-space:normal}}.srch input{flex:1 1 150px;min-width:0;font:inherit;font-size:20px;letter-spacing:.04em;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:50px;direction:ltr;text-align:center}
 .srch .btn{min-height:50px;background:var(--g);color:#fff;padding-inline:22px}
 .sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.sub button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;min-height:34px;cursor:pointer}.sub button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 details.inv{border-bottom:1px solid var(--line);padding:8px 0}details.inv summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;list-style:none}details.inv summary::-webkit-details-marker{display:none}
@@ -125,7 +130,7 @@ async function unlock(keys) {
   }
   if (!ck) return null;
   const ckey = await aes(ck), hkey = await crypto.subtle.importKey("raw", ck, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return { ckey, hkey, ak: ak && await aes(ak), anIds: JSON.parse(sv(ix, "an") || "[]"), rules: sv(ix, "rules") ? await open(ckey, sv(ix, "rules")) : null, data_time: sv(ix, "data_time") || "" };
+  return { ckey, hkey, ak: ak && await aes(ak), anIds: JSON.parse(sv(ix, "an") || "[]"), dirIds: JSON.parse(sv(ix, "dir") || "[]"), rules: sv(ix, "rules") ? await open(ckey, sv(ix, "rules")) : null, data_time: sv(ix, "data_time") || "" };
 }
 async function docId(phoneKey) {
   const s = new Uint8Array(await crypto.subtle.sign("HMAC", K.hkey, new TextEncoder().encode("eb-cust|" + phoneKey)));
@@ -135,7 +140,7 @@ let AN_P = null;
 const analytics = () => AN_P ||= Promise.all(K.anIds.map(id => get(id).then(d => sv(d, "part")))).then(p => open(K.ak, p.join("")));
 
 // ---------- state ----------
-let S = null, K = null, TAB = "search", TODAY = new Date().toISOString().slice(0, 10), C = null, CTAB = "inv", CBR = "", ANT = "sum";
+let SM = "", SU = "", S = null, K = null, TAB = "search", TODAY = new Date().toISOString().slice(0, 10), C = null, CTAB = "inv", CBR = "", ANT = "sum";
 const pv = () => (K.rules && K.rules.point_value) || 0;
 
 function tabs() {
@@ -148,14 +153,43 @@ function show() { if (TAB === "search") searchView(); else if (TAB === "an") anV
 
 // ---------- search by phone ----------
 function searchView(msg = "") {
-  $("body").innerHTML = warnBox() + `<div class="card"><h2>ابحث برقم جوال العميل</h2><div class="note">يظهر كل ما اشتراه العميل من كل الفروع، ورصيد نقاطه كما في ICP.</div>
-   <form class="srch" id="sf"><input id="ph" type="tel" inputmode="numeric" autocomplete="off" placeholder="05xxxxxxxx" aria-label="رقم الجوال" value="${esc(C ? C.ph : "")}"><button class="btn" type="submit">بحث</button></form>
+  $("body").innerHTML = warnBox() + `<div class="card" style="overflow:visible;position:relative;z-index:5"><h2>ابحث برقم الجوال أو اسم العميل</h2><div class="note">اكتب جزءًا من الرقم أو الاسم واختر العميل من القائمة. يظهر كل ما اشتراه من كل الفروع، ورصيد نقاطه كما في ICP.</div>
+   <form class="srch" id="sf" autocomplete="off"><input id="ph" type="search" autocomplete="off" placeholder="رقم الجوال أو اسم العميل" aria-label="رقم الجوال أو اسم العميل" role="combobox" aria-expanded="false" aria-controls="sugg" value="${esc(C ? C.ph : "")}"><button class="btn" type="submit">بحث</button><ul class="sugg" id="sugg" role="listbox" hidden></ul></form>
    ${msg ? `<div class="empty">${msg}</div>` : ""}</div><div id="cres"></div>`;
-  $("sf").onsubmit = e => { e.preventDefault(); find($("ph").value); };
+  $("sf").onsubmit = e => { e.preventDefault(); const l = SUG[SEL >= 0 ? SEL : 0]; if (!normPhone($("ph").value) && l) pick(l); else find($("ph").value); };
+  wireSuggest();
   if (C && !msg) card();
 }
+// ---------- suggestions while typing: matching numbers or names from the search list ----------
+let DIR_P = null, SUG = [], SEL = -1;
+const nrm = t => String(t ?? "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+const searchList = () => DIR_P ||= (K.dirIds.length ? Promise.all(K.dirIds.map(id => get(id).then(d => sv(d, "part")))).then(p => open(K.ckey, p.join(""))).then(l => l.map(x => ({ n: x[0], ph: x[1], last: x[2], c: x[3], k: nrm(x[0]), d: String(x[1] ?? "").replace(/\D/g, "") }))) : Promise.resolve([]));
+function pick(x) { $("ph").value = x.ph; closeSugg(); find(x.ph); }
+function closeSugg() { SUG = []; SEL = -1; const u = $("sugg"); if (u) { u.hidden = true; u.innerHTML = ""; } $("ph") && $("ph").setAttribute("aria-expanded", "false"); }
+function wireSuggest() {
+  const inp = $("ph"), ul = $("sugg"); let t;
+  const draw = () => { ul.innerHTML = SUG.map((x, i) => `<li role="option" data-i="${i}" aria-selected="${i === SEL}"><b>${esc(x.n || "بدون اسم")}</b><span class="num">${esc(x.ph)}</span><small>${x.last ? "آخر شراء " + esc(x.last) : "بلا مشتريات"}</small></li>`).join(""); ul.hidden = !SUG.length; inp.setAttribute("aria-expanded", String(!!SUG.length)); };
+  inp.addEventListener("focus", () => { searchList().catch(() => {}); });
+  inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
+    const q = inp.value.trim(), qd = q.replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, ""), qn = nrm(q);
+    if ((qd && qd.length < 3 && !/[^\d\s+]/.test(q)) || (!qd && qn.length < 2)) { closeSugg(); return; }
+    let L; try { L = await searchList(); } catch (e) { return; }
+    const digits = qd && !/[^\d\s+٠-٩]/.test(q), qk = digits ? normPhone(qd) || qd.replace(/^0+/, "") : "";
+    SUG = []; for (const x of L) { if (digits ? x.d.includes(qk) || x.d.includes(qd) : x.k.includes(qn)) { SUG.push(x); if (SUG.length >= 10) break; } }
+    SEL = -1; draw();
+  }, 120); });
+  inp.addEventListener("keydown", e => {
+    if (ul.hidden) return;
+    if (e.key === "ArrowDown") { SEL = Math.min(SUG.length - 1, SEL + 1); draw(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { SEL = Math.max(0, SEL - 1); draw(); e.preventDefault(); }
+    else if (e.key === "Enter" && SEL >= 0) { e.preventDefault(); pick(SUG[SEL]); }
+    else if (e.key === "Escape") closeSugg();
+  });
+  ul.addEventListener("mousedown", e => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(SUG[+li.dataset.i]); } });
+  inp.addEventListener("blur", () => setTimeout(closeSugg, 150));
+}
 async function find(raw) {
-  const k = normPhone(raw); if (!k) { toast("اكتب رقم جوال صحيح."); return; }
+  const k = normPhone(raw); if (!k) { toast("اكتب رقم جوال صحيح، أو اكتب الاسم واختر من القائمة."); return; }
   $("cres").innerHTML = '<div class="card empty">جارٍ البحث…</div>';
   try {
     const d = await get(await docId(k));
@@ -208,7 +242,7 @@ async function anView() {
   $("body").innerHTML = '<div class="card empty">جارٍ تحميل التحليلات…</div>';
   let A; try { A = await analytics(); } catch (e) { console.error(e); $("body").innerHTML = '<div class="card empty">تعذّر تحميل التحليلات.</div>'; return; }
   logAct("تحليلات العملاء والنقاط");
-  const T = [["sum", "الملخص الشهري"], ["seg", "شرائح العملاء"], ["chr", `المزمن المتأخر (${A.overdue.length})`], ["pts", "النقاط"], ["reg", "تسجيل رقم العميل"], ["bsk", "سلة المشتريات"]];
+  const T = [["sum", "الملخص الشهري"], ["seg", "شرائح العملاء"], ["chr", `المزمن المتأخر (${A.overdue.length})`], ["pts", "النقاط"], ["staff", "الصيادلة والنقاط"], ["reg", "تسجيل رقم العميل"], ["bsk", "سلة المشتريات"]];
   const L = { vip: A.vip, risk: A.risk, lost: A.lost };
   let h = warnBox() + `<div class="card"><div class="kpis">
     <div class="kpi"><span>عملاء مسجّلون</span><b>${N(A.customers)}</b></div>
@@ -231,14 +265,29 @@ async function anView() {
      <div class="card"><h2>النقاط حسب التصنيف (تقدير من نسبة كل تصنيف في ICP)</h2><div class="bars">${A.cat_pts.map(c => `<div class="bar"><span>${esc(c[0])}</span><i style="width:${Math.round(c[2] / mx * 100)}%"></i><span class="num">${n0(c[2])} نقطة · مبيعات ${n0(c[1])}</span></div>`).join("")}</div></div>
      <div class="card"><h2>هل صرف النقاط يرجّع العميل؟</h2><div class="note">مقارنة العملاء الذين صرفوا نقاطًا ولو مرة بمن لم يصرفوا (12 شهر).</div>${tableOf([["المجموعة"], ["عدد العملاء", 1], ["فواتير العميل في السنة", 2], ["متوسط الفاتورة", 2], ["مشتريات العميل في السنة", 2]], [["صرفوا نقاطًا", e.used.n, e.used.f, e.used.t, e.used.y], ["لم يصرفوا", e.not.n, e.not.f, e.not.t, e.not.y]])}</div>`;
   }
+  if (ANT === "staff") {
+    const ms = [...new Set((A.staff || []).map(r => r[0]))], m = ms.includes(SM) ? SM : ms[0];
+    const rows = (A.staff || []).filter(r => r[0] === m).map(r => r.slice(1)), red = (A.redeem || []).filter(r => !SU || r[2] === SU);
+    h += `<div class="card"><div class="row" style="justify-content:space-between"><h2>كل صيدلي: العملاء والنقاط</h2><span class="row" style="margin:0"><select id="sm" aria-label="الشهر">${ms.map(x => `<option ${x === m ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>${xlBtn("staff")}</span></div>
+     <div class="note">فواتير عليها عميل = رقم العميل مسجّل على الفاتورة. كروت جديدة = عملاء سجّلهم الصيدلي في ICP. اضغط اسم الصيدلي لعرض من صرف لهم نقاطًا.</div>
+     ${tableOf([["الفرع"], ["الصيدلي"], ["كل فواتيره", 1], ["فواتير عليها عميل", 1], ["عملاء مختلفون", 1], ["كروت جديدة سجّلها", 1], ["نقاط أعطاها", 1], ["فواتير صرف نقاط", 1], ["نقاط صرفها", 1], ["قيمة ما صرفه", 2]], rows, -1, 500).replace(/<td class="" data-l="الصيدلي">([^<]*)<\/td>/g, (x, u) => `<td data-l="الصيدلي"><a class="ph" data-su="${u}">${u}</a></td>`)}</div>
+     <div class="card"><div class="row" style="justify-content:space-between"><h2>صرف النقاط آخر 90 يوم${SU ? `: ${esc(SU)}` : ""} (${red.length})</h2><span class="row" style="margin:0">${SU ? '<button type="button" class="btn" id="suall">كل الصيادلة</button>' : ""}${xlBtn("redeem")}</span></div>
+     <div class="note">مين صرف نقاط لمين، وإمتى، وبكام. اضغط رقم العميل لفتح مشترياته.</div>
+     ${tableOf([["التاريخ"], ["الفرع"], ["الصيدلي"], ["العميل"], ["الجوال"], ["نقاط مصروفة", 1], ["قيمتها", 2], ["قيمة الفاتورة", 2]], red, 4, 500)}</div>`;
+  }
   if (ANT === "reg") h += `<div class="card"><h2>نسبة تسجيل رقم العميل لكل صيدلي: ${esc(A.month_this)}</h2><div class="note">كل فاتورة بلا رقم عميل = عميل لا نعرفه ونقاط لم تُحسب له.</div>${tableOf([["الفرع"], ["الصيدلي"], ["الفواتير", 1], ["عليها رقم عميل", 1], ["النسبة %", 2]], A.reg_this)}</div><div class="card"><h2>الشهر السابق: ${esc(A.month_prev)}</h2>${tableOf([["الفرع"], ["الصيدلي"], ["الفواتير", 1], ["عليها رقم عميل", 1], ["النسبة %", 2]], A.reg_prev)}</div>`;
   if (ANT === "bsk") h += `<div class="card"><div class="row" style="justify-content:space-between"><h2>أصناف تُشترى معًا (آخر 6 شهور)</h2>${xlBtn("pairs")}</div><div class="note">«من يشتري الأول يشتري الثاني» = نسبة فواتير الصنف الأول التي فيها الثاني. القوة = كم مرة أكثر من الصدفة. اقترح الصنف الثاني على من يشتري الأول.</div>${tableOf([["الصنف الأول"], ["الصنف الثاني"], ["مرات معًا", 1], ["من يشتري الأول يشتري الثاني %", 2], ["من يشتري الثاني يشتري الأول %", 2], ["القوة", 2]], A.pairs)}</div>`;
   $("body").innerHTML = h;
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { ANT = b.dataset.a; anView(); });
+  if ($("sm")) $("sm").onchange = e => { SM = e.target.value; anView(); };
+  if ($("suall")) $("suall").onclick = () => { SU = ""; anView(); };
+  document.querySelectorAll("[data-su]").forEach(a => a.onclick = () => { SU = a.dataset.su; anView(); });
   document.querySelectorAll("[data-ph]").forEach(a => a.onclick = () => { TAB = "search"; tabs(); searchView(); $("ph").value = a.dataset.ph; find(a.dataset.ph); });
   document.querySelectorAll("[data-xl]").forEach(b => b.onclick = () => {
     const k = b.dataset.xl;
     if (k === "overdue") excel("المزمن المتأخر", ["الاسم", "الجوال", "الفرع الأكثر", "الصنف", "كل كم يوم", "آخر شراء", "الموعد المتوقع", "متأخر (يوم)"], A.overdue);
+    else if (k === "staff") excel("الصيادلة والنقاط", ["الشهر", "الفرع", "الصيدلي", "كل فواتيره", "فواتير عليها عميل", "عملاء مختلفون", "كروت جديدة", "نقاط أعطاها", "فواتير صرف نقاط", "نقاط صرفها", "قيمة ما صرفه"], A.staff);
+    else if (k === "redeem") excel("صرف النقاط", ["التاريخ", "الفرع", "الصيدلي", "العميل", "الجوال", "نقاط مصروفة", "قيمتها", "قيمة الفاتورة"], (A.redeem || []).filter(r => !SU || r[2] === SU));
     else if (k === "pairs") excel("أصناف تشترى معا", ["الصنف الأول", "الصنف الثاني", "مرات معًا", "% الأول→الثاني", "% الثاني→الأول", "القوة"], A.pairs);
     else excel({ vip: "عملاء VIP", risk: "معرضون للانقطاع", lost: "منقطعون" }[k], LCOLS.map(c => c[0]), L[k]);
   });

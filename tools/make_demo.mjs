@@ -354,7 +354,7 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
   const hm = () => ` ${String(ri(9, 23)).padStart(2, '0')}:${String(ri(0, 59)).padStart(2, '0')}`;
   for (let c = 0; c < NC; c++) {
     const cid = 'C' + (c + 1), phone = '05' + String(c + 1).padStart(8, '0'), home = pick(BR);
-    customers.push({ cid, name: `${pick(FN)} ${pick(LN)}`, phone });
+    customers.push({ cid, name: `${pick(FN)} ${pick(LN)}`, phone, created: addDays(TODAY, -ri(5, 700)), by: pick(USERS[home]) });
     const kind = c === 0 ? 'chronic' : rnd() < 0.25 ? 'chronic' : rnd() < 0.5 ? 'regular' : 'casual';
     const start = ri(5, 700), lost = c === 0 ? 0 : rnd() < 0.18 ? ri(130, 400) : rnd() < 0.2 ? ri(50, 110) : kind === 'chronic' && rnd() < 0.4 ? ri(35, 80) : 0, med = ri(0, items.length - 1);
     const gap = kind === 'chronic' ? ri(25, 35) : kind === 'regular' ? ri(20, 60) : ri(60, 200);
@@ -376,7 +376,8 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
   const ck = crypto.createHash('sha256').update('demo customers key').digest(), ak = crypto.createHash('sha256').update('demo analytics key').digest(), cw = (id, fields) => fs.writeFileSync(path.join(CDIR, id + '.json'), JSON.stringify(doc(fields)));
   for (const [k, card] of out.docs) cw(CS.docId(ck, k), { v: CS.seal(ck, card) });
   const an = CS.split(CS.seal(ak, { ...out.an, data_time: NOW }), 'an_').map(([id, part]) => (cw(id, { part }), id));
-  cw('index', { vault: JSON.stringify(CS.vault([[PW.admin, true], ...BR.map(b => [PW[b], false])], ck, ak)), an: JSON.stringify(an), rules: CS.seal(ck, out.rules), data_time: NOW });
+  const dir = CS.split(CS.seal(ck, out.dir), 'dir_').map(([id, part]) => (cw(id, { part }), id));
+  cw('index', { vault: JSON.stringify(CS.vault([[PW.admin, true], ...BR.map(b => [PW[b], false])], ck, ak)), an: JSON.stringify(an), dir: JSON.stringify(dir), rules: CS.seal(ck, out.rules), data_time: NOW });
   console.log('customers demo:', out.docs.size, 'cards,', normPhone('0500000001'));
 }
 console.log('demo written to', OUT, fs.readdirSync(OUT).join(' '));

@@ -3,7 +3,8 @@
 //   cust/index  vault = { iter, entries: [{ s, ci, cc, k, a? }] }   one entry per data password:
 //               key = PBKDF2-SHA256(password, s, iter) ; ci/cc = "ok" check ; k = the customers key CK sealed with it ;
 //               a = the analytics key AK sealed with it (management passwords only).
-//               an = [part ids] of the analytics, rules = the point rules (sealed with CK).
+//               an = [part ids] of the analytics, dir = [part ids] of the search list (name, phone), rules = the point rules (sealed with CK).
+//   cust/dir_<n>_<tag>  part = a slice of the search list sealed with CK (every user of the screen can search by name or number).
 //   cust/c_<HMAC-SHA256(CK, phone)>  v = one customer's card sealed with CK. The document name can only be worked out
 //               by someone who holds CK, so a phone number cannot be looked up without a data password.
 //   cust/an_<n>_<tag>  part = a slice of the analytics sealed with AK.

@@ -1,7 +1,7 @@
 // «مبيعات العملاء والنقاط»: builds what the app shows from customer data read from ICP.
 // Shared by tools/make_demo.mjs (invented data) and the management PC (_نظام/customers.mjs, real data).
 // Input (all plain objects, already read from ICP; ICP stays the only source of points):
-//   customers: [{ cid, name, phone }]
+//   customers: [{ cid, name, phone, created: 'YYYY-MM-DD', by }]                         (by = the user who registered the card in ICP)
 //   invoices:  [{ id, cid, dt: 'YYYY-MM-DD HH:mm', br, user, net, earned, spent, ret }]   (only invoices with a customer; ret = return invoice)
 //   lines:     [{ inv, code, name, cat, qty, net }]
 //   balances:  [{ cid, bal, earned, spent }]                                                (ICP's own point balance per customer)
@@ -9,7 +9,7 @@
 //   rules:     { point_value, point_count, point_money, cats: [{ cat, rate, note }] }       (ICP's point settings, shown read-only;
 //              rate = Stocks.ItemCategory.PointPercentage %, point_value = money per point from Sales.PointCategory)
 //   today:     'YYYY-MM-DD'
-// Output: { docs: Map(phoneKey -> customer card), an: analytics for management, rules }
+// Output: { docs: Map(phoneKey -> customer card), dir: [[name, phone, last, count]] for search by name or number, an: analytics for management, rules }
 export const normPhone = p => { let d = String(p ?? '').replace(/\D/g, ''); d = d.replace(/^00/, '').replace(/^966/, '').replace(/^0+/, ''); return d.length >= 7 ? d.slice(-9) : ''; };
 
 const DAY = 864e5, dd = (a, b) => Math.round((Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / DAY);
@@ -62,7 +62,9 @@ export function buildCustomers({ customers, invoices, lines, balances, counts, r
     docs.set(key, card);
     people.push({ key, c, card, sales, chronic });
   }
-  return { docs, an: analytics(people, invoices, lines, linesBy, balances, counts, rules, today), rules: { point_value: rules.point_value, point_count: rules.point_count, point_money: rules.point_money, cats: rules.cats } };
+  // the search list: name, phone, last visit, number of invoices (sealed with the customers key like the cards)
+  const dir = people.map(p => [p.card.n, p.card.ph, p.card.last, p.card.count]).sort((a, b) => b[2].localeCompare(a[2]));
+  return { docs, dir, an: analytics(people, invoices, lines, linesBy, balances, counts, rules, today), rules: { point_value: rules.point_value, point_count: rules.point_count, point_money: rules.point_money, cats: rules.cats } };
 }
 
 function analytics(people, invoices, lines, linesBy, balances, counts, rules, today) {
@@ -127,8 +129,21 @@ function analytics(people, invoices, lines, linesBy, balances, counts, rules, to
   const pairs = [...pair].filter(([, n]) => n >= 3).map(([k, n]) => { const [a, b] = k.split('\u0001'); const lift = n * nb / (single.get(a) * single.get(b)); return [nm.get(a), nm.get(b), n, r2(n / single.get(a) * 100), r2(n / single.get(b) * 100), r2(lift)]; })
     .filter(x => x[5] >= 1.5).sort((a, b) => b[2] - a[2] || b[5] - a[5]).slice(0, 100);
   const custTotal = P.length, act12 = P.filter(x => x.f).length;
+  // per pharmacist (owner's request): customer invoices, customers served, cards registered, points given and redeemed, per month;
+  // and every redemption of the last 90 days (who redeemed, for which customer)
+  const who = new Map(people.map(x => [x.c.cid, x])), sk = (m, br, u) => m + '|' + br + '|' + u, st = new Map();
+  const S = (m, br, u) => { let o = st.get(sk(m, br, u)); if (!o) st.set(sk(m, br, u), o = { m, br, u, ci: 0, cust: new Set(), cards: 0, earned: 0, spent: 0, net: 0, red: 0 }); return o; };
+  const ubr = new Map(); for (const v of invoices) if (!ubr.has(v.user)) ubr.set(v.user, v.br);
+  for (const v of invoices) { if (v.ret || !months.includes(v.dt.slice(0, 7))) continue; const o = S(v.dt.slice(0, 7), v.br, v.user); o.ci++; o.cust.add(v.cid); o.earned += v.earned || 0; o.spent += v.spent || 0; o.net += v.net; if (v.spent > 0) o.red++; }
+  for (const x of people) { const c = x.c; if (!c.created || !months.includes(c.created.slice(0, 7)) || !c.by) continue; S(c.created.slice(0, 7), ubr.get(c.by) || '', c.by).cards++; }
+  const totInv = new Map(); for (const x of counts) totInv.set(sk(x.month, x.br, x.user), (totInv.get(sk(x.month, x.br, x.user)) || 0) + x.inv);
+  const staff = [...st.values()].map(o => [o.m, o.br, o.u, totInv.get(sk(o.m, o.br, o.u)) || null, o.ci, o.cust.size, o.cards, r2(o.earned), o.red, r2(o.spent), r2(o.spent * pv)])
+    .sort((a, b) => b[0].localeCompare(a[0]) || a[1].localeCompare(b[1]) || b[4] - a[4]);
+  const d90 = addDays(today, -90);
+  const redeem = invoices.filter(v => !v.ret && v.spent > 0 && v.dt.slice(0, 10) >= d90).sort((a, b) => b.dt.localeCompare(a.dt)).slice(0, 3000)
+    .map(v => { const x = who.get(v.cid); return [v.dt, v.br, v.user, x ? x.card.n : '', x ? x.card.ph : '', r2(v.spent), r2(v.spent * pv), r2(v.net)]; });
   return {
-    today, months: monthly, reg_this: reg(months[11]), reg_prev: reg(months[10]), month_this: months[11], month_prev: months[10],
+    today, staff, redeem, months: monthly, reg_this: reg(months[11]), reg_prev: reg(months[10]), month_this: months[11], month_prev: months[10],
     br_pts: Object.entries(brPts).map(([br, o]) => [br, r2(o.earned), r2(o.spent), r2(o.net)]).sort((a, b) => b[3] - a[3]),
     cat_pts: Object.entries(catPts).map(([c, o]) => [c, r2(o.net), r2(o.pts), rate[c] ?? null]).sort((a, b) => b[1] - a[1]),
     outstanding: r2(outstanding), outstanding_value: r2(outstanding * pv), point_value: pv,
