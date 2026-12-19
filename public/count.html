@@ -238,7 +238,7 @@ async function excel() {
   S = await getSession();
   if (!S) { location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (!S.can("inventory") || S.scope !== "all") { $("body").innerHTML = '<div class="card empty">جرد الأصناف للإدارة فقط.</div>'; return; }
+  if (!S.can("count")) { $("body").innerHTML = '<div class="card empty">جرد الأصناف غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
   try { C = await unlock(S.keys); } catch (e) { C = null; }
   if (!C) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل نصف ساعة من جهاز الإدارة.</div>'; return; }
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(C.data_time)}</span> · الجرد متاح من <span class="num">${esc(C.from)}</span>`;

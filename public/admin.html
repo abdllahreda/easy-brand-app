@@ -18,7 +18,7 @@
  <div class="card" id="loading">جارٍ التحقق…</div>
  <div class="card" id="login" style="display:none">
   <h2>دخول الإدارة</h2>
-  <p class="mute">هذا القسم لحساب الإدارة فقط: dr.moh.saqr.gh@gmail.com</p>
+  <p class="mute">هذا القسم للمدير العام، ولمن فتح له «إعدادات الدوام» في الصلاحيات (يدخل من <a href="./">الصفحة الرئيسية</a> باسم المستخدم وكلمة المرور).</p>
   <label for="apw">كلمة مرور الإدارة</label>
   <input id="apw" type="password" autocomplete="current-password">
   <button class="pri" id="elogin" style="width:100%;margin-top:12px">دخول</button>
@@ -77,7 +77,9 @@
  </div>
 </div>
 <script type="module">
-import { auth, db, fs, $, esc, adminLogin, adminRedirectResult, adminEmailLogin, adminResetEmail, adminSetPassword, currentAdmin, logout, pinHash, getPosition, fmtTime, fmtDate, ymd } from "./common.js";
+import { auth, db, fs, $, esc, adminLogin, adminRedirectResult, adminEmailLogin, adminResetEmail, adminSetPassword, logout, pinHash, getPosition, fmtTime, fmtDate, ymd } from "./common.js";
+import { getSession } from "./auth.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const SEED_BR = [
   { id: "zaher", name: "الزاهر", lat: 21.447056, lng: 39.803833 },
@@ -87,7 +89,7 @@ const SEED_BR = [
   { id: "sharaya", name: "الشرايع", lat: null, lng: null }];
 const SEED_STAFF = ["محمد صقر", "MOATAZ", "dr islam", "dr mohamed", "د عبدالله رضا", "د/ رامز", "ابراهيم", "د/ أحمد عبدالعظيم", "د عبدالجواد"];
 const msg = (id, t, k) => { const m = $(id); m.className = "msg " + k; m.textContent = t; };
-let staff = [], branches = [];
+let staff = [], branches = [], EDIT = false;   // EDIT: the owner, or a user with «إعدادات الدوام» تعديل
 
 $("glogin").onclick = async () => { msg("lmsg", "جارٍ فتح صفحة Google…", "info"); try { await adminLogin(); } catch (e) { msg("lmsg", e.message || "تعذّر الدخول", "err"); } };
 adminRedirectResult().catch(e => msg("lmsg", e.message, "err"));
@@ -96,11 +98,16 @@ $("elogin").onclick = async () => { const pw = $("apw").value; if (!pw) return m
 $("apw").onkeydown = e => { if (e.key === "Enter") $("elogin").click(); };
 $("reset").onclick = async () => { try { await adminResetEmail(); msg("lmsg", "أرسلنا رابطاً إلى بريد dr.moh.saqr.gh@gmail.com. افتحه واختر كلمة مرور جديدة، ثم ارجع وادخل بها. (إن لم تجده، افحص مجلد Spam)", "ok"); } catch (e) { msg("lmsg", "تعذّر الإرسال: " + (e.code || e.message), "err"); } };
 $("out").onclick = () => logout();
-currentAdmin(u => {
+// the owner, or a user the owner gave «إعدادات الدوام» (view = hours report; edit = staff, PINs and branch locations)
+onAuthStateChanged(auth, async () => {
+  const s = await getSession().catch(() => null), ok = !!(s && (s.owner || s.can("att_admin")));
+  EDIT = !!(s && (s.owner || s.can("att_admin", "e")));
   $("loading").style.display = "none";
-  if (!u && auth.currentUser && !auth.currentUser.isAnonymous) msg("lmsg", `أنت داخل بحساب ${auth.currentUser.email}، وهو ليس حساب الإدارة.`, "err");
-  $("login").style.display = u ? "none" : ""; $("panel").style.display = u ? "" : "none"; $("out").style.display = u ? "" : "none";
-  if (u) { loadStaff(); loadBranches(); }
+  if (!ok && s) msg("lmsg", `أنت داخل باسم ${s.name || "مستخدم"}، و«إعدادات الدوام» غير مفتوحة لحسابك.`, "err");
+  $("login").style.display = ok ? "none" : ""; $("panel").style.display = ok ? "" : "none"; $("out").style.display = ok ? "" : "none";
+  $("pwcard").style.display = s && s.owner ? "" : "none";   // the owner's own mobile password
+  document.querySelectorAll('#tabs [data-t="staff"], #tabs [data-t="br"]').forEach(b => b.style.display = EDIT ? "" : "none");
+  if (ok && EDIT) { loadStaff(); loadBranches(); }
 });
 $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
   $("tabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));

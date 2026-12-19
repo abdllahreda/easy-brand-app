@@ -8,27 +8,31 @@ service cloud.firestore {
              && request.auth.token.email_verified == true;
     }
     function signedIn() { return request.auth != null; }
+    // «إعدادات الدوام» opened by the owner for a user (users.html): v = hours report, e = staff, PINs and branch locations
+    function attPerm(a) { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('perm', {}).get('att_admin', {}).get(a, false) == true; }
 
     // الفروع: يقرأها البرنامج، وتعدّلها الإدارة فقط
     match /branches/{id} {
       allow read: if signedIn();
-      allow write: if isAdmin();
+      allow write: if isAdmin() || attPerm('e');
     }
 
     // الموظفون (الأسماء فقط): يقرأها البرنامج، وتعدّلها الإدارة فقط
     match /staff/{id} {
       allow read: if signedIn();
-      allow write: if isAdmin();
+      allow write: if isAdmin() || attPerm('e');
     }
 
     // الأرقام السرية (مشفرة): لا يقرأها أحد إلا الإدارة
     match /staffPins/{id} {
-      allow read, write: if isAdmin();
+      allow read, write: if isAdmin() || attPerm('e');
     }
 
     // تسجيلات الدوام: الموظف يضيف فقط (لا تعديل ولا حذف)، والإدارة تقرأ
     match /punches/{id} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || attPerm('v');
       allow update, delete: if false;
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['staffId','name','type','at','branchId','branchName','lat','lng','acc','dist','uid','ph','ua'])
@@ -46,6 +50,8 @@ service cloud.firestore {
     function activeUser() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().active == true; }
     function perm(m, a) { return activeUser() && profile().perm.get(m, {}).get(a, false) == true; }
     function can(m) { return perm(m, 'v'); }
+    // items that are on for «كل الفروع» users until the owner turns them off (and that he can turn on for anyone)
+    function canSc(m) { return activeUser() && profile().get('perm', {}).get(m, {}).get('v', profile().get('scope', '') == 'all') == true; }
     function anyPo() { return can('po_rfq') || can('po_match') || can('po_award'); }
 
     // ملف كل مستخدم وصلاحياته: يقرؤه صاحبه والمالك، ويكتبه المالك فقط
@@ -167,34 +173,40 @@ service cloud.firestore {
       );
       allow delete: if isAdmin();
     }
-    // إعلامات وتنبيهات تحويلات الفروع: يقرؤها كل مستخدم نشط، ويكتبها المالك أو مدير «كل الفروع»
+    // إعلامات وتنبيهات تحويلات الفروع: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من معه صلاحية tr_cfg (مفتوحة افتراضيًا لمدير «كل الفروع»)
     match /tr_cfg/{id} {
       allow read: if isAdmin() || activeUser();
-      allow write: if isAdmin() || (activeUser() && trScope() == 'all');
+      allow write: if isAdmin() || canSc('tr_cfg');
     }
-    // تعديلات التصنيف الصيدلاني لأصناف الليستة: يقرؤها كل مستخدم نشط، ويكتبها المالك أو مدير «كل الفروع»
+    // تعديلات التصنيف الصيدلاني لأصناف الليستة: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من معه صلاحية list_cat (مفتوحة افتراضيًا لمدير «كل الفروع»)
     match /list_cat/{code} {
       allow read: if isAdmin() || activeUser();
-      allow write: if isAdmin() || (activeUser() && trScope() == 'all');
+      allow write: if isAdmin() || canSc('list_cat');
     }
 
     // ---------- اقتراحات التطوير (زر «اقتراح تطوير» لكل المستخدمين؛ يغلقه المالك لأي مستخدم من لوحة المستخدمين) ----------
     // المستخدم: يكتب اقتراحًا باسمه فقط ويقرأ اقتراحاته وردود المالك. المالك: يقرأ الكل ويرد ويغيّر الحالة ويحذف.
+    // من فتح له المالك «اقتراحات المستخدمين» (sug_admin): v يقرأ الكل، e يرد ويغيّر الحالة.
     function canSuggest() { return activeUser() && profile().get('perm', {}).get('suggest', {}).get('v', true) == true; }
     match /suggest/{id} {
-      allow read: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid);
+      allow read: if isAdmin() || can('sug_admin') || (signedIn() && resource.data.by == request.auth.uid);
       allow create: if canSuggest()
         && request.resource.data.keys().hasOnly(['text','screen','path','status','by','byName','at'])
         && request.resource.data.by == request.auth.uid && request.resource.data.status == 'new'
         && request.resource.data.at == request.time
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
         && trText(request.resource.data, 'screen', 80) && trText(request.resource.data, 'path', 120) && trText(request.resource.data, 'byName', 80);
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin() || (perm('sug_admin', 'e')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'upd'])
+        && request.resource.data.status in ['new', 'seen', 'planned', 'done', 'rejected']
+        && trText(request.resource.data, 'reply', 500));
+      allow delete: if isAdmin();
     }
     // ---------- طلبات التطوير (dev.html وزر «طلب تطوير») ----------
     // المالك: كل شيء. المطوّر (صلاحية dev): يكتب طلبات باسمه فقط، ويقرأ طلباته فقط، ويلغيها أو يعيد فتحها.
+    // صلاحية «رؤية كل الطلبات» (dev_all): v يقرأ كل الطلبات، e يلغي أو يعيد فتح أي طلب.
     match /dev_req/{id} {
-      allow read: if isAdmin() || (perm('dev', 'v') && resource.data.by == request.auth.uid);
+      allow read: if isAdmin() || can('dev_all') || (perm('dev', 'v') && resource.data.by == request.auth.uid);
       allow create: if isAdmin() || (perm('dev', 'v')
         && request.resource.data.keys().hasOnly(['text','screen','path','status','role','by','byName','at'])
         && request.resource.data.by == request.auth.uid && request.resource.data.role == 'dev'
@@ -205,6 +217,8 @@ service cloud.firestore {
         && request.resource.data.byName is string && request.resource.data.byName.size() <= 80);
       allow update: if isAdmin() || (perm('dev', 'v') && resource.data.by == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'cancelled'])
+        || (perm('dev_all', 'e') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['new', 'cancelled']);
       allow delete: if isAdmin();
     }

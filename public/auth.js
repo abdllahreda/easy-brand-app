@@ -22,12 +22,23 @@ export const MODS = [
   { id: "dev", name: "مطوّر: طلبات التطوير (تُنفَّذ عبر Jules في GitHub)", acts: ["v"], page: "dev.html" },
   { id: "reports", name: "التقارير (تقارير إضافية من ICP)", acts: ["v"], page: "reports.html", mgr: true },
   { id: "suggest", name: "اقتراح تطوير (زر في كل الشاشات يرسل اقتراحًا للمالك)", acts: ["v"], all: true },
+  // features that were the owner's only, now items he can open for anyone
+  { id: "list_disc", name: "خصم الشراء والربحية الفعلية في مبيعات الليستة (يحتاج «كل الفروع» + «يرى التكلفة والأرباح»)", acts: ["v"], page: "sales.html" },
+  { id: "att_admin", name: "إعدادات الدوام: تقرير الساعات (تعديل = الموظفون وأرقامهم السرية ومواقع الفروع)", acts: ["v", "e"], page: "admin.html" },
+  { id: "sug_admin", name: "اقتراحات المستخدمين: قراءة كل الاقتراحات (تعديل = الرد وتغيير الحالة)", acts: ["v", "e"], page: "dev.html" },
+  { id: "dev_all", name: "طلبات التطوير: رؤية كل الطلبات (تعديل = إلغاء أو إعادة فتح أي طلب)", acts: ["v", "e"], page: "dev.html" },
+  // on by default for users who see all branches (sc), as before; the owner can turn them off, or on for anyone else
+  { id: "count", name: "جرد الأصناف (يحتاج بيانات الإدارة لكل الفروع)", acts: ["v"], page: "count.html", sc: true },
+  { id: "list_cat", name: "تعديل التصنيف الصيدلاني لأصناف الليستة", acts: ["v"], page: "inventory.html", sc: true },
+  { id: "tr_cfg", name: "تحويلات الفروع: الإعلام وحدود التنبيهات للجميع", acts: ["v"], page: "inventory.html", sc: true },
 ];
 // screens shown to managers until the owner turns them off for that user (never to branches unless he turns them on)
 export const MGR_DEFAULT = MODS.filter(m => m.mgr).map(m => m.id);
 // shown to every user until the owner turns them off for that user
 export const ALL_DEFAULT = MODS.filter(m => m.all).map(m => m.id);
-export const allowed = (perm, kind, m, a = "v") => { const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && (ALL_DEFAULT.includes(m) || (kind !== "branch" && MGR_DEFAULT.includes(m))); };
+// shown to users whose scope is «كل الفروع» until the owner turns them off for that user
+export const SC_DEFAULT = MODS.filter(m => m.sc).map(m => m.id);
+export const allowed = (perm, kind, m, a = "v", scope = "") => { const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && (ALL_DEFAULT.includes(m) || (kind !== "branch" && MGR_DEFAULT.includes(m)) || (scope === "all" && SC_DEFAULT.includes(m))); };
 export const ACT_NAME = { v: "عرض", e: "تعديل", a: "اعتماد" };
 export const KEY_ALL = "الإدارة (كل الفروع)", KEY_NOCOST = "الإدارة بدون تكلفة", KEY_PO = "المشتريات";
 export const PO_MODS = ["po_rfq", "po_match", "po_award", "payables"];
@@ -47,7 +58,7 @@ function demoSession() {
   let n = null; try { n = sessionStorage.getItem("eb_demo_user"); } catch (e) {}
   if (!n) return null;
   if (n === "demo") return { kind: "owner", owner: true, name: "الإدارة (تجريبي)", scope: "all", uid: "demo", keys: ["demo"], can: () => true };
-  return { kind: "branch", name: "فرع " + DEMO_BR[n] + " (تجريبي)", scope: DEMO_BR[n], uid: n, keys: [n], can: (m, a = "v") => OPEN.includes(m) || allowed(TEMPLATES.branch.perm, "branch", m, a) };
+  return { kind: "branch", name: "فرع " + DEMO_BR[n] + " (تجريبي)", scope: DEMO_BR[n], uid: n, keys: [n], can: (m, a = "v") => OPEN.includes(m) || allowed(TEMPLATES.branch.perm, "branch", m, a, DEMO_BR[n]) };
 }
 
 // the signed-in user, or null. kind: owner | branch | manager | blocked
@@ -67,7 +78,7 @@ export async function getSession() {
   if (!p || !p.active) return { kind: "blocked", name: p ? p.name : "", user: u, keys: [], can: () => false };
   let keys = [];
   try { const k = await fs.getDoc(fs.doc(db, "keys", u.uid)); keys = k.exists() ? (k.data().k || []) : []; } catch (e) {}
-  return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || allowed(p.perm, p.kind, m, a) };
+  return { kind: p.kind, name: p.name, scope: p.scope || "", uid: u.uid, user: u, profile: p, keys, can: (m, a = "v") => OPEN.includes(m) || allowed(p.perm, p.kind, m, a, p.scope || "") };
 }
 
 // remember = stay signed in on this device after the browser is closed; otherwise the sign-in ends with the browser

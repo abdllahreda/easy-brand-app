@@ -673,10 +673,10 @@ function lvToday(k, lt) {
 }
 const fq2 = v => (Math.round(v * 100) / 100).toLocaleString('en-US');
 // purchase discount on sold list items = public value (before any customer discount, without VAT) − purchase cost of the same lines.
-// Owner's management data only: `pub` and `cost` are removed from every other password's data on the management PC.
-// shown to the general manager (owner account) only, even for other users who hold the management password
+// Management data with cost only: `pub` and `cost` are removed from every other password's data on the management PC.
+// shown to the general manager (owner account) and to users he gave the «list_disc» permission (they also need the management password with cost)
 const discOf = its => {
-  if (!(SESS && SESS.owner)) return null;
+  if (!(SESS && (SESS.owner || SESS.can('list_disc')))) return null;
   let d = 0, g = 0, pr = 0, pn = 0, has = false, hp = false;
   for (const x of its || []) {
     if (x.cost == null || !x.pub) continue;

@@ -2379,7 +2379,7 @@ function rReqLog(rows, base) {
 
 function rReq() {
   if (!trMe()) return `<div class="card empty">طلب التحويل واعتماده يحتاجان الدخول باسم المستخدم. <a href="./${EB_DEMO ? '?demo=1' : ''}">ادخل من الرئيسية</a></div>`;
-  const all = view === 'all', forB = all ? RQ.for : view, canAsk = all ? trMe() === 'all' : trCan(view), canEditBan = trMe() === 'all';
+  const all = view === 'all', forB = all ? RQ.for : view, canAsk = all ? trMe() === 'all' : trCan(view), canEditBan = !!(SESS && SESS.can('tr_cfg'));
   const accent = all ? '#1d3c8f' : brCol(view), mode = TR_UI.mode, banTxt = trBannerText(), banHide = trBanHidden();
   let h = `<div class="tbw" style="--br:${accent}">`;
   if (banTxt && !banHide) {
@@ -2864,7 +2864,7 @@ function rListOut() {
 function rList() {
   if (LIST_OUT) return rListOut();
   const all = listAllRows(), BN = D.branches, isAll = view === 'all';
-  const canEditCat = !!(SESS && (SESS.owner || SESS.scope === 'all')) || admin();
+  const canEditCat = SESS ? SESS.can('list_cat') : admin();
   if (!all.length) {
     return `<div class="card empty"><h3>لا توجد أصناف ليستة في حزمة البيانات الحالية بعد</h3><p class="note">بمجرد تضمين نسبة التحفيز لكل صنف من ICP في تحديث جهاز الإدارة (الخانة رقم 7 داخل بيانات الأسعار)، ستظهر هنا تلقائيًا مصنّفة صيدلانيًا ومحدّثة مع كل تحديث.</p></div>`;
   }

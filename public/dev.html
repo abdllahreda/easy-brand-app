@@ -48,7 +48,7 @@ textarea{min-height:110px;resize:vertical}
 <main><div class="wrap" id="body"><div class="empty">جارٍ التحميل…</div></div></main>
 <script type="module">
 import { getSession } from "./auth.js";
-import { DEV, SUG, SUG_ST, CLAUDE_URL, micButton, wireMic, MIC_CSS, whoAmI, isDevOnly } from "./devbox.js";
+import { DEV, SUG, SUG_ST, CLAUDE_URL, micButton, wireMic, MIC_CSS, whoAmI, isDevOnly, may } from "./devbox.js";
 { const st = document.createElement("style"); st.textContent = MIC_CSS; document.head.appendChild(st); }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -59,21 +59,22 @@ const SCREENS = ["عام (كل البرنامج)", "الرئيسية", "داشب
 $("claude").href = CLAUDE_URL; if (window.EB_DEMO) $("home").href = "./?demo=1";
 let ALL = [], F = "open", VIEW = "req", SG = [], SF = "open";
 async function load() { try { ALL = (await DEV.list()).sort((a, b) => (b.at || 0) - (a.at || 0)); } catch (e) { ALL = null; } render(); }
-// the owner switches between his development requests and the users' suggestions
-const switcher = () => isDevOnly() ? "" : `<div class="r" style="margin:0 0 12px">${[["req", "طلبات التطوير"], ["sug", "اقتراحات المستخدمين" + (SG && SG.filter(x => x.status === "new").length ? ` (${SG.filter(x => x.status === "new").length} جديد)` : "")]].map(([k, l]) => `<button type="button" class="b ${VIEW === k ? "" : "gh"}" data-view="${k}">${l}</button>`).join("")}</div>`;
+// the owner (and anyone he gave both parts) switches between the development requests and the users' suggestions
+const reqOk = () => may.send() || may.seeAll();
+const switcher = () => !(reqOk() && may.sug()) ? "" : `<div class="r" style="margin:0 0 12px">${[["req", "طلبات التطوير"], ["sug", "اقتراحات المستخدمين" + (SG && SG.filter(x => x.status === "new").length ? ` (${SG.filter(x => x.status === "new").length} جديد)` : "")]].map(([k, l]) => `<button type="button" class="b ${VIEW === k ? "" : "gh"}" data-view="${k}">${l}</button>`).join("")}</div>`;
 const wireSwitch = () => document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { VIEW = b.dataset.view; VIEW === "sug" ? loadSug() : render(); });
 async function loadSug() { try { SG = await SUG.list(true); } catch (e) { SG = null; } if (VIEW === "sug") renderSug(); else render(); }
 function renderSug() {
   if (SG === null) { $("body").innerHTML = switcher() + '<div class="empty">تعذّر تحميل الاقتراحات. إذا كانت أول مرة، انشر قواعد الحماية الجديدة من جهازك («نشر قواعد الحماية»).</div>'; wireSwitch(); return; }
   const rows = SG.filter(r => SF === "all" || (SF === "open" ? ["new", "seen", "planned"].includes(r.status) : r.status === SF));
-  $("body").innerHTML = switcher() + `<div class="card"><h2>اقتراحات المستخدمين</h2><div class="h">يكتبها أي مستخدم من زر «اقتراح تطوير» في أي شاشة، ويرى ردك وحالة اقتراحه. تغلق الزر لأي مستخدم من «المستخدمون والصلاحيات».</div></div>
+  $("body").innerHTML = switcher() + `<div class="card"><h2>اقتراحات المستخدمين</h2><div class="h">يكتبها أي مستخدم من زر «اقتراح تطوير» في أي شاشة، ويرى ${may.sugEdit() ? "ردك وحالة اقتراحه. تغلق الزر لأي مستخدم من «المستخدمون والصلاحيات»." : "الرد وحالة اقتراحه."}</div></div>
    <div class="r" style="margin:0 0 12px"><select id="sf" aria-label="عرض" style="width:auto">${[["open", "المفتوحة"], ...Object.entries(SUG_ST), ["all", "الكل"]].map(([k, l]) => `<option value="${k}" ${SF === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
    ${rows.length ? rows.map(r => `<div class="card rq"><div class="h"><span class="st st-${r.status === "done" ? "done" : r.status === "rejected" ? "cancelled" : r.status === "new" ? "new" : "doing"}">${SUG_ST[r.status] || esc(r.status)}</span><b>${esc(r.byName || "مستخدم")}</b><span>${esc(r.screen || "")}</span><span>${dt(r.at)}</span></div>
      <div class="t">${esc(r.text)}</div>
-     <label>ردك (يراه صاحب الاقتراح)<textarea data-rp="${esc(r.id)}" maxlength="500" style="min-height:60px">${esc(r.reply || "")}</textarea></label>
+     ${may.sugEdit() ? `<label>ردك (يراه صاحب الاقتراح)<textarea data-rp="${esc(r.id)}" maxlength="500" style="min-height:60px">${esc(r.reply || "")}</textarea></label>
      <div class="r"><select data-ss="${esc(r.id)}" aria-label="الحالة" style="width:auto">${Object.entries(SUG_ST).map(([k, l]) => `<option value="${k}" ${r.status === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       <button class="b" type="button" data-save="${esc(r.id)}">حفظ</button>
-      <button class="b gh" type="button" data-conv="${esc(r.id)}">حوّله إلى طلب تطوير</button></div></div>`).join("")
+      ${may.send() ? `<button class="b gh" type="button" data-conv="${esc(r.id)}">حوّله إلى طلب تطوير</button>` : ""}</div>` : r.reply ? `<div class="rp"><b>الرد:</b> ${esc(r.reply)}</div>` : ""}</div>`).join("")
      : '<div class="empty">لا توجد اقتراحات.</div>'}`;
   wireSwitch();
   $("sf").onchange = e => { SF = e.target.value; renderSug(); };
@@ -94,19 +95,19 @@ function render() {
   if (VIEW === "sug") return renderSug();
   if (ALL === null) { $("body").innerHTML = '<div class="empty">تعذّر تحميل الطلبات. تأكد من الاتصال بالإنترنت.</div>'; return; }
   const rows = ALL.filter(r => F === "all" || (F === "open" ? ["new", "doing"].includes(r.status) : r.status === F));
-  $("body").innerHTML = switcher() + `<div class="card"><h2>طلب جديد</h2>
+  $("body").innerHTML = switcher() + (may.send() ? `<div class="card"><h2>طلب جديد</h2>
     <label>الشاشة<select id="sc">${SCREENS.map(s => `<option>${s}</option>`).join("")}</select></label>
     <label>ما المطلوب؟<textarea id="tx" maxlength="2000" placeholder="اكتب أو اضغط «تحدّث» وقل ما تريد: ماذا تريد أن ترى، وأين"></textarea></label>
-    <div class="r">${micButton("mic")}<button class="b" id="send" type="button">إرسال الطلب</button><span id="msg" role="status"></span></div></div>
+    <div class="r">${micButton("mic")}<button class="b" id="send" type="button">إرسال الطلب</button><span id="msg" role="status"></span></div></div>` : "") + `
    <div class="r" style="margin:0 0 12px"><select id="f" aria-label="عرض" style="width:auto">${[["open", "المفتوحة"], ["new", "جديد"], ["doing", "قيد التنفيذ"], ["done", "تم"], ["cancelled", "ملغي"], ["all", "كل الطلبات"]].map(([k, l]) => `<option value="${k}" ${k === F ? "selected" : ""}>${l}</option>`).join("")}</select></div>
    ${rows.length ? rows.map(r => `<div class="card rq"><div class="h"><span class="st st-${esc(r.status)}">${ST[r.status] || esc(r.status)}</span><b>${esc(r.screen)}</b><span>${dt(r.at)}</span></div>
-     <div class="t">${esc(r.text)}</div>${!isDevOnly() && r.role === "dev" ? `<div class="h">من المطوّر: ${esc(r.byName || "")}</div>` : ""}${r.reply ? `<div class="rp"><b>Claude:</b> ${linkify(r.reply)}</div>` : ""}
-     <div class="r">${["new", "doing"].includes(r.status) ? `<button class="b gh" data-id="${esc(r.id)}" data-s="cancelled" type="button">إلغاء الطلب</button>` : `<button class="b gh" data-id="${esc(r.id)}" data-s="new" type="button">إعادة فتح</button>`}</div></div>`).join("")
+     <div class="t">${esc(r.text)}</div>${may.seeAll() && r.role === "dev" && r.by !== ME_ID ? `<div class="h">من المطوّر: ${esc(r.byName || "")}</div>` : ""}${r.reply ? `<div class="rp"><b>Claude:</b> ${linkify(r.reply)}</div>` : ""}
+     <div class="r">${!(may.editAll() || (may.send() && r.by === ME_ID)) ? "" : ["new", "doing"].includes(r.status) ? `<button class="b gh" data-id="${esc(r.id)}" data-s="cancelled" type="button">إلغاء الطلب</button>` : `<button class="b gh" data-id="${esc(r.id)}" data-s="new" type="button">إعادة فتح</button>`}</div></div>`).join("")
      : '<div class="empty">لا توجد طلبات.</div>'}`;
   wireSwitch();
-  wireMic($("mic"), $("tx"), t => { $("msg").textContent = t; });
   $("f").onchange = e => { F = e.target.value; render(); };
-  $("send").onclick = async () => {
+  if ($("send")) wireMic($("mic"), $("tx"), t => { $("msg").textContent = t; });
+  if ($("send")) $("send").onclick = async () => {
     const t = $("tx").value.trim(); if (!t) { $("msg").textContent = "اكتب الطلب أولًا."; return; }
     $("send").disabled = true;
     try { await DEV.add(t, $("sc").value, ""); $("msg").textContent = "✓ حُفظ الطلب."; await load(); } catch (e) { $("msg").textContent = "تعذّر الحفظ."; $("send").disabled = false; }
@@ -114,11 +115,17 @@ function render() {
   document.querySelectorAll("[data-s]").forEach(b => b.onclick = async () => { b.disabled = true; try { await DEV.set(b.dataset.id, { status: b.dataset.s }); await load(); } catch (e) { b.disabled = false; } });
 }
 const s = await whoAmI();
-if (!s || !(s.owner || s.can("dev"))) $("body").innerHTML = '<div class="empty">هذه الصفحة للمالك وللمطوّرين فقط. <a href="./">ادخل من الرئيسية</a></div>';
+const ME_ID = s ? String(s.uid || "") : "";
+if (!s || !(reqOk() || may.sug())) $("body").innerHTML = '<div class="empty">هذه الصفحة غير مفتوحة لحسابك. <a href="./">ادخل من الرئيسية</a></div>';
 else {
-  if (isDevOnly()) { $("claude").remove(); document.querySelector("header p").textContent = "طلباتك للتطوير. كل طلب جديد يصير خلال ساعة مهمة (Issue) في GitHub عليها علامة jules، فينفّذها Jules (Gemini) ويرسل طلب دمج يُراجَع قبل النشر."; }
-  load();
-  if (!isDevOnly()) { if (new URLSearchParams(location.search).get("v") === "sug") VIEW = "sug"; loadSug(); }
+  if (isDevOnly()) {
+    $("claude").remove();
+    document.querySelector("header p").textContent = may.send() ? "طلباتك للتطوير. كل طلب جديد يصير خلال ساعة مهمة (Issue) في GitHub عليها علامة jules، فينفّذها Jules (Gemini) ويرسل طلب دمج يُراجَع قبل النشر."
+      : reqOk() ? "متابعة طلبات التطوير وحالتها." : "اقتراحات المستخدمين من زر «اقتراح تطوير».";
+  }
+  if (!reqOk() || (may.sug() && new URLSearchParams(location.search).get("v") === "sug")) VIEW = "sug";
+  if (reqOk()) load();
+  if (may.sug()) loadSug();
 }
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>

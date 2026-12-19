@@ -22,7 +22,15 @@ const dLoad = () => { try { return JSON.parse(localStorage.getItem(DK)) || []; }
 const dSave = a => { try { localStorage.setItem(DK, JSON.stringify(a)); } catch (e) {} };
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : null);
 let ME = null;   // the session that opened the box: owner or developer
-export const isDevOnly = () => !!(ME && !ME.owner);
+export const isDevOnly = () => !!(ME && !ME.owner);   // not the owner: his own requests go to Jules (role "dev")
+// what this session may do on dev.html (the owner can open each part for anyone in users.html)
+export const may = {
+  send: () => !!(ME && (ME.owner || ME.can("dev"))),                      // write development requests
+  seeAll: () => !!(ME && (ME.owner || ME.can("dev_all"))),                // every request, the owner's and the developers'
+  editAll: () => !!(ME && (ME.owner || ME.can("dev_all", "e"))),          // cancel / reopen any request
+  sug: () => !!(ME && (ME.owner || ME.can("sug_admin"))),                 // read every user's suggestions
+  sugEdit: () => !!(ME && (ME.owner || ME.can("sug_admin", "e"))),        // reply and set their status
+};
 const myId = () => window.EB_DEMO ? String(ME && ME.uid || "demo") : String(auth.currentUser ? auth.currentUser.uid : "");
 export const DEV = {
   async add(text, screen = SCREEN, path = PATH) {
@@ -32,8 +40,8 @@ export const DEV = {
     await fs.addDoc(fs.collection(db, "dev_req"), { ...d, at: fs.serverTimestamp() });
   },
   async list() {
-    if (window.EB_DEMO) return isDevOnly() ? dLoad().filter(r => r.by === myId()) : dLoad();
-    const c = fs.collection(db, "dev_req"), s = await fs.getDocs(isDevOnly() ? fs.query(c, fs.where("by", "==", myId())) : c);
+    if (window.EB_DEMO) return may.seeAll() ? dLoad() : dLoad().filter(r => r.by === myId());
+    const c = fs.collection(db, "dev_req"), s = await fs.getDocs(may.seeAll() ? c : fs.query(c, fs.where("by", "==", myId())));
     return s.docs.map(x => ({ ...x.data(), id: x.id, at: toMs(x.data().at), doneAt: toMs(x.data().doneAt) }));
   },
   async set(id, patch) {
@@ -54,7 +62,7 @@ export const SUG = {
     if (window.EB_DEMO) { const a = sLoad(); a.push({ ...d, id: "s" + Date.now(), at: Date.now() }); sSave(a); return; }
     await fs.addDoc(fs.collection(db, "suggest"), { ...d, at: fs.serverTimestamp() });
   },
-  async list(all) {   // all: the owner's view; otherwise the user's own
+  async list(all) {   // all: the owner's view (or «sug_admin»); otherwise the user's own
     if (window.EB_DEMO) return (all ? sLoad() : sLoad().filter(r => r.by === myId())).sort((a, b) => (b.at || 0) - (a.at || 0));
     const c = fs.collection(db, "suggest"), s = await fs.getDocs(all ? c : fs.query(c, fs.where("by", "==", myId())));
     return s.docs.map(x => ({ ...x.data(), id: x.id, at: toMs(x.data().at), upd: toMs(x.data().upd) })).sort((a, b) => (b.at || 0) - (a.at || 0));

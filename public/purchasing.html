@@ -201,7 +201,7 @@ const monthsTo = d => { if (!d) return null; const t = Date.parse(String(d).leng
 // ---------- tabs ----------
 // «المستحقات» has its own home tile (purchasing.html?v=pay, managers only); the purchasing screen no longer shows it
 const PAYMODE = new URLSearchParams(location.search).get("v") === "pay";
-const payOk = () => can("payables") && S.kind !== "branch";
+const payOk = () => can("payables");
 const TABS = PAYMODE ? [["pay", "المستحقات", payOk]] : [["dash", "لوحة المشتريات", () => anyPo()], ["order", "الطلبية وطلب العروض", () => can("po_rfq")], ["offers", "استلام العروض", () => can("po_match")],
   ["compare", "المقارنة والترسية", () => can("po_award")]];
 function renderTabs() {
