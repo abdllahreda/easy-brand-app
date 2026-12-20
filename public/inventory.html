@@ -2116,7 +2116,7 @@ function tbStShow(btn, pin) {
         <td class="n mute"><span class="num">${fq(o.mo)}</span></td>
         <td class="n">${o.surplus ? `<span class="stp-sur">★ +<span class="num">${fq(o.extra)}</span></span>` : o.st <= 0 ? '<span class="small" style="color:var(--badt)">نفد</span>' : '<span class="mute">—</span>'}</td></tr>`;
     }).join('')}</tbody></table>
-    <div class="stp-ft"><span>★ الفائض = فوق بيع شهرين (مع إبقاء علبة على الأقل)</span>${LIVE_T ? `<span>محدّث <span class="num">${esc(LIVE_T.slice(11) || LIVE_T)}</span></span>` : ''}</div>`;
+    <div class="stp-ft"><span>★ الفائض = فوق بيع شهر (مع إبقاء علبة على الأقل)</span>${LIVE_T ? `<span>محدّث <span class="num">${esc(LIVE_T.slice(11) || LIVE_T)}</span></span>` : ''}</div>`;
   tbPopPlace(btn, pop, pin);
 }
 function tbMdShow(btn, pin) {
@@ -2283,7 +2283,7 @@ function trMultiDemand() {
 
 // the request form is a basket: each item picked from the search drops in as a line below,
 // with its own «from branch» list showing every branch's stock and monthly sales; branches with a surplus come first and are marked.
-const SURPLUS_MONTHS = 2;   // more stock than this many months of the branch's own sales = surplus
+const SURPLUS_MONTHS = 1;   // more stock than 1 month of the branch's own sales = internal transfer surplus
 function stockRow(i) { if (!D._sm || D._sm.d !== D) D._sm = {d: D, m: new Map(D.stock.map(r => [r[0], r]))}; return D._sm.m.get(i); }
 function branchOpts(i, forB) {   // [{b, st, mo, extra, surplus}] for the branches other than the asking one, best first
   const BN = D.branches, row = stockRow(i);
