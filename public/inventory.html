@@ -273,6 +273,15 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-scls{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:9px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;font-weight:700;flex:none}
 .tb-scls:hover{color:var(--bad);border-color:var(--bad)}
 .tb-rate{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.tb-bar:not(.flt-stick){position:relative}
+.tb-prog{position:absolute;bottom:0;inset-inline:10px;height:10px;display:flex;align-items:flex-end;cursor:default;z-index:2}
+.tb-prog:focus-visible{outline:none}
+.tb-prog-tr{width:100%;height:3px;border-radius:999px;background:color-mix(in srgb,var(--line) 55%,transparent);overflow:hidden;transition:height .15s ease}
+.tb-prog:hover .tb-prog-tr,.tb-prog:focus-visible .tb-prog-tr{height:4px}
+.tb-prog-f{display:block;height:100%;width:var(--p,0%);border-radius:999px;background:var(--pc,#13865f);transition:width .35s cubic-bezier(.2,.8,.2,1),background .2s}
+.tb-prog-tip{position:absolute;top:calc(100% + 5px);inset-inline-start:50%;transform:translateX(50%) translateY(-4px);padding:4px 10px;border-radius:999px;background:light-dark(#152420,#eaf4f0);color:light-dark(#fff,#10201b);font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px #0003;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;z-index:30}
+.tb-prog:hover .tb-prog-tip,.tb-prog:focus-visible .tb-prog-tip{opacity:1;transform:translateX(50%) translateY(0)}
+@media(max-width:640px){.tb-bar-s,.tb-bar-e{flex-wrap:nowrap;width:100%;min-width:0}.tb-bar-e:has(.tb-sbox){flex-wrap:wrap}.tb-bar-s .tb-pills,.tb-bar-e .tb-pills{flex:1;min-width:0}.tb-bar-s .tb-clean{flex:none;white-space:nowrap;padding:4px 9px;font-size:11.5px;min-height:30px}}
 .tb-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .tb-pill{border:1px solid light-dark(#cfd9d5,#334b44);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .15s,border-color .15s}
 .tb-pill:hover{border-color:color-mix(in srgb,var(--pc,var(--br,var(--g))) 50%,var(--line))}
@@ -307,6 +316,17 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-reask{border:1px solid var(--brt);background:var(--card);color:var(--brt);border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:4px;display:inline-flex;align-items:center;gap:4px}
 .tb-reask:hover,.tb-reask[aria-expanded=true]{background:var(--br);border-color:var(--br);color:#fff}
 .tb-reasked{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:2px 7px;border-radius:8px;font-size:10.5px;font-weight:700;line-height:1.35;background:light-dark(#e8f5ee,#133326);color:light-dark(#166534,#7ee0b4);border:1px solid light-dark(#bbf7d0,#1f5c3e);white-space:nowrap}
+.rs-nego{background:light-dark(#fef3c7,#3b2a0e);color:light-dark(#9a3412,#fdba74);border:1px solid light-dark(#fdba74,#7c3a10)}
+.tb-tbl tr.tb-nego{background:light-dark(#fffaf0,#261e10)}
+.tb-ra-btns{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
+.tb-ra-btns .tb-reask{margin-top:0}
+.tb-reask.tb-nego-b{border-color:light-dark(#c2410c,#fb923c);color:light-dark(#9a3412,#fdba74)}
+.tb-reask.tb-nego-b:hover,.tb-reask.tb-nego-b[aria-expanded=true]{background:light-dark(#c2410c,#ea580c);border-color:light-dark(#c2410c,#ea580c);color:#fff}
+.tb-nego-nt{margin-top:4px;padding:3px 7px;border-radius:7px;background:light-dark(#fff7ed,#332110);border:1px solid light-dark(#fed7aa,#6b3a14);color:light-dark(#9a3412,#fdba74);font-size:12px;line-height:1.4}
+.tb-nego-nt:first-child{margin-top:0}
+.tb-nego-nt b{font-weight:700}
+.tb-tbl tr.tb-nego-tr>td{border-inline-start-color:light-dark(#c2410c,#fb923c);background:light-dark(#fffaf5,#231a11)}
+.tb-nego-prev{padding:6px 10px;border-radius:9px;background:light-dark(#fef2f2,#321919);border:1px solid light-dark(#fecaca,#6b2929);color:light-dark(#991b1b,#fca5a5);font-size:12.5px}
 .tb-tbl tr.tb-ra-tr>td{padding:10px 14px;background:color-mix(in srgb,var(--br) 8%,var(--card));border-inline-start:4px solid var(--br)}
 .tb-ra-box{display:grid;gap:8px}
 .tb-ra-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:var(--brt)}
@@ -1110,6 +1130,25 @@ function render() {
   $('body').querySelectorAll('[data-ra-qn]').forEach(b => b.onmousedown = e => { e.preventDefault(); if (!TR_UI.reask) return; const v = b.dataset.raQn; TR_UI.reask.note = TR_UI.reask.note === v ? '' : v; render(); });
   if ($('tb_ra_go')) $('tb_ra_go').onclick = () => trReaskGo();
   if ($('tb_ra_x')) $('tb_ra_x').onclick = () => { TR_UI.reask = null; render(); };
+  $('body').querySelectorAll('[data-nego]').forEach(b => b.onclick = () => trNego(b.dataset.nego));
+  if ($('tb_ng_qty')) { $('tb_ng_qty').oninput = e => { if (TR_UI.nego) TR_UI.nego.qty = e.target.value; }; $('tb_ng_qty').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trNegoGo(); } else if (e.key === 'Escape') { TR_UI.nego = null; render(); } }; }
+  if ($('tb_ng_reason')) {
+    $('tb_ng_reason').oninput = e => {
+      if (!TR_UI.nego) return;
+      TR_UI.nego.reason = e.target.value;
+      const btn = $('tb_ng_go'); if (btn) btn.disabled = !e.target.value.trim();
+    };
+    $('tb_ng_reason').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trNegoGo(); } else if (e.key === 'Escape') { TR_UI.nego = null; render(); } };
+  }
+  $('body').querySelectorAll('[data-ng-qn]').forEach(b => b.onmousedown = e => {
+    e.preventDefault(); if (!TR_UI.nego) return;
+    const v = b.dataset.ngQn;
+    TR_UI.nego.reason = TR_UI.nego.reason === v ? '' : v;
+    render();
+    const inp = $('tb_ng_reason'); if (inp) inp.focus();
+  });
+  if ($('tb_ng_go')) $('tb_ng_go').onclick = () => trNegoGo();
+  if ($('tb_ng_x')) $('tb_ng_x').onclick = () => { TR_UI.nego = null; render(); };
   if ($('tb_fab')) $('tb_fab').onclick = () => { const c = document.querySelector('.rqf'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => $('rq_q') && $('rq_q').focus(), 250); };
   tbFabSync();
   $('body').querySelectorAll('.rqf textarea').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
@@ -1657,14 +1696,43 @@ function trEffMap() {
   if (!_icpMatchCache) _icpMatchCache = trIcpMatchMap();
   return _icpMatchCache;
 }
+const NEGO_TAG = '💬 إعادة طلب: ';
+function trNegoActive(r) {
+  if (!r || r.status !== 'rejected') return false;
+  if (!String(r.note || '').includes(NEGO_TAG)) return false;
+  return (r.upd || 0) > (r.okAt || 0) + 50;
+}
+function trBuildNegoNote(prevNote, reason) {
+  const cleanR = String(reason || '').replace(/\s+/g, ' ').trim();
+  const entry = NEGO_TAG + cleanR;
+  const base = String(prevNote || '').trim();
+  if (!base) return entry.slice(0, 500);
+  const joined = base + ' | ' + entry;
+  if (joined.length <= 500) return joined;
+  const keep = Math.max(0, 500 - entry.length - 4);
+  return keep > 10 ? (base.slice(0, keep - 1).trimEnd() + '… | ' + entry) : entry.slice(0, 500);
+}
+const trBaseNote = txt => String(txt || '').split(/\s*\|\s*💬 إعادة طلب:|💬 إعادة طلب:/)[0].trim();
+function trRenderNote(txt) {
+  const s = String(txt || '').trim();
+  if (!s) return '';
+  if (!s.includes(NEGO_TAG)) return esc(s);
+  const parts = s.split(/\s*\|\s*(?=💬 إعادة طلب:)/);
+  return parts.map(p => p.startsWith(NEGO_TAG)
+    ? `<div class="tb-nego-nt"><b>💬 إعادة طلب:</b> ${esc(p.slice(NEGO_TAG.length))}</div>`
+    : `<div>${esc(p)}</div>`).join('');
+}
 function trEff(r) {
-  if (!r) return {status: 'pending', okQty: null, icp: null};
-  if (r.status === 'cancelled' || r.status === 'dismissed') return {status: r.status, okQty: r.okQty ?? null, icp: null};
+  if (!r) return {status: 'pending', okQty: null, icp: null, nego: false};
+  if (r.status === 'cancelled' || r.status === 'dismissed') return {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
   const m = trEffMap().get(r.id) || null;
   if (m && m.qty > 0) {
-    return {status: m.received && m.full ? 'received' : 'approved', okQty: m.qty, icp: m};
+    return {status: m.received && m.full ? 'received' : 'approved', okQty: m.qty, icp: m, nego: false};
   }
-  return {status: r.status, okQty: r.okQty ?? null, icp: null};
+  if (trNegoActive(r)) {
+    return {status: 'pending', okQty: null, icp: null, nego: true};
+  }
+  return {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
 }
 const _icpSyncing = new Set();
 async function trIcpSync() {
@@ -1850,7 +1918,7 @@ function rInc() {
         return `<tr><td data-l="التاريخ" class="small">${dtStack(ts)}</td><td data-l="الفرع"><b>${brTxt}</b></td>
           <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div></div></td>
           <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
-          <td data-l="ملاحظة الطالب" class="small">${esc(r.note || '—')}</td>
+          <td data-l="ملاحظة الطالب" class="small">${trRenderNote(r.note) || '—'}</td>
           <td data-l="سبب الرفض" class="small" style="color:var(--badt);font-weight:600">${esc(r.reply || '—')}</td></tr>`;
       }).join('')}</tbody></table></div>${more('tlog', rows.length)}` : `<div class="empty">لا توجد طلبات مرفوضة خلال آخر ${INC_DAYS} يومًا.</div>`}</section>`;
     return h;
@@ -1985,6 +2053,7 @@ const brCol = b => (BR_META[b] && BR_META[b].col) || '#1d3c8f';
 const Q_NOTES = ['مهم جدا', 'لعميل', 'مباع', 'لو مش محتاجه', 'لو متاح', 'تاريخ بعيد فقط', 'غير متوفر في الفروع الأخرى'];
 const Q_REPLIES = ['تم التجهيز', 'تم الإرسال', 'غير متوفر', 'تاريخ قريب', 'الرصيد غير صحيح', 'صنف مهم سريع الحركة', 'الرصيد لا يسمح', 'الرصيد أعلى في الفروع الأخرى'];
 const Q_REJ_REPLIES = ['غير متوفر', 'تاريخ قريب', 'الرصيد غير صحيح', 'صنف مهم سريع الحركة', 'الرصيد لا يسمح', 'الرصيد أعلى في الفروع الأخرى'];
+const Q_NEGO_NOTES = ['عميل منتظر بالفرع', 'نحتاج علبة واحدة فقط', 'وصفة طارئة', 'لا يوجد بديل بفرع آخر', 'سيُرد مع أول طلبية'];
 const TR_DUAA = '«اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ: أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي».';
 const TR_INST = [
   '1. اختيار الفرع: افتح شاشة «تحويلات الفروع»؛ يفتح فرعك تلقائيًا (وللإدارة اختيار أي فرع أو كل الفروع من الأعلى).',
@@ -2000,7 +2069,7 @@ const TR_INST = [
   '11. الأرشفة التلقائية وتنظيف المنتهي: بمجرد استلام الإذن على ICP يتأرشف الطلب تلقائيًا في «السجل (30 يومًا)»، ويمكنك استخدام «تنظيف المنتهي» لإزالة الطلبات المرفوضة أو المكتملة القديمة من القائمة النشطة.'
 ];
 let TR = [], TR_OFF = null, TR_BOFF = null, TR_BAN = null, TR_ERR = '', RQ = {txt: '', pick: null, for: '', defTo: '', autoTo: true, defQty: '1', defNote: ''}, TR_ASK = {}, DRAFT = {}, RQS = '';
-let TR_UI = {mode: 'track', st: 'all', cp: 'all', logDir: 'all', fcat: {}, srch: false, infoOff: {}, inst: false, banEd: false, clean: false, warn: null, ed: null, reask: null, pop: null};
+let TR_UI = {mode: 'track', st: 'all', cp: 'all', logDir: 'all', fcat: {}, srch: false, infoOff: {}, inst: false, banEd: false, clean: false, warn: null, ed: null, reask: null, nego: null, pop: null};
 const trSrchHtml = ph => (TR_UI.srch || RQS)
   ? `<div class="tb-sbox"><input type="search" id="rqs" placeholder="${esc(ph)}" value="${esc(RQS)}" aria-label="${esc(ph)}"><button type="button" class="tb-scls" id="tb_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
   : `<button type="button" class="tb-sbtn" id="tb_srch_open" title="${esc(ph)}" aria-label="${esc(ph)}">🔍</button>`;
@@ -2370,7 +2439,7 @@ const trCleanable = r => {
 };
 function rReqRow(r, mode, mdMap) {
   const id = esc(r.id), eff = trEff(r), st = eff.status, icp = eff.icp, effQty = eff.okQty ?? r.qty;
-  const fullOk = isFullOk(r), partOk = isPartial(r), isRej = st === 'rejected', isPen = st === 'pending';
+  const fullOk = isFullOk(r), partOk = isPartial(r), isRej = st === 'rejected', isPen = st === 'pending', isNego = !!eff.nego;
   const sup = trCan(r.to), ask = trCan(r.from);
   const REPLY_GRACE_MS = 10 * 60000;
   const doneTs = (fullOk || partOk) ? ((icp && icp.latestAt) || r.okAt || 0) : 0;
@@ -2384,8 +2453,8 @@ function rReqRow(r, mode, mdMap) {
   const ed = TR_UI.ed && TR_UI.ed.id === r.id ? TR_UI.ed : null;
   // Distinct dimming ONLY on sender side (fulfill); receiver side (track) stays vivid & full clarity
   const rowCls = mode === 'fulfill'
-    ? (fullOk ? 'tb-f-done' : partOk ? 'tb-f-part' : isRej ? 'tb-f-rej' : '')
-    : (fullOk ? 'tb-done' : partOk ? 'tb-part' : isRej ? 'tb-rej' : '');
+    ? (fullOk ? 'tb-f-done' : partOk ? 'tb-f-part' : isRej ? 'tb-f-rej' : isNego ? 'tb-nego' : '')
+    : (fullOk ? 'tb-done' : partOk ? 'tb-part' : isRej ? 'tb-rej' : isNego ? 'tb-nego' : '');
   const canDel = ask;
   const delAct = r.status === 'pending' ? 'cancel' : r.status === 'rejected' ? 'dismiss' : 'received';
   const delTitle = isPen ? 'إلغاء الطلب' : isRej ? 'إزالة من القائمة (يبقى في السجل)' : 'إزالة وأرشفة الطلب من القائمة';
@@ -2400,6 +2469,7 @@ function rReqRow(r, mode, mdMap) {
   if (mode === 'fulfill' && sup) {
     if (isPen) {
       actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:5px">
+        ${isNego ? '<span class="rs rs-nego" title="أعاد الفرع الطالب التفاوض على هذا الطلب بمبرّر جديد">💬 إعادة طلب</span>' : ''}
         <span class="tb-wait-icp" title="يُعلَّم ✓ تلقائيًا بمجرد تنفيذ إذن التحويل على نظام ICP">⏳ بانتظار ICP</span>
         <button type="button" class="tb-rej-btn" data-trej="${id}" title="رفض الطلب مع كتابة السبب">✕ رفض</button></div>`;
     } else if (isRej) {
@@ -2413,8 +2483,11 @@ function rReqRow(r, mode, mdMap) {
       ? `<span class="rs rs-received" title="${esc(icpTip || 'تم التحويل على نظام ICP')}">${icp ? '✓ حُوّل (ICP)' : '✓ مكتمل'}</span>`
       : partOk
       ? `<span class="rs rs-pending" title="${esc(icpTip)}">${icp && icp.received ? '⚡ استُلم جزئيًا' : '⚡ جزئي (ICP)'}</span>`
-      : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>' : '<span class="rs rs-pending">قيد الانتظار</span>';
+      : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>'
+      : isNego ? '<span class="rs rs-nego" title="تمت إعادة الطلب لنفس الفرع مع مبرّر التفاوض — بانتظار رد الفرع الراسل">💬 إعادة طلب</span>'
+      : '<span class="rs rs-pending">قيد الانتظار</span>';
     const isRaOpen = TR_UI.reask && TR_UI.reask.id === r.id;
+    const isNgOpen = TR_UI.nego && TR_UI.nego.id === r.id;
     const remQ = Math.max(1, r.qty - (eff.okQty || 0));
     const partAt = (icp && icp.latestAt) || r.okAt || r.at || 0;
     const reaskHits = partOk ? TR.filter(x =>
@@ -2428,8 +2501,13 @@ function rReqRow(r, mode, mdMap) {
       const tipO = reaskHits.map(x => `${brLbl(x.to)}: ${fm(x.qty)} (${RS[trEff(x).status] || trEff(x).status})`).join(' · ');
       return `<span class="tb-reasked" title="${esc('تم طلب الباقي: ' + tipO)}">✓ طُلب الباقي (${fm(totO)}) من ${esc(brsO)}</span>`;
     })() : '';
-    const reaskBtn = mode === 'track' && ask && (isRej || (partOk && !reaskHits.length))
-      ? `<button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}">${isRaOpen ? '✕ إغلاق' : isRej ? '🔄 فرع آخر' : `🔄 طلب المتبقي (${fm(remQ)})`}</button>`
+    const reaskBtn = mode === 'track' && ask && isRej
+      ? `<div class="tb-ra-btns">
+          <button type="button" class="tb-reask tb-nego-b" data-nego="${id}" aria-expanded="${isNgOpen}" title="إعادة الطلب من نفس الفرع مع كتابة مبرّر التفاوض">${isNgOpen ? '✕ إغلاق' : '💬 تفاوض'}</button>
+          <button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}" title="طلب الصنف من فرع آخر بديل">${isRaOpen ? '✕ إغلاق' : '🔄 فرع آخر'}</button>
+        </div>`
+      : mode === 'track' && ask && partOk && !reaskHits.length
+      ? `<button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}">${isRaOpen ? '✕ إغلاق' : `🔄 طلب المتبقي (${fm(remQ)})`}</button>`
       : reaskedBadge;
     actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px">${badge}${icpChip}${reaskBtn}</div>`;
   }
@@ -2456,11 +2534,12 @@ function rReqRow(r, mode, mdMap) {
     : '<span class="mute">—</span>';
   const okQtyCell = `<td data-l="المحوّل (ICP)" class="n">${okQtyVal}</td>`;
 
+  const noteHtml = trRenderNote(r.note);
   const noteCell = `<td data-l="الملاحظات"${ed && ed.field === 'note' ? ' style="min-width:175px"' : ''}>
     ${ed && ed.field === 'note' ? `<div class="tb-ied"><input type="text" id="tb_ed_inp" maxlength="500" placeholder="اكتب ملاحظة..." value="${esc(ed.val)}"><button type="button" id="tb_ed_ok" style="background:var(--br);color:#fff">✓</button><button type="button" id="tb_ed_no" style="background:var(--bg);color:var(--ink)">×</button></div>
       <div class="tb-qchips">${Q_NOTES.map(qn => `<button type="button" class="tb-qc" data-tqc="${esc(qn)}">${esc(qn)}</button>`).join('')}</div>`
-    : canEditNote ? `<span class="tb-cell${r.note ? '' : ' empty'}" data-ted="${id}" data-tf="note" data-tv="${esc(r.note || '')}" title="${r.note ? 'اضغط لتعديل الملاحظة' : 'إضافة ملاحظة'}" aria-label="${r.note ? 'تعديل الملاحظة' : 'إضافة ملاحظة'}">${r.note ? esc(r.note) : IC_NOTE}</span>`
-    : `<span class="small">${r.note ? esc(r.note) : '<span class="mute">—</span>'}</span>`}
+    : canEditNote ? `<span class="tb-cell${r.note ? '' : ' empty'}" data-ted="${id}" data-tf="note" data-tv="${esc(r.note || '')}" title="${r.note ? 'اضغط لتعديل الملاحظة' : 'إضافة ملاحظة'}" aria-label="${r.note ? 'تعديل الملاحظة' : 'إضافة ملاحظة'}">${noteHtml || IC_NOTE}</span>`
+    : `<span class="small">${noteHtml || '<span class="mute">—</span>'}</span>`}
   </td>`;
   const isRejEd = ed && ed.field === 'rej';
   const replyCell = `<td data-l="الردود"${ed && (ed.field === 'reply' || isRejEd) ? ' style="min-width:195px"' : ''}>
@@ -2495,10 +2574,25 @@ function rReqRow(r, mode, mdMap) {
       ${raRej.length ? `<div class="small" style="color:var(--badt)">✕ تنبيه رفض سابق من ${esc(brLbl(selTo))}: ${raRej.slice(0, 2).map(x => { const ts = x.okAt || x.upd || x.at; return `رُفض ${x.from === ra.from ? 'لفرعك' : 'لطلب ' + esc(brLbl(x.from))} (${fm(x.qty)})${ts ? ' منذ ' + esc(trSince(ts)) : ''}${x.reply ? ` — الرد: «${esc(x.reply)}»` : ' (بدون رد مسجّل)'}`; }).join(' | ')}</div>` : ''}
     </div></td></tr>`;
   }
+  let ngRow = '';
+  const ng = mode === 'track' && TR_UI.nego && TR_UI.nego.id === r.id ? TR_UI.nego : null;
+  if (ng) {
+    const canGo = !!String(ng.reason || '').trim();
+    ngRow = `<tr class="tb-ra-tr tb-nego-tr"><td colspan="9"><div class="tb-ra-box">
+      <div class="tb-ra-hd" style="color:light-dark(#9a3412,#fdba74)"><span>💬 إعادة طلب / تفاوض مع ${esc(brLbl(r.to))}</span><span class="small mute" style="font-weight:400">سيبقى رد الفرع محفوظًا ويعود نفس الطلب لقيد الانتظار لديه</span></div>
+      ${r.reply ? `<div class="tb-nego-prev"><b>رد ${esc(brLbl(r.to))} السابق:</b> «${esc(r.reply)}»</div>` : ''}
+      <div class="tb-ra-row">
+        <div class="tbf-f tb-ra-nt" style="flex:1 1 260px"><label for="tb_ng_reason">مبرّر إعادة الطلب / التفاوض <span style="color:var(--badt)">*</span></label><input type="text" id="tb_ng_reason" maxlength="250" placeholder="اكتب سبب إصرارك أو مبرّر التفاوض (مطلوب)..." autocomplete="off" value="${esc(ng.reason)}"></div>
+        <div class="tbf-f tb-ra-qt"><label for="tb_ng_qty">الكمية</label><input type="number" id="tb_ng_qty" min="1" step="1" inputmode="numeric" value="${esc(ng.qty)}" style="text-align:center;font-weight:700"></div>
+        <div class="tb-ra-act"><button type="button" class="b2 sm" id="tb_ng_go" style="background:light-dark(#c2410c,#ea580c);min-height:40px" ${canGo ? '' : 'disabled'}>✓ إرسال التفاوض إلى ${esc(r.to)}</button><button type="button" class="b2 gh sm" id="tb_ng_x" style="min-height:40px">إلغاء</button></div>
+      </div>
+      <div class="tb-qchips" style="margin-top:0">${Q_NEGO_NOTES.map(qn => `<button type="button" class="tb-qc${ng.reason === qn ? ' on' : ''}" data-ng-qn="${esc(qn)}">${esc(qn)}</button>`).join('')}</div>
+    </div></td></tr>`;
+  }
   const stCell = `<td data-l="الأرصدة" style="text-align:center">${tbStBtn(r, fs)}</td>`;
   const dtCell = `<td data-l="وقت الطلب" style="text-align:center">${dtStack(r.at)}</td>`;
   return `<tr class="${rowCls}">${delCell}${stCell}${chkCell}${replyCell}${noteCell}${okQtyCell}${qtyCell}${dtCell}
-    <td class="tb-it-td" data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div>${mdHtml ? `<div class="tb-itc-l">${mdHtml}</div>` : ''}</div></td></tr>${raRow}`;
+    <td class="tb-it-td" data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div>${mdHtml ? `<div class="tb-itc-l">${mdHtml}</div>` : ''}</div></td></tr>${raRow}${ngRow}`;
 }
 
 function rReqLog(rows, base) {
@@ -2533,7 +2627,7 @@ function rReqLog(rows, base) {
       <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
       <td data-l="المقبول" class="n"><b>${isRej ? '0' : fm(r.okQty ?? r.qty)}</b></td>
       <td data-l="الحالة"><span class="rs rs-${isRej ? 'rejected' : esc(r.status)}">${RS[r.status] || esc(r.status)}</span></td>
-      <td data-l="الملاحظات" class="small">${esc(r.note || '—')}</td><td data-l="الردود" class="small">${esc(r.reply || '—')}</td></tr>`;
+      <td data-l="الملاحظات" class="small">${trRenderNote(r.note) || '—'}</td><td data-l="الردود" class="small">${esc(r.reply || '—')}</td></tr>`;
    }).join('')}</tbody></table></div>${more('tlog', rows.length)}` : '<div class="empty">لا توجد تحويلات مطابقة خلال آخر 7 أيام.</div>'}</section>`;
 }
 
@@ -2591,12 +2685,14 @@ function rReq() {
     const cPart = scoped.filter(isPartial).length;
     const cRej = scoped.filter(r => trEff(r).status === 'rejected').length;
     const cAll = cPen + cDone + cPart + cRej;
-    const rate = cAll ? Math.round((cDone + cPart + cRej) * 100 / cAll) : 0;
+    const cFin = cDone + cPart + cRej;
+    const rate = cAll ? Math.round(cFin * 100 / cAll) : 0;
+    const rateCol = rate >= 75 ? '#13865f' : rate >= 35 ? '#c98a00' : '#b3402c';
+    const rateTip = `نسبة الإنجاز: <b class="num">${rate}%</b> (${fm(cFin)} من ${fm(cAll)})`;
     const cleanPool = mode === 'track' ? rows.filter(r => trCan(r.from) && trEff(r).status !== 'pending') : [];
     const others = all ? D.branches : D.branches.filter(b => b !== view);
     h += `<div class="tb-bar flt-stick">
       <div class="tb-bar-s">
-        <span class="tb-rate" title="نسبة الإنجاز (المكتمل والجزئي والمرفوض من الإجمالي)"><span class="num">${rate}%</span></span>
         <div class="tb-pills">
           <button type="button" class="tb-pill" data-tst="all" aria-pressed="${TR_UI.st === 'all'}">الكل (${fm(cAll)})</button>
           <button type="button" class="tb-pill" data-tst="pending" aria-pressed="${TR_UI.st === 'pending'}" style="--pc:#d97706"><i class="tb-dot" style="background:#d97706"></i>قيد الانتظار (${fm(cPen)})</button>
@@ -2613,6 +2709,7 @@ function rReq() {
         </div>
         ${trSrchHtml('ابحث باسم الصنف أو الكود أو الباركود...')}
       </div>
+      ${cAll ? `<div class="tb-prog" tabindex="0" role="progressbar" aria-valuenow="${rate}" aria-valuemin="0" aria-valuemax="100" aria-label="نسبة الإنجاز ${rate}% (${fm(cFin)} من ${fm(cAll)})" style="--p:${rate}%;--pc:${rateCol}"><div class="tb-prog-tr"><i class="tb-prog-f"></i></div><span class="tb-prog-tip" role="tooltip">${rateTip}</span></div>` : ''}
     </div>`;
 
     if (!rows.length) {
@@ -2813,13 +2910,46 @@ function trReask(id) {
   const rem = eff.status === 'rejected' ? r.qty : Math.max(1, r.qty - (eff.okQty || 0));
   const alts = branchOpts(i, forB).filter(o => o.b !== r.to);
   const best = alts.find(o => o.surplus && Math.floor(o.st) > rem) || alts.find(o => o.surplus) || alts.find(o => Math.floor(o.st) > rem) || alts.find(o => Math.floor(o.st) >= 2);
-  TR_UI.reask = {id: r.id, i, from: forB, excl: r.to, isRej: eff.status === 'rejected', to: best ? best.b : '', qty: String(rem), note: r.note || ''};
+  TR_UI.reask = {id: r.id, i, from: forB, excl: r.to, isRej: eff.status === 'rejected', to: best ? best.b : '', qty: String(rem), note: trBaseNote(r.note)};
+  TR_UI.nego = null;
   TR_UI.ed = null;
   render();
 }
 async function trReaskGo() {
   const ra = TR_UI.reask; if (!ra) return;
   await trSendOne({i: ra.i, from: ra.from, to: ra.to, qty: ra.qty, note: ra.note, dismissId: ra.isRej ? ra.id : null}, false, $('tb_ra_go'));
+}
+function trNego(id) {
+  if (TR_UI.nego && TR_UI.nego.id === id) { TR_UI.nego = null; render(); return; }
+  const r = TR.find(x => x.id === id); if (!r) return;
+  TR_UI.nego = {id: r.id, qty: String(r.qty), reason: ''};
+  TR_UI.reask = null;
+  TR_UI.ed = null;
+  render();
+  const inp = $('tb_ng_reason'); if (inp) { inp.scrollIntoView({block: 'nearest', inline: 'nearest'}); inp.focus(); }
+}
+async function trNegoGo() {
+  const ng = TR_UI.nego; if (!ng) return;
+  const r = TR.find(x => x.id === ng.id); if (!r) { TR_UI.nego = null; return render(); }
+  const reason = String(ng.reason || '').replace(/\s+/g, ' ').trim();
+  if (!reason) { toast('يرجى كتابة مبرّر إعادة الطلب أو اختيار سبب سريع.'); const inp = $('tb_ng_reason'); if (inp) inp.focus(); return; }
+  const q = Math.floor(+ng.qty);
+  if (!(q > 0 && q <= 100000)) { toast('اكتب كمية صحيحة.'); const inp = $('tb_ng_qty'); if (inp) inp.focus(); return; }
+  const btn = $('tb_ng_go'); if (btn) btn.disabled = true;
+  const prevNote = r.note || '', prevQty = r.qty;
+  const nextNote = trBuildNegoNote(prevNote, reason);
+  try {
+    if (q !== prevQty) await EB_TR.update(r.id, {qty: q});
+    await EB_TR.update(r.id, {note: nextNote});
+    TR_UI.nego = null;
+    const undoFn = prevNote.includes(NEGO_TAG) ? null : async () => {
+      if (q !== prevQty) await EB_TR.update(r.id, {qty: prevQty});
+      await EB_TR.update(r.id, {note: prevNote});
+    };
+    toast(`تمت إعادة طلب "${r.name}" من ${brLbl(r.to)} مع مبرّر التفاوض.`, undoFn);
+    if (window.EB_LOG) EB_LOG('إعادة طلب تفاوض ' + r.code);
+  } catch (e) { toast('تعذّر إرسال التفاوض. تأكد من الاتصال وحاول مرة أخرى.'); if (btn) btn.disabled = false; }
+  render();
 }
 async function trCleanDone() {
   const cfg = typeof TR_UI.clean === 'object' ? TR_UI.clean : {rej: true, done: true, part: false};
@@ -2879,7 +3009,7 @@ async function trAct(act, id, replyOverride) {
 }
 function keepFocus() {   // re-render (new data) without losing what the user is typing
   const a = document.activeElement;
-  if (a && (a.id === 'tb_ed_inp' || a.id === 'tb_ra_qty' || a.id === 'tb_ra_note' || a.classList.contains('tb-an') || a.classList.contains('tb-aq'))) return;
+  if (a && (a.id === 'tb_ed_inp' || a.id === 'tb_ra_qty' || a.id === 'tb_ra_note' || a.id === 'tb_ng_qty' || a.id === 'tb_ng_reason' || a.classList.contains('tb-an') || a.classList.contains('tb-aq'))) return;
   const id = a && a.id && $('body').contains(a) ? a.id : null; let s = null;
   try { s = id ? [a.selectionStart, a.selectionEnd] : null; } catch (e) {}
   render(); if (id && $(id)) { $(id).focus(); try { if (s && s[0] != null) $(id).setSelectionRange(s[0], s[1]); } catch (e) {} }
