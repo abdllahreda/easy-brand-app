@@ -2416,9 +2416,10 @@ function rReqRow(r, mode, mdMap) {
       : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>' : '<span class="rs rs-pending">قيد الانتظار</span>';
     const isRaOpen = TR_UI.reask && TR_UI.reask.id === r.id;
     const remQ = Math.max(1, r.qty - (eff.okQty || 0));
+    const partAt = (icp && icp.latestAt) || r.okAt || r.at || 0;
     const reaskHits = partOk ? TR.filter(x =>
       x.id !== r.id && x.from === r.from && x.to !== r.to && String(x.code) === String(r.code)
-      && (!r.at || !x.at || x.at >= r.at - 60000)
+      && (!partAt || !x.at || x.at >= partAt - 60000)
       && ['pending', 'approved', 'received'].includes(trEff(x).status)
     ) : [];
     const reaskedBadge = reaskHits.length ? (() => {
