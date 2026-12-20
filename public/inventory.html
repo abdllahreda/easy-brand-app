@@ -306,6 +306,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-okv.rej{background:light-dark(#fee2e2,#3a1b19);color:light-dark(#991b1b,#ffb4ab)}
 .tb-reask{border:1px solid var(--brt);background:var(--card);color:var(--brt);border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:4px;display:inline-flex;align-items:center;gap:4px}
 .tb-reask:hover,.tb-reask[aria-expanded=true]{background:var(--br);border-color:var(--br);color:#fff}
+.tb-reasked{display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:2px 7px;border-radius:8px;font-size:10.5px;font-weight:700;line-height:1.35;background:light-dark(#e8f5ee,#133326);color:light-dark(#166534,#7ee0b4);border:1px solid light-dark(#bbf7d0,#1f5c3e);white-space:nowrap}
 .tb-tbl tr.tb-ra-tr>td{padding:10px 14px;background:color-mix(in srgb,var(--br) 8%,var(--card));border-inline-start:4px solid var(--br)}
 .tb-ra-box{display:grid;gap:8px}
 .tb-ra-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:var(--brt)}
@@ -401,6 +402,18 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-inst{display:grid;gap:8px;margin:12px 0;font-size:14px;line-height:1.6}
 .tb-inst div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .tb-clean{border:1.5px solid #9fd4bd;background:light-dark(#e3f5ec,#133326);color:light-dark(#0c5a3f,#7ee0b4);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.tb-cln-opts{display:grid;gap:8px;margin:10px 0 12px}
+.tb-cln-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;transition:border-color .14s,background .14s}
+.tb-cln-opt:hover{border-color:color-mix(in srgb,var(--oc,var(--g)) 55%,var(--line))}
+.tb-cln-opt.on{border-color:var(--oc,var(--g));background:color-mix(in srgb,var(--oc,var(--g)) 9%,var(--card))}
+.tb-cln-opt input{width:18px;height:18px;margin-top:2px;accent-color:var(--oc,var(--g));flex:none;cursor:pointer}
+.tb-cln-opt .co-b{display:grid;gap:2px;min-width:0;flex:1}
+.tb-cln-opt .co-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.tb-cln-opt .co-c{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--oc,var(--g)) 14%,var(--card));color:var(--oc,var(--ink))}
+.tb-cln-opt small{font-size:12px;color:var(--mute);line-height:1.4}
+.tb-cln-qa{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.tb-cln-qa button{background:none;border:0;color:var(--g);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 6px}
+.tb-cln-qa button:hover{text-decoration:underline}
 .inc-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 12px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--br,var(--g));border-radius:10px;font-size:13px;color:var(--mute)}
 .inc-sum b{color:var(--ink)}
 .inc-sum-sep{opacity:.35}
@@ -1014,8 +1027,15 @@ function render() {
   if ($('tb_ban_x')) $('tb_ban_x').onclick = () => { TR_UI.banEd = false; render(); };
   if ($('tb_ban_save')) $('tb_ban_save').onclick = async () => { $('tb_ban_save').disabled = true; await trSaveBanner(($('tb_ban_txt') || {}).value || '', ($('tb_urg_lim') || {}).value, ($('tb_cln_lim') || {}).value); };
   if ($('tb_ban_clr')) $('tb_ban_clr').onclick = async () => { $('tb_ban_clr').disabled = true; await trSaveBanner('', ($('tb_urg_lim') || {}).value, ($('tb_cln_lim') || {}).value); };
-  if ($('tb_clean_open')) $('tb_clean_open').onclick = () => { TR_UI.clean = true; render(); };
-  if ($('tb_clean_x')) $('tb_clean_x').onclick = () => { TR_UI.clean = false; render(); };
+  if ($('tb_clean_open')) $('tb_clean_open').onclick = () => { TR_UI.clean = {rej: true, done: true, part: false}; render(); };
+  $('body').querySelectorAll('[data-clean-x]').forEach(b => b.onclick = () => { TR_UI.clean = false; render(); });
+  $('body').querySelectorAll('[data-cln-k]').forEach(cb => cb.onchange = () => {
+    if (!TR_UI.clean || typeof TR_UI.clean !== 'object') TR_UI.clean = {rej: true, done: true, part: false};
+    TR_UI.clean[cb.dataset.clnK] = cb.checked;
+    render();
+  });
+  if ($('tb_cln_all')) $('tb_cln_all').onclick = () => { TR_UI.clean = {rej: true, done: true, part: true}; render(); };
+  if ($('tb_cln_none')) $('tb_cln_none').onclick = () => { TR_UI.clean = {rej: false, done: false, part: false}; render(); };
   if ($('tb_clean_go')) $('tb_clean_go').onclick = async () => { $('tb_clean_go').disabled = true; await trCleanDone(); };
   if ($('tb_warn_x')) $('tb_warn_x').onclick = () => { TR_UI.warn = null; render(); };
   if ($('tb_warn_go')) $('tb_warn_go').onclick = async () => { const p = TR_UI.warn && TR_UI.warn.payload; TR_UI.warn = null; if (p) await trSendOne(p, true); else await trSend(true); };
@@ -2366,9 +2386,9 @@ function rReqRow(r, mode, mdMap) {
   const rowCls = mode === 'fulfill'
     ? (fullOk ? 'tb-f-done' : partOk ? 'tb-f-part' : isRej ? 'tb-f-rej' : '')
     : (fullOk ? 'tb-done' : partOk ? 'tb-part' : isRej ? 'tb-rej' : '');
-  const canDel = ask && (r.status === 'pending' ? !icp : trCleanable(r));
+  const canDel = ask;
   const delAct = r.status === 'pending' ? 'cancel' : r.status === 'rejected' ? 'dismiss' : 'received';
-  const delTitle = r.status === 'pending' ? 'إلغاء الطلب' : r.status === 'rejected' ? 'إزالة من القائمة (يبقى في السجل)' : 'أرشفة وإزالة من القائمة';
+  const delTitle = isPen ? 'إلغاء الطلب' : isRej ? 'إزالة من القائمة (يبقى في السجل)' : 'إزالة وأرشفة الطلب من القائمة';
   const delCell = mode === 'track' ? `<td data-l="حذف" style="text-align:center">${canDel ? `<button type="button" class="tb-del" data-tdel="${id}" data-tdel-act="${delAct}" title="${delTitle}" aria-label="${delTitle}">${IC_DEL}</button>` : ''}</td>` : '';
 
   const icpNos = icp ? icp.vouchers.map(v => v.no).filter(Boolean) : [];
@@ -2396,7 +2416,20 @@ function rReqRow(r, mode, mdMap) {
       : isRej ? '<span class="rs rs-rejected">✕ مرفوض</span>' : '<span class="rs rs-pending">قيد الانتظار</span>';
     const isRaOpen = TR_UI.reask && TR_UI.reask.id === r.id;
     const remQ = Math.max(1, r.qty - (eff.okQty || 0));
-    const reaskBtn = mode === 'track' && ask && (isRej || partOk) ? `<button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}">${isRaOpen ? '✕ إغلاق' : isRej ? '🔄 فرع آخر' : `🔄 طلب المتبقي (${fm(remQ)})`}</button>` : '';
+    const reaskHits = partOk ? TR.filter(x =>
+      x.id !== r.id && x.from === r.from && x.to !== r.to && String(x.code) === String(r.code)
+      && (!r.at || !x.at || x.at >= r.at - 60000)
+      && ['pending', 'approved', 'received'].includes(trEff(x).status)
+    ) : [];
+    const reaskedBadge = reaskHits.length ? (() => {
+      const brsO = [...new Set(reaskHits.map(x => brLbl(x.to)))].join('، ');
+      const totO = reaskHits.reduce((a, x) => a + (x.qty || 0), 0);
+      const tipO = reaskHits.map(x => `${brLbl(x.to)}: ${fm(x.qty)} (${RS[trEff(x).status] || trEff(x).status})`).join(' · ');
+      return `<span class="tb-reasked" title="${esc('تم طلب الباقي: ' + tipO)}">✓ طُلب الباقي (${fm(totO)}) من ${esc(brsO)}</span>`;
+    })() : '';
+    const reaskBtn = mode === 'track' && ask && (isRej || (partOk && !reaskHits.length))
+      ? `<button type="button" class="tb-reask" data-reask="${id}" aria-expanded="${isRaOpen}">${isRaOpen ? '✕ إغلاق' : isRej ? '🔄 فرع آخر' : `🔄 طلب المتبقي (${fm(remQ)})`}</button>`
+      : reaskedBadge;
     actHtml = `<div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px">${badge}${icpChip}${reaskBtn}</div>`;
   }
   const chkCell = `<td data-l="${mode === 'fulfill' ? 'التنفيذ' : 'الحالة'}" style="text-align:center">${actHtml}</td>`;
@@ -2558,8 +2591,7 @@ function rReq() {
     const cRej = scoped.filter(r => trEff(r).status === 'rejected').length;
     const cAll = cPen + cDone + cPart + cRej;
     const rate = cAll ? Math.round((cDone + cPart + cRej) * 100 / cAll) : 0;
-    const doneVisible = mode === 'track' ? rows.filter(trCleanable) : [];
-    const cleanLbl = doneVisible.length && doneVisible.every(r => r.status === 'rejected') ? 'إزالة المرفوض' : 'إزالة المرفوض والمنتهي';
+    const cleanPool = mode === 'track' ? rows.filter(r => trCan(r.from) && trEff(r).status !== 'pending') : [];
     const others = all ? D.branches : D.branches.filter(b => b !== view);
     h += `<div class="tb-bar flt-stick">
       <div class="tb-bar-s">
@@ -2571,7 +2603,7 @@ function rReq() {
           ${cPart ? `<button type="button" class="tb-pill" data-tst="part" aria-pressed="${TR_UI.st === 'part'}" style="--pc:#c98a00"><i class="tb-dot" style="background:#c98a00"></i>جزئي (${fm(cPart)})</button>` : ''}
           ${cRej ? `<button type="button" class="tb-pill" data-tst="rej" aria-pressed="${TR_UI.st === 'rej'}" style="--pc:#b3402c"><i class="tb-dot" style="background:#b3402c"></i>مرفوض (${fm(cRej)})</button>` : ''}
         </div>
-        ${doneVisible.length ? `<button type="button" class="tb-clean" id="tb_clean_open">${cleanLbl} (${fm(doneVisible.length)})</button>` : ''}
+        ${cleanPool.length ? `<button type="button" class="tb-clean" id="tb_clean_open" title="اختر الحالات التي تريد تنظيفها من قائمة «طلباتي»">🧹 تنظيف القائمة</button>` : ''}
       </div>
       <div class="tb-bar-e">
         <div class="tb-pills">
@@ -2624,9 +2656,19 @@ function rReq() {
     <div class="act"><button type="button" class="b2" id="tb_ban_save">حفظ ونشر للجميع</button><button type="button" class="b2 no" id="tb_ban_clr">مسح الإعلام</button></div></div></div>`;
   if (TR_UI.inst) h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3><span>📖 تعليمات تحويلات الفروع</span><button type="button" class="b2 gh sm" id="tb_inst_x">إغلاق</button></h3><div class="tb-inst">${TR_INST.map(x => `<div>${esc(x)}</div>`).join('')}</div></div></div>`;
   if (TR_UI.clean) {
-    const clList = trRows().filter(trCleanable), nRej = clList.filter(r => r.status === 'rejected').length, nOld = clList.length - nRej;
-    const parts = [nRej ? `<b>${fm(nRej)}</b> طلب مرفوض` : '', nOld ? `<b>${fm(nOld)}</b> طلب مكتمل قديم` : ''].filter(Boolean).join(' و');
-    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>تأكيد إزالة المرفوض والمنتهي</h3><p style="margin:0 0 8px">سيتم إزالة ${parts || `<b>${fm(clList.length)}</b> طلب`} من قائمة «طلباتي» فقط، مع بقائها محفوظة في «السجل (${INC_DAYS} يومًا)».</p><p class="small" style="margin:0 0 12px;padding:8px 10px;border-radius:10px;background:light-dark(#ecfdf3,#10291e);color:light-dark(#166534,#7ee0b4);font-weight:600">✓ لن يُحذف أو يتأثر أي طلب «قيد الانتظار» أو «قيد الاستلام على ICP» — الطلبات التي في الطريق تتأرشف تلقائيًا فور استلامها على ICP.</p><div class="act"><button type="button" class="b2 ok" id="tb_clean_go">✓ تأكيد الإزالة</button><button type="button" class="b2 gh" id="tb_clean_x">إلغاء</button></div></div></div>`;
+    const cfg = typeof TR_UI.clean === 'object' ? TR_UI.clean : {rej: true, done: true, part: false};
+    const pool = trRows().filter(r => trCan(r.from) && trEff(r).status !== 'pending');
+    const cats = [
+      {k: 'rej', lbl: 'المرفوضة', col: '#b3402c', list: pool.filter(r => trEff(r).status === 'rejected'), desc: `تُزال من «طلباتي» وتبقى محفوظة في «السجل (${INC_DAYS} يومًا)».`},
+      {k: 'done', lbl: 'المكتملة / المحوّلة بالكامل', col: '#13865f', list: pool.filter(isFullOk), desc: 'تُؤرشف وتُزال من القائمة (تبقى أذون ICP محفوظة في السجل).'},
+      {k: 'part', lbl: 'المحوّلة جزئيًا', col: '#c98a00', list: pool.filter(isPartial), desc: 'تُؤرشف وتُزال من القائمة (مع بقاء إذن التحويل في السجل).'}
+    ].filter(c => c.list.length > 0);
+    const selN = cats.reduce((a, c) => a + (cfg[c.k] ? c.list.length : 0), 0);
+    const scopeHint = [TR_UI.cp !== 'all' ? `فرع ${brLbl(TR_UI.cp)}` : '', RQS ? `بحث «${RQS}»` : ''].filter(Boolean).join(' · ');
+    h += `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3><span>🧹 تنظيف قائمة «طلباتي»</span><button type="button" class="b2 gh sm" data-clean-x>إغلاق</button></h3>
+      <div class="tb-cln-qa"><span>اختر الحالات التي تريد تنظيفها${scopeHint ? ` (<b>${esc(scopeHint)}</b>)` : ''}:</span>${cats.length > 1 ? `<span><button type="button" id="tb_cln_all">تحديد الكل</button> · <button type="button" id="tb_cln_none">إلغاء التحديد</button></span>` : ''}</div>
+      <div class="tb-cln-opts">${cats.map(c => `<label class="tb-cln-opt${cfg[c.k] ? ' on' : ''}" style="--oc:${c.col}"><input type="checkbox" data-cln-k="${c.k}" ${cfg[c.k] ? 'checked' : ''}><span class="co-b"><span class="co-t"><i class="tb-dot" style="background:${c.col}"></i><span>${c.lbl}</span><span class="co-c">${fm(c.list.length)} طلب</span></span><small>${c.desc}</small></span></label>`).join('')}</div>
+      <div class="act"><button type="button" class="b2 ok" id="tb_clean_go" ${selN ? '' : 'disabled'}>✓ تنظيف المحدد (${fm(selN)})</button><button type="button" class="b2 gh" data-clean-x>إلغاء</button></div></div></div>`;
   }
   h += `<button type="button" class="tb-inst-f" data-tb-inst aria-label="التعليمات" title="تعليمات تحويلات الفروع"><span class="tbi-ic" aria-hidden="true">📖</span><span class="tbi-lbl">التعليمات</span></button></div>`;
   return h;
@@ -2779,16 +2821,27 @@ async function trReaskGo() {
   await trSendOne({i: ra.i, from: ra.from, to: ra.to, qty: ra.qty, note: ra.note, dismissId: ra.isRej ? ra.id : null}, false, $('tb_ra_go'));
 }
 async function trCleanDone() {
-  const list = trRows().filter(trCleanable);
+  const cfg = typeof TR_UI.clean === 'object' ? TR_UI.clean : {rej: true, done: true, part: false};
+  const list = trRows().filter(r => {
+    if (!trCan(r.from)) return false;
+    const st = trEff(r).status;
+    if (st === 'rejected') return !!cfg.rej;
+    if (isFullOk(r)) return !!cfg.done;
+    if (isPartial(r)) return !!cfg.part;
+    return false;
+  });
   TR_UI.clean = false; const done = [];
   for (const r of list) {
     try {
-      await EB_TR.update(r.id, r.status === 'approved' ? {status: 'received', recBy: '@uid', recAt: '@now'} : {status: 'dismissed'});
+      const patch = r.status === 'pending' ? {status: 'cancelled'}
+        : r.status === 'rejected' ? {status: 'dismissed'}
+        : {status: 'received', recBy: '@uid', recAt: '@now'};
+      await EB_TR.update(r.id, patch);
       done.push({id: r.id, prev: r.status});
     } catch (e) {}
   }
   if (done.length) {
-    toast(`تم تنظيف وأرشفة ${fm(done.length)} طلب في السجل.`, async () => {
+    toast(`تم تنظيف ${fm(done.length)} طلب من القائمة.`, async () => {
       for (const x of done) await EB_TR.update(x.id, {status: x.prev});
     });
   } else toast('لم يتم تنظيف أي طلب.');
@@ -2816,8 +2869,9 @@ async function trAct(act, id, replyOverride) {
     undoFn = () => EB_TR.update(id, {status: prev.status});
   }
   try {
+    const hadIcp = !!trEff(r).icp;
     await EB_TR.update(id, p);
-    toast({approveFull: `تم قبول وتنفيذ "${r.name}" (${fm(r.qty)}).`, approvePart: `تم حفظ الكمية المقبولة لـ "${r.name}".`, rejectQuick: `تم رفض "${r.name}".`, reopen: `تم إرجاع "${r.name}" لقيد الانتظار.`, cancel: `تم إلغاء "${r.name}".`, dismiss: `تمت إزالة "${r.name}" (يبقى في السجل).`, received: `تم تأكيد استلام "${r.name}" وأرشفته في السجل.`}[act] || 'تم الحفظ.', undoFn);
+    toast({approveFull: `تم قبول وتنفيذ "${r.name}" (${fm(r.qty)}).`, approvePart: `تم حفظ الكمية المقبولة لـ "${r.name}".`, rejectQuick: `تم رفض "${r.name}".`, reopen: `تم إرجاع "${r.name}" لقيد الانتظار.`, cancel: hadIcp ? `تمت إزالة "${r.name}" من القائمة.` : `تم إلغاء "${r.name}".`, dismiss: `تمت إزالة "${r.name}" (يبقى في السجل).`, received: `تم تأكيد استلام "${r.name}" وأرشفته في السجل.`}[act] || 'تم الحفظ.', undoFn);
     if (window.EB_LOG) EB_LOG('تحويل ' + act + ' ' + r.code);
   } catch (e) { toast('تعذّر الحفظ. ربما تغيّرت حالة الطلب أو انقطع الاتصال.'); }
   render();
