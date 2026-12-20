@@ -235,6 +235,16 @@ service cloud.firestore {
       allow write: if uploader();
     }
 
+    // «تتبع أصناف التركيز» (focus.html): قائمة واحدة مشتركة مشفّرة في المتصفح بمفتاح لا يُفتح إلا بكلمة مرور بيانات الإدارة.
+    // يقرؤها المالك ومن له «جرد الأصناف» أو «تتبع أصناف التركيز»، ويعدّلها المالك ومن له «تتبع أصناف التركيز: تعديل».
+    match /focus/{id} {
+      allow read: if isAdmin() || canSc('count') || canSc('focus');
+      allow write: if (isAdmin() || perm('focus', 'e')) && id == 'list'
+        && request.resource.data.keys().hasOnly(['v','iter','salt','wraps','iv','ct','at','by'])
+        && request.resource.data.ct is string && request.resource.data.ct.size() <= 800000
+        && request.resource.data.wraps is map && request.resource.data.wraps.size() <= 20;
+    }
+
     // داشبورد المبيعات: بيانات مشفّرة بكلمة مرور كل فرع، تُقرأ فقط بعد فكّها بكلمة المرور الصحيحة.
     // يرفعها جهاز الإدارة كل نصف ساعة بحساب الرفع فقط.
     match /dash/{id} {

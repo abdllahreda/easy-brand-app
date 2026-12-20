@@ -32,6 +32,7 @@ export const MODS = [
   { id: "dev_all", name: "طلبات التطوير: رؤية كل الطلبات (تعديل = إلغاء أو إعادة فتح أي طلب)", acts: ["v", "e"], page: "dev.html" },
   // off for everyone until the owner turns them on for a user (owner's decision 2026-12-19)
   { id: "count", name: "جرد الأصناف (يحتاج بيانات الإدارة لكل الفروع)", acts: ["v"], page: "count.html" },
+  { id: "focus", name: "تتبع أصناف التركيز: عرض القائمة (مفتوح أيضًا لمن له «جرد الأصناف»)؛ تعديل = إضافة وحذف الأصناف والأهداف (يحتاج بيانات الإدارة)", acts: ["v", "e"], page: "focus.html" },
   { id: "list_cat", name: "تعديل التصنيف الصيدلاني لأصناف الليستة", acts: ["v"], page: "inventory.html" },
   { id: "cust_an", name: "تحليلات العملاء: الملخص الشهري والشرائح والمنقطعون والمزمن المتأخر وسلة المشتريات ونسبة التسجيل (يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
   { id: "cust_pts", name: "تحليلات النقاط: كل صيدلي صرف كم نقطة ولمين، والنقاط حسب الفرع والتصنيف (يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
