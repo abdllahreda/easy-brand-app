@@ -1724,6 +1724,21 @@ function trRenderNote(txt) {
     ? `<div class="tb-nego-nt"><b>💬 إعادة طلب:</b> ${esc(p.slice(NEGO_TAG.length))}</div>`
     : `<div>${esc(p)}</div>`).join('');
 }
+function trIsActiveOrDoneRaw(x) {
+  if (!x || x.status === 'cancelled' || x.status === 'dismissed') return false;
+  if (x.status === 'pending' || x.status === 'approved' || x.status === 'received') return true;
+  if (trNegoActive(x)) return true;
+  const xm = trEffMap().get(x.id);
+  return !!(xm && xm.qty > 0);
+}
+function trPartReaskHits(r, icp) {
+  const partAt = (icp && icp.latestAt) || r.okAt || r.at || 0;
+  return TR.filter(x =>
+    x.id !== r.id && x.from === r.from && x.to !== r.to && String(x.code) === String(r.code)
+    && (!partAt || !x.at || x.at >= partAt - 60000)
+    && trIsActiveOrDoneRaw(x)
+  );
+}
 function trEff(r) {
   if (!r) return {status: 'pending', okQty: null, icp: null, nego: false};
   if (r.status === 'cancelled' || r.status === 'dismissed') return {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
@@ -1732,7 +1747,8 @@ function trEff(r) {
     return {status: 'received', okQty: (m && m.qty > 0) ? m.qty : (r.okQty ?? null), icp: m, nego: false};
   }
   if (m && m.qty > 0) {
-    return {status: m.received && m.full ? 'received' : 'approved', okQty: m.qty, icp: m, nego: false};
+    const partDone = m.received && !m.full && trPartReaskHits(r, m).length > 0;
+    return {status: m.received && (m.full || partDone) ? 'received' : 'approved', okQty: m.qty, icp: m, nego: false};
   }
   if (trNegoActive(r)) {
     return {status: 'pending', okQty: null, icp: null, nego: true};
@@ -1755,8 +1771,8 @@ async function trIcpSync() {
       EB_TR.update(r.id, {status: 'approved', okQty: Math.max(1, Math.min(Math.floor(m.okQty), r.qty)), reply: r.status === 'rejected' ? '' : (r.reply || ''), okBy: '@uid', okByName: icpTag, okAt: '@now'})
         .catch(() => {}).finally(() => _icpSyncing.delete(r.id));
     }
-    // 2. Requester / Admin: persist ICP receipt when fully received on ICP
-    else if (trCan(r.from) && r.status === 'approved' && m.received && m.full) {
+    // 2. Requester / Admin: persist ICP receipt when fully received, OR partial received + remainder already requested from another branch
+    else if (trCan(r.from) && r.status === 'approved' && m.received && (m.full || trPartReaskHits(r, m).length > 0)) {
       _icpSyncing.add(r.id);
       EB_TR.update(r.id, {status: 'received', recBy: '@uid', recAt: '@now'})
         .catch(() => {}).finally(() => _icpSyncing.delete(r.id));
@@ -2506,12 +2522,7 @@ function rReqRow(r, mode, mdMap) {
     const isRaOpen = TR_UI.reask && TR_UI.reask.id === r.id;
     const isNgOpen = TR_UI.nego && TR_UI.nego.id === r.id;
     const remQ = Math.max(1, r.qty - (eff.okQty || 0));
-    const partAt = (icp && icp.latestAt) || r.okAt || r.at || 0;
-    const reaskHits = partOk ? TR.filter(x =>
-      x.id !== r.id && x.from === r.from && x.to !== r.to && String(x.code) === String(r.code)
-      && (!partAt || !x.at || x.at >= partAt - 60000)
-      && ['pending', 'approved', 'received'].includes(trEff(x).status)
-    ) : [];
+    const reaskHits = partOk ? trPartReaskHits(r, icp) : [];
     const reaskedBadge = reaskHits.length ? (() => {
       const brsO = [...new Set(reaskHits.map(x => brLbl(x.to)))].join('، ');
       const totO = reaskHits.reduce((a, x) => a + (x.qty || 0), 0);
