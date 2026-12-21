@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طلب صنف / تسجيل صنف جديد</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002}
+.wrap{max-width:1200px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hbrand{display:flex;flex-direction:column}
+h1{margin:0;font-size:21px;line-height:1.25}h2{margin:0 0 10px;font-size:16.5px}
+header small{color:#dde5f5;font-size:12px}
+header a,header button.l{color:#fff;font:inherit;font-size:13.5px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+header a:hover,header button.l:hover{background:#ffffff35}
+.tabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13.5px;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;background:#ffffff1f;color:#fff}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+.tabs:empty{display:none}
+main{padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13.5px;border:0;border-radius:9px;padding:7px 14px;min-height:38px;cursor:pointer;background:transparent;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute);position:relative;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld input,.fld select,.fld textarea{font:inherit;font-size:14.5px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink);width:100%}
+.fld textarea{min-height:64px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid #1d3c8f55;outline-offset:1px;border-color:var(--g)}
+.req::after{content:" *";color:var(--bad)}
+.srch{display:flex;gap:6px;align-items:center}
+.sugg{position:absolute;top:calc(100% + 4px);inset-inline:0;margin:0;padding:4px;list-style:none;background:#fff;border:1.5px solid var(--g);border-radius:12px;box-shadow:0 12px 28px #0003;max-height:300px;overflow-y:auto;z-index:40}
+.sugg li{padding:8px 10px;border-radius:8px;cursor:pointer;display:grid;gap:2px;font-size:13.5px;border-bottom:1px solid #eef3f1;color:var(--ink)}
+.sugg li:last-child{border-bottom:0}
+.sugg li:hover,.sugg li[aria-selected=true]{background:var(--g2)}
+.sugg li small{color:var(--mute);font-size:11.5px}
+.sugg li.new{color:var(--g);font-weight:700}
+.picked{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--g2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.picked b{font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;min-height:32px}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.cat{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--cc,var(--g)) 14%,#fff);color:var(--cc,var(--g));white-space:nowrap}
+.st{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.new{background:var(--g2);color:var(--g)}.st.ordered{background:var(--warnbg);color:var(--warn)}.st.done{background:var(--okbg);color:var(--ok)}
+.st.unavail,.st.rejected{background:var(--badbg);color:var(--bad)}.st.cancelled{background:var(--bg);color:var(--mute)}
+.newtag{display:inline-flex;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#6d28d91a;color:#6d28d9}
+.btn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:10px;padding:8px 16px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.btn.pri{background:var(--g);color:#fff}.btn.sec{background:var(--g2);color:var(--g)}
+.btn.gh{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.warn{background:var(--warnbg);border:1px solid #f0d58a;color:var(--warn);border-radius:10px;padding:7px 11px;font-size:12.5px;margin-top:8px}
+.err{color:var(--bad);font-size:13px;min-height:1em;margin-top:6px}
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.flt input,.flt select{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:9px;min-height:36px;background:#fff;color:var(--ink)}
+.flt label{font-size:12.5px;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;display:grid;gap:1px}
+.k b{font-size:20px}.k span{font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:700;background:var(--bg);white-space:nowrap}
+td.n,th.n{text-align:end}
+.tw{overflow-x:auto}
+.it{font-weight:700}.sub{font-size:11.5px;color:var(--mute);margin-top:2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.why{font-size:12px;background:var(--bg);border-radius:6px;padding:2px 7px;display:inline-block;margin:2px 0 0 4px}
+.reply{font-size:12px;color:var(--g);margin-top:3px}
+.ed select,.ed input{font:inherit;font-size:12.5px;padding:3px 7px;border:1px solid var(--line);border-radius:8px;min-height:32px;background:#fff;max-width:100%}
+.ed{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.empty{padding:26px 16px;text-align:center;color:var(--mute)}
+.list{display:grid;gap:8px}
+.row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px;background:#fff}
+.row .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:90;display:none;box-shadow:0 8px 24px #0004}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){
+  header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:17.5px}
+  header a,header button.l{padding:4px 10px;font-size:12.5px;min-height:32px}
+  main{padding:10px 10px 60px}
+  .rt thead{display:none}.rt tr{display:grid;padding:10px 4px;border-bottom:1px solid var(--line);gap:3px}
+  .rt td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.2em}
+  .rt td::before{content:attr(data-l);float:inline-start;width:6.8em;margin-inline-start:-7.2em;font-size:12px;color:var(--mute)}
+  .rt td.it-c{padding-inline-start:0}.rt td.it-c::before{content:none}
+}
+@media print{header,.flt,.act,#toast,.ed,.no-pr{display:none!important}main{padding:0}.card{border:0;padding:0}}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="scan.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div class="hbrand"><small>ايزي براند · الصيدليات</small><h1>طلب صنف / تسجيل صنف جديد</h1></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+   <button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button>
+   <a href="./" id="home">الرئيسية</a>
+   <button class="l" id="out" type="button">خروج</button>
+  </div>
+ </div>
+ <div class="tabs" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="body"><div class="card empty">جارٍ التحميل…</div></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+// «طلب صنف / تسجيل صنف جديد» (owner's request 2026-12-21).
+// A pharmacist asks for an item the branch needs: a registered item (picked from the ICP item list, its category comes
+// with it) or a new item that is not in ICP yet (name + strength/form typed by hand, category chosen). Every request keeps
+// its branch, who asked, the quantity, the reason and the date/time (server time). The owner, and users the owner gives
+// «طلبات الأصناف: التقرير» (ireq_rep), see every branch's requests, group them per item for a date range, export Excel,
+// and set the status (تم الطلب / وصل / غير متوفر / مرفوض) with a reply the branch sees. Firestore collection `ireq`
+// (firestore.rules). Demo mode keeps the requests in this browser only.
+import { getSession, logoutAll, logAct } from "./auth.js";
+import { auth, db, fs } from "./common.js";
+import { onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fm = v => v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("en-US");
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const nrm = t => String(t ?? "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+const p2 = n => String(n).padStart(2, "0");
+const dStr = ms => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const dtStr = ms => ms ? `${dStr(ms)} ${p2(new Date(ms).getHours())}:${p2(new Date(ms).getMinutes())}` : "—";
+let tt; const toast = m => { const el = $("toast"); el.textContent = m; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 3600); };
+
+const CATS = ["دواء", "تجميل", "مستلزمات", "حليب", "حفايض", "أخرى"];
+const CAT_COL = { "دواء": "#1d3c8f", "تجميل": "#be185d", "مستلزمات": "#0f766e", "حليب": "#a16207", "حفايض": "#6d28d9" };
+const catTag = c => `<span class="cat" style="--cc:${CAT_COL[c] || "#5b6f69"}">${esc(c || "—")}</span>`;
+const REASONS = ["نفد من الفرع", "زيادة في البيع", "طلب عميل", "صنف جديد بالسوق", "روشتات متكررة"];
+const ST = { new: "جديد", ordered: "تم الطلب", done: "وصل", unavail: "غير متوفر", rejected: "مرفوض", cancelled: "ألغاه الفرع" };
+const stTag = s => `<span class="st ${esc(s)}">${esc(ST[s] || s)}</span>`;
+
+// ---------- storage: Firestore ireq, or this browser in demo ----------
+const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : null);
+const fix = (id, d) => ({ ...d, id, at: toMs(d.at), upd: toMs(d.upd), revAt: toMs(d.revAt) });
+const DK = "eb_demo_ireq";
+const dLoad = () => { try { return JSON.parse(localStorage.getItem(DK)) || []; } catch (e) { return []; } };
+const dSave = a => { try { localStorage.setItem(DK, JSON.stringify(a)); } catch (e) {} dispatchEvent(new Event("eb_ireq")); };
+const demoUid = () => { try { return sessionStorage.getItem("eb_demo_user") || "demo"; } catch (e) { return "demo"; } };
+const STORE = window.EB_DEMO ? {
+  watch(q, cb) { const go = () => cb(dLoad().filter(r => (!q.br || r.br === q.br) && (!q.from || r.at >= q.from))); addEventListener("eb_ireq", go); addEventListener("storage", go); setTimeout(go); return () => { removeEventListener("eb_ireq", go); removeEventListener("storage", go); }; },
+  async create(d) { const a = dLoad(), now = Date.now(); a.push({ ...d, id: "d" + now + Math.random().toString(36).slice(2, 6), by: demoUid(), at: now, upd: now, status: "new" }); dSave(a); },
+  async update(ids, patch) { const a = dLoad(); for (const r of a) if (ids.includes(r.id)) { for (const [k, v] of Object.entries(patch)) r[k] = v === "@now" ? Date.now() : v === "@uid" ? demoUid() : v; r.upd = Date.now(); } dSave(a); },
+} : {
+  // a branch reads its own branch only (no range: no composite index needed); report users read a date range of all branches
+  watch(q, cb, onErr) {
+    const col = fs.collection(db, "ireq");
+    const qq = q.br ? fs.query(col, fs.where("br", "==", q.br)) : fs.query(col, fs.where("at", ">=", fs.Timestamp.fromMillis(q.from || 0)));
+    return onSnapshot(qq, s => cb(s.docs.map(d => fix(d.id, d.data()))), e => onErr && onErr(e));
+  },
+  async create(d) { const u = auth.currentUser; if (!u) throw new Error("no user"); await fs.addDoc(fs.collection(db, "ireq"), { ...d, by: u.uid, at: fs.serverTimestamp(), upd: fs.serverTimestamp(), status: "new" }); },
+  async update(ids, patch) {
+    const u = auth.currentUser; if (!u) throw new Error("no user");
+    const p = { upd: fs.serverTimestamp() };
+    for (const [k, v] of Object.entries(patch)) p[k] = v === "@now" ? fs.serverTimestamp() : v === "@uid" ? u.uid : v;
+    for (let i = 0; i < ids.length; i += 400) { const b = fs.writeBatch(db); ids.slice(i, i + 400).forEach(id => b.update(fs.doc(db, "ireq", id), p)); await b.commit(); }
+  },
+};
+
+// ---------- ICP item list (the same encrypted inventory data the stock screens read) ----------
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+async function loadItems(keys, uid) {
+  if (window.EB_FAST && uid) { try { const c = await EB_FAST.getData(uid, "inv"); if (c && c.data && c.data.items) return c.data; } catch (e) {} }
+  const f = await getDoc("inv_index"), idx = JSON.parse(f.vault.stringValue);
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+    for (const e of idx.entries) {
+      const key = window.EB_FAST ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    }
+  }
+  return null;
+}
+
+// ---------- state ----------
+let S = null, D = null, ITEMS = [], STOCK = new Map(), BRS = [], REP = false, REP_E = false;
+let MY = [], ALL = [], offMy = null, offAll = null, ERR = "";
+const UI = { tab: "new", mode: "reg", pick: null, br: "", q: "", sg: -1, reason: "", rv: "sum", from: dStr(Date.now() - 30 * 864e5), to: dStr(Date.now()), fbr: "", fcat: "", fst: "open", fty: "", fq: "", mine: "open" };
+const myBranch = () => S.scope && S.scope !== "all" ? S.scope : UI.br;
+
+function render() {
+  const tabs = [["new", "طلب جديد"], ["mine", S.scope && S.scope !== "all" ? "طلبات الفرع" : "طلباتي"]];
+  if (REP) tabs.push(["rep", "تقرير الأصناف المطلوبة"]);
+  $("tabs").innerHTML = tabs.map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${UI.tab === k}">${l}</button>`).join("");
+  $("tabs").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; render(); });
+  $("body").innerHTML = (ERR ? `<div class="warn" style="margin:0 0 12px">${esc(ERR)}</div>` : "") + (UI.tab === "new" ? newHtml() : UI.tab === "mine" ? mineHtml() : repHtml());
+  (UI.tab === "new" ? bindNew : UI.tab === "mine" ? bindMine : bindRep)();
+}
+
+// ---------- new request ----------
+function newHtml() {
+  const reg = UI.mode === "reg", p = UI.pick, br = myBranch();
+  const needBr = !(S.scope && S.scope !== "all");
+  const st = p != null && br ? stockOf(p, br) : null;
+  const dup = p != null && br ? MY.find(r => r.code === ITEMS[p][0] && r.br === br && ["new", "ordered"].includes(r.status)) : null;
+  return `<div class="card">
+   <div class="seg" role="group" aria-label="نوع الصنف">
+    <button type="button" data-mode="reg" aria-pressed="${reg}">صنف مسجّل في السيستم</button>
+    <button type="button" data-mode="new" aria-pressed="${!reg}">صنف جديد غير مسجّل</button>
+   </div>
+   ${needBr ? `<div class="grid" style="margin-bottom:10px"><label class="fld"><span class="req">الفرع</span><select id="f_br"><option value="">اختر الفرع</option>${BRS.map(b => `<option ${b === UI.br ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label></div>` : ""}
+   ${reg ? `
+    <label class="fld"><span class="req">اسم الصنف أو الكود أو الباركود</span>
+     <div class="srch"><input id="f_q" autocomplete="off" placeholder="${ITEMS.length ? "اكتب جزءًا من الاسم…" : "قائمة الأصناف غير متاحة، استخدم «صنف جديد»"}" value="${esc(UI.q)}" ${ITEMS.length ? "" : "disabled"}>${window.EB_SCAN ? EB_SCAN.button("f_sc") : ""}</div>
+     <ul class="sugg" id="f_sg" hidden></ul>
+    </label>
+    ${p != null ? `<div class="picked"><div><b>${esc(ITEMS[p][1])}</b><div class="sub"><span class="num">${esc(ITEMS[p][0])}</span>${catTag(ITEMS[p][2])}${st ? `<span>رصيد الفرع: <b class="num">${fm(st.st)}</b></span><span>بيع شهري: <b class="num">${fm(st.mo)}</b></span>` : ""}</div></div><button class="btn gh sm" type="button" id="f_unpick">تغيير الصنف</button></div>` : ""}
+    ${dup ? `<div class="warn">هذا الصنف مطلوب بالفعل لهذا الفرع يوم <span class="num">${dtStr(dup.at)}</span> (${esc(ST[dup.status])}) بكمية <b class="num">${fm(dup.qty)}</b>. لو أرسلته سيُسجَّل كطلب إضافي.</div>` : ""}`
+   : `<div class="grid">
+     <label class="fld"><span class="req">اسم الصنف</span><input id="n_name" maxlength="150" placeholder="الاسم التجاري كما في العلبة"></label>
+     <label class="fld"><span>التركيز والشكل</span><input id="n_conc" maxlength="80" placeholder="مثال: 500 مجم · 20 قرص / شراب 100 مل"></label>
+     <label class="fld"><span class="req">الفئة</span><select id="n_cat"><option value="">اختر الفئة</option>${CATS.map(c => `<option>${c}</option>`).join("")}</select></label>
+    </div>`}
+   <div class="grid" style="margin-top:10px">
+    <label class="fld"><span class="req">الكمية المطلوبة (علبة)</span><input id="f_qty" type="number" inputmode="numeric" min="1" max="100000" step="1"></label>
+    <label class="fld wide"><span class="req">السبب / ملاحظة</span><textarea id="f_why" maxlength="400" placeholder="لماذا تطلب هذا الصنف؟">${esc(UI.reason)}</textarea>
+     <div class="chips">${REASONS.map(r => `<button type="button" class="chip" data-why="${esc(r)}">${esc(r)}</button>`).join("")}</div></label>
+   </div>
+   <div class="err" id="f_err"></div>
+   <div class="act"><button class="btn pri" type="button" id="f_go">إرسال الطلب</button></div>
+   <div class="small mute" style="margin-top:6px">يُسجَّل مع الطلب تاريخه ووقته واسمك والفرع، وتتابع حالته في «${S.scope && S.scope !== "all" ? "طلبات الفرع" : "طلباتي"}».</div>
+  </div>`;
+}
+function stockOf(i, br) { const r = STOCK.get(i), j = (D && D.branches || []).indexOf(br); return r && j >= 0 ? { st: r[1][j] || 0, mo: r[2][j] || 0 } : null; }
+function search(q) {
+  const t = nrm(q); if (!t) return [];
+  const digits = /^\d{6,}$/.test(t) ? t : "";
+  const w = t.split(" "), out = [];
+  for (let i = 0; i < ITEMS.length && out.length < 30; i++) {
+    const x = ITEMS[i];
+    if ((digits && window.EB_SCAN && EB_SCAN.has(x[3], digits)) || String(x[0]) === t) { out.unshift(i); continue; }
+    const h = x._n || (x._n = nrm(x[1]) + " " + x[0]);
+    if (w.every(k => h.includes(k))) out.push(i);
+  }
+  return out;
+}
+function bindNew() {
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { UI.mode = b.dataset.mode; UI.reason = ($("f_why") || {}).value || ""; render(); });
+  if ($("f_br")) $("f_br").onchange = e => { UI.br = e.target.value; UI.reason = $("f_why").value; render(); };
+  document.querySelectorAll("[data-why]").forEach(b => b.onclick = () => { const el = $("f_why"), v = el.value.trim(); el.value = v ? (v.includes(b.dataset.why) ? v : v + " · " + b.dataset.why) : b.dataset.why; el.focus(); });
+  if ($("f_unpick")) $("f_unpick").onclick = () => { UI.pick = null; UI.q = ""; UI.reason = $("f_why").value; render(); setTimeout(() => $("f_q") && $("f_q").focus()); };
+  const q = $("f_q"), sg = $("f_sg");
+  if (q) {
+    const pick = i => { UI.pick = i; UI.q = ITEMS[i][1]; UI.reason = $("f_why").value; render(); setTimeout(() => $("f_qty") && $("f_qty").focus()); };
+    const show = () => {
+      const r = search(q.value); UI.q = q.value; UI.sg = -1;
+      if (!q.value.trim()) { sg.hidden = true; return; }
+      sg.innerHTML = r.map(i => `<li role="option" data-i="${i}"><span>${esc(ITEMS[i][1])}</span><small><span class="num">${esc(ITEMS[i][0])}</span> · ${esc(ITEMS[i][2] || "")}</small></li>`).join("")
+        + `<li class="new" data-new="1">لم تجده؟ سجّله كصنف جديد غير مسجّل ←</li>`;
+      sg.hidden = false;
+      sg.querySelectorAll("[data-i]").forEach(li => li.onmousedown = e => { e.preventDefault(); pick(+li.dataset.i); });
+      sg.querySelector("[data-new]").onmousedown = e => { e.preventDefault(); const nm = q.value; UI.mode = "new"; UI.reason = $("f_why").value; render(); if ($("n_name")) $("n_name").value = nm; };
+    };
+    q.oninput = show; q.onfocus = show; q.onblur = () => setTimeout(() => sg.hidden = true, 150);
+    q.onkeydown = e => {
+      const lis = [...sg.querySelectorAll("li")]; if (!lis.length || sg.hidden) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); UI.sg = Math.max(0, Math.min(lis.length - 1, UI.sg + (e.key === "ArrowDown" ? 1 : -1))); lis.forEach((l, k) => l.setAttribute("aria-selected", k === UI.sg)); lis[UI.sg].scrollIntoView({ block: "nearest" }); }
+      if (e.key === "Enter") { e.preventDefault(); const l = lis[UI.sg >= 0 ? UI.sg : 0]; l.dispatchEvent(new MouseEvent("mousedown")); }
+    };
+    if ($("f_sc")) $("f_sc").onclick = () => EB_SCAN.open(c => { const r = search(EB_SCAN.code(c)); if (r.length) pick(r[0]); else { q.value = EB_SCAN.code(c); show(); toast("الباركود غير مسجّل في السيستم. يمكنك تسجيله كصنف جديد."); } });
+    if (UI.pick == null && UI.q) setTimeout(() => { q.focus(); q.setSelectionRange(q.value.length, q.value.length); });
+  }
+  $("f_go").onclick = submit;
+}
+async function submit() {
+  const err = m => { $("f_err").textContent = m; };
+  const br = myBranch(); if (!br) return err("اختر الفرع.");
+  const qty = Math.floor(+$("f_qty").value), why = $("f_why").value.trim();
+  let d;
+  if (UI.mode === "reg") {
+    if (UI.pick == null) return err("اختر الصنف من القائمة، أو سجّله كصنف جديد.");
+    const x = ITEMS[UI.pick], st = stockOf(UI.pick, br);
+    d = { br, isNew: false, code: String(x[0]).slice(0, 40), name: String(x[1]).slice(0, 200), cat: String(x[2] || "أخرى").slice(0, 40) };
+    if (st) { d.st = Math.round(st.st); d.mo = Math.round(st.mo); }
+  } else {
+    const name = $("n_name").value.trim(), conc = $("n_conc").value.trim(), cat = $("n_cat").value;
+    if (!name) return err("اكتب اسم الصنف.");
+    if (!cat) return err("اختر فئة الصنف.");
+    d = { br, isNew: true, name: name.slice(0, 200), cat };
+    if (conc) d.conc = conc.slice(0, 80);
+  }
+  if (!(qty > 0 && qty <= 100000)) return err("اكتب الكمية المطلوبة (رقم صحيح أكبر من صفر).");
+  if (!why) return err("اكتب السبب.");
+  Object.assign(d, { qty, reason: why.slice(0, 400), byName: String(S.name || "").slice(0, 80) });
+  $("f_go").disabled = true; err("");
+  try {
+    await STORE.create(d);
+    toast("تم تسجيل الطلب ✓"); logAct("طلب صنف: " + d.name);
+    UI.pick = null; UI.q = ""; UI.reason = ""; render();
+  } catch (e) { $("f_go").disabled = false; err("تعذّر الحفظ. تأكد من الاتصال وحاول مرة أخرى."); }
+}
+
+// ---------- the branch's own requests ----------
+function itemCell(r) {
+  return `<div class="it">${esc(r.name)}${r.conc ? ` <span class="mute" style="font-weight:500">${esc(r.conc)}</span>` : ""}</div>
+   <div class="sub">${r.isNew ? '<span class="newtag">صنف جديد</span>' : `<span class="num">${esc(r.code || "")}</span>`}${catTag(r.cat)}</div>`;
+}
+function mineHtml() {
+  const open = ["new", "ordered"];
+  const rows = MY.filter(r => UI.mine === "all" || open.includes(r.status)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  return `<div class="card"><div class="flt"><div class="seg" style="margin:0">
+   <button type="button" data-mine="open" aria-pressed="${UI.mine === "open"}">المفتوحة</button><button type="button" data-mine="all" aria-pressed="${UI.mine === "all"}">الكل</button></div></div>
+   ${rows.length ? `<div class="list">${rows.map(r => `<div class="row"><div class="h"><div>${itemCell(r)}</div><div>${stTag(r.status)}</div></div>
+     <div class="small"><span class="mute">الكمية:</span> <b class="num">${fm(r.qty)}</b> · <span class="mute">الفرع:</span> ${esc(r.br)} · <span class="num mute">${dtStr(r.at)}</span>${r.byName ? ` · <span class="mute">${esc(r.byName)}</span>` : ""}</div>
+     <div class="small"><span class="why">${esc(r.reason)}</span></div>
+     ${r.reply ? `<div class="reply">رد الإدارة: ${esc(r.reply)}</div>` : ""}
+     ${r.status === "new" ? `<div><button class="btn gh sm" type="button" data-cancel="${esc(r.id)}">إلغاء الطلب</button></div>` : r.status === "cancelled" ? `<div><button class="btn gh sm" type="button" data-undo="${esc(r.id)}">تراجع عن الإلغاء</button></div>` : ""}
+   </div>`).join("")}</div>` : `<div class="empty">${UI.mine === "open" ? "لا توجد طلبات مفتوحة." : "لا توجد طلبات بعد."}</div>`}</div>`;
+}
+function bindMine() {
+  document.querySelectorAll("[data-mine]").forEach(b => b.onclick = () => { UI.mine = b.dataset.mine; render(); });
+  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => STORE.update([b.dataset.cancel], { status: "cancelled" }).then(() => toast("أُلغي الطلب.")).catch(() => toast("تعذّر الإلغاء.")));
+  document.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => STORE.update([b.dataset.undo], { status: "new" }).then(() => toast("أُعيد الطلب.")).catch(() => toast("تعذّر التراجع.")));
+}
+
+// ---------- report (owner + ireq_rep) ----------
+const inRange = r => { const d = r.at ? dStr(r.at) : ""; return d >= UI.from && d <= UI.to; };
+function repRows() {
+  const t = nrm(UI.fq);
+  return ALL.filter(r => inRange(r) && (!UI.fbr || r.br === UI.fbr) && (!UI.fcat || r.cat === UI.fcat)
+    && (UI.fst === "all" ? r.status !== "cancelled" : UI.fst === "open" ? ["new", "ordered"].includes(r.status) : r.status === UI.fst)
+    && (!UI.fty || (UI.fty === "new") === !!r.isNew) && (!t || nrm(r.name + " " + (r.conc || "") + " " + (r.code || "")).includes(t)));
+}
+const gKey = r => r.isNew ? "n|" + nrm(r.name + " " + (r.conc || "")) : "c|" + r.code;
+function groups(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = gKey(r); let g = m.get(k);
+    if (!g) m.set(k, g = { k, name: r.name, conc: r.conc || "", code: r.code || "", isNew: !!r.isNew, cat: r.cat, qty: 0, n: 0, br: {}, first: r.at, last: r.at, reasons: new Set(), st: {}, rows: [] });
+    g.qty += r.qty || 0; g.n++; g.br[r.br] = (g.br[r.br] || 0) + (r.qty || 0); g.first = Math.min(g.first, r.at); g.last = Math.max(g.last, r.at);
+    g.reasons.add(r.reason); g.st[r.status] = (g.st[r.status] || 0) + 1; g.rows.push(r);
+  }
+  return [...m.values()].sort((a, b) => b.qty - a.qty);
+}
+function stockAll(code) { const i = CODE_IX.get(String(code)); const r = i != null ? STOCK.get(i) : null; return r ? { st: r[1].reduce((a, x) => a + (x || 0), 0), mo: r[2].reduce((a, x) => a + (x || 0), 0) } : null; }
+let CODE_IX = new Map();
+function repHtml() {
+  const rows = repRows(), gs = groups(rows), brs = [...new Set([...BRS, ...ALL.map(r => r.br)])];
+  const stSel = (cur, attr) => `<select ${attr}>${Object.entries(ST).filter(([k]) => k !== "cancelled").map(([k, l]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  const head = `<div class="flt">
+    <label>من <input type="date" id="r_from" value="${UI.from}"></label><label>إلى <input type="date" id="r_to" value="${UI.to}"></label>
+    <select id="r_br"><option value="">كل الفروع</option>${brs.map(b => `<option ${b === UI.fbr ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>
+    <select id="r_cat"><option value="">كل الفئات</option>${[...new Set([...CATS, ...ALL.map(r => r.cat)])].map(c => `<option ${c === UI.fcat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+    <select id="r_ty"><option value="">مسجّل وجديد</option><option value="reg" ${UI.fty === "reg" ? "selected" : ""}>المسجّل فقط</option><option value="new" ${UI.fty === "new" ? "selected" : ""}>الجديد غير المسجّل فقط</option></select>
+    <select id="r_st"><option value="open" ${UI.fst === "open" ? "selected" : ""}>المفتوحة (جديد + تم الطلب)</option><option value="all" ${UI.fst === "all" ? "selected" : ""}>كل الحالات</option>${Object.entries(ST).map(([k, l]) => `<option value="${k}" ${UI.fst === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <input id="r_q" placeholder="بحث بالاسم أو الكود" value="${esc(UI.fq)}">
+    <button class="btn sec sm" type="button" id="r_xl">📊 Excel</button><button class="btn gh sm" type="button" id="r_pr">🖨 طباعة</button>
+   </div>
+   <div class="kp"><div class="k"><b class="num">${fm(gs.length)}</b><span>صنف مطلوب</span></div><div class="k"><b class="num">${fm(gs.filter(g => g.isNew).length)}</b><span>منها أصناف جديدة غير مسجّلة</span></div><div class="k"><b class="num">${fm(rows.length)}</b><span>طلب</span></div><div class="k"><b class="num">${fm(rows.reduce((a, r) => a + (r.qty || 0), 0))}</b><span>علبة مطلوبة</span></div></div>
+   <div class="seg"><button type="button" data-rv="sum" aria-pressed="${UI.rv === "sum"}">مجمّع حسب الصنف</button><button type="button" data-rv="all" aria-pressed="${UI.rv === "all"}">كل الطلبات بالتفصيل</button></div>`;
+  if (!rows.length) return `<div class="card">${head}<div class="empty">لا توجد طلبات في هذه الفترة بهذه الفلاتر.</div></div>`;
+  if (UI.rv === "sum") return `<div class="card">${head}<div class="tw"><table class="rt"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th>الفروع</th><th class="n">رصيد الشركة / بيع شهري</th><th>الأسباب</th><th>التاريخ</th><th>الحالة</th>${REP_E ? '<th class="no-pr">إجراء</th>' : ""}</tr></thead><tbody>
+    ${gs.map((g, gi) => { const sa = g.isNew ? null : stockAll(g.code); return `<tr><td class="it-c">${itemCell(g)}</td>
+     <td class="n" data-l="الكمية"><b class="num">${fm(g.qty)}</b> <span class="small mute">(${fm(g.n)} طلب)</span></td>
+     <td data-l="الفروع" class="small">${Object.entries(g.br).map(([b, q]) => `${esc(b)}: <b class="num">${fm(q)}</b>`).join("<br>")}</td>
+     <td class="n small" data-l="رصيد / شهري">${sa ? `<span class="num">${fm(sa.st)}</span> / <span class="num">${fm(sa.mo)}</span>` : "—"}</td>
+     <td data-l="الأسباب" class="small">${[...g.reasons].map(x => `<span class="why">${esc(x)}</span>`).join("")}</td>
+     <td data-l="التاريخ" class="small num">${dStr(g.first)}${dStr(g.first) !== dStr(g.last) ? ` ← ${dStr(g.last)}` : ""}</td>
+     <td data-l="الحالة">${Object.entries(g.st).map(([s, n]) => stTag(s) + (g.n > 1 ? ` <span class="small num">${n}</span>` : "")).join(" ")}</td>
+     ${REP_E ? `<td data-l="إجراء" class="no-pr"><div class="ed">${stSel(Object.keys(g.st)[0], `data-gst="${gi}"`)}<input data-grp="${gi}" maxlength="300" placeholder="رد للفروع (اختياري)"><button class="btn sec sm" type="button" data-gsave="${gi}">حفظ للكل</button></div></td>` : ""}</tr>`; }).join("")}
+   </tbody></table></div></div>`;
+  return `<div class="card">${head}<div class="tw"><table class="rt"><thead><tr><th>الصنف</th><th>الفرع</th><th class="n">الكمية</th><th class="n">رصيد / شهري بالفرع</th><th>السبب</th><th>طلبه</th><th>التاريخ</th><th>الحالة</th>${REP_E ? '<th class="no-pr">إجراء</th>' : ""}</tr></thead><tbody>
+   ${rows.sort((a, b) => (b.at || 0) - (a.at || 0)).map(r => `<tr><td class="it-c">${itemCell(r)}</td><td data-l="الفرع">${esc(r.br)}</td><td class="n" data-l="الكمية"><b class="num">${fm(r.qty)}</b></td>
+    <td class="n small" data-l="رصيد / شهري">${r.st != null ? `<span class="num">${fm(r.st)}</span> / <span class="num">${fm(r.mo)}</span>` : "—"}</td>
+    <td data-l="السبب" class="small">${esc(r.reason)}</td><td data-l="طلبه" class="small">${esc(r.byName || "")}</td><td data-l="التاريخ" class="small num">${dtStr(r.at)}</td>
+    <td data-l="الحالة">${stTag(r.status)}${r.reply ? `<div class="reply">${esc(r.reply)}</div>` : ""}</td>
+    ${REP_E ? `<td data-l="إجراء" class="no-pr">${r.status === "cancelled" ? "" : `<div class="ed">${stSel(r.status, `data-rst="${esc(r.id)}"`)}<input data-rrep="${esc(r.id)}" maxlength="300" value="${esc(r.reply || "")}" placeholder="رد للفرع"><button class="btn sec sm" type="button" data-rsave="${esc(r.id)}">حفظ</button></div>`}</td>` : ""}</tr>`).join("")}
+  </tbody></table></div></div>`;
+}
+let LAST_FROM = "";
+function bindRep() {
+  const re = () => { const a = document.activeElement && document.activeElement.id; render(); if (a && $(a)) { $(a).focus(); if ($(a).setSelectionRange && $(a).type === "text") $(a).setSelectionRange($(a).value.length, $(a).value.length); } };
+  const on = (id, k) => { if ($(id)) $(id).onchange = e => { UI[k] = e.target.value; if (k === "from") subAll(); re(); }; };
+  on("r_from", "from"); on("r_to", "to"); on("r_br", "fbr"); on("r_cat", "fcat"); on("r_ty", "fty"); on("r_st", "fst");
+  if ($("r_q")) $("r_q").oninput = e => { UI.fq = e.target.value; re(); };
+  document.querySelectorAll("[data-rv]").forEach(b => b.onclick = () => { UI.rv = b.dataset.rv; render(); });
+  if ($("r_xl")) $("r_xl").onclick = exportXl;
+  if ($("r_pr")) $("r_pr").onclick = () => print();
+  const save = (ids, status, reply) => STORE.update(ids, { status, reply: String(reply || "").trim().slice(0, 300), revBy: "@uid", revByName: String(S.name || "").slice(0, 80), revAt: "@now" })
+    .then(() => toast("تم الحفظ ✓")).catch(() => toast("تعذّر الحفظ."));
+  const gs = groups(repRows());
+  document.querySelectorAll("[data-gsave]").forEach(b => b.onclick = () => { const g = gs[+b.dataset.gsave]; const ids = g.rows.filter(r => r.status !== "cancelled").map(r => r.id); const rep = document.querySelector(`[data-grp="${b.dataset.gsave}"]`).value; save(ids, document.querySelector(`[data-gst="${b.dataset.gsave}"]`).value, rep); });
+  document.querySelectorAll("[data-rsave]").forEach(b => b.onclick = () => { const id = b.dataset.rsave; save([id], document.querySelector(`[data-rst="${id}"]`).value, document.querySelector(`[data-rrep="${id}"]`).value); });
+}
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+async function exportXl() {
+  let X; try { X = await loadXlsx(); } catch (e) { toast("تعذّر تحميل أداة Excel."); return; }
+  const rows = repRows(), gs = groups(rows), brs = [...new Set(rows.map(r => r.br))];
+  const s1 = gs.map(g => { const sa = g.isNew ? null : stockAll(g.code); return { "الصنف": g.name, "التركيز والشكل": g.conc, "الكود": g.code, "النوع": g.isNew ? "صنف جديد غير مسجّل" : "مسجّل", "الفئة": g.cat, "إجمالي الكمية": g.qty, "عدد الطلبات": g.n,
+    ...Object.fromEntries(brs.map(b => [b, g.br[b] || 0])), "رصيد الشركة": sa ? sa.st : "", "بيع شهري للشركة": sa ? Math.round(sa.mo) : "", "الأسباب": [...g.reasons].join(" | "), "أول طلب": dStr(g.first), "آخر طلب": dStr(g.last),
+    "الحالة": Object.entries(g.st).map(([s, n]) => ST[s] + (g.n > 1 ? " " + n : "")).join("، ") }; });
+  const s2 = rows.sort((a, b) => (a.at || 0) - (b.at || 0)).map(r => ({ "التاريخ والوقت": dtStr(r.at), "الفرع": r.br, "الصنف": r.name, "التركيز والشكل": r.conc || "", "الكود": r.code || "", "النوع": r.isNew ? "صنف جديد غير مسجّل" : "مسجّل", "الفئة": r.cat,
+    "الكمية": r.qty, "رصيد الفرع وقت الطلب": r.st ?? "", "بيع شهري للفرع": r.mo ?? "", "السبب": r.reason, "طلبه": r.byName || "", "الحالة": ST[r.status] || r.status, "رد الإدارة": r.reply || "" }));
+  const wb = X.utils.book_new();
+  [[s1, "ملخص الأصناف"], [s2, "كل الطلبات"]].forEach(([d, n]) => { const ws = X.utils.json_to_sheet(d.length ? d : [{ "": "لا توجد بيانات" }]); ws["!views"] = [{ RTL: true }]; X.utils.book_append_sheet(wb, ws, n); });
+  wb.Workbook = { Views: [{ RTL: true }] };
+  X.writeFile(wb, `طلبات-الأصناف-${UI.from}-${UI.to}.xlsx`);
+}
+
+// ---------- live data ----------
+function subMine() {
+  if (offMy) offMy();
+  const br = S.scope && S.scope !== "all" ? S.scope : null;
+  // users of all branches (not report users) read the last 180 days and see the ones they asked for
+  offMy = STORE.watch(br ? { br } : { from: Date.now() - 180 * 864e5 }, list => { MY = br ? list : list.filter(r => r.by === (S.uid || demoUid()) || S.owner); ERR = ""; if (UI.tab !== "rep") keep(); },
+    e => { ERR = "تعذّر تحميل الطلبات. قد تحتاج قواعد الحماية الجديدة إلى النشر."; keep(); });
+}
+function subAll() {
+  if (!REP) return;
+  const from = Date.parse(UI.from + "T00:00:00") || 0;
+  if (offAll && LAST_FROM && from >= Date.parse(LAST_FROM + "T00:00:00")) return;
+  if (offAll) offAll();
+  LAST_FROM = UI.from;
+  offAll = STORE.watch({ from }, list => { ALL = list; ERR = ""; if (UI.tab === "rep") keep(); }, e => { ERR = "تعذّر تحميل التقرير. قد تحتاج قواعد الحماية الجديدة إلى النشر."; keep(); });
+}
+// re-render without losing what the user is typing in the new-request form
+function keep() {
+  if (UI.tab === "new") { const a = document.activeElement; if (a && a.closest && a.closest("#body") && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName)) return; UI.reason = ($("f_why") || {}).value ?? UI.reason; }
+  if (UI.tab === "rep" && document.activeElement && document.activeElement.closest && document.activeElement.closest(".ed")) return;
+  render();
+}
+
+// ---------- boot ----------
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+(async () => {
+  if (window.EB_DEMO) $("home").href = "./?demo=1";
+  S = await getSession();
+  if (!S) { location.replace(window.EB_FAST ? EB_FAST.loginUrl() : "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  REP = !!(S.owner || S.can("ireq_rep")); REP_E = !!(S.owner || S.can("ireq_rep", "e"));
+  if (S.kind === "blocked" || !(S.can("ireq") || REP)) { $("body").innerHTML = '<div class="card empty"><b>ليس لديك صلاحية على طلب الأصناف.</b><div class="small">راجع الإدارة.</div></div>'; return; }
+  if (!S.can("ireq")) UI.tab = "rep";
+  try { D = await loadItems(S.keys || [], S.uid); } catch (e) { D = null; }
+  if (D && D.items) {
+    ITEMS = D.items; BRS = D.branches || [];
+    for (const r of D.stock || []) STOCK.set(r[0], r);
+    CODE_IX = new Map(ITEMS.map((x, i) => [String(x[0]), i]));
+  } else { ITEMS = []; UI.mode = "new"; ERR = "قائمة أصناف السيستم غير متاحة الآن لحسابك؛ يمكنك تسجيل الصنف يدويًا كصنف جديد."; }
+  if (!BRS.length) BRS = ["الزاهر", "جعرانة", "الشرايع", "العمرة", "بطحاء"];
+  subMine(); subAll();
+  logAct("فتح طلب صنف");
+  render();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+</body>
+</html>

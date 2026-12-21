@@ -184,6 +184,44 @@ service cloud.firestore {
       allow write: if isAdmin() || canSc('list_cat');
     }
 
+    // ---------- طلب صنف / تسجيل صنف جديد (itemreq.html، طلب المالك 2026-12-21) ----------
+    // الصيدلي (صلاحية ireq، مفتوحة للجميع حتى يقفلها المالك) يسجّل طلب صنف لفرعه فقط، ويقرأ طلبات فرعه فقط،
+    // ويلغي طلبه وهو «جديد» أو يتراجع عن الإلغاء. مستخدم «كل الفروع» يطلب لأي فرع.
+    // التقرير: المالك ومن فتح له «ireq_rep» يقرأ طلبات كل الفروع، و e يغيّر الحالة ويكتب ردًا. لا حذف إلا للمالك.
+    function irCan() { return activeUser() && profile().get('perm', {}).get('ireq', {}).get('v', true) == true; }
+    function irRev() { return isAdmin() || perm('ireq_rep', 'e'); }
+    match /ireq/{id} {
+      allow read: if isAdmin() || canSc('ireq_rep')
+        || (activeUser() && (trScope() == 'all' || resource.data.br == trScope()));
+      allow create: if irCan() && trSide(request.resource.data.br)
+        && request.resource.data.keys().hasAll(['br','isNew','name','cat','qty','reason','by','at','upd','status'])
+        && request.resource.data.keys().hasOnly(['br','isNew','code','name','conc','cat','qty','reason','st','mo','by','byName','at','upd','status'])
+        && request.resource.data.br is string && request.resource.data.br.size() > 0 && request.resource.data.br.size() <= 40
+        && request.resource.data.isNew is bool
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200
+        && request.resource.data.cat is string && request.resource.data.cat.size() > 0 && request.resource.data.cat.size() <= 40
+        && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.qty <= 100000
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 400
+        && trText(request.resource.data, 'code', 40) && trText(request.resource.data, 'conc', 80) && trText(request.resource.data, 'byName', 80)
+        && (!request.resource.data.keys().hasAny(['st']) || request.resource.data.st is int)
+        && (!request.resource.data.keys().hasAny(['mo']) || request.resource.data.mo is int)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time && request.resource.data.upd == request.time
+        && request.resource.data.status == 'new';
+      allow update: if request.resource.data.upd == request.time && (
+        // المراجع: الحالة والرد
+        (irRev() && trChanged().hasOnly(['status','reply','revBy','revByName','revAt','upd'])
+          && request.resource.data.status in ['new','ordered','done','unavail','rejected']
+          && request.resource.data.revBy == request.auth.uid && request.resource.data.revAt == request.time
+          && trText(request.resource.data, 'reply', 300) && trText(request.resource.data, 'revByName', 80))
+        // الفرع: إلغاء الطلب الجديد أو التراجع عن الإلغاء
+        || (irCan() && trSide(resource.data.br) && trChanged().hasOnly(['status','upd'])
+          && ((resource.data.status == 'new' && request.resource.data.status == 'cancelled')
+              || (resource.data.status == 'cancelled' && request.resource.data.status == 'new')))
+      );
+      allow delete: if isAdmin();
+    }
+
     // ---------- اقتراحات التطوير (زر «اقتراح تطوير» لكل المستخدمين؛ يغلقه المالك لأي مستخدم من لوحة المستخدمين) ----------
     // المستخدم: يكتب اقتراحًا باسمه فقط ويقرأ اقتراحاته وردود المالك. المالك: يقرأ الكل ويرد ويغيّر الحالة ويحذف.
     // من فتح له المالك «اقتراحات المستخدمين» (sug_admin): v يقرأ الكل، e يرد ويغيّر الحالة.

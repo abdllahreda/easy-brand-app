@@ -24,6 +24,7 @@ export const MODS = [
   { id: "cust", name: "العملاء: البحث بالرقم أو الاسم — ماذا اشترى العميل ومن أي فرع (مفتوح للجميع حتى تقفله)", acts: ["v"], page: "customers.html", all: true },
   { id: "cust_dir", name: "العملاء: البحث بالاسم أو بجزء من الرقم وقائمة كل العملاء (للمديرين، يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
   { id: "cust_pv", name: "العملاء: نقاط العميل وقيمتها بالريال في نتيجة البحث (مفتوح للجميع حتى تقفله)", acts: ["v"], page: "customers.html", all: true },
+  { id: "ireq", name: "طلب صنف / تسجيل صنف جديد: الصيدلي يطلب صنفًا مسجّلًا أو جديدًا بالكمية والسبب ويتابع طلبات فرعه (مفتوح للجميع حتى تقفله)", acts: ["v"], page: "itemreq.html", all: true },
   { id: "suggest", name: "اقتراح تطوير (زر في كل الشاشات يرسل اقتراحًا للمالك)", acts: ["v"], all: true },
   // features that were the owner's only, now items he can open for anyone
   { id: "list_disc", name: "خصم الشراء والربحية الفعلية في مبيعات الليستة (يحتاج «كل الفروع» + «يرى التكلفة والأرباح»)", acts: ["v"], page: "sales.html" },
@@ -36,6 +37,7 @@ export const MODS = [
   { id: "list_cat", name: "تعديل التصنيف الصيدلاني لأصناف الليستة", acts: ["v"], page: "inventory.html" },
   { id: "cust_an", name: "تحليلات العملاء: الملخص الشهري والشرائح والمنقطعون والمزمن المتأخر وسلة المشتريات ونسبة التسجيل (يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
   { id: "cust_pts", name: "تحليلات النقاط: كل صيدلي صرف كم نقطة ولمين، والنقاط حسب الفرع والتصنيف (يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
+  { id: "ireq_rep", name: "تقرير الأصناف المطلوبة من كل الفروع وتصديره Excel (تعديل = تغيير الحالة: تم الطلب / وصل / غير متوفر والرد على الفرع)", acts: ["v", "e"], page: "itemreq.html" },
   { id: "tr_cfg", name: "تحويلات الفروع: الإعلام وحدود التنبيهات للجميع", acts: ["v"], page: "inventory.html" },
 ];
 // screens shown to managers until the owner turns them off for that user (never to branches unless he turns them on)
