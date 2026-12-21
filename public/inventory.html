@@ -352,8 +352,10 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-tbl.tb-rev td.tb-it-td .tb-itc-l{margin-inline-start:0;margin-inline-end:auto;justify-content:flex-start;text-align:right;padding-inline-start:8px}
 @media(max-width:640px){.tb-tbl.tb-rev td.tb-it-td{order:-1}.tb-tbl.tb-rev td.tb-it-td .tb-itc{flex-direction:row}.tb-tbl.tb-rev td.tb-it-td .tb-itc-r,.tb-tbl.tb-rev td.tb-it-td .nm,.tb-tbl.tb-rev td.tb-it-td .cd{text-align:right;direction:rtl}.tb-tbl.tb-rev td.tb-it-td .tb-itc-l{padding-inline-start:0}}
 .tb-itc-t{font-size:11px;color:var(--mute);white-space:nowrap}
-.tb-dt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;font-size:10.5px;color:var(--mute);white-space:nowrap}
-.tb-dt b{font-weight:600;color:var(--ink);opacity:.78;font-size:11.5px}
+.tb-dt{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;font-size:9.5px;color:var(--mute);white-space:nowrap;gap:1px}
+.tb-dt b{font-weight:600;color:var(--ink);opacity:.82;font-size:11px}
+.tb-dt-ag{font-size:9.5px;font-weight:600;color:var(--mute);opacity:.88;line-height:1.15}
+.tb-dt-ag.old{color:light-dark(#b45309,#fbbf24);opacity:1}
 @media(max-width:640px){.tb-itc{flex-wrap:wrap}.tb-itc-l{justify-content:flex-end}}
 .tb-md{position:relative;display:inline-block;flex:none}
 .tb-mdb{border:1px solid #f3d36b;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d);border-radius:999px;padding:1px 8px;font:inherit;font-size:11px;line-height:1.45;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -1726,6 +1728,9 @@ function trEff(r) {
   if (!r) return {status: 'pending', okQty: null, icp: null, nego: false};
   if (r.status === 'cancelled' || r.status === 'dismissed') return {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
   const m = trEffMap().get(r.id) || null;
+  if (r.status === 'received') {
+    return {status: 'received', okQty: (m && m.qty > 0) ? m.qty : (r.okQty ?? null), icp: m, nego: false};
+  }
   if (m && m.qty > 0) {
     return {status: m.received && m.full ? 'received' : 'approved', okQty: m.qty, icp: m, nego: false};
   }
@@ -1857,7 +1862,7 @@ function rInc() {
   const inCnt = st === 'rej' ? rejIn.length : st === 'done' ? doneIn.length : openIn.length;
   const outCnt = st === 'rej' ? rejOut.length : st === 'done' ? doneOut.length : openOut.length;
 
-  const others = all ? D.branches : D.branches.filter(b => b !== view);
+  const others = (all ? D.branches : D.branches.filter(b => b !== view)).slice().sort((a, b) => brRank(a) - brRank(b));
   const srchEl = (INC_UI.srch || INC_UI.q)
     ? `<div class="tb-sbox"><input type="search" id="inc_q" placeholder="ابحث بالصنف أو الكود أو الباركود أو رقم الإذن..." value="${esc(INC_UI.q)}" aria-label="بحث في السجل"><button type="button" class="tb-scls" id="inc_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
     : `<button type="button" class="tb-sbtn" id="inc_srch_open" title="بحث في السجل والأذون" aria-label="بحث">🔍</button>`;
@@ -1981,7 +1986,7 @@ function rInc() {
     if (!byBr.has(gb)) byBr.set(gb, []);
     byBr.get(gb).push(v);
   }
-  const groups = [...byBr.entries()].sort((a, b) => (b[1][0].at - a[1][0].at) || b[1].length - a[1].length);
+  const groups = [...byBr.entries()].sort((a, b) => brRank(a[0]) - brRank(b[0]) || (b[1][0].at - a[1][0].at));
   for (const [gb, vs] of groups) {
     const vKey = (v, idx_) => v.no || ('#' + idx_);
     let selV = (INC_UI.vno && INC_UI.vno[gb]) || 'all';
@@ -2047,7 +2052,7 @@ const isPartial = r => { const e = trEff(r); return e.status === 'approved' && e
 const isFullOk = r => { const e = trEff(r); return e.status === 'approved' && (e.okQty == null || e.okQty >= r.qty); };
 const BR_META = {'الزاهر': {c: 'EB1', col: '#006876'}, 'جعرانة': {c: 'EB2', col: '#B61B1B'}, 'الشرايع': {c: 'EB3', col: '#009587'}, 'العمرة': {c: 'EB4', col: '#FF5621'}, 'بطحاء': {c: 'EB5', col: '#8E4856'}};
 const BR_ORD = ['الزاهر', 'جعرانة', 'الشرايع', 'العمرة', 'بطحاء'];
-const brRank = b => { const k = BR_ORD.indexOf(b); return k >= 0 ? k : 99; };
+const brRank = b => { const s = String(b || '').replace('الشرائع', 'الشرايع'); const k = BR_ORD.indexOf(s); return k >= 0 ? k : 99; };
 const brLbl = b => String(b || '');
 const brCol = b => (BR_META[b] && BR_META[b].col) || '#1d3c8f';
 const Q_NOTES = ['مهم جدا', 'لعميل', 'مباع', 'لو مش محتاجه', 'لو متاح', 'تاريخ بعيد فقط', 'غير متوفر في الفروع الأخرى'];
@@ -2134,7 +2139,20 @@ function trStart() {
   if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (D) keepFocus(); });
 }
 const dt = ms => ms ? new Date(ms).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
-const dtStack = ms => { if (!ms) return ''; const d = new Date(ms); return `<span class="tb-dt"><b class="num">${d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}</b><span class="num">${d.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'})}</span></span>`; };
+const trSinceShort = ms => {
+  if (!ms) return '';
+  const mins = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+  if (mins < 1) return 'الآن';
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  if (d > 0) return 'منذ ' + (d === 1 ? 'يوم' : d === 2 ? 'يومين' : d <= 10 ? `${fm(d)} أيام` : `${fm(d)} يوم`);
+  if (h > 0) return `منذ ${fm(h)}س` + (m ? ` ${fm(m)}د` : '');
+  return `منذ ${fm(m)}د`;
+};
+const dtStack = (ms, warnOld) => {
+  if (!ms) return '';
+  const d = new Date(ms), ag = trSinceShort(ms), old = warnOld && (Date.now() - ms) >= 86400000;
+  return `<span class="tb-dt" title="${esc('منذ ' + trSince(ms))}"><b class="num">${d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}</b><span class="num">${d.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'})}</span>${ag ? `<span class="tb-dt-ag${old ? ' old' : ''}">${esc(ag)}</span>` : ''}</span>`;
+};
 const dv = (id, def = '') => DRAFT[id] ?? def;
 const itemIdxByCode = code => { if (!D || !D.items) return -1; if (!D._cm || D._cm.d !== D) D._cm = {d: D, m: new Map(D.items.map((x, idx) => [String(x[0]), idx]))}; const j = D._cm.m.get(String(code)); return j == null ? -1 : j; };
 const barcodeOfCode = code => { const j = itemIdxByCode(code); return j >= 0 ? String(D.items[j][3] || '').split('|')[0] : ''; };
@@ -2456,9 +2474,8 @@ function rReqRow(r, mode, mdMap) {
     ? (fullOk ? 'tb-f-done' : partOk ? 'tb-f-part' : isRej ? 'tb-f-rej' : isNego ? 'tb-nego' : '')
     : (fullOk ? 'tb-done' : partOk ? 'tb-part' : isRej ? 'tb-rej' : isNego ? 'tb-nego' : '');
   const canDel = ask;
-  const delAct = r.status === 'pending' ? 'cancel' : r.status === 'rejected' ? 'dismiss' : 'received';
   const delTitle = isPen ? 'إلغاء الطلب' : isRej ? 'إزالة من القائمة (يبقى في السجل)' : 'إزالة وأرشفة الطلب من القائمة';
-  const delCell = mode === 'track' ? `<td data-l="حذف" style="text-align:center">${canDel ? `<button type="button" class="tb-del" data-tdel="${id}" data-tdel-act="${delAct}" title="${delTitle}" aria-label="${delTitle}">${IC_DEL}</button>` : ''}</td>` : '';
+  const delCell = mode === 'track' ? `<td data-l="حذف" style="text-align:center">${canDel ? `<button type="button" class="tb-del" data-tdel="${id}" data-tdel-act="remove" title="${delTitle}" aria-label="${delTitle}">${IC_DEL}</button>` : ''}</td>` : '';
 
   const icpNos = icp ? icp.vouchers.map(v => v.no).filter(Boolean) : [];
   const icpTip = icp ? icp.vouchers.map(v => `إذن ${v.no || '—'}${v.at ? ' · ' + dt(v.at) : ''}${v.by ? ' · ' + v.by : ''}${v.received ? ' (تم الاستلام)' : ' (قيد الاستلام)'}`).join(' | ') : '';
@@ -2499,7 +2516,7 @@ function rReqRow(r, mode, mdMap) {
       const brsO = [...new Set(reaskHits.map(x => brLbl(x.to)))].join('، ');
       const totO = reaskHits.reduce((a, x) => a + (x.qty || 0), 0);
       const tipO = reaskHits.map(x => `${brLbl(x.to)}: ${fm(x.qty)} (${RS[trEff(x).status] || trEff(x).status})`).join(' · ');
-      return `<span class="tb-reasked" title="${esc('تم طلب الباقي: ' + tipO)}">✓ طُلب الباقي (${fm(totO)}) من ${esc(brsO)}</span>`;
+      return `<span class="tb-reasked" title="${esc('تم طلب الباقي: ' + tipO)}">✓ تم طلب الباقي (${fm(totO)}) من ${esc(brsO)}</span>`;
     })() : '';
     const reaskBtn = mode === 'track' && ask && isRej
       ? `<div class="tb-ra-btns">
@@ -2590,7 +2607,7 @@ function rReqRow(r, mode, mdMap) {
     </div></td></tr>`;
   }
   const stCell = `<td data-l="الأرصدة" style="text-align:center">${tbStBtn(r, fs)}</td>`;
-  const dtCell = `<td data-l="وقت الطلب" style="text-align:center">${dtStack(r.at)}</td>`;
+  const dtCell = `<td data-l="وقت الطلب" style="text-align:center">${dtStack(r.at, isPen)}</td>`;
   return `<tr class="${rowCls}">${delCell}${stCell}${chkCell}${replyCell}${noteCell}${okQtyCell}${qtyCell}${dtCell}
     <td class="tb-it-td" data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div>${mdHtml ? `<div class="tb-itc-l">${mdHtml}</div>` : ''}</div></td></tr>${raRow}${ngRow}`;
 }
@@ -2690,7 +2707,7 @@ function rReq() {
     const rateCol = rate >= 75 ? '#13865f' : rate >= 35 ? '#c98a00' : '#b3402c';
     const rateTip = `نسبة الإنجاز: <b class="num">${rate}%</b> (${fm(cFin)} من ${fm(cAll)})`;
     const cleanPool = mode === 'track' ? rows.filter(r => trCan(r.from) && trEff(r).status !== 'pending') : [];
-    const others = all ? D.branches : D.branches.filter(b => b !== view);
+    const others = (all ? D.branches : D.branches.filter(b => b !== view)).slice().sort((a, b) => brRank(a) - brRank(b));
     h += `<div class="tb-bar flt-stick">
       <div class="tb-bar-s">
         <div class="tb-pills">
@@ -2718,10 +2735,13 @@ function rReq() {
       const mdMap = trMultiDemand(), groups = new Map();
       for (const r of rows) {
         const gk = all ? `${r.to} ← ${r.from}` : (mode === 'track' ? r.to : r.from);
-        if (!groups.has(gk)) groups.set(gk, {k: gk, col: brCol(all ? r.to : gk), title: all ? `من ${brLbl(r.to)} إلى ${brLbl(r.from)}` : brLbl(gk), items: []});
+        if (!groups.has(gk)) groups.set(gk, {k: gk, to: r.to, from: r.from, col: brCol(all ? r.to : gk), title: all ? `من ${brLbl(r.to)} إلى ${brLbl(r.from)}` : brLbl(gk), items: []});
         groups.get(gk).items.push(r);
       }
-      for (const g of groups.values()) {
+      const orderedGroups = [...groups.values()].sort((a, b) => all
+        ? (brRank(a.to) - brRank(b.to) || brRank(a.from) - brRank(b.from))
+        : (brRank(a.k) - brRank(b.k)));
+      for (const g of orderedGroups) {
         const gKey = 'tg_' + g.k;
         let shownItems = g.items, gCatHtml = '', cntTxt = `${fm(g.items.length)} صنف`;
         if (mode === 'fulfill') {
@@ -2966,7 +2986,9 @@ async function trCleanDone() {
     try {
       const patch = r.status === 'pending' ? {status: 'cancelled'}
         : r.status === 'rejected' ? {status: 'dismissed'}
-        : {status: 'received', recBy: '@uid', recAt: '@now'};
+        : r.status === 'approved' ? {status: 'received', recBy: '@uid', recAt: '@now'}
+        : null;
+      if (!patch) continue;
       await EB_TR.update(r.id, patch);
       done.push({id: r.id, prev: r.status});
     } catch (e) {}
@@ -2980,6 +3002,12 @@ async function trCleanDone() {
 }
 async function trAct(act, id, replyOverride) {
   const r = TR.find(x => x.id === id); if (!r) return;
+  if (act === 'remove') {
+    if (r.status === 'pending') act = 'cancel';
+    else if (r.status === 'rejected') act = 'dismiss';
+    else if (r.status === 'approved') act = 'received';
+    else { toast('تمت إزالة الطلب بالفعل.'); return render(); }
+  }
   const nm = String(SESS.name || '').slice(0, 80);
   const prev = {status: r.status, okQty: r.okQty ?? null, reply: r.reply || ''};
   let p, undoFn = null;
