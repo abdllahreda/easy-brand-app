@@ -117,9 +117,10 @@ const IC = {
   rep: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/>',
   cust: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5 1.6 0 3 .6 4.2 1.5"/><path d="M18 13l1.2 2.5 2.8.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.8-.4z"/>',
   req: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 3v3h6V3M12 10v6M9 13h6"/>',
+  unw: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/><path d="M15.5 14.5l5 5M20.5 14.5l-5 5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const T_GRP = {sales: 0, cust: 0, req: 0, box: 0, star: 0, trans: 0, att: 0, inv: 1, count: 1, target: 1, rep: 1, cart: 1, pay: 1};
+const T_GRP = {sales: 0, cust: 0, req: 0, unw: 0, box: 0, star: 0, trans: 0, att: 0, inv: 1, count: 1, target: 1, rep: 1, cart: 1, pay: 1};
 const T_SEC = ['العمل اليومي', 'المخزون والمشتريات والتقارير', 'الإدارة والنظام'];
 const tile = (href, ic, title, sub, cls = "", tag = "") => ({
   g: cls === "own" ? 2 : (T_GRP[ic] ?? 1),
@@ -149,6 +150,7 @@ function showHome(s) {
   if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP حسب صلاحياتك"));
   if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "الطلبات اليومية، الاقتراحات، العاجلة، وسجل السيستم"));
   if (s.can("ireq") || s.can("ireq_rep")) t.push(tile("itemreq.html", "req", "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب"));
+  if (s.can("unw") || s.can("unw_rep")) t.push(tile("unwanted.html", "unw", "أصناف غير مرغوب فيها", "سجّل صنفًا بعته ومش عايزه يرجع للفرع (قريب الانتهاء أو توفير قديم) علشان يتخصم من الطلبية"));
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));
   if (["po_rfq", "po_match", "po_award"].some(m => s.can(m))) t.push(tile("purchasing.html", "cart", "المشتريات", "الطلبية وعروض الأسعار والمقارنة والترسية"));
   if (s.can("payables")) t.push(tile("purchasing.html?v=pay", "pay", "المستحقات", "مديونية الموردين وأعمارها والمستحق والمتبقي"));

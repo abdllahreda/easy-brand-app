@@ -222,6 +222,46 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- أصناف غير مرغوب فيها (unwanted.html، طلب المالك 2026-12-21) ----------
+    // الصيدلي (صلاحية unw، مفتوحة للجميع حتى يقفلها المالك) يسجّل صنفًا باعه ولا يريده أن يعود لفرعه (لفرعه فقط)، ويقرأ تسجيلات فرعه،
+    // ويلغي تسجيله أو يتراجع عن الإلغاء. المشتريات (po_rfq/po_match/po_award) تقرأ الكل لتخصمه من الطلبية المقترحة.
+    // الشيت: المالك ومن فتح له «unw_rep» يقرأ الكل، و e يوقف الخصم («يُسمح بطلبه») أو يرجّعه مع ملاحظة. لا حذف إلا للمالك.
+    function unCan() { return activeUser() && profile().get('perm', {}).get('unw', {}).get('v', true) == true; }
+    function unRev() { return isAdmin() || perm('unw_rep', 'e'); }
+    match /unw/{id} {
+      allow read: if isAdmin() || canSc('unw_rep') || anyPo()
+        || (activeUser() && (trScope() == 'all' || resource.data.br == trScope()));
+      allow create: if unCan() && trSide(request.resource.data.br)
+        && request.resource.data.keys().hasAll(['br','code','name','cat','qty','note','by','at','upd','status'])
+        && request.resource.data.keys().hasOnly(['br','code','name','cat','qty','note','exp','st','mo','by','byName','at','upd','status'])
+        && request.resource.data.br is string && request.resource.data.br.size() > 0 && request.resource.data.br.size() <= 40
+        && request.resource.data.code is string && request.resource.data.code.size() > 0 && request.resource.data.code.size() <= 40
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 200
+        && request.resource.data.cat is string && request.resource.data.cat.size() <= 40
+        && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.qty <= 100000
+        && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 400
+        && (!request.resource.data.keys().hasAny(['exp']) || (request.resource.data.exp is string && request.resource.data.exp.matches('^[0-9]{4}-[0-9]{2}$')))
+        && trText(request.resource.data, 'byName', 80)
+        && (!request.resource.data.keys().hasAny(['st']) || request.resource.data.st is int)
+        && (!request.resource.data.keys().hasAny(['mo']) || request.resource.data.mo is int)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time && request.resource.data.upd == request.time
+        && request.resource.data.status == 'active';
+      allow update: if request.resource.data.upd == request.time && (
+        // المراجع: إيقاف الخصم أو إرجاعه مع ملاحظة
+        (unRev() && resource.data.status != 'cancelled'
+          && trChanged().hasOnly(['status','revNote','revBy','revByName','revAt','upd'])
+          && request.resource.data.status in ['active','off']
+          && request.resource.data.revBy == request.auth.uid && request.resource.data.revAt == request.time
+          && trText(request.resource.data, 'revNote', 300) && trText(request.resource.data, 'revByName', 80))
+        // الفرع: إلغاء التسجيل أو التراجع عن الإلغاء
+        || (unCan() && trSide(resource.data.br) && trChanged().hasOnly(['status','upd'])
+          && ((resource.data.status == 'active' && request.resource.data.status == 'cancelled')
+              || (resource.data.status == 'cancelled' && request.resource.data.status == 'active')))
+      );
+      allow delete: if isAdmin();
+    }
+
     // ---------- اقتراحات التطوير (زر «اقتراح تطوير» لكل المستخدمين؛ يغلقه المالك لأي مستخدم من لوحة المستخدمين) ----------
     // المستخدم: يكتب اقتراحًا باسمه فقط ويقرأ اقتراحاته وردود المالك. المالك: يقرأ الكل ويرد ويغيّر الحالة ويحذف.
     // من فتح له المالك «اقتراحات المستخدمين» (sug_admin): v يقرأ الكل، e يرد ويغيّر الحالة.
