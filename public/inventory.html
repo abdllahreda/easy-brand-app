@@ -484,6 +484,24 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .inc-m.less{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
 .inc-m.more{background:light-dark(#e0ecff,#1a2d4d);color:light-dark(#1d4ed8,#93c5fd)}
 .inc-m.none{background:var(--bg);color:var(--mute);border:1px solid var(--line);font-weight:600}
+.prep-bar{display:flex;align-items:center;gap:8px;padding:6px 11px;margin-bottom:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.prep-hd{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap;flex:none}
+.prep-list{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+.prep-list::-webkit-scrollbar{display:none}
+.prep-chip{display:inline-flex;align-items:center;gap:5px;flex:none;height:26px;padding:0 9px;border-radius:999px;font-size:11.5px;background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap;cursor:default}
+.prep-chip.me{border-color:var(--br,var(--g));box-shadow:0 0 0 1px color-mix(in srgb,var(--br,var(--g)) 25%,transparent)}
+.prep-chip.dim{opacity:.55}
+.prep-chip b{font-weight:700}
+.prep-t{font-weight:700;font-size:11px;color:var(--mute)}
+.prep-g{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;line-height:1.3}
+.prep-b{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;margin-inline-start:5px}
+.prep-p1{background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7)}
+.prep-p2{background:light-dark(#ccfbf1,#113635);color:light-dark(#0f766e,#5eead4)}
+.prep-p3{background:light-dark(#dbeafe,#172b4d);color:light-dark(#1d4ed8,#93c5fd)}
+.prep-p4{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.prep-p5{background:light-dark(#ffedd5,#3e2310);color:light-dark(#c2410c,#fdba74)}
+.prep-p6{background:light-dark(#fee2e2,#3d1a19);color:light-dark(#b91c1c,#fca5a5)}
+@media(max-width:640px){.prep-bar{padding:5px 9px;gap:6px}}
 .inc-wait{text-align:center;padding:26px 18px}
 .inc-wait h3{margin:0 0 8px;font-size:17px}
 .inc-wait p{margin:0 auto 8px;max-width:620px;font-size:13px;color:var(--mute);line-height:1.65}
@@ -1633,6 +1651,7 @@ function incVouchers() {
 }
 // ---------- الربط التلقائي بين طلبات التطبيق وأذون سجل السيستم (ICP) ----------
 const ICP_SKEW_MS = 15 * 60000;
+const incLineKey = (v, cd) => `${v.no || ''}|${v.from}|${v.to}|${v.at || 0}|${String(cd)}`;
 let _icpMatchCache = null;
 function trIcpMatchMap() {
   const vs = incVouchers();
@@ -1641,7 +1660,7 @@ function trIcpMatchMap() {
   const lines = [];
   for (const v of vs.slice().sort((a, b) => (a.at - b.at) || a.no.localeCompare(b.no))) {
     for (const itm of v.items) {
-      lines.push({v, code: String(itm.code), total: itm.qty, rem: itm.qty, matchedReqs: []});
+      lines.push({v, code: String(itm.code), total: itm.qty, rem: itm.qty, matchedReqs: [], matchedObjs: []});
     }
   }
   const activeReqs = TR.filter(r => ['pending', 'approved', 'received'].includes(r.status)).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -1662,6 +1681,7 @@ function trIcpMatchMap() {
       const take = Math.min(ln.rem, need);
       ln.rem -= take; need -= take; alloc += take;
       ln.matchedReqs.push(r.id);
+      ln.matchedObjs.push(r);
       hitVs.push({no: ln.v.no, at: ln.v.at, recAt: ln.v.recAt, by: ln.v.by, recBy: ln.v.recBy, qty: take, received: ln.v.received, ln});
     }
     if (alloc > 0) {
@@ -1692,6 +1712,15 @@ function trIcpMatchMap() {
       }
     }
   }
+  const byLine = new Map();
+  for (const ln of lines) {
+    if (!ln.matchedObjs.length) continue;
+    const k = incLineKey(ln.v, ln.code);
+    let e = byLine.get(k);
+    if (!e) { e = new Map(); byLine.set(k, e); }
+    for (const r of ln.matchedObjs) e.set(r.id, r);
+  }
+  out._byLine = byLine;
   return out;
 }
 function trEffMap() {
@@ -1779,21 +1808,92 @@ async function trIcpSync() {
     }
   }
 }
+function trPrepGrade(ms) {
+  const h = ms / 3600000;
+  if (h < 12) return {cls: 'prep-p1', lbl: 'ممتاز'};
+  if (h <= 24) return {cls: 'prep-p2', lbl: 'جيد جدًا'};
+  if (h <= 36) return {cls: 'prep-p3', lbl: 'جيد'};
+  if (h <= 48) return {cls: 'prep-p4', lbl: 'مقبول'};
+  if (h <= 72) return {cls: 'prep-p5', lbl: 'سيء'};
+  return {cls: 'prep-p6', lbl: 'سيء جدًا'};
+}
+function trPrepFmt(ms) {
+  if (ms == null || !isFinite(ms)) return '—';
+  const mins = Math.max(0, Math.round(ms / 60000));
+  if (mins < 1) return 'أقل من دقيقة';
+  const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+  if (d > 0) return (d === 1 ? 'يوم' : d === 2 ? 'يومين' : d <= 10 ? `${fm(d)} أيام` : `${fm(d)} يوم`) + (h ? ` و${fm(h)}س` : '');
+  if (h > 0) return `${fm(h)}س` + (m ? ` ${fm(m)}د` : '');
+  return `${fm(m)}د`;
+}
 function incMatchItem(v, itm) {
-  const cd = String(itm.code);
-  const win = INC_DAYS * 86400000, now = Date.now();
-  const act = TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && ['pending', 'approved'].includes(r.status));
-  const pool = act.length ? act : TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && r.status === 'received' && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= win);
-  if (!pool.length) return {kind: 'unreq', cls: 'none', lbl: 'بدون طلب مسبق', reqQty: null, sub: ''};
+  const cd = String(itm.code), win = INC_DAYS * 86400000, now = Date.now();
+  const byLine = trEffMap()._byLine;
+  const hitM = byLine ? byLine.get(incLineKey(v, cd)) : null;
+  let pool = hitM && hitM.size ? [...hitM.values()] : [];
+  if (!pool.length) {
+    const act = TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && ['pending', 'approved'].includes(r.status) && (!v.at || !r.at || r.at <= v.at + ICP_SKEW_MS));
+    pool = act.length ? act : TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && r.status === 'received' && (!v.at || !r.at || (r.at <= v.at + ICP_SKEW_MS && (v.at - r.at) <= win)) && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= win);
+  }
+  if (!pool.length) return {kind: 'unreq', cls: 'none', lbl: 'بدون طلب مسبق', reqQty: null, sub: '', reqAt: null, prepMs: null};
   const reqQty = pool.reduce((a, r) => a + (r.qty || 0), 0);
   const note = (pool.find(r => r.note) || {}).note || '';
+  const ats = pool.map(r => r.at).filter(t => t && (!v.at || t <= v.at + ICP_SKEW_MS));
+  const reqAt = ats.length ? Math.min(...ats) : null;
+  const rawDiff = (v.at && reqAt) ? (v.at - reqAt) : null;
+  const prepMs = (rawDiff != null && rawDiff <= win) ? Math.max(0, rawDiff) : null;
   if (itm.qty === reqQty) {
-    return {kind: 'match', cls: 'ok', lbl: '✓ مطابق للطلب', reqQty, sub: note};
+    return {kind: 'match', cls: 'ok', lbl: '✓ مطابق للطلب', reqQty, sub: note, reqAt, prepMs};
   }
   if (itm.qty < reqQty) {
-    return {kind: 'diff', cls: 'less', lbl: `⚡ أقل من المطلوب (${fq(itm.qty)} من ${fm(reqQty)})`, reqQty, sub: note};
+    return {kind: 'diff', cls: 'less', lbl: `⚡ أقل من المطلوب (${fq(itm.qty)} من ${fm(reqQty)})`, reqQty, sub: note, reqAt, prepMs};
   }
-  return {kind: 'diff', cls: 'more', lbl: `⬆ أكثر من المطلوب (${fq(itm.qty)} بدل ${fm(reqQty)})`, reqQty, sub: note};
+  return {kind: 'diff', cls: 'more', lbl: `⬆ أكثر من المطلوب (${fq(itm.qty)} بدل ${fm(reqQty)})`, reqQty, sub: note, reqAt, prepMs};
+}
+function incPrepStats() {
+  const allV = incVouchers();
+  if (!allV || !D || !D.branches) return [];
+  const byBr = new Map(D.branches.map(b => [b, []]));
+  for (const v of allV) {
+    if (!v.from || !v.at) continue;
+    if (!byBr.has(v.from)) byBr.set(v.from, []);
+    for (const itm of v.items) {
+      const m = incMatchItem(v, itm);
+      if (m.prepMs != null) byBr.get(v.from).push(m.prepMs);
+    }
+  }
+  const out = [];
+  for (const [b, arr] of byBr) {
+    if (!arr.length) { out.push({b, n: 0, avg: null, med: null, grade: null}); continue; }
+    const s = arr.slice().sort((a, c) => a - c);
+    const avg = s.reduce((a, x) => a + x, 0) / s.length;
+    const mid = Math.floor(s.length / 2);
+    const med = s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    out.push({b, n: s.length, avg, med, grade: trPrepGrade(avg)});
+  }
+  return out.sort((a, c) => {
+    if ((a.n > 0) !== (c.n > 0)) return a.n > 0 ? -1 : 1;
+    if (a.n > 0 && a.avg !== c.avg) return a.avg - c.avg;
+    return brRank(a.b) - brRank(c.b);
+  });
+}
+function rPrepBar() {
+  const stats = incPrepStats();
+  if (!stats.some(s => s.n > 0)) return '';
+  const all = view === 'all';
+  const hdTip = all
+    ? `متوسط وقت تحضير الطلبات لكل فرع خلال آخر ${INC_DAYS} يومًا (الفرق بين وقت الطلب ووقت التنفيذ على ICP)`
+    : `متوسط وقت التحضير خلال آخر ${INC_DAYS} يومًا (لفرعك: من كل صادراتك · لباقي الفروع: مما حضّروه لفرعك)`;
+  return `<div class="prep-bar" aria-label="تقييم سرعة تحضير الفروع">
+    <span class="prep-hd" title="${esc(hdTip)}">⏱ سرعة التحضير (${INC_DAYS}ي):</span>
+    <div class="prep-list">${stats.map((s, idx) => {
+      if (!s.n) return `<span class="prep-chip dim" title="${esc(s.b + ': لا توجد طلبات محضّرة خلال آخر ' + INC_DAYS + ' يومًا')}"><i class="tb-dot" style="background:${brCol(s.b)}"></i><b>${esc(s.b)}</b><span class="prep-t">—</span></span>`;
+      const isMe = !all && s.b === view;
+      const scopeNote = all ? 'على مستوى كل الفروع' : isMe ? 'من كل صادرات فرعك' : `مما حضّره لفرع ${view}`;
+      const tip = `${s.b} — المتوسط: ${trPrepFmt(s.avg)} (${s.grade.lbl}) · المعتاد (الوسيط): ${trPrepFmt(s.med)} · ${fm(s.n)} صنف (${scopeNote})`;
+      return `<span class="prep-chip${isMe ? ' me' : ''}" title="${esc(tip)}">${idx === 0 && s.avg <= 36 * 3600000 ? '🏆 ' : ''}<i class="tb-dot" style="background:${brCol(s.b)}"></i><b>${esc(s.b)}</b><span class="prep-t num">${esc(trPrepFmt(s.avg))}</span><em class="prep-g ${s.grade.cls}">${s.grade.lbl}</em></span>`;
+    }).join('')}</div>
+  </div>`;
 }
 function incScoped(dir, st) {
   const allV = incVouchers();
@@ -1985,6 +2085,7 @@ function rInc() {
       <div class="inc-sub-e">${mtSel}${srchEl}</div>
     </div>
   </div>`;
+  h += rPrepBar();
 
   if (!shown.length) {
     const emptyMsg = base.length
@@ -2046,12 +2147,14 @@ function rInc() {
         <div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th class="n">الكمية المحوّلة</th><th>المطابقة مع طلبات التطبيق</th></tr></thead><tbody>
         ${v.items.map(itm => {
           const m = itm.match;
+          const pg = m.prepMs != null ? trPrepGrade(m.prepMs) : null;
+          const prepHtml = pg ? `<span class="prep-b ${pg.cls}" title="${esc(`وقت التحضير: ${trPrepFmt(m.prepMs)} (${pg.lbl}) · طُلب ${dt(m.reqAt)} ← حُوّل ${dt(v.at)}`)}">⏱ ${esc(trPrepFmt(m.prepMs))} · ${pg.lbl}</span>` : '';
           const stBtn = tbStBtn({code: itm.code, from: v.to, to: v.from});
           const batchTxt = (itm.batch || itm.exp) ? ` · ${esc(itm.batch || '—')}${itm.exp ? ' (' + esc(itm.exp) + ')' : ''}` : '';
           return `<tr>
             <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}${stBtn}${batchTxt}</span></div>${itm.cat ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(itm.cat)}</span></div>` : ''}</div></td>
             <td data-l="الكمية المحوّلة" class="n"><b class="num" style="font-size:16px">${fq(itm.qty)}</b></td>
-            <td data-l="المطابقة مع الطلبات"><span class="inc-m ${m.cls}">${esc(m.lbl)}</span>${m.sub ? `<div class="small mute" style="margin-top:2px">${esc(m.sub)}</div>` : ''}</td>
+            <td data-l="المطابقة مع الطلبات"><span class="inc-m ${m.cls}">${esc(m.lbl)}</span>${prepHtml}${m.sub ? `<div class="small mute" style="margin-top:2px">${esc(m.sub)}</div>` : ''}</td>
           </tr>`;
         }).join('')}
         </tbody></table></div>
@@ -3546,9 +3649,12 @@ function sheetsFor() {
     } else {
       const vs = incFiltered(st) || [], rows = [];
       for (const v of vs) for (const itm of v.items) {
-        rows.push([v.no, v.received ? 'تم الاستلام' : 'قيد الاستلام', v.at ? dt(v.at) : v.atTxt, v.recAt ? dt(v.recAt) : '', v.from, v.to, itm.code, itm.bc, itm.name, itm.qty, itm.match.lbl, itm.match.reqQty ?? '', v.by, v.recBy || '']);
+        const pg = itm.match.prepMs != null ? trPrepGrade(itm.match.prepMs) : null;
+        rows.push([v.no, v.received ? 'تم الاستلام' : 'قيد الاستلام', v.at ? dt(v.at) : v.atTxt, v.recAt ? dt(v.recAt) : '', v.from, v.to, itm.code, itm.bc, itm.name, itm.qty, itm.match.lbl, itm.match.reqQty ?? '', pg ? trPrepFmt(itm.match.prepMs) : '', pg ? pg.lbl : '', v.by, v.recBy || '']);
       }
-      add(st === 'done' ? `تم الاستلام (${INC_DAYS} يومًا)` : 'قيد الاستلام (ICP)', ['رقم الإذن (ICP)', 'الحالة', 'تاريخ التحويل', 'تاريخ الاستلام', 'الفرع الراسل', 'الفرع المستلم', 'كود الصنف', 'الباركود', 'الصنف', 'الكمية المحوّلة', 'المطابقة مع طلبات التطبيق', 'الكمية المطلوبة بالتطبيق', 'المنفّذ على ICP', 'المستلم على ICP'], rows);
+      add(st === 'done' ? `تم الاستلام (${INC_DAYS} يومًا)` : 'قيد الاستلام (ICP)', ['رقم الإذن (ICP)', 'الحالة', 'تاريخ التحويل', 'تاريخ الاستلام', 'الفرع الراسل', 'الفرع المستلم', 'كود الصنف', 'الباركود', 'الصنف', 'الكمية المحوّلة', 'المطابقة مع طلبات التطبيق', 'الكمية المطلوبة بالتطبيق', 'وقت التحضير', 'تقييم التحضير', 'المنفّذ على ICP', 'المستلم على ICP'], rows);
+      const pStats = incPrepStats().filter(s => s.n > 0);
+      if (pStats.length) add('تقييم سرعة التحضير', ['الترتيب', 'الفرع', 'عدد الأصناف المحضّرة', 'متوسط وقت التحضير', 'الوقت المعتاد (الوسيط)', 'التقييم'], pStats.map((s, i) => [i + 1, s.b, s.n, trPrepFmt(s.avg), trPrepFmt(s.med), s.grade.lbl]));
     }
   } else if (sec === 'req') {
     add('طلبات الفروع', ['الحالة', 'الفرع الطالب', 'من فرع', 'كود الصنف', 'الصنف', 'الكمية المطلوبة', 'المحوّل (ICP)', 'رقم إذن ICP', 'ملاحظة الطالب', 'ملاحظة المرسل', 'تاريخ الطلب', 'طلبه'],
