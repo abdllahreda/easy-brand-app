@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مراجعة التسعير</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.subbar{background:var(--g);color:#dde5f5;font-size:12px;padding:0 18px 8px}.subbar:empty{display:none}
+nav.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs:empty{display:none;margin:0}
+nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:18px 14px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;cursor:pointer;color:inherit}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pri{background:var(--g);color:#fff}.sec{background:var(--g2);color:var(--g)}
+input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:120px;resize:vertical}
+select{max-width:100%}
+.scroll{overflow-x:clip}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.miss{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.adm{font-size:11px;background:#f3d36b;color:#5a4300;border-radius:999px;padding:0 6px;margin-inline-start:4px}
+.more{display:block;margin:10px auto 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:18px}header a,header button.l{padding:4px 10px;font-size:13px;min-height:32px}nav.tabs{margin-top:6px}nav.tabs button{padding:4px 11px;min-height:32px;font-size:13px}.subbar{padding:0 12px 6px}.scroll{max-height:none;overflow-y:visible}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+ .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
+
+.act{background:var(--g2);color:var(--g);border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:5px 12px;min-height:36px;cursor:pointer}
+.act.on{background:var(--ok);color:#fff}
+.goal{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:16px;margin-bottom:12px}
+.goal input{width:78px;font-family:inherit;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:center;font-weight:700;font-size:17px;min-height:42px}
+.gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gp{font:inherit;text-align:start;background:var(--bg);border:2px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;color:inherit;min-width:0}
+.gp[aria-pressed=true]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 9%,#fff)}
+.gp b{display:block;text-align:right;font-size:26px;line-height:1.25;color:var(--gc)}.gp strong{display:block;font-size:15px}.gp small{color:var(--mute);font-size:12.5px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin-top:12px}.bar i{display:block;min-width:2px}
+.fl{display:flex;gap:7px;flex-wrap:wrap}.fl .chip{font-size:13px;min-height:38px;padding:4px 12px}
+.tg{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:2px 0 0 4px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.tg.loss,.tg.weak,.tg.offer{background:var(--badbg);color:var(--bad)}.tg.high{background:#efe8fb;color:#5b3aa6}.tg.two{background:var(--g2);color:var(--g)}
+.pu{display:grid;grid-template-columns:auto auto;gap:0 10px;justify-content:start;font-size:13px}.pu b{font-size:14px}.pu span{color:var(--mute)}
+.pct{font-size:18px;font-weight:700}.low{color:var(--bad)}.ok{color:var(--ok)}.high{color:#5b3aa6}
+.mk{width:86px;font:inherit;padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;min-height:38px;background:#fff;color:var(--ink);text-align:center}
+dialog{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#10231e99}
+dialog input{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink);width:100%}dialog .fld{margin-top:10px}
+.pv{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px}.pv:empty{display:none}
+.tg.wait{background:var(--warnbg);color:var(--warn);margin:0}.tg.done{background:var(--okbg);color:var(--ok);margin:0}
+.tbl{min-width:1080px}.tbl td{font-size:13.5px}.tbl tr.done{opacity:.62}
+details.how summary,td details summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px}
+.bt{font-size:12.5px}.bt td,.bt th{padding:3px 6px;position:static}
+.menu{display:flex;gap:5px;flex-wrap:wrap}
+@media(min-width:761px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
+@media(max-width:760px){.gr{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{min-width:0}.stack td{padding-inline-start:8em}.stack td::before{width:7.5em;margin-inline-start:-8em}.stack td.nmc{padding-inline-start:0}.stack td.nmc::before{display:none}.goal{font-size:15px}.stack .bt tr{display:table-row}.stack .bt td{display:table-cell;padding:3px 6px}.stack .bt td::before{display:none}}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>مراجعة التسعير</h1></div>
+  <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+ <nav class="tabs" id="btabs" aria-label="الفرع"></nav>
+</div></header>
+<div class="subbar"><div class="wrap" id="meta"></div></div>
+<main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
+<dialog id="dlg" aria-label="قرار التسعير"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { getSession, logoutAll, logAct } from "./auth.js";
+import { db, fs } from "./common.js";
+import { runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { review, suggest, plan, markState, FLAGS, withVat, r1, r2 } from "./pricing-calc.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fm = v => v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("en-US");
+const fq = v => v == null || !isFinite(v) ? "—" : r1(v).toLocaleString("en-US");
+const f2 = v => v == null || !isFinite(v) ? "—" : r2(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const u8b64 = u => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); };
+const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+
+// ---------- the encrypted pricing data (management password with cost only; never kept on the device) ----------
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+let PW = null;
+async function unlock(keys, uid) {
+  const f = await getDoc("prc_index"), idx = JSON.parse(f.vault.stringValue);
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+    for (const e of idx.entries) {
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      PW = pw;
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    }
+  }
+  return null;
+}
+
+// ---------- decisions: one encrypted document pricing/marks (key = the same management password), written in a transaction ----------
+// MK = { m: { code: { s: "price" | "offer" (to do in ICP) | "keep" price intended | "ok" reviewed, p new final price, b new public price, d offer %, e offer end date, n note, f final price then, c cost then, by, at } },
+//        k: { code: [market price with VAT, date, by] }, r: { category: [from, to] } }
+let MK = { m: {}, k: {}, r: {} }, MK_OK = true, CAN_EDIT = false;
+const ITER = 250000, LS = "eb_demo_pricing", kc = new Map();
+const mkKey = async salt => { if (!kc.has(salt)) kc.set(salt, await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(salt), iterations: ITER, hash: "SHA-256" }, await crypto.subtle.importKey("raw", new TextEncoder().encode(PW), "PBKDF2", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])); return kc.get(salt); };
+const openMarks = async d => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(d.iv) }, await mkKey(d.salt), b64(d.ct))));
+async function loadMarks() {
+  if (window.EB_DEMO) { try { MK = JSON.parse(localStorage.getItem(LS)) || MK; } catch (e) {} return; }
+  try { const s = await fs.getDoc(fs.doc(db, "pricing", "marks")); if (s.exists()) MK = await openMarks(s.data()); } catch (e) { MK_OK = false; }
+}
+async function saveMarks(change) {
+  if (!CAN_EDIT) { toast("القرارات للعرض فقط في حسابك."); return false; }
+  if (window.EB_DEMO) { change(MK); try { localStorage.setItem(LS, JSON.stringify(MK)); } catch (e) {} return true; }
+  if (!MK_OK) { toast("القرارات غير متاحة الآن، فلم يُحفظ شيء. حدّث الصفحة وحاول مرة أخرى."); return false; }
+  try {
+    const ref = fs.doc(db, "pricing", "marks");
+    MK = await runTransaction(db, async t => {
+      const s = await t.get(ref), cur = s.exists() ? await openMarks(s.data()) : { m: {}, k: {}, r: {} }, salt = s.exists() ? s.data().salt : u8b64(crypto.getRandomValues(new Uint8Array(16)));
+      cur.k ||= {}; change(cur);
+      const iv = crypto.getRandomValues(new Uint8Array(12)), ct = u8b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await mkKey(salt), new TextEncoder().encode(JSON.stringify(cur))));
+      t.set(ref, { v: 1, salt, iv: u8b64(iv), ct, at: fs.serverTimestamp(), by: String(S.name || "").slice(0, 60) });
+      return cur;
+    });
+    return true;
+  } catch (e) { toast("تعذّر حفظ القرار. تأكد من الإنترنت وحاول مرة أخرى."); return false; }
+}
+const markOf = x => { const k = MK.m[x.it.c], a = BASE.get(x.it.c); return k && a ? { ...k, st: markState(k, a) } : null; };
+const mkt = x => (MK.k[x.it.c] || [])[0] || null, mktGap = x => { const v = mkt(x); return v ? (x.final / v - 1) * 100 : null; };
+
+// ---------- state ----------
+let S = null, D = null, ROWS = [], LIM = 60;
+const U = { cat: "", br: -1, basis: "last", from: 30, to: 33, grp: "", flag: "", q: "", sort: "impact", left: true };
+let BASE = new Map();   // every item over all branches at the last purchase cost: decisions are always made on it
+const GR = { low: ["أقل من المطلوب", "#b3402c"], ok: ["موافق", "#13865f"], high: ["أعلى من المطلوب", "#5b3aa6"], none: ["بدون فاتورة شراء", "#5b6f69"] };
+const SORTS = { impact: "الأهم أولًا (الأثر بالريال)", up: "الربحية: من الأقل", down: "الربحية: من الأعلى", sold: "الأكثر بيعًا", stock: "الأكبر رصيدًا", name: "الاسم" };
+const place = j => j === D.branches.length ? "المستودع" : D.branches[j];
+const range = k => MK.r[k] || D.ranges[k] || [30, 33];
+
+function compute() {
+  const o = { branch: U.br, from: U.from, to: U.to, basis: U.basis, today: D.data_time.slice(0, 10), wh: D.branches.length };
+  const its = D.items.filter(it => it.k === U.cat), all = { ...o, branch: -1, basis: "last" };
+  ROWS = its.map(it => review(it, o)).filter(Boolean);
+  BASE = new Map(its.map(it => review(it, all)).filter(Boolean).map(x => [x.it.c, x]));
+}
+const EXTRA = { idle: ["عالي وراكد", "ربحيته أعلى من المطلوب ولم يُبع منذ 90 يومًا"], over: ["أغلى من السوق", "السعر النهائي أعلى من سعر السوق اللي كتبته بأكتر من 3%"], under: ["أرخص من السوق", "السعر النهائي أقل من سعر السوق اللي كتبته بأكتر من 3%"] };
+const has = (x, k) => k === "idle" ? x.group === "high" && x.idle : k === "over" ? mktGap(x) > 3 : k === "under" ? mktGap(x) != null && mktGap(x) < -3 : x.flags.includes(k);
+const waiting = () => [...BASE.values()].map(x => ({ x, k: markOf(x) })).filter(o => o.k && o.k.st === "wait");
+function visible() {
+  const q = nrm(U.q).split(" ").filter(Boolean);
+  let a = ROWS.filter(x => !q.length || q.every(w => nrm(x.it.n + " " + x.it.c + " " + (x.it.bc || "")).includes(w)));
+  if (U.left) a = a.filter(x => { const k = markOf(x); return !k || k.st === "old"; });
+  const base = a;
+  if (U.grp) a = a.filter(x => x.group === U.grp);
+  if (U.flag) a = a.filter(x => has(x, U.flag));
+  const by = { impact: (x, y) => y.impact - x.impact || y.stuck - x.stuck, up: (x, y) => (x.m ?? 1e9) - (y.m ?? 1e9), down: (x, y) => (y.m ?? -1e9) - (x.m ?? -1e9), sold: (x, y) => y.q90 - x.q90, stock: (x, y) => y.stock - x.stock, name: (x, y) => x.it.n.localeCompare(y.it.n) }[U.sort];
+  return { base, rows: a.slice().sort(by) };
+}
+
+// ---------- the screen ----------
+function purchases(x) {
+  if (!x.it.pu.length) return '<span class="mute">لا توجد فاتورة شراء مسجّلة</span>';
+  return `<div class="pu">${x.it.pu.map((p, i) => `<b class="num">${p.u > 0 ? f2(withVat(p.u, p.v ?? x.vat)) : "مجاني"}</b><span><span class="num">${esc(p.d)}</span>${p.f && p.u > 0 ? ` · ${fq(p.q)}+${fq(p.f)} بونص` : ""}${i === 0 ? `<br>${esc(p.s)}` : ""}</span>`).join("")}</div>`;
+}
+function prices(x) {
+  const many = x.places.some(c => r2(c.net) !== r2(x.net) || c.prices.length > 1);
+  const exp = D.data_time.slice(0, 10), bs = x.it.b.filter(b => U.br < 0 || b[0] === U.br);
+  return `<b class="num">${f2(x.base)}</b> <small class="mute">قبل الضريبة</small>${many ? '<br><small class="low">السعر مش واحد، افتح التشغيلات</small>' : ""}
+   <details><summary>${fm(bs.length)} تشغيلة · رصيد ${fq(x.stock)}</summary><table class="bt"><thead><tr><th>المكان</th><th>الانتهاء</th><th>الرصيد</th><th>السعر</th></tr></thead><tbody>${bs.map(b => `<tr><td>${esc(place(b[0]))}</td><td class="num">${esc(b[2] || "—")}${b[2] && b[2] < exp ? " منتهي" : ""}</td><td class="num">${fq(b[3])}</td><td class="num">${f2(b[4])}</td></tr>`).join("")}</tbody></table></details>`;
+}
+function offer(x) {
+  const pol = (x.it.po || []).map(p => `<br><small class="mute">سياسة بيع مسجّلة: ${p[2] ? "خصم " + fq(p[2]) + "%" : f2(p[1])} (غير محسوبة)</small>`).join("");
+  return (x.offer ? `<b class="num">−${fq(x.offer.d)}%</b><br><small class="mute">${esc(x.offer.t)} · حتى <span class="num">${esc(x.offer.end)}</span></small>` : x.multi ? "" : '<span class="mute">لا يوجد</span>') + (x.multi ? `<div class="small">عند شراء <span class="num">${fq(x.multi.tq)}</span>: <b class="num">−${fq(x.multi.d)}%</b> = <span class="num">${f2(withVat(x.multi.net, x.vat))}</span>${x.multiM == null ? "" : ` وربحيته <b class="num ${cls(x.multiM)}">${fq(x.multiM)}%</b>`}<br><small class="mute">${esc(x.multi.t)}</small></div>` : "") + pol;
+}
+const cls = m => r1(m) < U.from ? "low" : r1(m) > U.to ? "high" : "ok";
+function market(x) {
+  const v = mkt(x), g = mktGap(x);
+  const w = MK.k[x.it.c], who = w && w[2] ? `<div class="small mute">${esc(w[2])} · <span class="num">${esc(w[1])}</span></div>` : "";
+  return `<input class="mk" type="number" step="0.5" min="0" inputmode="decimal" data-mk="${esc(x.it.c)}" value="${v ?? ""}" placeholder="اختياري" aria-label="سعر السوق شامل الضريبة" ${CAN_EDIT ? "" : "disabled"}>${g == null ? "" : `<div class="small ${g > 3 ? "low" : g < -3 ? "high" : "ok"}">${Math.abs(g) < .5 ? "زي السوق" : `سعرك ${g > 0 ? "أعلى" : "أقل"} <span class="num">${fq(Math.abs(g))}%</span>`}</div>`}${who}`;
+}
+const ST = { wait: "منتظر التنفيذ في ICP", done: "اتنفّذ في ICP", kept: "", old: "" };
+function decision(x) {
+  const k = markOf(x), c = esc(x.it.c), b = BASE.get(x.it.c), sg = b.group === "ok" || b.cost == null ? null : suggest(b, b.group === "high" ? U.to : U.from);
+  const hint = sg ? `<div class="small">المقترح لربحية <span class="num">${fq(b.group === "high" ? U.to : U.from)}%</span>: <b class="num">${f2(sg)}</b></div>` : "";
+  if (!k || k.st === "old") return `${k ? '<div class="small low">السعر أو التكلفة اتغيّروا بعد آخر قرار</div>' : ""}${hint}${CAN_EDIT ? `<button class="act" data-dec="${c}" type="button">خد قرار</button>` : ""}`;
+  const t = k.s === "price" ? `تعديل السعر إلى <b class="num">${f2(k.p)}</b>` : k.s === "offer" ? `عرض <b class="num">−${fq(k.d)}%</b> = <b class="num">${f2(k.p)}</b>` : k.s === "keep" ? "سعره مقصود" : "تمت المراجعة";
+  return `<div>${t}</div>${ST[k.st] ? `<span class="tg ${k.st}">${ST[k.st]}</span>` : ""}${k.n ? `<div class="small">${esc(k.n)}</div>` : ""}<div class="small mute">${esc(k.by || "")} · <span class="num">${esc(k.at || "")}</span></div>${CAN_EDIT ? `<div class="menu"><button class="act" data-dec="${c}" type="button">تعديل القرار</button><button class="act" data-undo="${c}" type="button">إلغاء</button></div>` : ""}`;
+}
+function row(x) {
+  const k = markOf(x);
+  return `<tr class="${k && k.st !== "old" ? "done" : ""}">
+  <td class="nmc" data-l="الصنف"><span class="nm">${esc(x.it.n)}</span><span class="cd"><span class="num">${esc(x.it.c)}</span> · يبيع ${fq(x.mo)} في الشهر</span>${x.flags.map(f => `<span class="tg ${f}" title="${esc(FLAGS[f][1])}">${FLAGS[f][0]}</span>`).join("")}${x.idle ? '<span class="tg" title="لم يُبع منذ 90 يومًا وله رصيد">راكد 90 يوم</span>' : ""}</td>
+  <td data-l="آخر 3 مشتريات">${purchases(x)}</td>
+  <td data-l="سعر الجمهور">${prices(x)}</td>
+  <td data-l="العرض">${offer(x)}</td>
+  <td data-l="السعر النهائي"><b class="num" style="font-size:16px">${f2(x.final)}</b>${x.vat ? "" : '<br><small class="mute">بدون ضريبة</small>'}${x.real != null && Math.abs(x.real / x.net - 1) > .05 ? `<br><small class="mute">متوسط البيع الفعلي 90 يوم <span class="num">${f2(withVat(x.real, x.vat))}</span></small>` : ""}</td>
+  <td data-l="المشترى"><span class="num">${f2(x.costV)}</span></td>
+  <td data-l="الربح بدون الضريبة"><span class="num">${f2(x.profit)}</span></td>
+  <td data-l="الربحية">${x.m == null ? '<span class="mute">غير معروفة</span>' : `<span class="pct num ${cls(x.m)}">${fq(x.m)}%</span>${x.offer ? `<br><small class="mute">قبل العرض <span class="num">${fq(x.m0)}%</span></small>` : ""}${x.impact >= 1 ? `<br><small class="mute">فرق <span class="num">${fm(x.impact)}</span> ريال في الشهر</small>` : ""}`}</td>
+  <td data-l="سعر السوق">${market(x)}</td>
+  <td data-l="القرار">${decision(x)}</td></tr>`;
+}
+function render() {
+  const { base, rows } = visible(), n = k => base.filter(x => x.group === k), tot = base.length || 1;
+  const fc = k => base.filter(x => has(x, k)).length;
+  $("body").innerHTML = `
+  <div class="card">
+   <div class="fl" role="group" aria-label="الفئة">${D.cats.map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c === U.cat}">${esc(c)}</button>`).join("")}${D.soon.map(c => `<button class="chip" type="button" disabled style="opacity:.55;cursor:default">${esc(c)} · بعد مراجعة التجميل</button>`).join("")}</div>
+  </div>
+  <div class="card">
+   <div class="goal"><label>افترض ربحية <input id="to" type="number" step="1" min="0" max="95" inputmode="decimal" value="${U.to}">%</label>
+    <label>واعتبر الصنف موافق من <input id="from" type="number" step="1" min="0" max="95" inputmode="decimal" value="${U.from}">%</label><span>لحد <b class="num">${fq(U.to)}%</b></span>
+    ${CAN_EDIT && (range(U.cat)[0] !== U.from || range(U.cat)[1] !== U.to) ? `<button class="act" id="keepr" type="button">احفظها لفئة ${esc(U.cat)}</button>` : ""}</div>
+   <div class="gr">${Object.entries(GR).map(([k, [t, c]]) => { const a = n(k), im = a.reduce((s, x) => s + x.impact, 0); return `<button class="gp" type="button" data-grp="${k}" aria-pressed="${U.grp === k}" style="--gc:${c}"><strong>${t}</strong><b class="num">${fm(a.length)}</b><small>${k === "low" ? `ناقص <span class="num">${fm(im)}</span> ريال ربح في الشهر` : k === "high" ? `زيادة <span class="num">${fm(im)}</span> ريال في الشهر` : k === "ok" ? `<span class="num">${fq(a.length / tot * 100)}%</span> من الأصناف` : "ربحيتها غير معروفة"}</small></button>`; }).join("")}</div>
+   <div class="bar" aria-hidden="true">${Object.entries(GR).map(([k, [, c]]) => { const l = n(k).length; return l ? `<i style="flex:${l};background:${c}"></i>` : ""; }).join("")}</div>
+   <details class="how" style="margin-top:10px"><summary>الربحية محسوبة إزاي؟</summary><div class="note">الربحية = (السعر النهائي بعد العرض − التكلفة) ÷ السعر النهائي بعد العرض، والاتنين قبل الضريبة لأن الضريبة مش ربح. الأسعار المعروضة شاملة الضريبة. التكلفة من فاتورة الشراء بعد الخصم والبونص. السعر من التشغيلة اللي ليها رصيد والأقرب انتهاءً. العرض اللي شرطه شراء علبتين أو أكتر معروض بربحيته ومش محسوب في السعر النهائي، لأن أغلب البيع بيتم من غيره. سياسات البيع المسجّلة في ICP معروضة ومش محسوبة. الفرق بالريال = فرق السعر عن الحد المطلوب × متوسط البيع الشهري في آخر 90 يوم.</div></details>
+  </div>
+  <div class="card">
+   <div class="fl" role="group" aria-label="سبب المراجعة">${Object.entries({ ...FLAGS, ...EXTRA }).filter(([k]) => k !== "weak" && k !== "high").map(([k, [t, d]]) => `<button class="chip" type="button" data-flag="${k}" aria-pressed="${U.flag === k}" title="${esc(d)}">${t} <b class="num">${fm(fc(k))}</b></button>`).join("")}</div>
+   ${U.flag ? `<div class="note" style="margin:8px 0 0">${(FLAGS[U.flag] || EXTRA[U.flag])[1]}</div>` : ""}
+   <div class="row" style="margin-top:12px"><label class="fld" style="flex:2 1 220px">بحث<input type="search" id="q" value="${esc(U.q)}" placeholder="الاسم أو الكود أو الباركود"></label>
+    <label class="fld">الفرع<select id="br"><option value="-1">كل الفروع</option>${D.branches.map((b, j) => `<option value="${j}" ${U.br === j ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label>
+    <label class="fld">التكلفة<select id="basis"><option value="last">آخر شراء</option><option value="avg" ${U.basis === "avg" ? "selected" : ""}>متوسط آخر 3 مشتريات</option></select></label>
+    <label class="fld">الترتيب<select id="sort">${Object.entries(SORTS).map(([k, t]) => `<option value="${k}" ${U.sort === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <button class="chip" type="button" id="left" aria-pressed="${U.left}">إخفاء اللي اتاخد فيه قرار</button>
+    <button class="btn sec" id="xl" type="button">Excel للمعروض</button><button class="btn pri" id="todo" type="button">شيت التنفيذ (<span class="num">${fm(waiting().length)}</span>)</button></div>
+  </div>
+  <div class="card"><h2>${U.grp ? GR[U.grp][0] : "كل الأصناف"} <span class="mute num" style="font-size:15px">${fm(rows.length)}</span></h2><div class="note">الأسعار والمشترى شاملة الضريبة ما لم يُكتب غير ذلك.</div>
+   ${rows.length ? `<div class="scroll"><table class="stack tbl"><thead><tr><th>الصنف</th><th>آخر 3 مشتريات</th><th>سعر الجمهور</th><th>العرض</th><th>السعر النهائي</th><th>المشترى</th><th>الربح بدون الضريبة</th><th>الربحية</th><th>سعر السوق</th><th>القرار</th></tr></thead><tbody>${rows.slice(0, LIM).map(row).join("")}</tbody></table></div>${rows.length > LIM ? `<button class="btn sec more" id="more" type="button">عرض المزيد (${fm(rows.length - LIM)})</button>` : ""}` : '<div class="empty">لا توجد أصناف بهذا الاختيار.</div>'}</div>`;
+  bind(rows);
+  if (window.EB_STICKY) EB_STICKY.sync();
+}
+const redraw = id => { compute(); render(); if (id) { const e = $(id); if (e) { e.focus(); if (e.type === "search") e.setSelectionRange(e.value.length, e.value.length); } } };
+function bind(rows) {
+  const all = (s, f) => document.querySelectorAll(s).forEach(f), pct = v => Math.min(95, Math.max(0, +v || 0));
+  all("[data-cat]", b => b.onclick = () => { U.cat = b.dataset.cat; [U.from, U.to] = range(U.cat); U.grp = U.flag = ""; LIM = 60; redraw(); });
+  all("[data-grp]", b => b.onclick = () => { U.grp = U.grp === b.dataset.grp ? "" : b.dataset.grp; LIM = 60; render(); });
+  all("[data-flag]", b => b.onclick = () => { U.flag = U.flag === b.dataset.flag ? "" : b.dataset.flag; LIM = 60; render(); });
+  // a new target keeps the same tolerance under it
+  $("to").onchange = e => { const w = Math.max(0, U.to - U.from); U.to = pct(e.target.value); U.from = Math.max(0, U.to - w); redraw(); };
+  $("from").onchange = e => { U.from = Math.min(U.to, pct(e.target.value)); redraw(); };
+  if ($("keepr")) $("keepr").onclick = async () => { const v = [U.from, U.to], c = U.cat; if (await saveMarks(m => { m.r[c] = v; })) { toast("اتحفظت لفئة " + c); render(); } };
+  let t; $("q").oninput = e => { U.q = e.target.value; clearTimeout(t); t = setTimeout(() => { LIM = 60; redraw("q"); }, 300); };
+  $("br").onchange = e => { U.br = +e.target.value; redraw(); };
+  $("basis").onchange = e => { U.basis = e.target.value; redraw(); };
+  $("sort").onchange = e => { U.sort = e.target.value; render(); };
+  $("left").onclick = () => { U.left = !U.left; render(); };
+  if ($("more")) $("more").onclick = () => { LIM += 100; render(); };
+  $("xl").onclick = () => excel(rows);
+  $("todo").onclick = todoSheet;
+  all("[data-mk]", i => i.onchange = async () => {
+    const v = +i.value, c = i.dataset.mk;
+    if (await saveMarks(m => { if (v > 0) m.k[c] = [r2(v), today(), S.name || ""]; else delete m.k[c]; })) { const id = document.activeElement?.dataset?.mk; render(); if (id) document.querySelector(`[data-mk="${CSS.escape(id)}"]`)?.focus(); } else i.value = (MK.k[c] || [""])[0];
+  });
+  all("[data-dec]", b => b.onclick = () => openDecision(BASE.get(b.dataset.dec)));
+  all("[data-undo]", b => b.onclick = async () => { const c = b.dataset.undo; if (await saveMarks(m => { delete m.m[c]; })) render(); });
+}
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Riyadh" });
+
+// ---------- one item's decision: change the public price, or keep it and make an offer; the result is shown before saving ----------
+function openDecision(x) {
+  const k = markOf(x), v = mkt(x), sug = p => x.cost == null ? null : suggest(x, p), chips = [[`ربحية ${fq(U.from)}%`, sug(U.from)], [`ربحية ${fq(U.to)}%`, sug(U.to)], ["سعر السوق", v]].filter(a => a[1] > 0);
+  let how = k && k.s === "offer" ? "offer" : "price", dlg = $("dlg");
+  const start = k && k.p ? k.p : x.group === "high" ? sug(U.to) : x.group === "low" ? sug(U.from) : null;
+  dlg.innerHTML = `<form method="dialog"><h2>${esc(x.it.n)}</h2>
+   <div class="note">السعر النهائي الآن <b class="num">${f2(x.final)}</b> · المشترى <b class="num">${f2(x.costV)}</b> · الربحية <b class="num">${x.m == null ? "—" : fq(x.m) + "%"}</b>${v ? ` · السوق <b class="num">${f2(v)}</b>` : ""}<br>كل الأسعار هنا شاملة الضريبة.</div>
+   <div class="fl" role="group" aria-label="طريقة التعديل"><button class="chip" type="button" data-how="price">تعديل السعر نفسه</button><button class="chip" type="button" data-how="offer">يفضل السعر وأعمل عرض</button></div>
+   <label class="fld" style="margin-top:12px">السعر النهائي الجديد<input id="np" type="number" step="0.5" min="0" inputmode="decimal" value="${start ?? ""}"></label>
+   <div class="fl" style="margin-top:8px">${chips.map(([t, p]) => `<button class="chip" type="button" data-p="${p}">${t}: <span class="num">${f2(p)}</span></button>`).join("")}</div>
+   <div id="pv" class="pv" aria-live="polite"></div>
+   <label class="fld" id="ew">العرض ينتهي يوم (اختياري)<input id="ed" type="date" value="${esc(k && k.e || "")}"></label>
+   <label class="fld">ملاحظة (اختياري)<input id="nt" type="text" maxlength="120" value="${esc(k && k.n || "")}"></label>
+   <div class="row" style="margin-top:14px"><button class="btn pri" id="sv" type="button">حفظ القرار</button><button class="btn sec" value="x">إغلاق</button></div>
+   <div class="note" style="margin-top:14px">مش محتاج تعديل؟ <button class="act" data-s="keep" type="button">سعره مقصود</button> <button class="act" data-s="ok" type="button">تمت المراجعة</button></div></form>`;
+  const q = s => dlg.querySelector(s), qa = s => dlg.querySelectorAll(s);
+  const show = () => {
+    const f = +$("np").value, p = f > 0 ? plan(x, how, f) : null;
+    qa("[data-how]").forEach(b => b.setAttribute("aria-pressed", b.dataset.how === how)); $("ew").hidden = how !== "offer"; $("sv").disabled = !p;
+    $("pv").innerHTML = !(f > 0) ? "" : !p ? (how === "offer" ? "العرض ينزّل السعر بس. السعر ده أعلى من سعر الجمهور الحالي أو قريب منه جدًا، فاختار «تعديل السعر نفسه»." : "السعر غير صالح.") :
+      `<b>${how === "price" ? `سعر الجمهور في ICP من <span class="num">${f2(x.base)}</span> إلى <span class="num">${f2(p.base)}</span> قبل الضريبة` : `عرض <span class="num">${p.d}%</span> على سعر الجمهور <span class="num">${f2(x.base)}</span>`}</b><br>العميل يدفع <b class="num">${f2(p.final)}</b> بدل <span class="num">${f2(x.final)}</span>${p.m == null ? "" : ` · الربحية <b class="num ${cls(p.m)}">${fq(p.m)}%</b> بدل <span class="num">${fq(x.m)}%</span>`}${v ? ` · ${Math.abs(p.final / v - 1) < .005 ? "زي السوق" : `${p.final > v ? "أعلى" : "أقل"} من السوق <span class="num">${fq(Math.abs(p.final / v - 1) * 100)}%</span>`}` : ""}${x.offer ? `<br><span class="mute">${how === "price" ? `مع استمرار العرض الحالي −${fq(x.offer.d)}%` : `بدل العرض الحالي −${fq(x.offer.d)}%`}</span>` : ""}${p.m != null && p.m < 0 ? '<br><b class="low">السعر ده أقل من التكلفة</b>' : ""}`;
+    return p;
+  };
+  const save = async (btn, rec) => {
+    btn.disabled = true;
+    if (await saveMarks(m => { m.m[x.it.c] = { ...rec, n: $("nt").value.trim(), f: r2(x.final), c: r2(x.cost ?? 0), by: S.name || "", at: today() }; })) { dlg.close(); toast("اتحفظ القرار: " + x.it.n); logAct(`تسعير: ${DEC[rec.s]} ${x.it.c}`); render(); } else btn.disabled = false;
+  };
+  qa("[data-how]").forEach(b => b.onclick = () => { how = b.dataset.how; show(); });
+  qa("[data-p]").forEach(b => b.onclick = () => { $("np").value = b.dataset.p; show(); });
+  $("np").oninput = show;
+  $("sv").onclick = e => { const p = show(); if (p) save(e.target, { s: how, p: p.final, b: p.base, d: how === "offer" ? p.d : null, e: how === "offer" ? $("ed").value : "" }); };
+  qa("[data-s]").forEach(b => b.onclick = () => save(b, { s: b.dataset.s }));
+  q("form").onsubmit = e => { if (!e.submitter || e.submitter.value !== "x") e.preventDefault(); };
+  show(); dlg.showModal();
+}
+
+// ---------- Excel ----------
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+const DEC = { price: "تعديل السعر", offer: "عرض", keep: "سعره مقصود", ok: "تمت المراجعة" };
+function sheetRows(rows) {
+  const head = ["الكود", "الصنف", "الفئة", ...[1, 2, 3].flatMap(i => [`تاريخ شراء ${i}`, `المورد ${i}`, `تكلفة ${i} شامل الضريبة`]), "سعر الجمهور قبل الضريبة", "الضريبة %", "العرض %", "اسم العرض", "السعر النهائي شامل الضريبة", "المشترى شامل الضريبة", "الربح قبل الضريبة", "الربحية %", "الربحية قبل العرض %", "الرصيد", "البيع الشهري", "الفرق بالريال في الشهر", "الحالة", "التنبيهات", "السعر النهائي المقترح", "سعر السوق", "أعلى أو أقل من السوق %", "القرار", "السعر النهائي الجديد", "ملاحظة"];
+  const out = rows.map(x => {
+    const k = markOf(x), live = k && k.st !== "old" ? k : null, sg = x.group === "ok" || x.cost == null ? "" : suggest(x, x.group === "high" ? U.to : U.from), g = mktGap(x);
+    return [x.it.c, x.it.n, x.it.k, ...[0, 1, 2].flatMap(i => { const p = x.it.pu[i]; return p ? [p.d, p.s, r2(withVat(p.u, p.v ?? x.vat))] : ["", "", ""]; }), r2(x.base), x.vat, x.offer ? r1(x.offer.d) : "", x.offer ? x.offer.t : "", r2(x.final), x.cost == null ? "" : r2(x.costV), x.cost == null ? "" : r2(x.profit), x.m == null ? "" : r1(x.m), x.m0 == null ? "" : r1(x.m0), r1(x.stock), r1(x.mo), Math.round(x.impact), GR[x.group][0], x.flags.map(f => FLAGS[f][0]).join("، ") + (x.idle ? "، راكد" : ""), sg, mkt(x) ?? "", g == null ? "" : r1(g), live ? DEC[live.s] : "", live && live.p ? live.p : "", live ? live.n : ""];
+  });
+  return [head, ...out];
+}
+async function excel(rows) {
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const a = sheetRows(rows), ws = X.utils.aoa_to_sheet([[`مراجعة التسعير: ${U.cat}`, U.br < 0 ? "كل الفروع" : D.branches[U.br]], ["الربحية المقبولة", `${U.from}% إلى ${U.to}%`, "بيانات حتى", D.data_time], [], ...a]);
+  ws["!cols"] = a[0].map((h, j) => ({ wch: j === 1 ? 42 : 15 }));
+  const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, "التسعير");
+  X.writeFile(wb, `مراجعة التسعير ${U.cat} ${D.data_time.slice(0, 10)}.xlsx`);
+}
+
+// the work list to apply in ICP by hand: one sheet for new public prices (a row per batch, because ICP keeps the price on the batch), one for offers
+function todoRows() {
+  const P = [["الكود", "الصنف", "الباركود", "التشغيلة", "الانتهاء", "الأماكن والرصيد", "سعر الجمهور الحالي (قبل الضريبة)", "سعر الجمهور الجديد (قبل الضريبة)", "الضريبة %", "العرض المستمر %", "السعر النهائي الحالي", "السعر النهائي الجديد", "الربحية الحالية %", "الربحية الجديدة %", "سعر السوق", "ملاحظة", "تاريخ القرار"]];
+  const O = [["الكود", "الصنف", "الباركود", "سعر الجمهور (قبل الضريبة)", "خصم العرض %", "الكمية المطلوبة", "ينتهي يوم", "العرض الحالي %", "اسم العرض الحالي", "السعر النهائي الحالي", "السعر النهائي بالعرض", "الربحية الحالية %", "الربحية بالعرض %", "سعر السوق", "ملاحظة", "تاريخ القرار"]];
+  for (const { x, k } of waiting().sort((a, b) => b.x.impact - a.x.impact)) {
+    const bc = String(x.it.bc || "").split("|")[0], p = plan(x, k.s, k.p), nm = p && p.m != null ? r1(p.m) : "", m = x.m == null ? "" : r1(x.m);
+    if (k.s === "offer") { O.push([x.it.c, x.it.n, bc, r2(x.base), k.d, 1, k.e || "", x.offer ? r1(x.offer.d) : "", x.offer ? x.offer.t : "", r2(x.final), k.p, m, nm, mkt(x) ?? "", k.n, k.at]); continue; }
+    const g = new Map();
+    for (const b of x.it.b) { const id = [b[1], b[2], b[4]].join("|"), o = g.get(id) || { b, at: [] }; o.at.push(`${place(b[0])} ${r1(b[3])}`); g.set(id, o); }
+    for (const { b, at } of g.values()) P.push([x.it.c, x.it.n, bc, b[1], b[2], at.join("، "), b[4] ?? "", k.b, x.vat, x.offer ? r1(x.offer.d) : "", r2(x.final), k.p, m, nm, mkt(x) ?? "", k.n, k.at]);
+  }
+  return { P, O };
+}
+async function todoSheet() {
+  const { P, O } = todoRows();
+  if (P.length + O.length === 2) return toast("لسه مفيش قرارات منتظرة التنفيذ. اضغط «خد قرار» على أي صنف.");
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  for (const [t, a] of [["تعديل الأسعار", P], ["العروض", O]]) { const ws = X.utils.aoa_to_sheet(a.length > 1 ? a : [["لا يوجد"]]); ws["!cols"] = a[0].map((h, j) => ({ wch: j === 1 ? 42 : h.startsWith("الأماكن") ? 36 : 17 })); X.utils.book_append_sheet(wb, ws, t); }
+  X.writeFile(wb, `شيت تنفيذ التسعير ${U.cat} ${today()}.xlsx`);
+}
+
+// ---------- start ----------
+(async () => {
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  if (S.kind === "blocked" || S.kind === "branch" || !S.can("pricing")) { $("body").innerHTML = '<div class="card empty">مراجعة التسعير غير مفتوحة لحسابك. راجع الإدارة.</div>'; return; }
+  CAN_EDIT = S.can("pricing", "e");
+  try { D = await unlock(S.keys, S.uid); } catch (e) { D = null; }
+  if (!D) { $("body").innerHTML = `<div class="card empty">${S.owner ? "لم تصل بيانات التسعير بعد. تُحدَّث كل نصف ساعة من جهاز الإدارة." : "مراجعة التسعير تحتاج «كل الفروع» و«يرى التكلفة والأرباح» في صلاحيات حسابك. راجع الإدارة."}</div>`; return; }
+  await loadMarks();
+  U.cat = D.cats[0]; [U.from, U.to] = range(U.cat);
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
+  logAct("فتح مراجعة التسعير");
+  redraw();
+  if (!MK_OK) toast("القرارات المحفوظة غير متاحة الآن. الأسعار والربحية تعمل عادي.");
+})();
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>

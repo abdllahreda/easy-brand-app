@@ -368,6 +368,15 @@ service cloud.firestore {
         && request.resource.data.wraps is map && request.resource.data.wraps.size() <= 20;
     }
 
+    // «مراجعة التسعير» (pricing.html): قرارات المراجعة والربحية المقبولة لكل فئة، مستند واحد مشفّر في المتصفح بكلمة مرور بيانات الإدارة.
+    // يقرؤه المالك ومن فتح له «مراجعة التسعير»، ويعدّله المالك ومن له «تعديل».
+    match /pricing/{id} {
+      allow read: if isAdmin() || canSc('pricing');
+      allow write: if (isAdmin() || perm('pricing', 'e')) && id == 'marks'
+        && request.resource.data.keys().hasOnly(['v','salt','iv','ct','at','by'])
+        && request.resource.data.ct is string && request.resource.data.ct.size() <= 900000;
+    }
+
     // داشبورد المبيعات: بيانات مشفّرة بكلمة مرور كل فرع، تُقرأ فقط بعد فكّها بكلمة المرور الصحيحة.
     // يرفعها جهاز الإدارة كل نصف ساعة بحساب الرفع فقط.
     match /dash/{id} {

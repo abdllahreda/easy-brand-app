@@ -40,6 +40,7 @@ export const MODS = [
   { id: "cust_pts", name: "تحليلات النقاط: كل صيدلي صرف كم نقطة ولمين، والنقاط حسب الفرع والتصنيف (يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
   { id: "ireq_rep", name: "تقرير الأصناف المطلوبة من كل الفروع وتصديره Excel (تعديل = تغيير الحالة: تم الطلب / وصل / غير متوفر والرد على الفرع)", acts: ["v", "e"], page: "itemreq.html" },
   { id: "unw_rep", name: "شيت الأصناف غير المرغوب فيها من كل الفروع وتصديره Excel (تعديل = «يُسمح بطلبه» لإيقاف خصم صنف من الطلبية)", acts: ["v", "e"], page: "unwanted.html" },
+  { id: "pricing", name: "مراجعة التسعير: تكلفة وسعر وربحية أصناف التجميل (يحتاج «كل الفروع» + «يرى التكلفة والأرباح»)؛ تعديل = تسجيل قرار المراجعة والربحية المقبولة", acts: ["v", "e"], page: "pricing.html" },
   { id: "tr_cfg", name: "تحويلات الفروع: الإعلام وحدود التنبيهات للجميع", acts: ["v"], page: "inventory.html" },
 ];
 // screens shown to managers until the owner turns them off for that user (never to branches unless he turns them on)

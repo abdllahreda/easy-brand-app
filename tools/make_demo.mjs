@@ -381,3 +381,6 @@ write('arch_' + prev.month, { vault: JSON.stringify({ iter: ITER, blobs: [seal({
   console.log('customers demo:', out.docs.size, 'cards,', normPhone('0500000001'));
 }
 console.log('demo written to', OUT, fs.readdirSync(OUT).join(' '));
+
+// «مراجعة التسعير» (its own generator, so it can also be rebuilt alone)
+await import('./make_demo_pricing.mjs');

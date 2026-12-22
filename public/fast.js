@@ -14,8 +14,8 @@
   const SESS_MAX_MS = 24 * 60 * 60 * 1000;
   const DATA_MAX_MS = 12 * 60 * 60 * 1000;
   const SK_KEY = "eb_fast_sk";
-  // never kept on the device: customers, purchasing (cost), extra reports (may hold cost), stock count (management data)
-  const NO_CACHE = ["cust_idx", "po", "rep", "cnt"];
+  // never kept on the device: customers, purchasing (cost), extra reports (may hold cost), stock count (management data), pricing (cost)
+  const NO_CACHE = ["cust_idx", "po", "rep", "cnt", "prc"];
   // sessions that can see cost (owner or the management-with-cost key) keep nothing on the device
   let costSess = false;
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
