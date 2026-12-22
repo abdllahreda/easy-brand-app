@@ -85,8 +85,9 @@ dialog input{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border
 details.how summary,td details summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px}
 .bt{font-size:12.5px}.bt td,.bt th{padding:3px 6px;position:static}
 .menu{display:flex;gap:5px;flex-wrap:wrap}
-@media(min-width:761px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
-@media(max-width:760px){.gr{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{min-width:0}.stack td{padding-inline-start:8em}.stack td::before{width:7.5em;margin-inline-start:-8em}.stack td.nmc{padding-inline-start:0}.stack td.nmc::before{display:none}.goal{font-size:15px}.stack .bt tr{display:table-row}.stack .bt td{display:table-cell;padding:3px 6px}.stack .bt td::before{display:none}}
+.tbl>thead th{color:var(--ink);font-weight:700}.tx{display:block;font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap}
+@media(min-width:761px) and (max-width:1180px){.scroll{overflow:auto;max-height:calc(100dvh - var(--th,0px) - 130px)}.scroll thead th{top:0}}
+@media(max-width:760px){.gr{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{min-width:0}.stack td{padding-inline-start:8em}.stack td::before{width:7.5em;margin-inline-start:-8em}.stack tr{display:block}.stack td.nmc{padding-inline-start:0;position:sticky;top:var(--th,0px);z-index:5;background:var(--card);transition:top .22s cubic-bezier(.2,.8,.2,1)}.stack td.nmc::before{display:none}.goal{font-size:15px}.stack .bt tr{display:table-row}.stack .bt td{display:table-cell;padding:3px 6px}.stack .bt td::before{display:none}}
 </style>
 <script src="demo.js"></script>
 <script src="fast.js"></script>
@@ -209,8 +210,8 @@ function purchases(x) {
 function prices(x) {
   const many = x.places.some(c => r2(c.net) !== r2(x.net) || c.prices.length > 1);
   const exp = D.data_time.slice(0, 10), bs = x.it.b.filter(b => U.br < 0 || b[0] === U.br);
-  return `<b class="num">${f2(x.base)}</b> <small class="mute">قبل الضريبة</small>${many ? '<br><small class="low">السعر مش واحد، افتح التشغيلات</small>' : ""}
-   <details><summary>${fm(bs.length)} تشغيلة · رصيد ${fq(x.stock)}</summary><table class="bt"><thead><tr><th>المكان</th><th>الانتهاء</th><th>الرصيد</th><th>السعر</th></tr></thead><tbody>${bs.map(b => `<tr><td>${esc(place(b[0]))}</td><td class="num">${esc(b[2] || "—")}${b[2] && b[2] < exp ? " منتهي" : ""}</td><td class="num">${fq(b[3])}</td><td class="num">${f2(b[4])}</td></tr>`).join("")}</tbody></table></details>`;
+  return `<b class="num">${f2(x.base)}</b>${many ? '<br><small class="low">السعر مش واحد، افتح التشغيلات</small>' : ""}
+   <details><summary>${fm(bs.length)} تشغيلة · رصيد ${fq(x.stock)}</summary><table class="bt"><thead><tr><th>المكان</th><th>الانتهاء</th><th>الرصيد</th><th>السعر بدون ضريبة</th></tr></thead><tbody>${bs.map(b => `<tr><td>${esc(place(b[0]))}</td><td class="num">${esc(b[2] || "—")}${b[2] && b[2] < exp ? " منتهي" : ""}</td><td class="num">${fq(b[3])}</td><td class="num">${f2(b[4])}</td></tr>`).join("")}</tbody></table></details>`;
 }
 function offer(x) {
   const pol = (x.it.po || []).map(p => `<br><small class="mute">سياسة بيع مسجّلة: ${p[2] ? "خصم " + fq(p[2]) + "%" : f2(p[1])} (غير محسوبة)</small>`).join("");
@@ -230,19 +231,20 @@ function decision(x) {
   const t = k.s === "price" ? `تعديل السعر إلى <b class="num">${f2(k.p)}</b>` : k.s === "offer" ? `عرض <b class="num">−${fq(k.d)}%</b> = <b class="num">${f2(k.p)}</b>` : k.s === "keep" ? "سعره مقصود" : "تمت المراجعة";
   return `<div>${t}</div>${ST[k.st] ? `<span class="tg ${k.st}">${ST[k.st]}</span>` : ""}${k.n ? `<div class="small">${esc(k.n)}</div>` : ""}<div class="small mute">${esc(k.by || "")} · <span class="num">${esc(k.at || "")}</span></div>${CAN_EDIT ? `<div class="menu"><button class="act" data-dec="${c}" type="button">تعديل القرار</button><button class="act" data-undo="${c}" type="button">إلغاء</button></div>` : ""}`;
 }
+const TH = (t, vat) => `<th>${t}<span class="tx">${vat ? "بالضريبة" : "بدون ضريبة"}</span></th>`;
 function row(x) {
   const k = markOf(x);
   return `<tr class="${k && k.st !== "old" ? "done" : ""}">
   <td class="nmc" data-l="الصنف"><span class="nm">${esc(x.it.n)}</span><span class="cd"><span class="num">${esc(x.it.c)}</span> · يبيع ${fq(x.mo)} في الشهر</span>${x.flags.map(f => `<span class="tg ${f}" title="${esc(FLAGS[f][1])}">${FLAGS[f][0]}</span>`).join("")}${x.idle ? '<span class="tg" title="لم يُبع منذ 90 يومًا وله رصيد">راكد 90 يوم</span>' : ""}</td>
-  <td data-l="آخر 3 مشتريات">${purchases(x)}</td>
-  <td data-l="سعر الجمهور">${prices(x)}</td>
+  <td data-l="آخر 3 مشتريات (بالضريبة)">${purchases(x)}</td>
+  <td data-l="سعر الجمهور (بدون ضريبة)">${prices(x)}</td>
   <td data-l="العرض">${offer(x)}</td>
-  <td data-l="السعر النهائي"><b class="num" style="font-size:16px">${f2(x.final)}</b>${x.vat ? "" : '<br><small class="mute">بدون ضريبة</small>'}${x.real != null && Math.abs(x.real / x.net - 1) > .05 ? `<br><small class="mute">متوسط البيع الفعلي 90 يوم <span class="num">${f2(withVat(x.real, x.vat))}</span></small>` : ""}</td>
-  <td data-l="المشترى"><span class="num">${f2(x.costV)}</span></td>
-  <td data-l="الربح بدون الضريبة"><span class="num">${f2(x.profit)}</span></td>
+  <td data-l="السعر النهائي (بالضريبة)"><b class="num" style="font-size:16px">${f2(x.final)}</b>${x.vat ? "" : '<br><small class="mute">الصنف مسجّل من غير ضريبة</small>'}${x.real != null && Math.abs(x.real / x.net - 1) > .05 ? `<br><small class="mute">متوسط البيع الفعلي 90 يوم <span class="num">${f2(withVat(x.real, x.vat))}</span></small>` : ""}</td>
+  <td data-l="المشترى (بالضريبة)"><span class="num">${f2(x.costV)}</span></td>
+  <td data-l="الربح (بدون ضريبة)"><span class="num">${f2(x.profit)}</span></td>
   <td data-l="الربحية">${x.m == null ? '<span class="mute">غير معروفة</span>' : `<span class="pct num ${cls(x.m)}">${fq(x.m)}%</span>${x.offer ? `<br><small class="mute">قبل العرض <span class="num">${fq(x.m0)}%</span></small>` : ""}${x.impact >= 1 ? `<br><small class="mute">فرق <span class="num">${fm(x.impact)}</span> ريال في الشهر</small>` : ""}`}</td>
-  <td data-l="سعر السوق">${market(x)}</td>
-  <td data-l="القرار">${decision(x)}</td></tr>`;
+  <td data-l="سعر السوق (بالضريبة)">${market(x)}</td>
+  <td data-l="القرار (بالضريبة)">${decision(x)}</td></tr>`;
 }
 function render() {
   const { base, rows } = visible(), n = k => base.filter(x => x.group === k), tot = base.length || 1;
@@ -269,8 +271,8 @@ function render() {
     <button class="chip" type="button" id="left" aria-pressed="${U.left}">إخفاء اللي اتاخد فيه قرار</button>
     <button class="btn sec" id="xl" type="button">Excel للمعروض</button><button class="btn pri" id="todo" type="button">شيت التنفيذ (<span class="num">${fm(waiting().length)}</span>)</button></div>
   </div>
-  <div class="card"><h2>${U.grp ? GR[U.grp][0] : "كل الأصناف"} <span class="mute num" style="font-size:15px">${fm(rows.length)}</span></h2><div class="note">الأسعار والمشترى شاملة الضريبة ما لم يُكتب غير ذلك.</div>
-   ${rows.length ? `<div class="scroll"><table class="stack tbl"><thead><tr><th>الصنف</th><th>آخر 3 مشتريات</th><th>سعر الجمهور</th><th>العرض</th><th>السعر النهائي</th><th>المشترى</th><th>الربح بدون الضريبة</th><th>الربحية</th><th>سعر السوق</th><th>القرار</th></tr></thead><tbody>${rows.slice(0, LIM).map(row).join("")}</tbody></table></div>${rows.length > LIM ? `<button class="btn sec more" id="more" type="button">عرض المزيد (${fm(rows.length - LIM)})</button>` : ""}` : '<div class="empty">لا توجد أصناف بهذا الاختيار.</div>'}</div>`;
+  <div class="card"><h2>${U.grp ? GR[U.grp][0] : "كل الأصناف"} <span class="mute num" style="font-size:15px">${fm(rows.length)}</span></h2>
+   ${rows.length ? `<div class="scroll"><table class="stack tbl"><thead><tr><th>الصنف</th>${TH("آخر 3 مشتريات", 1)}${TH("سعر الجمهور", 0)}<th>العرض</th>${TH("السعر النهائي", 1)}${TH("المشترى", 1)}${TH("الربح", 0)}<th>الربحية</th>${TH("سعر السوق", 1)}${TH("القرار", 1)}</tr></thead><tbody>${rows.slice(0, LIM).map(row).join("")}</tbody></table></div>${rows.length > LIM ? `<button class="btn sec more" id="more" type="button">عرض المزيد (${fm(rows.length - LIM)})</button>` : ""}` : '<div class="empty">لا توجد أصناف بهذا الاختيار.</div>'}</div>`;
   bind(rows);
   if (window.EB_STICKY) EB_STICKY.sync();
 }
