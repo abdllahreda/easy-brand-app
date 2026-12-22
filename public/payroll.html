@@ -68,15 +68,17 @@ details.emp>summary b{font-size:16px}details.emp[open]>summary{border-bottom:1px
 // Owner-only payroll. There is deliberately no permission item for it in auth.js / users.html (owner's decision 2026-12-22):
 // the server rules (firestore.rules «payroll») let only the owner's verified account read or write it.
 import { getSession } from "./auth.js";
-import { db, fs } from "./common.js";
+import { db, fs, ADMIN_EMAIL } from "./common.js";
 import { compute, attendance, pairPunches, salesRows, readAttendance, readPayrollSheet, DEFAULTS, norm, r2 } from "./payroll-calc.js";
+import { slipModel, drawSlip, mName } from "./payslip.js";
+import { meAdmin } from "./me-admin.js";
+import { demoBackend } from "./me-core.js";
 
 const $ = id => document.getElementById(id), DEMO = !!window.EB_DEMO;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nm = v => `<span class="num ${v < -0.004 ? "neg" : ""}">${f2(v)}</span>`, pc = v => `<span class="num">${(v * 100).toFixed(2)}%</span>`;
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), to64 = u => { let s = ""; for (const x of new Uint8Array(u)) s += String.fromCharCode(x); return btoa(s); };
-const mName = m => { const [y, x] = m.split("-"); return `${+x}-${y}`; };
 let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
 let XP = null; const xlsx = () => XP ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = () => ok(window.XLSX); s.onerror = () => { XP = null; no(new Error("تعذّر تحميل أداة Excel. تأكد من الإنترنت.")); }; document.head.append(s); });
 
@@ -92,7 +94,7 @@ const dkey = () => KEYP ||= (async () => {
   return crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["encrypt", "decrypt"]);
 })().catch(e => { KEYP = null; throw e; });
 async function load(id) {
-  if (DEMO) return dl()[id] || null;
+  if (DEMO) return id === "me" ? ((await beMe.get("payroll/me")) || {}).R || null : dl()[id] || null;
   const key = await dkey(), d = await fs.getDoc(fs.doc(db, "payroll", id)); if (!d.exists()) return null;
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(d.data().iv) }, key, b64(d.data().ct))));
 }
@@ -101,6 +103,33 @@ async function store(id, obj) {
   const key = await dkey(), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
   await fs.setDoc(fs.doc(db, "payroll", id), { iv: to64(iv), ct: to64(ct), at: fs.serverTimestamp() });
 }
+/* ---------- «ملفي»: pharmacists' own accounts and sending them the approved slips (me-admin.js) ---------- */
+// createAuth works in a separate, memory-only Firebase app, so the owner's own sign-in is not touched
+const sealed = async obj => { const key = await dkey(), iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: to64(iv), ct: to64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)))), at: fs.serverTimestamp() }; };
+const ref = p => fs.doc(db, ...p.split("/"));
+const beMe = DEMO ? demoBackend() : {
+  now: () => fs.serverTimestamp(),
+  async get(p) { const d = await fs.getDoc(ref(p)); return d.exists() ? d.data() : null; },
+  async commit(ops) { const b = fs.writeBatch(db); for (const [p, d, merge] of ops) d ? b.set(ref(p), d, merge ? { merge: true } : {}) : b.delete(ref(p)); await b.commit(); },
+  async createAuth(email, pw) {
+    const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"), U = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"), { firebaseConfig } = await import("./firebase-config.js");
+    const app = A.initializeApp(firebaseConfig, "me-" + Date.now());
+    try { const a = U.initializeAuth(app, { persistence: U.inMemoryPersistence }), c = await U.createUserWithEmailAndPassword(a, email, pw); a.languageCode = "ar"; await U.sendEmailVerification(c.user); await U.signOut(a); return c.user.uid; } finally { A.deleteApp(app).catch(() => {}); }
+  },
+};
+const ME = meAdmin({ be: beMe, box: ADMIN_EMAIL, loadReg: () => load("me"), regOp: async R => ["payroll/me", DEMO ? { R } : await sealed(R)] });
+let MEV = null, PWB = null, MERR = "";   // the tab's view of the accounts, the one-time password box, and why the last sending failed
+async function meMonths() {
+  const ids = DEMO ? Object.keys(dl()) : (await fs.getDocs(fs.collection(db, "payroll"))).docs.map(d => d.id);
+  return Promise.all(ids.filter(i => /^m_\d{4}-\d\d$/.test(i)).map(async i => { const m = await load(i), r = compute(m.closed ? m.set : SET, m); return { m: i.slice(2), closed: m.closed || "", k: r.k, emps: r.emps }; }));
+}
+async function meSync() {   // idempotent: also repairs a sending that was interrupted
+  try { if (!Object.keys(await ME.reg()).length) return 0; const { n } = await ME.sync(await meMonths()); MERR = ""; MEV = null; return n; }
+  catch (e) { MERR = why(e); MEV = null; throw e; }
+}
+async function meLoad() { const R = await ME.reg(), st = {}; await Promise.all(Object.entries(R).map(async ([id, a]) => { st[id] = await beMe.get("me_users/" + a.uid).catch(() => null); })); MEV = { R, st }; }
+async function meAct(fn) { try { const r = await fn(); try { await meSync(); } catch (e) { toast("تم، لكن لم تُرسل القسائم: " + MERR); } return r; } finally { MEV = null; draw(); } }
+
 const dirty = new Map(); let st = null, saving = Promise.resolve();
 function save(what) {   // "set" | "m"
   if (what === "set") dirty.set("settings", () => SET); else { const id = "m_" + MON, m = M; dirty.set(id, () => m); }
@@ -175,7 +204,7 @@ function warnings() {
 }
 
 /* ---------- screens ---------- */
-const TABS = [["sum", "الملخص"], ["arc", "أرشيف الشهور"], ["emp", "الصيادلة والاستثناءات"], ["att", "الحضور"], ["br", "الفروع والتارجت"], ["adm", "الإداريون ومدد"], ["set", "الإعدادات"]];
+const TABS = [["sum", "الملخص"], ["arc", "أرشيف الشهور"], ["emp", "الصيادلة والاستثناءات"], ["att", "الحضور"], ["br", "الفروع والتارجت"], ["adm", "الإداريون ومدد"], ["me", "حسابات «ملفي»"], ["set", "الإعدادات"]];
 const V_ = {
   arc() {
     if (!ARC) { flush().then(archive).then(draw).catch(e => { toast(why(e)); }); return '<div class="card">جارٍ تحميل الأرشيف…</div>'; }
@@ -236,6 +265,17 @@ const V_ = {
      <div class="row" style="margin-top:10px"><button class="btn sec" data-a="aadd"${dis()}>إضافة موظف</button></div></div>
      <div class="card"><h2>كشف تحويل مدد</h2><p class="mute small">يُحوَّل الأقل من إجمالي الراتب وراتب العقد. إذا كان الراتب أقل من العقد يظهر الفرق في التبرير بالسالب.</p><div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th class="n">إجمالي الراتب</th><th class="n">السلف والخصومات</th><th class="n">راتب العقد</th><th class="n">تحويل مدد</th><th class="n">التبرير</th></tr></thead><tbody>${[...R.emps.map(x => [x.e.name, x]), ...R.admins.map(x => [x.a.name, x])].filter(([, x]) => x.contract).map(([n, x]) => `<tr><td data-l="">${esc(n)}</td>${td("إجمالي الراتب", nm(x.total))}${td("السلف والخصومات", nm(x.ded))}${td("راتب العقد", nm(x.contract))}${td("تحويل مدد", nm(x.transfer))}${td("التبرير", nm(x.just))}</tr>`).join("")}</tbody></table></div></div>`;
   },
+  me() {
+    if (!MEV) { meLoad().then(draw).catch(e => { $("body").innerHTML = `<div class="card">${esc(why(e))}</div>`; }); return '<div class="card">جارٍ تحميل الحسابات…</div>'; }
+    const list = [...SET.emps.filter(e => !e.off || MEV.R[e.id]), ...Object.keys(MEV.R).filter(id => !SET.emps.some(e => e.id === id)).map(id => ({ id, name: MEV.R[id].names[0], gone: true }))], when = t => { const d = t && (t.toDate ? t.toDate() : new Date(t)); return d ? d.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : ""; };
+    return `${PWB ? `<div class="card" role="status" style="border:2px solid var(--ok)"><h2>سلّم هذه البيانات لـ ${esc(PWB.name)} وحده</h2><p class="mute small">كلمة المرور المؤقتة تظهر الآن فقط. عند أول دخول يطلب منه البرنامج كلمة مرور من عنده، ثم يربط تطبيق Google Authenticator بجواله.</p><div class="warn"><b>خطوة عليك الآن:</b> وصلتك رسالة على بريدك فيها رابط تأكيد حساب <span class="num">${esc(PWB.user)}</span>. افتحها واضغط الرابط، وبدونه لا يستطيع الصيدلي الدخول. إن لم تجدها فابحث في الرسائل غير المرغوبة.</div><div class="flds"><div class="fld">اسم المستخدم<b class="num" style="font-size:19px;color:var(--ink)">${esc(PWB.user)}</b></div><div class="fld">كلمة المرور المؤقتة<b class="num" style="font-size:19px;color:var(--ink);user-select:all">${esc(PWB.pw)}</b></div></div><div class="row" style="margin-top:10px"><button class="btn pri" data-a="mecp">نسخ الرسالة</button><button class="btn sec" data-a="mehide">إخفاء</button></div></div>` : ""}
+     ${MERR ? `<div class="warn">آخر إرسال للقسائم لم يكتمل: ${esc(MERR)} <button class="btn sec" data-a="mesync">إعادة الإرسال</button></div>` : ""}
+     <div class="card"><h2>حسابات الصيادلة في «ملفي»</h2><p class="mute small">كل صيدلي يدخل «ملفي» باسمه وكلمة مروره وكود من Google Authenticator على جواله، ويرى قسائمه هو فقط. لو نسي كلمة المرور أو تغيّر جواله أو ضاع اضغط «كلمة مرور جديدة». القسيمة تصله تلقائيًا بعد «اعتماد وإقفال الشهر». إذا أعدت فتح شهر تختفي قسيمته عنده ويظهر له «قيد المراجعة» حتى تعتمده من جديد.</p>
+     <div class="scroll"><table class="stack"><thead><tr><th>الصيدلي</th><th>اسم المستخدم</th><th>الحالة</th><th>القسائم المرسلة</th><th></th></tr></thead><tbody>${list.map(e => {
+      const a = MEV.R[e.id], u = MEV.st[e.id], sent = a ? Object.keys(a.sent).filter(m => a.sent[m] !== "r").sort().reverse() : [], diff = a && !e.gone && !a.names.some(n => norm(n) === norm(e.name));
+      if (!a) return `<tr><td data-l="">${esc(e.name)}</td>${td("اسم المستخدم", `<input class="w" style="direction:ltr" data-meu="${esc(e.id)}" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="اسم المستخدم لـ ${esc(e.name)}" placeholder="بالإنجليزي" value="${esc(/^[a-z0-9][a-z0-9_-]{1,29}$/i.test(e.user || "") ? e.user.toLowerCase() : e.code ? "ph" + e.code : "")}">`, "")}${td("الحالة", '<span class="mute">بدون حساب</span>', "")}${td("القسائم المرسلة", "-", "")}<td data-l=""><button class="btn pri" data-a="menew" data-id="${esc(e.id)}">إنشاء حساب</button></td></tr>`;
+      return `<tr><td data-l="">${esc(e.name)}</td>${td("اسم المستخدم", `<span class="num">${esc(a.user)}</span>`, "")}${td("الحالة", !a.active ? '<span class="tag b">موقوف</span>' : diff ? `<span class="tag w">الاسم تغيّر عن «${esc(a.names[0])}»</span>` : !u ? '<span class="tag w">غير معروف</span>' : u.must ? '<span class="tag w">لم يدخل بعد</span>' : `<span class="tag o">فعّال</span> <span class="mute small">آخر دخول <span class="num">${when(u.seen)}</span></span>`, "")}${td("القسائم المرسلة", sent.length ? `${sent.length} <span class="mute small">(آخرها ${mName(sent[0])})</span>` : "-", "")}<td data-l=""><div class="row">${diff ? `<button class="btn pri" data-a="mesame" data-id="${esc(e.id)}">نفس الشخص</button>` : ""}<button class="btn sec" data-a="mereset" data-id="${esc(e.id)}">كلمة مرور جديدة</button><button class="btn sec" data-a="metog" data-id="${esc(e.id)}">${a.active ? "إيقاف" : "تفعيل"}</button></div></td></tr>`; }).join("")}</tbody></table></div></div>`;
+  },
   set() {
     const E = [["name", "الاسم", "x"], ["code", "الكود", "n"], ["user", "اسم المستخدم في ICP", "x"], ["br", "الفرع الأساسي", "x"], ["basic", "الأساسي", "n"], ["housing", "بدل سكن", "n"], ["h4", "بدل 4 ساعات", "n"], ["adm", "بدل إداري", "n"], ["contract", "راتب العقد في مدد", "n"]];
     const st = (k, t) => `<div><h3>${t}</h3><table><thead><tr><th>من نسبة تحقيق %</th><th>النسبة المستحقة %</th></tr></thead><tbody>${SET.tiers[k].map((x, i) => `<tr><td>${inp("s", ["tiers", k, i, 0], x[0], "p")}</td><td>${inp("s", ["tiers", k, i, 1], x[1], "p")}</td></tr>`).join("")}</tbody></table></div>`;
@@ -256,35 +296,8 @@ function draw() {
   document.querySelectorAll("[data-slip]").forEach(i => { const x = R.emps.find(e => e.e.id === i.dataset.slip); if (x) i.src = slip(x).toDataURL("image/png"); });
 }
 
-/* ---------- the salary slip as a picture (same layout as «قسائم» in the sheet) ---------- */
-function slip(x) {
-  const k = R.k, L = [], v = x.v, e = x.e, g = (label, color, bg, rows) => L.push({ label, color, bg, rows }), W = 926, H = 34;
-  const multi = x.parts.length > 1, t = (l, p) => multi ? l + "\n(" + p.br + ")" : l, m = v => Math.abs(v) < 0.005 ? "-" : v < 0 ? `(${f2(-v)})` : f2(v), p = v => (v * 100).toFixed(2) + "%";
-  g("الأساسي", "#9bc2e6", "#ddebf7", [["قيمة الأساسي الشهري", m(e.basic)], [`أيام العمل الأساسية (من ${k.days})`, String(v.c || 0), m(x.basic)]]);
-  g("بدل سكن", "#a9d08e", "#e2efda", [["قيمة بدل السكن الشهري", m(e.housing)], [`أيام العمل الأساسية (من ${k.days})`, String(v.c || 0), m(x.housing)]]);
-  g("بدل 4 ساعات", "#f4b084", "#fce4d6", [["قيمة بدل 4 ساعات الشهري", m(e.h4)], [`أيام عمل 12 ساعة (من ${k.days})`, String(v.d || 0), m(x.h4)]]);
-  g("بدل الجمعة", "#b4a7d6", "#e4dfec", [["قيمة الجمعة الواحدة", m(k.friday)], ["عدد الجمع", String(v.fri || 0), m(x.friday)]]);
-  for (const q of x.parts) g(t("لستة تحفيز", q), "#76c7c0", "#ddf1ef", [["جمهور الليستة", m(q.list)], ["قيمة التحفيز", m(q.inc)], ["تارجيت الليستة للفرع", m(q.b.ltarget)], ["جمهور الليستة للفرع", m(q.b.list)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.lach)], ["نسبة التحقيق المعتمدة", p(q.lOk), null, q.lEx], ["النسبة المستحقة", p(q.lShare), m(q.listPay)]]);
-  for (const q of x.parts) g(t(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q), "#ffd966", "#fff2cc", [["صافي مبيعات الصيدلي بدون ضريبة ونقاط", m(q.net)], ["مبيعات الحليب والحفايض", m(q.md)], ["جمهور الليستة", m(q.list)], ["الإجمالي بدون الحليب والحفايض والليستة", m(q.base)], ["إجمالي مبيعات الفرع بدون نقاط", m(q.b.net)], ["تارجيت إجمالي المبيعات للفرع", m(q.b.target)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.ach)], ["نسبة التحقيق المعتمدة", p(q.sOk), null, q.sEx], ["النسبة المستحقة", p(q.sShare), m(q.comm)]]);
-  g("أوفر تايم", "#f4a6b7", "#fbe5ea", [["عدد ساعات العمل الإضافية", String(v.ot || 0)], ["سعر الساعة", m(x.hourRate), m(x.ot)]]);
-  g("أخرى", "#bfbfbf", "#ededed", [["بدل إداري", "", m(x.adm)], [v.extraNote || "إضافات أخرى", "", m(x.extra)]]);
-  const notes = x.parts.flatMap(q => { const b = multi ? ` (${q.br})` : "", n = (l, a, z, r0, r1) => `• ${l}${b}: نسبة التحقيق من ${p(a)} إلى ${p(z)} | قبل الاستثناء ${f2(r0)} وبعده ${f2(r1)} | مقدار الاستثناء ${f2(r1 - r0)}`;
-    return [q.lEx && n("لستة التحفيز", q.b.lOk, q.lOk, q.list0, q.listPay), q.sEx && n(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q.b.sOk, q.sOk, q.comm0, q.comm)].filter(Boolean); });
-  const rows = L.reduce((a, s) => a + s.rows.length, 0), height = 58 + 12 + 84 + rows * H + 3 * 40 + (notes.length ? 54 + notes.length * 27 : 0) + 8, c = document.createElement("canvas"), sc = 2;
-  c.width = W * sc; c.height = height * sc; const x2 = c.getContext("2d"); x2.scale(sc, sc); x2.direction = "rtl"; x2.textBaseline = "middle"; x2.fillStyle = "#fff"; x2.fillRect(0, 0, W, height);
-  const font = (z, b) => { x2.font = `${b ? "700 " : ""}${z}px "Segoe UI",Tahoma,Arial,sans-serif`; };
-  const box = (l, y, w, h, bg, s, o = {}) => { x2.fillStyle = bg; x2.fillRect(l, y, w, h); if (o.line !== false) { x2.strokeStyle = o.line || "#fff"; x2.lineWidth = 1; x2.strokeRect(l, y, w, h); } if (s === "" || s == null) return; x2.fillStyle = o.color || "#10231e"; x2.textAlign = o.al || "center"; let z = o.z || 16; font(z, o.b); const ls = String(s).split("\n"); while (z > 10 && Math.max(...ls.map(q => x2.measureText(q).width)) > w - 12) font(--z, o.b); x2.direction = /^[\d(.\-]/.test(ls[0]) ? "ltr" : "rtl"; ls.forEach((q, i) => x2.fillText(q, o.al === "right" ? l + w - 12 : o.al === "left" ? l + 12 : l + w / 2, y + h / 2 + (i - (ls.length - 1) / 2) * z * 1.5)); };
-  const A = 174, C2 = 175, Dd = 175, Bb = W - A - C2 - Dd, xa = W - A, xb = xa - Bb, xc = xb - C2;   // columns from the right: item, detail, value, due
-  let y = 0; const navy = "#1f3864";
-  box(0, 0, W, 58, navy, ""); box(W / 2, 0, W / 2, 58, navy, "صيدليات إيزي براند", { line: false, color: "#fff", b: 1, z: 20, al: "right" }); box(0, 0, W / 2, 58, navy, `قسيمة راتب شهر ${mName(MON)}`, { line: false, color: "#fff", b: 1, z: 20, al: "left" }); y = 70;
-  box(xa, y, A, 48, "#d9e1f2", "اسم الصيدلي", { b: 1 }); box(xb, y, Bb, 48, "#fff", e.name, { b: 1, z: 20, color: "#c00000", line: "#c00000" }); box(xc, y, C2, 48, "#d9e1f2", "الكود", { b: 1 }); box(0, y, Dd, 48, "#d9e1f2", e.code, { b: 1 }); y += 48;
-  box(xa, y, A, 36, "#d9e1f2", "مكان العمل", { b: 1 }); box(0, y, xa, 36, "#d9e1f2", v.place || e.br, { b: 1 }); y += 36;
-  for (const s of L) { box(xa, y, A, s.rows.length * H, s.color, s.label, { b: 1, z: 17 }); for (const [l, val, due, ex] of s.rows) { box(xb, y, Bb, H, s.bg, l); box(xc, y, C2, H, ex ? "#ffffcc" : s.bg, val, ex ? { b: 1, color: "#0000cc" } : {}); box(0, y, Dd, H, s.bg, due, { b: 1 }); y += H; } }
-  const end = (l, n, val, bg, col) => { box(xa, y, A, 40, bg, l, { b: 1, color: col }); box(Dd, y, xa - Dd, 40, bg, n, { color: col }); box(0, y, Dd, 40, bg, val, { b: 1, z: 18, color: col }); y += 40; };
-  end("الإجمالي المستحق", "", m(x.total), "#c6e0b4", "#1e4620"); end("سلف وخصومات", v.dedNote || "", m(x.ded), "#f8cbad", "#833c0b"); end("الصافي المستحق", "", m(x.net), navy, "#fff");
-  if (notes.length) { const h = 46 + notes.length * 27; box(0, y + 4, W, h, "#fdf0ef", "", { line: "#c00000" }); x2.fillStyle = "#c00000"; x2.textAlign = "center"; x2.direction = "rtl"; font(15, 1); x2.fillText("ملاحظة: تم عمل استثناء", W / 2, y + 24); notes.forEach((n, i) => { let z = 14; font(z, 1); while (z > 9 && x2.measureText(n).width > W - 20) font(--z, 1); x2.fillText(n, W / 2, y + 52 + i * 27); }); }
-  return c;
-}
+/* ---------- the salary slip (payslip.js) ---------- */
+const slip = x => drawSlip(slipModel(x, R.k, MON));
 async function shareSlip(id) {
   const x = R.emps.find(e => e.e.id === id), b = await new Promise(r => slip(x).toBlob(r, "image/png")), n = `قسيمة ${x.e.name} ${mName(MON)}.png`, file = new File([b], n, { type: "image/png" });
   if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return; }
@@ -356,17 +369,33 @@ const ACT = {
   imp: () => choose(importSheet), attx: () => choose(attFile), attp: attPunches, xls: excel, slips: printSlips, share: b => shareSlip(b.dataset.id),
   async start() { SET = { emps: blank(salesRows(await dash("current"))), tiers: structuredClone(DEFAULTS.tiers), k: { ...DEFAULTS.k }, admins: [] }; await store("settings", SET); TAB = "set"; await openMonth(MONTHS[0]); },
   async close() {
-    if (M.closed) { if (!confirm("إعادة فتح الشهر تعيد حسابه بالإعدادات والمبيعات الحالية. هل تكمل؟")) return; delete M.closed; delete M.set; if (LIVE) { M.rows = LIVE.rows; M.at = LIVE.at; } }
-    else { if (!M.rows) return toast("لا يمكن الإقفال بدون مبيعات الشهر."); if (!confirm("بعد الإقفال تثبت الأرقام كما هي، ولا يغيّرها أي تعديل في الإعدادات أو في ICP. هل تعتمد؟")) return; M.set = structuredClone({ emps: SET.emps, tiers: SET.tiers, k: SET.k }); M.closed = new Date().toISOString(); }
+    if (M.closed) { if (!confirm("إعادة فتح الشهر تعيد حسابه بالإعدادات والمبيعات الحالية، وتخفي قسيمته عن الصيادلة في «ملفي» حتى تعتمده من جديد. هل تكمل؟")) return; delete M.closed; delete M.set; if (LIVE) { M.rows = LIVE.rows; M.at = LIVE.at; } }
+    else { if (!M.rows) return toast("لا يمكن الإقفال بدون مبيعات الشهر."); if (!confirm("بعد الإقفال تثبت الأرقام كما هي، ولا يغيّرها أي تعديل في الإعدادات أو في ICP، وتصل القسيمة لكل صيدلي له حساب في «ملفي». هل تعتمد؟")) return; M.set = structuredClone({ emps: SET.emps, tiers: SET.tiers, k: SET.k }); M.closed = new Date().toISOString(); }
     changed(); await flush();
+    if (dirty.size) return;   // not saved: nothing is sent to the pharmacists either
+    try { const n = await meSync(); if (M.closed && n) toast(`تم الاعتماد، ووصلت القسيمة إلى ${n} صيدلي في «ملفي».`); } catch (e) { toast("تم الحفظ، لكن تحديث «ملفي» لم يكتمل. افتح تبويب «حسابات ملفي» واضغط «إعادة الإرسال»."); }
   },
+  async menew(b) {
+    const e = SET.emps.find(x => x.id === b.dataset.id), i = document.querySelector(`[data-meu="${CSS.escape(e.id)}"]`); await flush();
+    try { const r = await meAct(() => ME.open(e, i.value)); PWB = { ...r, name: e.name }; draw(); scrollTo(0, 0); } catch (x) { toast(meWhy(x)); }
+  },
+  async mereset(b) {
+    const a = (await ME.reg())[b.dataset.id]; if (!confirm(`كلمة مرور مؤقتة جديدة لـ ${a.names[0]}؟ القديمة تتوقف فورًا، ويربط جواله من جديد، وقسائمه تبقى كما هي.`)) return;
+    try { const r = await meAct(() => ME.open({ id: b.dataset.id }, "")); PWB = { ...r, name: a.names[0] }; draw(); scrollTo(0, 0); } catch (x) { toast(meWhy(x)); }
+  },
+  async metog(b) { const a = (await ME.reg())[b.dataset.id]; if (a.active && !confirm(`إيقاف حساب ${a.names[0]}؟ لن يستطيع فتح «ملفي» حتى تعيد تفعيله.`)) return; await meAct(() => ME.setActive(b.dataset.id, !a.active)); },
+  async mesame(b) { const e = SET.emps.find(x => x.id === b.dataset.id), a = (await ME.reg())[e.id]; if (confirm(`هل «${e.name}» هو نفسه «${a.names[0]}»؟ لو شخص مختلف اختر إلغاء، حتى لا يرى قسائم غيره.`)) await meAct(() => ME.samePerson(e)); },
+  async mesync() { try { const n = await meSync(); toast(n ? `تم إرسال ${n} قسيمة.` : "كل القسائم مرسلة."); } finally { draw(); } },
+  mehide() { PWB = null; draw(); },
+  async mecp(b) { try { await navigator.clipboard.writeText(`حسابك في «ملفي» لبرنامج ايزي براند\nالرابط: ${location.origin}/me.html\nاسم المستخدم: ${PWB.user}\nكلمة المرور المؤقتة: ${PWB.pw}\nأول ما تدخل اكتب كلمة مرور جديدة خاصة بك، ثم اربط تطبيق Google Authenticator من الخطوات على الشاشة.`); toast("تم النسخ."); } catch (e) { toast("انسخها يدويًا."); } },
   aadd() { (M.admins ||= []).push({ name: "", total: 0, ded: 0, contract: 0 }); changed(); }, adel(b) { M.admins.splice(+b.dataset.i, 1); admins(); changed(); },
   eadd() { SET.emps.push({ id: "e" + Date.now().toString(36), name: "صيدلي جديد", code: "", user: "", br: (R.branches[0] || {}).name || "", basic: 0, housing: 0, h4: 0, adm: 0, contract: 0 }); changed("set"); },
   off(b) { const e = SET.emps[+b.dataset.i]; e.off = !e.off; changed("set"); },
 };
+const meWhy = e => e && e.code ? (e.code === "auth/network-request-failed" ? "مشكلة في الإنترنت، حاول مرة أخرى." : why(e)) : e.message;
 const admins = () => { SET.admins = M.admins.map(({ name, total, contract }) => ({ name, total, contract })); save("set"); };   // next month starts from the same list
 document.addEventListener("click", async ev => {
-  const t = ev.target.closest("[data-tab]"); if (t) { TAB = t.dataset.tab; if (TAB === "arc") ARC = null; draw(); scrollTo(0, 0); return; }
+  const t = ev.target.closest("[data-tab]"); if (t) { TAB = t.dataset.tab; if (TAB === "arc") ARC = null; if (TAB === "me") MEV = null; else PWB = null; draw(); scrollTo(0, 0); return; }
   const ar = ev.target.closest("[data-arc]"); if (ar) { TAB = "sum"; try { await openMonth(ar.dataset.arc); scrollTo(0, 0); } catch (e) { toast(why(e)); } return; }
   const g = ev.target.closest("[data-emp]"); if (g) { TAB = "emp"; OPEN.clear(); OPEN.add(g.dataset.emp); draw(); const d = document.querySelector(`details[data-id="${CSS.escape(g.dataset.emp)}"]`); if (d) { d.scrollIntoView(); scrollBy(0, -130); } return; }
   const s = ev.target.closest("details.emp>summary"); if (s) { ev.preventDefault(); const id = s.parentNode.dataset.id; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); draw(); return; }
@@ -404,9 +433,11 @@ function demoSet() {   // invented numbers for the demo only
     SET = await load("settings"); if (!SET && DEMO) { SET = demoSet(); await store("settings", SET); }
     if (!SET) { $("body").innerHTML = `<div class="card"><h2>أول مرة</h2><p>ارفع «شيت الرواتب» مرة واحدة، والبرنامج يأخذ منه الصيادلة ورواتبهم والشرائح والتارجت والإداريين ومدد، ويقارن ناتجه بناتج الشيت. الملف يُقرأ على جهازك ولا يُرفع لأي مكان.</p><div class="row"><button class="btn pri" data-a="imp">رفع شيت الرواتب</button><button class="btn sec" data-a="start">ابدأ بدون شيت</button></div></div>`; return; }
     await archive(); await openMonth(ARC.map(x => x.m).sort().pop() || MONTHS[0]);   // open on the newest month that has saved payroll
+    meSync().catch(() => {});
   } catch (e) { $("body").innerHTML = `<div class="card"><h2>تعذّر فتح الرواتب</h2><p>${esc(why(e))}</p></div>`; }
 })();
 </script>
 <script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
 </body>
 </html>

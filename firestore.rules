@@ -308,6 +308,44 @@ service cloud.firestore {
       allow update, delete: if isAdmin() && id != 'key';
     }
 
+    // ---------- «ملفي» (me.html، طلب المالك 2026-12-22): حساب خاص لكل صيدلي يرى به قسائم راتبه هو فقط ----------
+    // هذه الحسابات ليس لها مستند في users، فلا تفتح أي شاشة أو بيانات أخرى. المالك وحده ينشئها ويكتب محتواها،
+    // والمحتوى مشفّر بمفتاح لا يفتحه إلا كلمة مرور صاحبه.
+    function meUser() { return get(/databases/$(database)/documents/me_users/$(request.auth.uid)).data; }
+    // دخل بكود Google Authenticator بعد كلمة المرور (الخطوة الثانية تثبتها خدمة الدخول داخل الجلسة نفسها)
+    function meCode() { return 'sign_in_second_factor' in request.auth.token.firebase; }
+    function meActive() { return signedIn() && exists(/databases/$(database)/documents/me_users/$(request.auth.uid)) && meUser().active == true; }
+    // اسم المستخدم -> حساب الدخول (واحدًا واحدًا، ولا تُعرض القائمة)
+    match /me_logins/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+    // أي ملف يفتحه الحساب. صاحبه لا يغيّر إلا «غيّرت كلمة المرور المؤقتة» ووقت آخر دخول
+    match /me_users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (meActive() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['must', 'seen'])
+        && request.resource.data.seen == request.time
+        && (request.resource.data.must == resource.data.must || request.resource.data.must == false));
+    }
+    // مفتاح الملف مغلّفًا بكلمة مرور صاحبه: يقرؤه صاحبه فقط بعد كود الجوال، ويعيد تغليفه عند تغيير
+    // كلمة المرور. قبل ربط الجوال يُسمح به فقط لتغيير كلمة المرور المؤقتة (must)، ولا قسيمة تُفتح وقتها
+    match /me_key/{uid} {
+      allow get: if meActive() && request.auth.uid == uid && (meUser().must == true || meCode());
+      allow list: if false;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (meActive() && request.auth.uid == uid && (meUser().must == true || meCode())
+        && request.resource.data.keys().hasOnly(['w', 'at']) && request.resource.data.at == request.time
+        && request.resource.data.w is list && request.resource.data.w.size() >= 1 && request.resource.data.w.size() <= 2);
+    }
+    // محتوى الملف (القسائم): يقرؤه صاحبه فقط، بعد أن يغيّر كلمة المرور المؤقتة ويدخل بكود الجوال، ولا يكتبه إلا المالك
+    match /me_data/{pid}/d/{id} {
+      allow read: if isAdmin() || (meActive() && meUser().pid == pid && meUser().must == false && meCode());
+      allow write: if isAdmin();
+    }
+
     // «مبيعات العملاء والنقاط» (customers.html): بطاقات العملاء مشفّرة، اسم كل بطاقة لا يُعرف إلا بمفتاح العملاء.
     // يقرأ بطاقة واحدة بعينها من فُتحت له الشاشة، ولا يستطيع أحد سرد كل العملاء إلا جهاز الإدارة (حساب الرفع).
     match /cust/{id} {

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="same-origin">
+<title>ملفي</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--bad:#b3402c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.wrap{max-width:640px;margin:auto}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:0;font-size:20px;line-height:1.25}h2{margin:0 0 6px;font-size:19px}header small{color:#dde5f5}
+header button,header a{font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:0;border-radius:999px;padding:6px 13px;min-height:38px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+main{padding:18px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.mute{color:var(--mute);font-size:14px}
+label{display:block;font-size:14px;margin:14px 0 4px}
+input{font:inherit;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:48px;background:#fff;color:var(--ink);direction:ltr;text-align:left}
+input.dots{-webkit-text-security:disc}
+.show{display:flex;gap:8px;align-items:center;margin:12px 0 0;cursor:pointer}.show input{width:20px;height:20px;min-height:0;margin:0}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;min-height:48px;cursor:pointer;background:var(--g);color:#fff;width:100%;margin-top:16px}.btn.sec{background:var(--g2);color:var(--g)}.btn:disabled{opacity:.55}
+.err{color:var(--bad);font-size:14px;min-height:22px;margin-top:8px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;font:inherit;color:inherit;text-align:start;cursor:pointer;min-height:64px}
+.it:disabled{cursor:default}.it b{display:block;font-size:17px}.it .n{font-size:18px;font-weight:700}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{background:#1f3864;color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px}.tot div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.tot .big{font-size:22px;font-weight:700;border-top:1px solid #ffffff33;margin-top:6px;padding-top:9px}
+.g{border-radius:14px;overflow:hidden;margin-bottom:12px;color:#10231e}.g h3{margin:0;padding:8px 14px;font-size:16px;display:flex;justify-content:space-between;gap:12px;white-space:pre-line}
+.g div{display:flex;justify-content:space-between;gap:14px;padding:7px 14px;font-size:14.5px;border-top:1px solid #fff}.g div.ex{background:#ffffcc;color:#0000cc;font-weight:700}
+.note{border:1px solid #c00000;background:#fdf0ef;color:#a00000;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.steps{margin:8px 0 0;padding-inline-start:22px}.steps li{margin-bottom:14px}.qr{max-width:240px;margin:10px auto;background:#fff;border-radius:12px;overflow:hidden}.qr svg{display:block;width:100%;height:auto}
+.key{direction:ltr;text-align:center;font:700 16px/1.7 ui-monospace,Consolas,monospace;background:var(--g2);border-radius:10px;padding:8px;margin:8px 0;user-select:all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+<script src="demo.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap"><div><small id="sub">ايزي براند</small><h1 id="ttl">ملفي</h1></div><button type="button" id="hb">رجوع</button></div></header>
+<main><div class="wrap" id="body"></div></main>
+<script type="module">
+// «ملفي»: the pharmacist's own page (owner's request 2026-12-22). It signs in with its own memory-only Firebase app, so the
+// branch's sign-in on this device is not touched, and nothing of the pharmacist's (password, key, slip) is ever stored on the
+// device: leaving the page, reloading it, or 3 minutes without use ends the visit. After the password comes a code from Google
+// Authenticator (TOTP, checked by the sign-in service; firestore.rules refuse every slip without it). Only on his own phone, and
+// only if he ticks it, the sign-in stays so the code is not asked again; the password always is, because it opens the key. Do not add auth.js, fast.js or devbox.js here.
+import { derive, wrapKey, unwrapKey, openDoc, cleanUser, pwOk, PW_RULE, demoBackend } from "./me-core.js";
+import qrcode from "./vendor/qr/qrcode.js";
+import { drawSlip, mName, money } from "./payslip.js";
+const $ = id => document.getElementById(id), DEMO = !!window.EB_DEMO;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const IDLE_MS = 3 * 60 * 1000, HIDE_MS = 60 * 1000, LINK_MS = 10 * 60 * 1000, own = matchMedia("(pointer:coarse)").matches && !matchMedia("(any-pointer:fine)").matches;   // own = a phone, not a branch computer
+const num = v => `<span class="num">${esc(money(v))}</span>`;
+
+async function realBackend() {
+  const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [A, U, F, { firebaseConfig }] = await Promise.all([import(V + "firebase-app.js"), import(V + "firebase-auth.js"), import(V + "firebase-firestore.js"), import("./firebase-config.js")]);
+  const app = A.initializeApp(firebaseConfig, "me"), auth = U.initializeAuth(app, { persistence: own ? [U.indexedDBLocalPersistence, U.inMemoryPersistence] : U.inMemoryPersistence }), db = F.getFirestore(app), ref = p => F.doc(db, ...p.split("/"));
+  auth.languageCode = "ar";
+  const info = async u => ({ uid: u.uid, ok: u.emailVerified, code: !!((await u.getIdTokenResult()).claims.firebase || {}).sign_in_second_factor });
+  return {
+    now: () => F.serverTimestamp(),
+    async get(p) { const d = await F.getDoc(ref(p)); return d.exists() ? d.data() : null; },
+    async list(c) { return (await F.getDocs(F.collection(db, ...c.split("/")))).docs.map(d => ({ id: d.id, ...d.data() })); },
+    async commit(ops) { const b = F.writeBatch(db); for (const [p, d] of ops) b.update(ref(p), d); await b.commit(); },
+    // ask(send) shows the code screen when the service wants the second step; send(code) finishes the sign-in
+    async signIn(e, p, ask) {
+      try { return await info((await U.signInWithEmailAndPassword(auth, e, p)).user); }
+      catch (x) {
+        if (x.code !== "auth/multi-factor-auth-required") throw x;
+        const r = U.getMultiFactorResolver(auth, x), h = r.hints.find(i => i.factorId === U.TotpMultiFactorGenerator.FACTOR_ID); if (!h) throw x;
+        return ask(async c => info((await r.resolveSignIn(U.TotpMultiFactorGenerator.assertionForSignIn(h.uid, c))).user));
+      }
+    },
+    keep: on => U.setPersistence(auth, on ? U.indexedDBLocalPersistence : U.inMemoryPersistence),
+    async current() { await auth.authStateReady(); return auth.currentUser ? info(auth.currentUser) : null; },
+    mailAgain: () => U.sendEmailVerification(auth.currentUser),
+    async link(name) {
+      const m = U.multiFactor(auth.currentUser), s = await U.TotpMultiFactorGenerator.generateSecret(await m.getSession());
+      return { key: s.secretKey, url: s.generateQrCodeUrl(name, "EasyBrand"), async finish(c) { await m.enroll(U.TotpMultiFactorGenerator.assertionForEnrollment(s, c), "phone"); return info(auth.currentUser); } };
+    },
+    updatePw: p => U.updatePassword(auth.currentUser, p),
+    signOut: () => U.signOut(auth),
+  };
+}
+let beP = null; const backend = () => beP ||= (DEMO ? seedDemo() : realBackend()).catch(e => { beP = null; throw e; });
+
+// ME = the open visit: { be, uid, user, pid, raw (file key), cur (the key wrapped by the password in use), docs }. Only in memory.
+let ME = null, last = 0, visit = 0, idle = IDLE_MS, hide = HIDE_MS;
+// REM = this phone's kept sign-in ({ uid, user }): the code was given before, the password is still asked. The phone keeps no password, key or slip.
+let REM = null; const RK = "eb_me_user", keptName = () => { try { return localStorage.getItem(RK) || ""; } catch (e) { return ""; } };
+function forget() { REM = null; try { localStorage.removeItem(RK); } catch (e) {} if (beP) beP.then(b => b.signOut()).catch(() => {}); }
+const msg = e => { const c = String(e && e.code || ""); return /verification-code/.test(c) ? "الكود غير صحيح. اكتب الكود الظاهر الآن في Google Authenticator، وتأكد أن وقت الجوال مضبوط تلقائيًا." : /totp-challenge|session|code-expired|recent-login|token-expired/.test(c) ? "انتهت المهلة. ارجع وادخل مرة أخرى." : /operation-not-allowed/.test(c) ? "خدمة الكود غير مفعّلة بعد. راجع الإدارة." : /invalid|wrong-password|user-not-found/.test(c) ? "اسم المستخدم أو كلمة المرور غير صحيحة." : /too-many/.test(c) ? "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى." : /network|unavailable/.test(c) ? "مشكلة في الإنترنت، حاول مرة أخرى." : c ? "تعذّر الاتصال، حاول مرة أخرى." : e && e.message || "تعذّر الدخول."; };
+const fail = t => { throw new Error(t); };
+
+async function signIn(name, pw, keep) {
+  const user = cleanUser(name); if (!user || !pw) fail("اكتب اسم المستخدم وكلمة المرور.");
+  const mine = ++visit, be = await backend();
+  if (REM && REM.user === user) return enter(be, user, await derive(user, pw), { uid: REM.uid, ok: true, code: true }, mine);
+  const l = /^[a-z0-9_-]+$/.test(user) ? await be.get("me_logins/" + user) : null, d = await derive(user, pw);
+  if (!l) fail("اسم المستخدم أو كلمة المرور غير صحيحة.");
+  await be.keep(!!keep);
+  const s = await be.signIn(l.email, d.auth, askCode); if (mine !== visit) return;
+  if (keep && s.code) { REM = { uid: s.uid, user }; try { localStorage.setItem(RK, user); } catch (e) {} }
+  await enter(be, user, d, s, mine, keep);
+}
+// after the password (and the code): the temporary password is changed first, then his phone is linked, then the file opens
+async function enter(be, user, d, s, mine, keep) {
+  try {
+    if (!s.ok) { login("حسابك ينتظر تأكيد الإدارة. اطلب منهم فتح رسالة التأكيد التي وصلت بريد الإدارة، ثم ادخل مرة أخرى."); be.mailAgain().catch(() => {}).then(() => be.signOut()).catch(() => {}); return; }
+    const u = await be.get("me_users/" + s.uid); if (!u || !u.active) { forget(); fail("هذا الحساب موقوف أو تغيّرت بياناته. ادخل ببياناتك الجديدة أو راجع الإدارة."); }
+    if (mine !== visit) return;   // the page was locked meanwhile
+    const v = { be, uid: s.uid, user, pid: u.pid, wrap: d.wrap, code: s.code, keep, docs: [] };
+    if (u.must || s.code) { await openKey(v); if (mine !== visit) return; }
+    ME = v; touch();
+    if (u.must) return changePw(true);
+    if (!s.code) return linkPhone();
+    be.commit([["me_users/" + s.uid, { seen: be.now() }]]).catch(() => {});
+    await openFile();
+  } catch (e) { if (!ME && !REM) be.signOut().catch(() => {}); if (/permission|token-expired|user-disabled|user-not-found/.test(String(e.code))) forget(); throw e; }
+}
+async function openKey(v) {
+  const k = await v.be.get("me_key/" + v.uid); v.raw = await unwrapKey(v.wrap, v.pid, k && k.w);
+  if (!v.raw) fail(REM ? "كلمة المرور غير صحيحة." : "تعذّر فتح ملفك. اطلب من الإدارة كلمة مرور جديدة.");
+  v.cur = await wrapKey(v.wrap, v.pid, v.raw);
+  if (k.w.length > 1) v.be.commit([["me_key/" + v.uid, { w: [v.cur], at: v.be.now() }]]).catch(() => {});
+}
+async function openFile() {
+  const v = ME, rows = await v.be.list(`me_data/${v.pid}/d`), docs = [];
+  for (const r of rows) if (/^s_\d{4}-\d\d$/.test(r.id)) docs.push(await openDoc(v.raw, v.pid, r.id, r));
+  if (ME !== v) return;
+  v.docs = docs.sort((a, b) => b.m.localeCompare(a.m)); home();
+}
+// both keys are kept until the sign-in service has taken the new password, so a cut connection never locks him out
+async function setPw(pw, first) {
+  const v = ME, d = await derive(v.user, pw), w = await wrapKey(d.wrap, v.pid, v.raw), key = "me_key/" + v.uid;
+  await v.be.commit([[key, { w: [w, v.cur], at: v.be.now() }]]);
+  await v.be.updatePw(d.auth); v.cur = w; v.wrap = d.wrap;
+  const drop = v.be.commit([[key, { w: [w], at: v.be.now() }], ["me_users/" + v.uid, { must: false, seen: v.be.now() }]]);
+  // later changes: the service may drop the code's mark from the session it renews, and then the old wrap goes at the next sign-in (openKey)
+  if (first) await drop; else await drop.catch(() => {});
+}
+
+/* ---------- screens ---------- */
+function screen(title, sub, back, html) { idle = IDLE_MS; hide = HIDE_MS; $("ttl").textContent = title; $("sub").textContent = sub; $("hb").textContent = ME ? (back ? "رجوع" : "خروج") : "رجوع"; $("hb").onclick = back || (ME ? () => lock("") : leave); $("body").innerHTML = html; scrollTo(0, 0); }
+const leave = () => { location.href = "./" + (DEMO ? "?demo=1" : ""); };
+// on a branch computer the field is not a password field for the browser, so it never offers to save it there
+const dots = !own && CSS.supports("-webkit-text-security", "disc");
+const pwf = (id, label, ac) => `<label for="${id}">${label}</label><input id="${id}" data-pw ${dots ? 'type="text" class="dots" autocomplete="off"' : `type="password" autocomplete="${ac}"`} autocapitalize="off" autocorrect="off" spellcheck="false">`;
+const showBox = '<label class="show"><input type="checkbox" id="sh"> إظهار كلمة المرور</label>';
+const wireShow = () => { if ($("sh")) $("sh").onchange = () => document.querySelectorAll("[data-pw]").forEach(i => { if (dots) i.classList.toggle("dots", !$("sh").checked); else i.type = $("sh").checked ? "text" : "password"; }); };
+function form(busy, fn) {
+  wireShow(); const b = $("go"), t = b.textContent;
+  $("f").onsubmit = async e => { e.preventDefault(); $("err").textContent = ""; b.disabled = true; b.textContent = busy; try { await fn(); } catch (x) { if ($("err")) $("err").textContent = msg(x); } b.disabled = false; b.textContent = t; };
+}
+function login(note = "") {
+  screen("ملفي", "ايزي براند", null, `<form class="card" id="f" autocomplete="${own ? "on" : "off"}"><h2>ادخل بحسابك الخاص</h2><div class="mute">باسم المستخدم وكلمة المرور الخاصين بك أنت، وليس حساب الفرع، ثم كود من Google Authenticator على جوالك.</div>${note ? `<div class="note" style="margin:12px 0 0">${esc(note)}</div>` : ""}
+   <label for="un">اسم المستخدم</label><input id="un" type="text" autocomplete="${own ? "username" : "off"}" autocapitalize="off" autocorrect="off" spellcheck="false">${pwf("pw", "كلمة المرور", "current-password")}${showBox}
+   ${own ? (REM ? '<label class="show"><button type="button" class="btn sec" id="fg" style="margin:0">الدخول بحساب آخر على هذا الجوال</button></label>' : '<label class="show"><input type="checkbox" id="kp"><span>هذا جوالي الخاص: لا تطلب الكود مرة أخرى عليه</span></label>') : ""}
+   <button class="btn" id="go">دخول</button><div class="err" id="err" role="alert"></div><div class="mute">نسيت كلمة المرور؟ اطلب من الإدارة كلمة مرور جديدة. الصفحة تُقفل وحدها بعد 3 دقائق بدون استخدام.</div></form>`);
+  form("جارٍ الدخول…", () => signIn($("un").value, $("pw").value, $("kp") && $("kp").checked));
+  if (REM) { $("un").value = REM.user; $("un").readOnly = true; $("fg").onclick = () => { forget(); login(""); }; $("pw").focus(); } else $("un").focus();
+}
+const codef = '<label for="cd">الكود (6 أرقام)</label><input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" style="font-size:24px;letter-spacing:6px;text-align:center">';
+const code = () => { const c = $("cd").value.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s/g, ""); if (!/^\d{6}$/.test(c)) fail("اكتب الكود: 6 أرقام."); return c; };
+// the second step at sign-in: resolves only when the service accepts the code
+const askCode = send => new Promise(ok => {
+  screen("كود الجوال", "ملفي", () => lock(""), `<form class="card" id="f" autocomplete="off"><h2>اكتب الكود من جوالك</h2><div class="mute">افتح تطبيق Google Authenticator على جوالك واكتب الكود الظاهر بجانب EasyBrand. يتغيّر كل 30 ثانية.</div>${codef}<button class="btn" id="go">متابعة</button><div class="err" id="err" role="alert"></div><div class="mute">غيّرت جوالك أو ضاع؟ اطلب من الإدارة كلمة مرور جديدة لتربط الجوال الجديد.</div></form>`);
+  form("جارٍ التحقق…", async () => ok(await send(code()))); $("cd").focus();
+});
+// once per phone: the QR and the steps. The secret stays on this screen only and is never saved by the app
+async function linkPhone() {
+  const v = ME, k = await v.be.link(v.user); if (ME !== v) return;
+  const q = qrcode(0, "M"); q.addData(k.url); q.make();
+  const add = "Google Authenticator", key = k.key.replace(/(.{4})/g, "$1 ").trim();
+  screen("ربط الجوال", v.user, null, `<form class="card" id="f" autocomplete="off"><h2>اربط جوالك مرة واحدة</h2><ol class="steps">
+   <li>نزّل تطبيق <b>${add}</b> المجاني على جوالك من App Store أو Google Play.</li>
+   ${own ? `<li>اضغط هذا الزر ليُضاف حسابك في التطبيق:<a class="btn" style="display:block;text-align:center;text-decoration:none" id="oa" href="${esc(k.url)}">فتح ${add}</a></li><li>لو لم يفتح: انسخ الرمز، وفي التطبيق اضغط <b>+</b> ثم «إدخال مفتاح الإعداد»، واكتب الاسم EasyBrand والصق الرمز.<div class="key">${esc(key)}</div><button type="button" class="btn sec" id="ck">نسخ الرمز</button></li>`
+   : `<li>في التطبيق اضغط <b>+</b> ثم «مسح رمز الاستجابة السريعة» وصوّر هذا المربع:<div class="qr">${q.createSvgTag({ cellSize: 5, margin: 20, scalable: true })}</div><details><summary class="mute">لا أستطيع التصوير</summary><div class="mute">اختر في التطبيق «إدخال مفتاح الإعداد» واكتب:</div><div class="key">${esc(key)}</div></details></li>`}
+   <li>اكتب الكود الذي ظهر في التطبيق:${codef}</li></ol><button class="btn" id="go">ربط الجوال</button><div class="err" id="err" role="alert"></div><div class="mute">هذا الرمز لك وحدك: لا تصوّره لأحد ولا ترسله.</div></form>`);
+  idle = hide = LINK_MS;   // time to install the app, and on a phone he leaves this page to open it
+  if ($("ck")) $("ck").onclick = async () => { try { await navigator.clipboard.writeText(k.key); $("ck").textContent = "✓ تم النسخ"; } catch (e) { $("ck").textContent = "انسخه يدويًا"; } };
+  form("جارٍ الربط…", async () => {
+    const s = await k.finish(code()); if (ME !== v) return;
+    if (!s.code) return lock("تم ربط جوالك. ادخل الآن بكلمة المرور والكود.");
+    v.code = true; if (v.keep) { REM = { uid: v.uid, user: v.user }; try { localStorage.setItem(RK, v.user); } catch (e) {} }
+    await openKey(v); if (ME !== v) return; v.be.commit([["me_users/" + v.uid, { seen: v.be.now() }]]).catch(() => {});
+    await openFile();
+  }); if (!own) $("cd").focus();
+}
+function changePw(first) {
+  screen("كلمة المرور", ME.user, first ? null : home, `<form class="card" id="f" autocomplete="off"><h2>${first ? "اختر كلمة مرور خاصة بك" : "تغيير كلمة المرور"}</h2><div class="mute">${first ? "كلمة المرور الحالية مؤقتة. اكتب واحدة جديدة لا يعرفها غيرك حتى يفتح ملفك. " : ""}${PW_RULE}</div>
+   ${first ? "" : pwf("p0", "كلمة المرور الحالية", "current-password")}${pwf("p1", "كلمة المرور الجديدة", "new-password")}${pwf("p2", "اكتبها مرة أخرى", "new-password")}${showBox}${first || DEMO ? "" : `<div class="mute" style="margin-top:12px">ومن Google Authenticator على جوالك:</div>${codef}`}<button class="btn" id="go">حفظ</button><div class="err" id="err" role="alert"></div></form>`);
+  form("جارٍ الحفظ…", async () => {
+    const p = $("p1").value; if (!pwOk(p)) fail("كلمة المرور: " + PW_RULE); if (p !== $("p2").value) fail("الكلمتان غير متطابقتين.");
+    const l = await ME.be.get("me_logins/" + ME.user), v = ME;
+    if (first) { if (await unwrapKey((await derive(v.user, p)).wrap, v.pid, [v.cur])) fail("اختر كلمة مختلفة عن المؤقتة."); }
+    else { const c = DEMO ? "" : code(); await v.be.signIn(l.email, (await derive(v.user, $("p0").value)).auth, send => send(c)); }   // proves it is him, and refreshes the sign-in
+    await setPw(p, first); if (ME !== v) return; if (first) { if (v.code) await openFile(); else await linkPhone(); } else { home(); $("body").insertAdjacentHTML("afterbegin", '<div class="card" role="status">✓ تم تغيير كلمة المرور.</div>'); }
+  }); (first ? $("p1") : $("p0")).focus();
+}
+function home() {
+  const s = ME.docs.find(d => d.slip), n = ME.docs.filter(d => d.slip).length;
+  screen(s ? s.slip.name : "ملفي", "ملفي", null, `<button class="card it" id="sal"><span><b>الرواتب</b><span class="mute">${n ? `${n} قسيمة · آخرها شهر ${mName(s.m)}` : "لا توجد قسائم معتمدة بعد"}</span></span><span aria-hidden="true">←</span></button>
+   <button class="card it" id="cp"><span><b>تغيير كلمة المرور</b></span><span aria-hidden="true">←</span></button>${REM ? '<button class="card it" id="fg"><span><b>اطلب الكود على هذا الجوال</b><span class="mute">إلغاء «جوالي الخاص»</span></span></button>' : ""}`);
+  $("sal").onclick = months; $("cp").onclick = () => changePw(false); if ($("fg")) $("fg").onclick = () => { forget(); lock("تم. سيُطلب الكود في الدخول القادم على هذا الجوال."); };
+}
+function months() {
+  screen("الرواتب", "ملفي", home, ME.docs.map((d, i) => d.slip ? `<button class="card it" data-i="${i}"><span><b>شهر ${mName(d.m)}</b><span class="mute">الصافي المستحق</span></span><span class="n">${num(d.slip.net)}</span></button>` : `<div class="card"><b>شهر ${mName(d.m)}</b><div class="mute">قيد المراجعة عند الإدارة، وتظهر القسيمة بعد اعتمادها.</div></div>`).join("") || '<div class="card">لا توجد قسائم معتمدة بعد. تظهر القسيمة هنا بعد اعتماد رواتب الشهر.</div>');
+  document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => slip(ME.docs[+b.dataset.i].slip));
+}
+function slip(M) {
+  const due = g => g.rows.reduce((a, r) => r[2] ?? a, "");
+  screen("قسيمة شهر " + mName(M.m), "الرواتب", months, `<div class="card"><h2>${esc(M.name)}</h2><div class="mute">الكود ${esc(M.code || "-")} · ${esc(M.place || "")}</div></div>
+   <div class="tot"><div><span>الإجمالي المستحق</span>${num(M.total)}</div><div><span>سلف وخصومات${M.dedNote ? ` (${esc(M.dedNote)})` : ""}</span>${num(M.ded)}</div><div class="big"><span>الصافي المستحق</span>${num(M.net)}</div></div>
+   ${M.groups.map(g => { const other = g.label === "أخرى"; return `<section class="g" style="background:${esc(g.bg)}"><h3 style="background:${esc(g.color)}"><span>${esc(g.label)}</span>${other ? "" : `<span class="num">${esc(due(g))}</span>`}</h3>${g.rows.map(([l, v, d, ex]) => `<div class="${ex ? "ex" : ""}"><span>${esc(l)}</span><span class="num">${esc(other ? d : v)}</span></div>`).join("")}</section>`; }).join("")}
+   ${M.notes.length ? `<div class="note"><b>ملاحظة: تم عمل استثناء</b>${M.notes.map(n => `<div>${esc(n)}</div>`).join("")}</div>` : ""}
+   ${own ? '<button class="btn sec" id="img">حفظ صورة القسيمة</button>' : ""}`);
+  // only on a phone: on a branch computer the picture would stay in its downloads for everyone
+  if (own) $("img").onclick = async () => {
+    const b = await new Promise(r => drawSlip(M).toBlob(r, "image/png")), f = new File([b], `قسيمة ${mName(M.m)}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+}
+
+/* ---------- the visit ends by itself ---------- */
+const touch = () => { last = Date.now(); };
+function lock(note) { visit++; const v = ME; ME = null; if (v) { if (v.raw) v.raw.fill(0); v.docs = []; }
+  if (!REM && beP) beP.then(b => b.signOut()).catch(() => {}); login(note); }
+["pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(e => addEventListener(e, touch, { passive: true, capture: true }));
+const check = () => { if (ME && Date.now() - last > idle) lock("أُقفلت الصفحة لأنها لم تُستخدم. ادخل مرة أخرى."); };
+setInterval(check, 5000);
+let hid = 0; document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hid = Date.now(); else { if (ME && hid && Date.now() - hid > hide) lock("أُقفلت الصفحة لحماية بياناتك. ادخل مرة أخرى."); check(); } });
+addEventListener("pagehide", () => lock(""));   // also empties the copy the browser keeps for its back button
+
+/* ---------- demo: one invented pharmacist (demo / demo) ---------- */
+async function seedDemo() {
+  const be = demoBackend(); if (await be.get("me_logins/demo")) return be;
+  const [{ compute }, { slipModel }, C] = await Promise.all([import("./payroll-calc.js"), import("./payslip.js"), import("./me-core.js")]);
+  const set = { emps: [{ id: "x", name: "صيدلي تجريبي", code: "900", user: "x", br: "الزاهر", basic: 2600, housing: 700, h4: 1300, adm: 0 }], tiers: { sales: [[0, 0], [0.75, 0.5], [1, 1]], list: [[0, 0], [0.75, 0.5], [1, 1]] }, k: { comm: 0.005, friday: 200, listPct: 0.25 } };
+  const pid = "demo", raw = C.rnd(32), d = await derive("demo", "demo"), uid = await be.createAuth("demo", d.auth), ops = [["me_logins/demo", { email: "demo" }], ["me_users/" + uid, { pid, active: true, must: false }], ["me_key/" + uid, { w: [await wrapKey(d.wrap, pid, raw)] }]];
+  for (const [m, s] of [["2026-10", 90000], ["2026-11", 104000]]) {
+    const r = compute(set, { targets: { "الزاهر": { t: 100000, lp: 0.25 } }, rows: [{ user: "x", br: "الزاهر", net_vat: s, tax: s * 0.08, points: 500, milk: 4000, diap: 3000, list: 26000, inc: 900 }], vars: { x: { c: 26, d: 24, fri: 2, ot: 5, ded: 300, dedNote: "سلفة تجريبية" } } });
+    ops.push([`me_data/${pid}/d/s_${m}`, await C.sealDoc(raw, pid, "s_" + m, { m, slip: slipModel(r.emps[0], r.k, m) })]);
+  }
+  await be.commit(ops); return be;
+}
+login(DEMO ? "نسخة تجريبية: اسم المستخدم demo وكلمة المرور demo." : "");
+// his own phone, ticked before: the sign-in is still there, so only the password is asked
+if (own && !DEMO && keptName()) backend().then(async be => { const s = await be.current(); if (ME || visit) return; if (s && s.code) { REM = { uid: s.uid, user: keptName() }; login(""); } else forget(); }).catch(() => {});
+</script>
+</body>
+</html>

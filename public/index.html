@@ -91,7 +91,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:8px 16px 24px}
   <label class="rem"><input type="checkbox" id="rem" checked><span>تذكّر اسم المستخدم على هذا الجهاز<small>الدخول يُطلب مرة واحدة كلما فُتح البرنامج، وينتهي عند إغلاق المتصفح. أجهزة الفروع تُقفل بعد 15 دقيقة بدون استخدام.</small></span></label>
   <button class="btn" id="go" type="submit">دخول</button>
   <div id="err" role="alert"></div>
-  <div class="alt"><a href="attendance.html">تسجيل الدوام للموظفين</a></div>
+  <div class="alt"><a href="attendance.html">تسجيل الدوام للموظفين</a><a href="me.html">ملفي: راتب الصيدلي بحسابه الخاص</a></div>
  </form>
  <div class="msg" id="blocked" hidden><b>هذا الحساب موقوف أو لم يُفعَّل بعد.</b><div style="color:var(--mute);margin-top:6px">راجع الإدارة.</div></div>
  <div class="secs" id="tiles" hidden></div>
@@ -104,6 +104,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const IC = {
   sales: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   inv: '<path d="M3 3v18h18M7 15l4-4 3 3 5-6"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   att: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',
   star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/>',
@@ -120,7 +121,7 @@ const IC = {
   unw: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/><path d="M15.5 14.5l5 5M20.5 14.5l-5 5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const T_GRP = {sales: 0, cust: 0, req: 0, unw: 0, box: 0, star: 0, trans: 0, att: 0, inv: 1, count: 1, target: 1, rep: 1, cart: 1, pay: 1};
+const T_GRP = {sales: 0, cust: 0, req: 0, unw: 0, box: 0, star: 0, trans: 0, att: 0, me: 0, inv: 1, count: 1, target: 1, rep: 1, cart: 1, pay: 1};
 const T_SEC = ['العمل اليومي', 'المخزون والمشتريات والتقارير', 'الإدارة والنظام'];
 const tile = (href, ic, title, sub, cls = "", tag = "") => ({
   g: cls === "own" ? 2 : (T_GRP[ic] ?? 1),
@@ -152,6 +153,7 @@ function showHome(s) {
   if (s.can("ireq") || s.can("ireq_rep")) t.push(tile("itemreq.html", "req", "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب"));
   if (s.can("unw") || s.can("unw_rep")) t.push(tile("unwanted.html", "unw", "أصناف غير مرغوب فيها", "سجّل صنفًا بعته ومش عايزه يرجع للفرع (قريب الانتهاء أو توفير قديم) علشان يتخصم من الطلبية"));
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));
+  t.push(tile("me.html", "me", "ملفي", "قسيمة راتب الصيدلي بحسابه وكلمة مروره الخاصة"));
   if (["po_rfq", "po_match", "po_award"].some(m => s.can(m))) t.push(tile("purchasing.html", "cart", "المشتريات", "الطلبية وعروض الأسعار والمقارنة والترسية"));
   if (s.can("payables")) t.push(tile("purchasing.html?v=pay", "pay", "المستحقات", "مديونية الموردين وأعمارها والمستحق والمتبقي"));
   if (!s.owner && ["dev", "dev_all", "sug_admin"].some(m => s.can(m))) t.push(tile(s.can("dev") || s.can("dev_all") ? "dev.html" : "dev.html?v=sug", "dev", s.can("dev") || s.can("dev_all") ? "طلبات التطوير" : "اقتراحات المستخدمين", s.can("dev") ? "إرسال طلبات التطوير ومتابعتها" : s.can("dev_all") ? "متابعة كل طلبات التطوير" : "قراءة اقتراحات المستخدمين", "own"));
