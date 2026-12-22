@@ -157,6 +157,8 @@ function showHome(s) {
   if (!s.owner && ["dev", "dev_all", "sug_admin"].some(m => s.can(m))) t.push(tile(s.can("dev") || s.can("dev_all") ? "dev.html" : "dev.html?v=sug", "dev", s.can("dev") || s.can("dev_all") ? "طلبات التطوير" : "اقتراحات المستخدمين", s.can("dev") ? "إرسال طلبات التطوير ومتابعتها" : s.can("dev_all") ? "متابعة كل طلبات التطوير" : "قراءة اقتراحات المستخدمين", "own"));
   if (!s.owner && s.can("att_admin")) t.push(tile("admin.html", "gear", "إعدادات الدوام", s.can("att_admin", "e") ? "تقرير الساعات والموظفون ومواقع الفروع" : "تقرير ساعات الدوام", "own"));
   if (s.owner) {
+    // the owner's screen only: no permission item for it (owner's decision 2026-12-22), and firestore.rules «payroll» refuses everyone else
+    t.push(tile("payroll.html", "pay", "حساب الرواتب", "رواتب الصيادلة والإداريين من مبيعات ICP والحضور، والاستثناءات والقسائم ومدد · للمالك فقط", "own"));
     t.push(tile("users.html", "users", "المستخدمون والصلاحيات", "إضافة الفروع والمديرين وتحديد ما يراه كل واحد", "own"));
     t.push(tile("admin.html", "gear", "إعدادات الدوام", "الفروع ومواقعها والموظفون وأرقامهم السرية", "own"));
     t.push(tile("dev.html", "dev", "طلبات التطوير", "اكتب ما تريد تغييره في البرنامج، وتابع ما نفّذه Claude، واقرأ اقتراحات المستخدمين", "own"));

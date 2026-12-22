@@ -46,7 +46,8 @@ jobs:
           # files whose every line is sign-in / session / key / Firebase code: any change needs the owner.
           # Other screens (users.html and admin.html included) are judged by the changed lines (owner's decision 2026-12-13:
           # a layout change there, like a fixed header, is not a security change).
-          PROTECTED = {'public/auth.js', 'public/session.js', 'public/demo.js', 'public/firebase-config.js', 'public/common.js'}
+          PROTECTED = {'public/auth.js', 'public/session.js', 'public/demo.js', 'public/firebase-config.js', 'public/common.js',
+                       'public/payroll.html', 'public/payroll-calc.js'}   # salaries: owner only (2026-12-22)
           PROTECTED_DIRS = ('public/vendor/',)
           SITES = {'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com', 'firestore.googleapis.com',
                    'identitytoolkit.googleapis.com', 'easy-brand-pharmacy.web.app', 'easy-brand-pharmacy.firebaseapp.com',

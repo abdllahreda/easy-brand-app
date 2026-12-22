@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>حساب الرواتب</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+.wrap{max-width:1240px;margin:auto}
+.top,.hd,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top,.hd{justify-content:space-between}.row.end{align-items:flex-end}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}h3{margin:14px 0 6px;font-size:15px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:16px 14px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{padding:14px;margin:0}.k b{display:block;font-size:21px}.k span{font-size:13px;color:var(--mute)}
+.num,td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.num{direction:ltr;unicode-bidi:isolate}
+.mute{color:var(--mute)}.small{font-size:13px}.neg{color:var(--bad)}.pos{color:var(--ok)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:8px 15px;min-height:42px;cursor:pointer}.pri{background:var(--g);color:#fff}.sec{background:var(--g2);color:var(--g)}.btn:disabled{opacity:.55;cursor:default}
+input,select{font:inherit;padding:6px 9px;border:1.5px solid var(--line);border-radius:10px;min-height:40px;background:#fff;color:var(--ink);max-width:100%}
+input.q{width:92px;text-align:center;direction:ltr}input.ex{border-color:#c98a00;background:var(--warnbg);font-weight:700}input:disabled,select:disabled{background:#f1f4f3;color:var(--mute)}
+input.w{width:100%;min-width:120px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.flds{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.flds input{width:100%}.flds .wide{grid-column:span 2}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg)}td.n,th.n{text-align:end}tfoot td{font-weight:700;background:var(--bg)}
+tr.go{cursor:pointer}tr.go:hover{background:#1d3c8f0a}
+details.emp>summary{cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;list-style:none}details.emp>summary::-webkit-details-marker{display:none}
+details.emp>summary b{font-size:16px}details.emp[open]>summary{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.tag{font-size:12px;border-radius:999px;padding:1px 9px;font-weight:700;background:var(--g2);color:var(--g)}.tag.w{background:var(--warnbg);color:var(--warn)}.tag.b{background:var(--badbg);color:var(--bad)}.tag.o{background:var(--okbg);color:var(--ok)}
+.warn,.info{border-radius:12px;padding:10px 13px;font-size:14px;margin-bottom:10px}.warn{background:var(--warnbg);color:var(--warn)}.info{background:var(--okbg);color:var(--ok)}.warn ul{margin:4px 0 0;padding-inline-start:20px}
+.slip{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;margin:10px auto}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}#toast.on{display:block}
+#print{display:none}[hidden]{display:none!important}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:18px}header{padding-inline:12px}header small{display:none}.flds .wide{grid-column:1/-1}.card{padding:13px}
+ .stack thead{display:none}.stack tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;align-items:center;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td:first-child{font-weight:700}.stack td:first-child::before{content:none}.stack td.z{display:none}.stack input.w{width:60%}}
+@media print{header,main,#toast,#ebdev-b{display:none!important}body{background:#fff!important}#print{display:block}#print img{display:block;height:270mm;max-width:100%;object-fit:contain;margin:auto;break-after:page}#print .card{border:0!important;box-shadow:none!important}@page{margin:8mm}}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند · للمالك فقط</small><h1>حساب الرواتب</h1></div>
+  <div class="row"><span class="small" id="sv" role="status"></span><button class="l" type="button" data-back>رجوع</button><a href="./">الرئيسية</a></div></div>
+ <nav class="tabs" id="tabs" aria-label="أقسام الرواتب"></nav>
+</div></header>
+<main><div class="wrap"><div id="bar"></div><div id="body"><div class="card">جارٍ التحقق…</div></div></div></main>
+<div id="print"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept=".xlsx,.xls" hidden>
+<script type="module">
+// Owner-only payroll. There is deliberately no permission item for it in auth.js / users.html (owner's decision 2026-12-22):
+// the server rules (firestore.rules «payroll») let only the owner's verified account read or write it.
+import { getSession } from "./auth.js";
+import { db, fs } from "./common.js";
+import { compute, attendance, pairPunches, salesRows, readAttendance, readPayrollSheet, DEFAULTS, norm, r2 } from "./payroll-calc.js";
+
+const $ = id => document.getElementById(id), DEMO = !!window.EB_DEMO;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const f2 = v => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nm = v => `<span class="num ${v < -0.004 ? "neg" : ""}">${f2(v)}</span>`, pc = v => `<span class="num">${(v * 100).toFixed(2)}%</span>`;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), to64 = u => { let s = ""; for (const x of new Uint8Array(u)) s += String.fromCharCode(x); return btoa(s); };
+const mName = m => { const [y, x] = m.split("-"); return `${+x}-${y}`; };
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
+let XP = null; const xlsx = () => XP ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = () => ok(window.XLSX); s.onerror = () => { XP = null; no(new Error("تعذّر تحميل أداة Excel. تأكد من الإنترنت.")); }; document.head.append(s); });
+
+let S = null, SET = null, M = null, R = null, DASH = null, MON = "", MONTHS = [], TAB = "sum", LIVE = null, ISSUES = null;
+const OPEN = new Set();
+
+/* ---------- storage: Firestore «payroll» (owner only), encrypted with a random key kept there too ---------- */
+let KEYP = null;
+const LK = "eb_demo_payroll", dl = () => { try { return JSON.parse(localStorage.getItem(LK)) || {}; } catch (e) { return {}; } };
+const dkey = () => KEYP ||= (async () => {
+  const ref = fs.doc(db, "payroll", "key"), d = await fs.getDoc(ref); let k = d.exists() ? d.data().k : null;
+  if (!k) { k = to64(crypto.getRandomValues(new Uint8Array(32))); await fs.setDoc(ref, { k, at: fs.serverTimestamp() }); }   // the rules never let it be replaced
+  return crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["encrypt", "decrypt"]);
+})().catch(e => { KEYP = null; throw e; });
+async function load(id) {
+  if (DEMO) return dl()[id] || null;
+  const key = await dkey(), d = await fs.getDoc(fs.doc(db, "payroll", id)); if (!d.exists()) return null;
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(d.data().iv) }, key, b64(d.data().ct))));
+}
+async function store(id, obj) {
+  if (DEMO) { const a = dl(); a[id] = obj; localStorage.setItem(LK, JSON.stringify(a)); return; }
+  const key = await dkey(), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  await fs.setDoc(fs.doc(db, "payroll", id), { iv: to64(iv), ct: to64(ct), at: fs.serverTimestamp() });
+}
+const dirty = new Map(); let st = null, saving = Promise.resolve();
+function save(what) {   // "set" | "m"
+  if (what === "set") dirty.set("settings", () => SET); else { const id = "m_" + MON, m = M; dirty.set(id, () => m); }
+  $("sv").textContent = "جارٍ الحفظ…"; clearTimeout(st); st = setTimeout(flush, 700);
+}
+function flush() {
+  clearTimeout(st);
+  return saving = saving.then(async () => {
+    for (const [id, get] of [...dirty]) { dirty.delete(id); try { await store(id, get()); } catch (e) { if (!dirty.has(id)) dirty.set(id, get); $("sv").textContent = "⚠ لم يُحفظ"; toast(why(e)); return; } }
+    if (!dirty.size) $("sv").textContent = "✓ محفوظ";
+  });
+}
+const why = e => /permission|PERMISSION/.test(String(e && (e.code || e.message))) ? "قواعد الحماية الخاصة بالرواتب لم تُنشر بعد، أو هذا ليس حساب المالك." : "تعذّر الاتصال: " + (e && e.message || e);
+addEventListener("beforeunload", e => { if (dirty.size) { flush(); e.preventDefault(); } });
+
+/* ---------- sales from ICP: the same encrypted data the sales dashboard shows (management key) ---------- */
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s", DC = {};
+async function dash(id) {
+  if (DC[id]) return DC[id];
+  const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status);
+  const v = JSON.parse((await r.json()).fields.vault.stringValue);
+  for (const pw of S.keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+    for (const b of v.blobs) try {
+      const k = await EB_FAST.deriveKey(S.uid, pw, b.s, v.iter, base);
+      const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(b.i) }, k, b64(b.c))));
+      if (d.scope === "all") return DC[id] = d;
+    } catch (e) {}
+  }
+  throw new Error("تعذّر فك بيانات المبيعات بمفتاح الإدارة.");
+}
+
+/* ---------- open a month ---------- */
+const targetsOf = d => Object.fromEntries((d.branches || []).map(b => [b.name, { t: b.kpi.target || 0, lp: b.kpi.target ? Math.round(b.kpi.list_target / b.kpi.target * 1e4) / 1e4 : DEFAULTS.k.listPct }]));
+async function openMonth(m) {
+  await flush(); MON = m; M = null; ISSUES = null; $("body").innerHTML = '<div class="card">جارٍ تحميل الشهر…</div>'; draw();
+  let d = null, err = ""; try { d = await dash(m === DASH.month ? "current" : "arch_" + m); } catch (e) { err = e.message; }
+  const x = await load("m_" + m); if (MON !== m) return;
+  LIVE = d ? { rows: salesRows(d), at: d.data_time, complete: d.complete } : null;
+  M = x || { targets: d && d.has_target ? targetsOf(d) : SET.targets && Object.keys(SET.targets).length ? structuredClone(SET.targets) : d ? targetsOf(d) : {}, vars: {}, ovr: {}, brOvr: {}, admins: (SET.admins || []).map(a => ({ ...a, ded: 0 })) };
+  if (!M.closed && LIVE) { M.rows = LIVE.rows; M.at = LIVE.at; }
+  if (err && !M.rows) toast("تعذّر تحميل مبيعات الشهر: " + err);
+  calc(); draw();
+}
+const cur = () => M.closed ? M.set : SET;   // a closed month keeps the salaries and steps it was closed with
+function calc() { R = compute(cur(), M); }
+function changed(what = "m") { calc(); save(what); draw(); }
+
+/* ---------- small builders ---------- */
+const dis = () => M && M.closed ? " disabled" : "";
+// k = path in the month (m) or in the settings (s); t = n number, p percent (empty = automatic), x text
+const inp = (o, k, v, t = "n", cls = "", ph = "") => `<input data-o="${o}" data-k="${esc(JSON.stringify(k))}" data-t="${t}" class="${t === "x" ? "w" : "q"} ${cls}" ${t === "x" ? "" : 'inputmode="decimal"'} value="${v === null || v === undefined || v === "" ? "" : esc(t === "p" ? +(v * 100).toFixed(4) : v)}" placeholder="${esc(ph)}"${o === "m" ? dis() : ""}>`;
+const td = (l, h, c = "n") => `<td class="${c}" data-l="${esc(l)}">${h}</td>`;
+const fld = (l, h, c = "") => `<label class="fld ${c}">${l}${h}</label>`;
+const V = id => (M.vars || {})[id] || {}, O = (id, br) => { const k = Object.keys(M.ovr || {}).find(x => x.startsWith(id + "|") && norm(x.slice(id.length + 1)) === norm(br)); return k ? M.ovr[k] : {}; };
+
+function warnings() {
+  const w = [];
+  if (!LIVE && !M.closed) w.push("مبيعات هذا الشهر غير متاحة الآن من ICP." + (M.rows ? " المعروض آخر نسخة محفوظة." : ""));
+  if (LIVE && !LIVE.complete && !M.closed) w.push("الشهر لم يكتمل بعد، والأرقام حتى " + esc(LIVE.at) + ".");
+  for (const o of R.orphans) w.push(`مبيعات باسم «${esc(o.user)}» (${o.brs.map(esc).join("، ")}: ${f2(o.total)}) غير مربوطة بأي صيدلي. أضفه من الإعدادات.`);
+  for (const b of R.branches) if (!b.target) w.push(`لا يوجد تارجت لفرع ${esc(b.name)}.`);
+  const no = R.emps.filter(x => x.parts.some(p => Math.abs(p.gross) > 0.004) && !x.v.c && !x.v.d && !x.v.fri && !x.v.ot).map(x => esc(x.e.name)); if (no.length) w.push("له مبيعات بدون أيام حضور: " + no.join("، ") + ".");
+  for (const x of R.emps) if (x.rest < -0.004) w.push(`صافي ${esc(x.e.name)} بعد مدد بالسالب (${f2(x.rest)}): الخصومات أكبر من المتبقي بعد التحويل.`);
+  return w.length ? `<div class="warn"><b>يحتاج انتباهك</b><ul>${w.map(x => `<li>${x}</li>`).join("")}</ul></div>` : "";
+}
+
+/* ---------- screens ---------- */
+const TABS = [["sum", "الملخص"], ["emp", "الصيادلة والاستثناءات"], ["att", "الحضور"], ["br", "الفروع والتارجت"], ["adm", "الإداريون ومدد"], ["set", "الإعدادات"]];
+const V_ = {
+  sum() {
+    const z = (l, v) => td(l, nm(v), Math.abs(v) < 0.005 ? "n z" : "n");
+    const row = (x, n, i, id) => `<tr${id ? ` class="go" data-emp="${esc(id)}"` : ""}><td data-l="">${i}. ${esc(n)}</td>${td("إجمالي الراتب", nm(x.total))}${z("السلف والخصومات", x.ded)}${z("تحويل مدد", x.transfer)}${z("قيمة التبرير", x.just)}${td("الصافي بعد مدد", `<b>${nm(x.rest)}</b>`)}</tr>`;
+    const foot = (l, x) => `<tr><td data-l="">${l}</td>${td("إجمالي الراتب", nm(x.total))}${td("السلف والخصومات", nm(x.ded))}${td("تحويل مدد", nm(x.transfer))}${td("قيمة التبرير", nm(x.just))}${td("الصافي بعد مدد", nm(x.rest))}</tr>`;
+    const head = `<thead><tr><th>الموظف</th><th class="n">إجمالي الراتب</th><th class="n">السلف والخصومات</th><th class="n">تحويل مدد</th><th class="n">قيمة التبرير</th><th class="n">الصافي بعد مدد</th></tr></thead>`;
+    const ex = R.emps.reduce((a, x) => a + x.exc, 0); let cmp = "";
+    if (M.tdiff && M.tdiff.length) cmp += `<div class="info">التارجت مأخوذ من داشبورد المبيعات (شامل الضريبة)، ويختلف عن الشيت في: ${M.tdiff.map(x => `${esc(x.br)} ${f2(x.app)} بدل ${f2(x.sheet)}`).join("، ")}.</div>`;
+    if (M.ref) {
+      const ds = R.emps.map(x => ({ n: x.e.name, d: x.total - ((M.ref.emps[x.e.id] || {}).total || 0) })).filter(x => Math.abs(x.d) >= 0.005);
+      cmp += ds.length ? `<div class="warn"><b>المقارنة مع شيت الرواتب المرفوع</b><ul>${ds.map(x => `<li>${esc(x.n)}: فرق ${f2(x.d)} ريال</li>`).join("")}</ul></div>` : `<div class="info">✓ إجمالي راتب كل صيدلي مطابق لشيت الرواتب المرفوع.</div>`;
+    }
+    return `<div class="kp">${[["إجمالي الرواتب", R.sum.total], ["السلف والخصومات", R.sum.ded], ["تحويل مدد", R.sum.transfer], ["الصافي المطلوب صرفه بعد مدد", R.sum.rest]].map(([l, v]) => `<div class="card k"><b class="num">${f2(v)}</b><span>${l}</span></div>`).join("")}</div>
+    ${warnings()}${cmp}
+    <div class="card"><div class="hd"><h2>الصيادلة</h2><div class="row"><button class="btn sec" data-a="xls">تصدير Excel</button><button class="btn sec" data-a="slips">طباعة كل القسائم</button></div></div>
+     <p class="mute small">اضغط على اسم الصيدلي لفتح تفاصيله وقسيمته. إجمالي أثر الاستثناءات هذا الشهر: <b>${nm(ex)}</b> ريال.</p>
+     <div class="scroll"><table class="stack">${head}<tbody>${R.emps.map((x, i) => row(x, x.e.name, i + 1, x.e.id)).join("")}</tbody><tfoot>${foot("إجمالي الصيادلة", R.sumE)}</tfoot></table></div></div>
+    <div class="card"><h2>الإداريون</h2><div class="scroll"><table class="stack">${head}<tbody>${R.admins.map((x, i) => row(x, x.a.name, i + 1)).join("")}</tbody><tfoot>${foot("إجمالي الإداريين", R.sumA)}${foot("الإجمالي العام", R.sum)}</tfoot></table></div></div>`;
+  },
+  emp() {
+    const al = R.emps.filter(x => x.e.adm || x.adm);
+    return warnings() + (al.length ? `<div class="card"><h2>البدل الإداري لشهر ${mName(MON)}</h2><p class="mute small">اكتب مبلغ هذا الشهر، أو اتركه فارغًا ليُصرف المبلغ الثابت من الإعدادات. لإضافة بدل لصيدلي آخر افتحه من القائمة.</p><div class="flds">${al.map(x => fld(`${esc(x.e.name)} (الثابت ${f2(x.e.adm || 0)})`, inp("m", ["vars", x.e.id, "adm"], x.v.adm, "n", "", String(x.e.adm || 0)))).join("")}</div></div>` : "") + R.emps.map(x => {
+      const e = x.e, id = e.id, v = x.v, exn = x.parts.some(p => p.lEx || p.sEx);
+      const line = (t, a, b, s, r0, r1, key, ex, p, ok) => `<tr><td data-l="">${t} · ${esc(p.br)}</td>${td("المبلغ قبل النسبة", nm(a))}${td("تحقيق الفرع", pc(b))}${td("التحقيق المعتمد %", inp("m", ["ovr", id + "|" + p.br, key], O(id, p.br)[key], "p", ex ? "ex" : "", (ok * 100).toFixed(2)))}${td("النسبة المستحقة", pc(s))}${td("قبل الاستثناء", nm(r0))}${td("المستحق", `<b>${nm(r1)}</b>`)}</tr>`;
+      return `<details class="card emp" data-id="${esc(id)}"${OPEN.has(id) ? " open" : ""}><summary><span><b>${esc(e.name)}</b> <span class="mute small">${esc(e.br)}</span> ${exn ? '<span class="tag w">استثناء</span>' : ""}</span><span>الإجمالي ${nm(x.total)} · الصافي <b>${nm(x.net)}</b></span></summary>
+      ${OPEN.has(id) ? `<h3>المبيعات</h3><div class="scroll"><table class="stack"><thead><tr><th>الفرع</th><th class="n">المبيعات بالضريبة وبالنقاط</th><th class="n">النقاط</th><th class="n">بالضريبة وبدون نقاط</th><th class="n">الضريبة</th><th class="n">بدون ضريبة ونقاط</th><th class="n">حليب وحفايض</th><th class="n">الليستة</th><th class="n">الخاضع للعمولة</th></tr></thead><tbody>${x.parts.map(p => `<tr><td data-l="">${esc(p.br)}</td>${[["المبيعات بالضريبة وبالنقاط", p.gross], ["النقاط", p.points], ["بالضريبة وبدون نقاط", p.gross - p.points], ["الضريبة", p.tax], ["بدون ضريبة ونقاط", p.net], ["حليب وحفايض", p.md], ["الليستة", p.list], ["الخاضع للعمولة", p.base]].map(([l, v]) => td(l, nm(v))).join("")}</tr>`).join("")}</tbody></table></div><p class="mute small">نسبة التحقيق = مبيعات الفرع بالضريبة وبدون نقاط ÷ التارجت بالضريبة. العمولة تُحسب على المبيعات بدون ضريبة وبدون نقاط.</p><h3>نسب التحقيق المعتمدة (اتركها فارغة لتُحسب تلقائيًا من تحقيق الفرع)</h3><div class="scroll"><table class="stack"><thead><tr><th>البند</th><th class="n">المبلغ قبل النسبة</th><th class="n">تحقيق الفرع</th><th class="n">التحقيق المعتمد %</th><th class="n">النسبة المستحقة</th><th class="n">قبل الاستثناء</th><th class="n">المستحق</th></tr></thead><tbody>
+       ${x.parts.map(p => line("حافز الليستة", p.inc, p.b.lach, p.lShare, p.list0, p.listPay, "l", p.lEx, p, p.b.lOk) + line("عمولة المبيعات", p.base * R.k.comm, p.b.ach, p.sShare, p.comm0, p.comm, "s", p.sEx, p, p.b.sOk)).join("")}</tbody></table></div>
+       <h3>الإضافات والخصومات</h3><div class="flds">${fld("بدل إداري هذا الشهر", inp("m", ["vars", id, "adm"], v.adm, "n", "", String(e.adm || 0)))}${fld("إضافات أخرى", inp("m", ["vars", id, "extra"], v.extra))}${fld("بيان الإضافات", inp("m", ["vars", id, "extraNote"], v.extraNote, "x"), "wide")}${fld("سلف وخصومات", inp("m", ["vars", id, "ded"], v.ded))}${fld("بيان الخصومات", inp("m", ["vars", id, "dedNote"], v.dedNote, "x"), "wide")}</div>
+       <h3>القسيمة</h3><div class="row"><button class="btn pri" data-a="share" data-id="${esc(id)}">مشاركة / حفظ صورة القسيمة</button></div><img class="slip" alt="قسيمة ${esc(e.name)}" data-slip="${esc(id)}">` : ""}</details>`;
+    }).join("");
+  },
+  att() {
+    const inApp = MON >= "2027-01";   // from January 2027 the owner takes attendance from the app itself
+    const iss = ISSUES ? `${ISSUES.un.length ? `<div class="warn"><b>أسماء في الدوام غير مربوطة بصيدلي. اختر صاحب كل اسم ثم أعد الحساب</b>${ISSUES.un.map(u => `<div class="row" style="margin-top:6px"><span>${esc(u.name)}</span><select data-map="${esc(u.id)}"><option value="">اختر…</option><option value="-">ليس صيدليًا (تجاهل)</option>${SET.emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("")}</select></div>`).join("")}</div>` : ""}${ISSUES.list.length ? `<div class="warn"><b>تسجيلات ناقصة لم تدخل في الحساب (${ISSUES.list.length})</b><ul>${ISSUES.list.slice(0, 40).map(i => `<li>${esc(i.name || "")} · ${esc(i.day)} · ${esc(i.t)}</li>`).join("")}</ul></div>` : ""}` : "";
+    return `<div class="card"><h2>حضور شهر ${mName(MON)}</h2><p class="mute small">ارفع شيت الحضور، أو احسبه من تسجيل الدوام داخل البرنامج بنفس قواعدك (المقاصة وسقف جمعات الفرع). وتقدر تعدّل أي رقم بيدك.</p>
+     <div class="row"><button class="btn ${inApp ? "sec" : "pri"}" data-a="attx"${dis()}>رفع شيت الحضور</button><button class="btn ${inApp ? "pri" : "sec"}" data-a="attp"${dis()}>حساب من دوام البرنامج</button></div></div>${iss}
+     <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>الصيدلي</th><th>أيام أساسية (من ${R.k.days})</th><th>أيام 12 ساعة</th><th>عدد الجمعات</th><th>ساعات أوفر تايم</th><th>مكان العمل</th><th>ملاحظات</th></tr></thead><tbody>
+     ${R.emps.map(x => { const i = x.e.id, v = V(i); return `<tr><td data-l="">${esc(x.e.name)}</td>${[["c", "أيام أساسية"], ["d", "أيام 12 ساعة"], ["fri", "عدد الجمعات"], ["ot", "ساعات أوفر تايم"]].map(([k, l]) => td(l, inp("m", ["vars", i, k], v[k]), "")).join("")}${td("مكان العمل", inp("m", ["vars", i, "place"], v.place, "x", "", x.e.br), "")}${td("ملاحظات", `<span class="small mute">${esc(v.note || "")}</span>`, "")}</tr>`; }).join("")}</tbody></table></div></div>`;
+  },
+  br() {
+    const T = b => Object.keys(M.targets).find(k => norm(k) === norm(b)) || b, X = b => { const k = Object.keys(M.brOvr || {}).find(k => norm(k) === norm(b)); return k ? M.brOvr[k] : {}; };
+    const tb = (t, rows) => `<div class="card"><h2>${t}</h2><div class="scroll"><table class="stack">${rows}</table></div></div>`;
+    return `<p class="mute small">«التحقيق المعتمد» هنا استثناء للفرع كله. لاستثناء صيدلي واحد افتحه من تبويب الصيادلة.</p>` + tb("المبيعات", `<thead><tr><th>الفرع</th><th class="n">المبيعات بالضريبة وبالنقاط</th><th class="n">النقاط</th><th class="n">بالضريبة وبدون نقاط</th><th class="n">التارجت بالضريبة</th><th class="n">التحقيق</th><th class="n">التحقيق المعتمد %</th><th class="n">النسبة المستحقة</th></tr></thead><tbody>
+     ${R.branches.map(b => `<tr><td data-l="">${esc(b.name)}</td>${td("المبيعات بالضريبة وبالنقاط", nm(b.total))}${td("النقاط", nm(b.points))}${td("بالضريبة وبدون نقاط", nm(b.net))}${td("التارجت بالضريبة", inp("m", ["targets", T(b.name), "t"], b.target))}${td("التحقيق", pc(b.ach))}${td("التحقيق المعتمد %", inp("m", ["brOvr", b.name, "s"], X(b.name).s, "p", b.sEx ? "ex" : "", (b.sOk * 100).toFixed(2)))}${td("النسبة المستحقة", pc(b.sShare))}</tr>`).join("")}</tbody>`)
+     + tb("الليستة", `<thead><tr><th>الفرع</th><th class="n">مبيعات الليستة</th><th class="n">نسبة تارجت الليستة %</th><th class="n">تارجت الليستة</th><th class="n">التحقيق</th><th class="n">التحقيق المعتمد %</th><th class="n">النسبة المستحقة</th></tr></thead><tbody>
+     ${R.branches.map(b => `<tr><td data-l="">${esc(b.name)}</td>${td("مبيعات الليستة", nm(b.list))}${td("نسبة تارجت الليستة %", inp("m", ["targets", T(b.name), "lp"], (M.targets[T(b.name)] || {}).lp ?? R.k.listPct, "p"))}${td("تارجت الليستة", nm(b.ltarget))}${td("التحقيق", pc(b.lach))}${td("التحقيق المعتمد %", inp("m", ["brOvr", b.name, "l"], X(b.name).l, "p", b.lEx ? "ex" : "", (b.lOk * 100).toFixed(2)))}${td("النسبة المستحقة", pc(b.lShare))}</tr>`).join("")}</tbody>`)
+     + tb("مبيعات المستخدمين من ICP" + (M.at ? ` <span class="mute small">حتى ${esc(M.at)}</span>` : ""), `<thead><tr><th>المستخدم</th><th>الفرع</th><th class="n">الصافي شامل الضريبة</th><th class="n">الضريبة</th><th class="n">النقاط</th><th class="n">حليب</th><th class="n">حفايض</th><th class="n">الليستة</th><th class="n">قيمة التحفيز</th></tr></thead><tbody>${(M.rows || []).map(r => `<tr><td data-l="">${esc(r.user)}</td>${td("الفرع", esc(r.br), "")}${[["net_vat", "الصافي شامل الضريبة"], ["tax", "الضريبة"], ["points", "النقاط"], ["milk", "حليب"], ["diap", "حفايض"], ["list", "الليستة"], ["inc", "قيمة التحفيز"]].map(([k, l]) => td(l, nm(r[k]))).join("")}</tr>`).join("")}</tbody>`);
+  },
+  adm() {
+    return `<div class="card"><h2>الإداريون</h2><div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>إجمالي الراتب</th><th>السلف والخصومات</th><th>راتب العقد في مدد</th><th class="n">تحويل مدد</th><th class="n">الصافي بعد مدد</th><th></th></tr></thead><tbody>
+     ${(M.admins || []).map((a, i) => { const x = R.admins.find(y => y.a === a) || { transfer: 0, rest: 0 }; return `<tr>${td("الاسم", inp("m", ["admins", i, "name"], a.name, "x"), "")}${td("إجمالي الراتب", inp("m", ["admins", i, "total"], a.total), "")}${td("السلف والخصومات", inp("m", ["admins", i, "ded"], a.ded), "")}${td("راتب العقد في مدد", inp("m", ["admins", i, "contract"], a.contract || ""), "")}${td("تحويل مدد", nm(x.transfer))}${td("الصافي بعد مدد", nm(x.rest))}<td data-l=""><button class="btn sec" data-a="adel" data-i="${i}"${dis()}>حذف</button></td></tr>`; }).join("")}</tbody></table></div>
+     <div class="row" style="margin-top:10px"><button class="btn sec" data-a="aadd"${dis()}>إضافة موظف</button></div></div>
+     <div class="card"><h2>كشف تحويل مدد</h2><p class="mute small">يُحوَّل الأقل من إجمالي الراتب وراتب العقد. إذا كان الراتب أقل من العقد يظهر الفرق في التبرير بالسالب.</p><div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th class="n">إجمالي الراتب</th><th class="n">السلف والخصومات</th><th class="n">راتب العقد</th><th class="n">تحويل مدد</th><th class="n">التبرير</th></tr></thead><tbody>${[...R.emps.map(x => [x.e.name, x]), ...R.admins.map(x => [x.a.name, x])].filter(([, x]) => x.contract).map(([n, x]) => `<tr><td data-l="">${esc(n)}</td>${td("إجمالي الراتب", nm(x.total))}${td("السلف والخصومات", nm(x.ded))}${td("راتب العقد", nm(x.contract))}${td("تحويل مدد", nm(x.transfer))}${td("التبرير", nm(x.just))}</tr>`).join("")}</tbody></table></div></div>`;
+  },
+  set() {
+    const E = [["name", "الاسم", "x"], ["code", "الكود", "n"], ["user", "اسم المستخدم في ICP", "x"], ["br", "الفرع الأساسي", "x"], ["basic", "الأساسي", "n"], ["housing", "بدل سكن", "n"], ["h4", "بدل 4 ساعات", "n"], ["adm", "بدل إداري", "n"], ["contract", "راتب العقد في مدد", "n"]];
+    const st = (k, t) => `<div><h3>${t}</h3><table><thead><tr><th>من نسبة تحقيق %</th><th>النسبة المستحقة %</th></tr></thead><tbody>${SET.tiers[k].map((x, i) => `<tr><td>${inp("s", ["tiers", k, i, 0], x[0], "p")}</td><td>${inp("s", ["tiers", k, i, 1], x[1], "p")}</td></tr>`).join("")}</tbody></table></div>`;
+    return `${M.closed ? '<div class="warn">الشهر المعروض مقفول، فتعديل الإعدادات لا يغيّره.</div>' : ""}<div class="card"><h2>الصيادلة ورواتبهم الثابتة</h2>${SET.emps.map((e, i) => `<div style="border-top:1px solid var(--line);padding:10px 0"><div class="flds">${E.map(([k, l, t]) => fld(l, inp("s", ["emps", i, k], e[k], k === "code" ? "x" : t))).join("")}</div><div class="row" style="margin-top:8px"><button class="btn sec" data-a="off" data-i="${i}">${e.off ? "موقوف (اضغط للتفعيل)" : "فعّال (اضغط للإيقاف)"}</button></div></div>`).join("")}
+     <div class="row" style="margin-top:10px"><button class="btn sec" data-a="eadd">إضافة صيدلي</button></div></div>
+     <div class="card"><h2>الشرائح</h2><div class="row" style="align-items:flex-start;gap:28px">${st("sales", "صرف عمولة المبيعات")}${st("list", "صرف حافز الليستة")}</div></div>
+     <div class="card"><h2>ثوابت الحساب</h2><div class="flds">${fld("نسبة العمولة %", inp("s", ["k", "comm"], SET.k.comm, "p"))}${fld("قيمة الجمعة", inp("s", ["k", "friday"], SET.k.friday))}${fld("أيام الشهر الأساسية", inp("s", ["k", "days"], SET.k.days))}${fld("ساعات اليوم (لسعر الأوفر تايم)", inp("s", ["k", "hours"], SET.k.hours))}${fld("تقريب ساعات الدوام لأقرب (دقيقة)", inp("s", ["k", "step"], SET.k.step))}
+      ${[["roundS", "تقريب تحقيق المبيعات قبل الشريحة"], ["roundL", "تقريب تحقيق الليستة قبل الشريحة"]].map(([k, l]) => fld(l, `<select data-sel="${k}"><option value="">لا</option><option value="1"${SET.k[k] ? " selected" : ""}>نعم</option></select>`)).join("")}${fld("خانات التقريب (0 = لأقرب 1%)", inp("s", ["k", "dec"], SET.k.dec))}</div></div>
+     <div class="card"><h2>استيراد شيت الرواتب</h2><p class="mute small">يقرأ الإعدادات والشهر من ملف Excel بنفس شكل الشيت الحالي، ويستبدل الإعدادات الموجودة. الملف يُقرأ على جهازك ولا يُرفع لأي مكان.</p><button class="btn sec" data-a="imp">اختيار الملف</button></div>`;
+  },
+};
+function draw() {
+  $("tabs").innerHTML = SET ? TABS.map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === TAB}">${n}</button>`).join("") : "";
+  if (!SET || !M || !R) { $("bar").innerHTML = ""; return; }
+  $("bar").innerHTML = `<div class="card hd"><div class="row"><label for="mon">الشهر</label><select id="mon">${MONTHS.map(m => `<option value="${m}"${m === MON ? " selected" : ""}>${mName(m)}${m === DASH.month ? " (الحالي)" : ""}</option>`).join("")}</select>${M.closed ? '<span class="tag o">مقفول ومعتمد</span>' : '<span class="tag">مفتوح للتعديل</span>'}</div>
+   <div class="row"><button class="btn ${M.closed ? "sec" : "pri"}" data-a="close">${M.closed ? "إعادة فتح الشهر" : "اعتماد وإقفال الشهر"}</button></div></div>`;
+  const y = scrollY; $("body").innerHTML = V_[TAB](); scrollTo(0, y);
+  document.querySelectorAll("[data-slip]").forEach(i => { const x = R.emps.find(e => e.e.id === i.dataset.slip); if (x) i.src = slip(x).toDataURL("image/png"); });
+}
+
+/* ---------- the salary slip as a picture (same layout as «قسائم» in the sheet) ---------- */
+function slip(x) {
+  const k = R.k, L = [], v = x.v, e = x.e, g = (label, color, bg, rows) => L.push({ label, color, bg, rows }), W = 926, H = 34;
+  const multi = x.parts.length > 1, t = (l, p) => multi ? l + "\n(" + p.br + ")" : l, m = v => Math.abs(v) < 0.005 ? "-" : v < 0 ? `(${f2(-v)})` : f2(v), p = v => (v * 100).toFixed(2) + "%";
+  g("الأساسي", "#9bc2e6", "#ddebf7", [["قيمة الأساسي الشهري", m(e.basic)], [`أيام العمل الأساسية (من ${k.days})`, String(v.c || 0), m(x.basic)]]);
+  g("بدل سكن", "#a9d08e", "#e2efda", [["قيمة بدل السكن الشهري", m(e.housing)], [`أيام العمل الأساسية (من ${k.days})`, String(v.c || 0), m(x.housing)]]);
+  g("بدل 4 ساعات", "#f4b084", "#fce4d6", [["قيمة بدل 4 ساعات الشهري", m(e.h4)], [`أيام عمل 12 ساعة (من ${k.days})`, String(v.d || 0), m(x.h4)]]);
+  g("بدل الجمعة", "#b4a7d6", "#e4dfec", [["قيمة الجمعة الواحدة", m(k.friday)], ["عدد الجمع", String(v.fri || 0), m(x.friday)]]);
+  for (const q of x.parts) g(t("لستة تحفيز", q), "#76c7c0", "#ddf1ef", [["جمهور الليستة", m(q.list)], ["قيمة التحفيز", m(q.inc)], ["تارجيت الليستة للفرع", m(q.b.ltarget)], ["جمهور الليستة للفرع", m(q.b.list)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.lach)], ["نسبة التحقيق المعتمدة", p(q.lOk), null, q.lEx], ["النسبة المستحقة", p(q.lShare), m(q.listPay)]]);
+  for (const q of x.parts) g(t(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q), "#ffd966", "#fff2cc", [["صافي مبيعات الصيدلي بدون ضريبة ونقاط", m(q.net)], ["مبيعات الحليب والحفايض", m(q.md)], ["جمهور الليستة", m(q.list)], ["الإجمالي بدون الحليب والحفايض والليستة", m(q.base)], ["إجمالي مبيعات الفرع بدون نقاط", m(q.b.net)], ["تارجيت إجمالي المبيعات للفرع", m(q.b.target)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.ach)], ["نسبة التحقيق المعتمدة", p(q.sOk), null, q.sEx], ["النسبة المستحقة", p(q.sShare), m(q.comm)]]);
+  g("أوفر تايم", "#f4a6b7", "#fbe5ea", [["عدد ساعات العمل الإضافية", String(v.ot || 0)], ["سعر الساعة", m(x.hourRate), m(x.ot)]]);
+  g("أخرى", "#bfbfbf", "#ededed", [["بدل إداري", "", m(x.adm)], [v.extraNote || "إضافات أخرى", "", m(x.extra)]]);
+  const notes = x.parts.flatMap(q => { const b = multi ? ` (${q.br})` : "", n = (l, a, z, r0, r1) => `• ${l}${b}: نسبة التحقيق من ${p(a)} إلى ${p(z)} | قبل الاستثناء ${f2(r0)} وبعده ${f2(r1)} | مقدار الاستثناء ${f2(r1 - r0)}`;
+    return [q.lEx && n("لستة التحفيز", q.b.lOk, q.lOk, q.list0, q.listPay), q.sEx && n(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q.b.sOk, q.sOk, q.comm0, q.comm)].filter(Boolean); });
+  const rows = L.reduce((a, s) => a + s.rows.length, 0), height = 58 + 12 + 84 + rows * H + 3 * 40 + (notes.length ? 54 + notes.length * 27 : 0) + 8, c = document.createElement("canvas"), sc = 2;
+  c.width = W * sc; c.height = height * sc; const x2 = c.getContext("2d"); x2.scale(sc, sc); x2.direction = "rtl"; x2.textBaseline = "middle"; x2.fillStyle = "#fff"; x2.fillRect(0, 0, W, height);
+  const font = (z, b) => { x2.font = `${b ? "700 " : ""}${z}px "Segoe UI",Tahoma,Arial,sans-serif`; };
+  const box = (l, y, w, h, bg, s, o = {}) => { x2.fillStyle = bg; x2.fillRect(l, y, w, h); if (o.line !== false) { x2.strokeStyle = o.line || "#fff"; x2.lineWidth = 1; x2.strokeRect(l, y, w, h); } if (s === "" || s == null) return; x2.fillStyle = o.color || "#10231e"; x2.textAlign = o.al || "center"; let z = o.z || 16; font(z, o.b); const ls = String(s).split("\n"); while (z > 10 && Math.max(...ls.map(q => x2.measureText(q).width)) > w - 12) font(--z, o.b); x2.direction = /^[\d(.\-]/.test(ls[0]) ? "ltr" : "rtl"; ls.forEach((q, i) => x2.fillText(q, o.al === "right" ? l + w - 12 : o.al === "left" ? l + 12 : l + w / 2, y + h / 2 + (i - (ls.length - 1) / 2) * z * 1.5)); };
+  const A = 174, C2 = 175, Dd = 175, Bb = W - A - C2 - Dd, xa = W - A, xb = xa - Bb, xc = xb - C2;   // columns from the right: item, detail, value, due
+  let y = 0; const navy = "#1f3864";
+  box(0, 0, W, 58, navy, ""); box(W / 2, 0, W / 2, 58, navy, "صيدليات إيزي براند", { line: false, color: "#fff", b: 1, z: 20, al: "right" }); box(0, 0, W / 2, 58, navy, `قسيمة راتب شهر ${mName(MON)}`, { line: false, color: "#fff", b: 1, z: 20, al: "left" }); y = 70;
+  box(xa, y, A, 48, "#d9e1f2", "اسم الصيدلي", { b: 1 }); box(xb, y, Bb, 48, "#fff", e.name, { b: 1, z: 20, color: "#c00000", line: "#c00000" }); box(xc, y, C2, 48, "#d9e1f2", "الكود", { b: 1 }); box(0, y, Dd, 48, "#d9e1f2", e.code, { b: 1 }); y += 48;
+  box(xa, y, A, 36, "#d9e1f2", "مكان العمل", { b: 1 }); box(0, y, xa, 36, "#d9e1f2", v.place || e.br, { b: 1 }); y += 36;
+  for (const s of L) { box(xa, y, A, s.rows.length * H, s.color, s.label, { b: 1, z: 17 }); for (const [l, val, due, ex] of s.rows) { box(xb, y, Bb, H, s.bg, l); box(xc, y, C2, H, ex ? "#ffffcc" : s.bg, val, ex ? { b: 1, color: "#0000cc" } : {}); box(0, y, Dd, H, s.bg, due, { b: 1 }); y += H; } }
+  const end = (l, n, val, bg, col) => { box(xa, y, A, 40, bg, l, { b: 1, color: col }); box(Dd, y, xa - Dd, 40, bg, n, { color: col }); box(0, y, Dd, 40, bg, val, { b: 1, z: 18, color: col }); y += 40; };
+  end("الإجمالي المستحق", "", m(x.total), "#c6e0b4", "#1e4620"); end("سلف وخصومات", v.dedNote || "", m(x.ded), "#f8cbad", "#833c0b"); end("الصافي المستحق", "", m(x.net), navy, "#fff");
+  if (notes.length) { const h = 46 + notes.length * 27; box(0, y + 4, W, h, "#fdf0ef", "", { line: "#c00000" }); x2.fillStyle = "#c00000"; x2.textAlign = "center"; x2.direction = "rtl"; font(15, 1); x2.fillText("ملاحظة: تم عمل استثناء", W / 2, y + 24); notes.forEach((n, i) => { let z = 14; font(z, 1); while (z > 9 && x2.measureText(n).width > W - 20) font(--z, 1); x2.fillText(n, W / 2, y + 52 + i * 27); }); }
+  return c;
+}
+async function shareSlip(id) {
+  const x = R.emps.find(e => e.e.id === id), b = await new Promise(r => slip(x).toBlob(r, "image/png")), n = `قسيمة ${x.e.name} ${mName(MON)}.png`, file = new File([b], n, { type: "image/png" });
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function printSlips() {
+  $("print").innerHTML = R.emps.filter(x => x.total || x.ded).map(x => `<img src="${slip(x).toDataURL("image/png")}">`).join("");
+  await Promise.all([...$("print").querySelectorAll("img")].map(i => i.decode().catch(() => {}))); print(); $("print").innerHTML = "";
+}
+async function excel() {
+  const X = await xlsx(), wb = X.utils.book_new(), q = v => r2(v), add = (n, a, w) => { const s = X.utils.aoa_to_sheet(a); s["!cols"] = a[w || 2].map((_, i) => ({ wch: i ? 15 : 24 })); X.utils.book_append_sheet(wb, s, n); }; wb.Workbook = { Views: [{ RTL: true }] };
+  const line = (n, x) => [n, q(x.total), q(x.ded), q(x.transfer), q(x.just), q(x.rest)], H = ["اسم الموظف", "إجمالي الراتب", "السلف والخصومات", "تحويل مدد", "قيمة التبرير", "الصافي بعد مدد"];
+  add("مرسل للإدارة", [[`صيدليات إيزي براند - ملخص رواتب شهر ${mName(MON)}`], [], H, ...R.emps.map(x => line(x.e.name, x)), line("إجمالي الصيادلة", R.sumE), [], ...R.admins.map(x => line(x.a.name, x)), line("إجمالي الإداريين", R.sumA), line("الإجمالي العام", R.sum)]);
+  add("شيت مدد", [[`كشف تحويل مدد ${mName(MON)}`], [], ["اسم الموظف", "إجمالي الراتب", "السلف والخصومات", "راتب العقد", "تحويل مدد", "قيمة التبرير", "المتبقي النهائي"], ...[...R.emps.map(x => [x.e.name, x]), ...R.admins.map(x => [x.a.name, x])].filter(([, x]) => x.contract).map(([n, x]) => [n, q(x.total), q(x.ded), x.contract, q(x.transfer), q(x.just), q(Math.max(0, x.rest))])]);
+  add("كشف الرواتب", [[`كشف رواتب شهر ${mName(MON)}`], [], ["الصيدلي", "الكود", "الفرع", "أيام أساسية", "أيام 12 ساعة", "الجمعات", "ساعات أوفر تايم", "الأساسي", "بدل سكن", "بدل 4 ساعات", "بدل الجمعة", "حافز الليستة", "العمولة", "أوفر تايم", "بدل إداري", "إضافات", "الإجمالي", "الخصومات", "الصافي", "أثر الاستثناءات"], ...R.emps.map(x => [x.e.name, x.e.code, x.e.br, x.v.c || 0, x.v.d || 0, x.v.fri || 0, x.v.ot || 0, ...[x.basic, x.housing, x.h4, x.friday, x.listPay, x.comm, x.ot, x.adm, x.extra, x.total, x.ded, x.net, x.exc].map(q)])]);
+  add("تفصيل الليستة والعمولة", [["تفصيل الليستة والعمولة حسب الفرع"], [], ["الصيدلي", "الفرع", "مبيعات الليستة", "قيمة التحفيز", "تحقيق الفرع (ليستة)", "المعتمد (ليستة)", "المستحق (ليستة)", "حافز الليستة", "صافي المبيعات", "حليب وحفايض", "الخاضع للعمولة", "تحقيق الفرع (مبيعات)", "المعتمد (مبيعات)", "المستحق (مبيعات)", "العمولة", "حافز قبل الاستثناء", "عمولة قبل الاستثناء"], ...R.emps.flatMap(x => x.parts.map(p => [x.e.name, p.br, q(p.list), q(p.inc), p.b.lach, p.lOk, p.lShare, q(p.listPay), q(p.net), q(p.md), q(p.base), p.b.ach, p.sOk, p.sShare, q(p.comm), q(p.list0), q(p.comm0)]))]);
+  X.writeFile(wb, `رواتب ${mName(MON)}.xlsx`);
+}
+
+/* ---------- attendance ---------- */
+async function attFile(file) {
+  const X = await xlsx(), a = readAttendance(X, X.read(await file.arrayBuffer())); if (!a) return toast("لم أجد جدول الحضور في الملف (عمود ID ثم اسم الصيدلي).");
+  // the sheet's own title carries its month: never fill a month with another month's attendance unnoticed
+  const E = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], t = a.title.toUpperCase().match(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\s+(\d{2,4})\b/);
+  if (t) { const mm = `${t[2].length === 2 ? "20" + t[2] : t[2]}-${String(E.indexOf(t[1]) + 1).padStart(2, "0")}`; if (mm !== MON && !confirm(`عنوان الشيت لشهر ${mName(mm)} والشهر المفتوح ${mName(MON)}. هل تكمل؟`)) return; }
+  const miss = []; let n = 0;
+  for (const r of a.rows) { const e = SET.emps.find(x => String(x.code) === r.code); if (!e) { miss.push(r.name); continue; } M.vars[e.id] = { ...V(e.id), c: r.c, d: r.d, fri: r.fri, ot: r.ot, note: r.note }; n++; }
+  changed(); toast(`تم تحميل حضور ${n} صيدلي.` + (miss.length ? " كود غير موجود في الإعدادات: " + miss.join("، ") : ""));
+}
+async function attPunches() {
+  const [y, m] = MON.split("-").map(Number), a = new Date(Date.UTC(y, m - 1, 1) - 3 * 3600e3), b = new Date(Date.UTC(y, m, 1) + 15 * 3600e3); let P = [];
+  if (DEMO) { for (const e of SET.emps) for (let d = 1; d <= 26; d++) for (const [type, h] of [["in", 9], ["out", 21]]) P.push({ staffId: e.id, name: e.user, type, at: new Date(Date.UTC(y, m - 1, d, h - 3)), branchName: e.br }); }
+  else { const s = await fs.getDocs(fs.query(fs.collection(db, "punches"), fs.where("at", ">=", fs.Timestamp.fromDate(a)), fs.where("at", "<", fs.Timestamp.fromDate(b)), fs.orderBy("at"))); P = s.docs.map(d => ({ ...d.data(), at: d.data().at.toDate() })); }
+  if (!P.length) return toast("لا توجد تسجيلات دوام في البرنامج لهذا الشهر.");
+  const map = SET.punch || {}, who = {}, un = {};
+  for (const p of P) { if (p.staffId in who) continue; const e = map[p.staffId] ? SET.emps.find(x => x.id === map[p.staffId]) : SET.emps.find(x => norm(x.user) === norm(p.name) || norm(x.name) === norm(p.name)); who[p.staffId] = e ? e.id : null; if (!e && map[p.staffId] !== "-") un[p.staffId] = { id: p.staffId, name: p.name }; }
+  const { shifts, issues } = pairPunches(P.filter(p => who[p.staffId]), SET.k.step), home = Object.fromEntries(SET.emps.map(e => [e.id, e.br]));
+  const res = attendance(shifts.map(s => ({ ...s, emp: who[s.emp] })), home, MON);
+  if (Object.values(M.vars).some(v => v.c || v.d || v.fri || v.ot) && !confirm("سيتم استبدال أرقام الحضور الحالية لمن له تسجيل دوام في البرنامج. هل تكمل؟")) return;
+  for (const id in res) M.vars[id] = { ...V(id), ...res[id] };
+  ISSUES = { un: Object.values(un), list: issues.filter(i => i.day.startsWith(MON)) };
+  changed(); toast(`تم حساب حضور ${Object.keys(res).length} صيدلي من دوام البرنامج.`);
+}
+
+/* ---------- import the owner's payroll sheet ---------- */
+async function importSheet(file) {
+  const X = await xlsx(), r = readPayrollSheet(X, X.read(await file.arrayBuffer())); if (!r || !r.set.emps.length) return toast("الملف ليس بشكل شيت الرواتب المعروف (ورقة «إعدادات»).");
+  const old = await load("m_" + r.month); if (old && old.closed) return toast(`شهر ${mName(r.month)} مقفول. أعد فتحه أولًا.`);
+  if (SET && !confirm(`سيتم استبدال الإعدادات وبيانات شهر ${mName(r.month)} بما في الملف. هل تكمل؟`)) return;
+  await flush();
+  // the monthly target is the dashboard's one (owner's decision 2026-12-22: the sheet's figures for two branches were a mistake)
+  let d = null; try { d = await dash(r.month === DASH.month ? "current" : "arch_" + r.month); } catch (e) {}
+  if (d && d.has_target) { const t = targetsOf(d); r.m.tdiff = Object.keys(r.m.targets).map(b => { const k = Object.keys(t).find(x => norm(x) === norm(b)); return k && Math.abs(t[k].t - r.m.targets[b].t) > 0.5 ? { br: b, sheet: r.m.targets[b].t, app: t[k].t } : null; }).filter(Boolean); r.m.targets = t; }
+  SET = { ...(SET || {}), ...r.set, targets: r.m.targets, admins: r.m.admins.map(({ name, total, contract }) => ({ name, total, contract })) };
+  await store("settings", SET); await store("m_" + r.month, { ...r.m, ref: r.ref, rows: r.rows, at: "شيت الرواتب" });
+  if (!MONTHS.includes(r.month)) MONTHS = [...MONTHS, r.month].sort().reverse();
+  TAB = "sum"; await openMonth(r.month); toast(`تم استيراد الإعدادات وشهر ${mName(r.month)}.`);
+}
+const blank = rows => { const seen = {}; for (const r of rows) (seen[r.user] ||= r); return Object.values(seen).map((r, i) => ({ id: "e" + Date.now().toString(36) + i, name: r.user, code: "", user: r.user, br: r.br, basic: 0, housing: 0, h4: 0, adm: 0, contract: 0 })); };
+
+/* ---------- events ---------- */
+let FILE = null; const choose = fn => { FILE = fn; $("file").value = ""; $("file").click(); };
+$("file").onchange = async () => { const f = $("file").files[0]; if (!f) return; try { await FILE(f); } catch (e) { toast(why(e)); } };
+const ACT = {
+  imp: () => choose(importSheet), attx: () => choose(attFile), attp: attPunches, xls: excel, slips: printSlips, share: b => shareSlip(b.dataset.id),
+  async start() { SET = { emps: blank(salesRows(await dash("current"))), tiers: structuredClone(DEFAULTS.tiers), k: { ...DEFAULTS.k }, admins: [] }; await store("settings", SET); TAB = "set"; await openMonth(MONTHS[0]); },
+  async close() {
+    if (M.closed) { if (!confirm("إعادة فتح الشهر تعيد حسابه بالإعدادات والمبيعات الحالية. هل تكمل؟")) return; delete M.closed; delete M.set; if (LIVE) { M.rows = LIVE.rows; M.at = LIVE.at; } }
+    else { if (!M.rows) return toast("لا يمكن الإقفال بدون مبيعات الشهر."); if (!confirm("بعد الإقفال تثبت الأرقام كما هي، ولا يغيّرها أي تعديل في الإعدادات أو في ICP. هل تعتمد؟")) return; M.set = structuredClone({ emps: SET.emps, tiers: SET.tiers, k: SET.k }); M.closed = new Date().toISOString(); }
+    changed(); await flush();
+  },
+  aadd() { (M.admins ||= []).push({ name: "", total: 0, ded: 0, contract: 0 }); changed(); }, adel(b) { M.admins.splice(+b.dataset.i, 1); admins(); changed(); },
+  eadd() { SET.emps.push({ id: "e" + Date.now().toString(36), name: "صيدلي جديد", code: "", user: "", br: (R.branches[0] || {}).name || "", basic: 0, housing: 0, h4: 0, adm: 0, contract: 0 }); changed("set"); },
+  off(b) { const e = SET.emps[+b.dataset.i]; e.off = !e.off; changed("set"); },
+};
+const admins = () => { SET.admins = M.admins.map(({ name, total, contract }) => ({ name, total, contract })); save("set"); };   // next month starts from the same list
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("[data-tab]"); if (t) { TAB = t.dataset.tab; draw(); scrollTo(0, 0); return; }
+  const g = ev.target.closest("[data-emp]"); if (g) { TAB = "emp"; OPEN.clear(); OPEN.add(g.dataset.emp); draw(); const d = document.querySelector(`details[data-id="${CSS.escape(g.dataset.emp)}"]`); if (d) { d.scrollIntoView(); scrollBy(0, -130); } return; }
+  const s = ev.target.closest("details.emp>summary"); if (s) { ev.preventDefault(); const id = s.parentNode.dataset.id; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); draw(); return; }
+  const b = ev.target.closest("[data-a]"); if (!b || b.disabled) return; b.disabled = true;
+  try { await ACT[b.dataset.a](b); } catch (e) { toast(why(e)); } finally { b.disabled = false; }
+});
+document.addEventListener("change", ev => {
+  const i = ev.target;
+  if (i.id === "mon") { openMonth(i.value).catch(e => toast(why(e))); return; }
+  if (i.dataset.map) { (SET.punch ||= {})[i.dataset.map] = i.value; save("set"); return; }
+  if (i.dataset.sel) { SET.k[i.dataset.sel] = !!i.value; changed("set"); return; }
+  if (!i.dataset.k) return;
+  const path = JSON.parse(i.dataset.k), t = i.dataset.t, raw = i.value.trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g, ".").replace(/[,٬%]/g, "");
+  let v = raw; if (t !== "x") { if (raw === "") v = null; else { v = Number(raw); if (!isFinite(v)) { toast("اكتب رقمًا صحيحًا."); draw(); return; } if (t === "p") v = v / 100; } }
+  let o = i.dataset.o === "s" ? SET : M; for (const p of path.slice(0, -1)) o = o[p] ??= {};
+  const last = path[path.length - 1]; if (v === null && !Array.isArray(o)) delete o[last]; else o[last] = v ?? 0;
+  if (path[0] === "targets") { SET.targets = structuredClone(M.targets); save("set"); }
+  if (path[0] === "admins") admins();
+  // keep the keyboard place: the redraw replaces the fields, so focus the one the user moved to
+  setTimeout(() => { const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, w = f && document.activeElement.dataset.o; changed(i.dataset.o === "s" ? "set" : "m"); if (f) { const n = [...document.querySelectorAll("[data-k]")].find(e => e.dataset.k === f && e.dataset.o === w); if (n) { n.focus({ preventScroll: true }); n.select(); } } }, 0);
+});
+
+/* ---------- start: the live, server-checked session only (never the saved summary) ---------- */
+function demoSet() {   // invented numbers for the demo only
+  const rows = salesRows(DC["arch_" + MONTHS[0]] || DASH), emps = blank(rows).map((e, i) => ({ ...e, id: "d" + i, code: String(900 + i), basic: 2600, housing: 700, h4: 1300, adm: i ? 0 : 400, contract: i % 3 ? 0 : 3500 }));
+  return { emps, tiers: { sales: [[0, 0], [0.75, 0.5], [1, 1]], list: [[0, 0], [0.75, 0.5], [1, 1]] }, k: { ...DEFAULTS.k, comm: 0.005, friday: 200 }, admins: [{ name: "موظف تجريبي", total: 3000, contract: 0 }] };
+}
+(async () => {
+  S = await getSession({ checkRedirect: true, fresh: true }).catch(() => null);
+  if (!S) { location.replace(EB_FAST.loginUrl()); return; }
+  if (!S.owner) { $("body").innerHTML = '<div class="card">هذه الشاشة للمالك فقط. <a href="./">الرئيسية</a></div>'; return; }
+  try {
+    DASH = await dash("current"); MONTHS = [...(DASH.archive_months || []), DASH.month];
+    if (DEMO && !DASH.archive_months) MONTHS = [DASH.month];
+    SET = await load("settings"); if (!SET && DEMO) { SET = demoSet(); await store("settings", SET); }
+    if (!SET) { $("body").innerHTML = `<div class="card"><h2>أول مرة</h2><p>ارفع «شيت الرواتب» مرة واحدة، والبرنامج يأخذ منه الصيادلة ورواتبهم والشرائح والتارجت والإداريين ومدد، ويقارن ناتجه بناتج الشيت. الملف يُقرأ على جهازك ولا يُرفع لأي مكان.</p><div class="row"><button class="btn pri" data-a="imp">رفع شيت الرواتب</button><button class="btn sec" data-a="start">ابدأ بدون شيت</button></div></div>`; return; }
+    await openMonth(MONTHS[0]);
+  } catch (e) { $("body").innerHTML = `<div class="card"><h2>تعذّر فتح الرواتب</h2><p>${esc(why(e))}</p></div>`; }
+})();
+</script>
+<script type="module" src="devbox.js"></script>
+</body>
+</html>
