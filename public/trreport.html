@@ -227,7 +227,7 @@ document.addEventListener("click", e => {
 
 function render() {
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === U.tab));
-  $("body").innerHTML = (U.tab === "wait" ? waitView() : flowView()) + `<details class="how"><summary>الأرقام محسوبة إزاي؟</summary><div class="note">${U.tab === "wait" ? "المعلق = سند تحويل اتبعت من مكان ولسه المكان التاني ما سجّلش استلامه في ICP، مهما كان تاريخه. البيانات بتتحدث كل ساعة، فاللي اتستلم من شوية ممكن يفضل ظاهر لحد التحديث الجاي." : "كل سند بيتحسب بتاريخ ما المكان المستلم سجّل استلامه، عند الطرفين، والمعلق بيظهر لوحده لحد ما يتستلم. فواتير الموردين مش داخلة هنا، دي تحويلات بس."} القيمة = الكمية × تكلفة شراء الباتش من فاتورة المورد، مش السعر المكتوب في السند.</div></details>`;
+  $("body").innerHTML = (U.tab === "wait" ? waitView() : flowView()) + `<details class="how"><summary>الأرقام محسوبة إزاي؟</summary><div class="note">${U.tab === "wait" ? "المعلق = سند تحويل اتبعت من مكان ولسه المكان التاني ما سجّلش استلامه في ICP، مهما كان تاريخه. البيانات بتتحدث كل 3 ساعات، فاللي اتستلم من شوية ممكن يفضل ظاهر لحد التحديث الجاي." : "كل سند بيتحسب بتاريخ ما المكان المستلم سجّل استلامه، عند الطرفين، والمعلق بيظهر لوحده لحد ما يتستلم. فواتير الموردين مش داخلة هنا، دي تحويلات بس."} القيمة = الكمية × تكلفة شراء الباتش من فاتورة المورد، مش السعر المكتوب في السند.</div></details>`;
   bind(); if (window.EB_STICKY) EB_STICKY.sync();
 }
 function bind() {
@@ -269,7 +269,7 @@ async function excel() {
   if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
   if (S.kind === "blocked" || S.kind === "branch" || !S.can("tr_rep")) { $("body").innerHTML = '<div class="card empty">تقارير التحويلات غير مفتوحة لحسابك. راجع الإدارة.</div>'; return; }
   try { D = await unlock(S.keys, S.uid); } catch (e) { D = null; }
-  if (!D) { $("body").innerHTML = `<div class="card empty">${S.owner ? "لم تصل بيانات التحويلات بعد. تُحدَّث كل ساعة من جهاز الإدارة." : "تقارير التحويلات تحتاج «كل الفروع» و«يرى التكلفة والأرباح» في صلاحيات حسابك. راجع الإدارة."}</div>`; return; }
+  if (!D) { $("body").innerHTML = `<div class="card empty">${S.owner ? "لم تصل بيانات التحويلات بعد. تُحدَّث كل 3 ساعات من جهاز الإدارة." : "تقارير التحويلات تحتاج «كل الفروع» و«يرى التكلفة والأرباح» في صلاحيات حسابك. راجع الإدارة."}</div>`; return; }
   [, U.from, U.to] = presets()[1];
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
   logAct("فتح تقارير التحويلات");
