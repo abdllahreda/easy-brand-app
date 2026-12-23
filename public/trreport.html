@@ -150,7 +150,7 @@ const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, sh
 
 // ---------- state ----------
 let S = null, D = null, P = null, P_JOB = null;      // P: the item lines, loaded when a voucher is opened
-const U = { tab: "wait", from: "", to: "", place: "", vat: 1, wf: "", wt: "", age: 0, wsort: "old" }, OPENED = new Set();
+const U = { tab: "wait", from: "", to: "", place: "", vat: 1, wf: "", wt: "", d1: "", d2: "", age: 0, wsort: "old" }, OPENED = new Set();
 const iso = d => d.toISOString().slice(0, 10), day = s => new Date(s + "T00:00:00Z");
 function presets() {
   const t = D.data_time.slice(0, 10), y = +t.slice(0, 4), m = +t.slice(5, 7) - 1, back = n => iso(new Date(day(t) - n * 864e5)), lo = a => a < D.from ? D.from : a;
@@ -167,20 +167,22 @@ const kpi = (t, v, s, c = "") => `<div class="k"><span>${t}</span><b class="num 
 const AGES = [[0, "كل المعلق"], [3, "أكتر من 3 أيام"], [7, "أكتر من أسبوع"], [30, "أكتر من شهر"]];
 const pending = () => D.docs.filter(d => isTransfer(d) && !d[3]);
 const ageTag = n => `<span class="tg ${n > 30 ? "r" : n > 7 ? "u" : ""}"><span class="num">${n}</span> يوم</span>`;
+const waitDates = () => [["كل التواريخ", "", ""], ...presets().filter(p => ["النهارده", "الشهر ده", "الشهر اللي فات", "السنة دي"].includes(p[0]))];
+const datesT = () => U.d1 || U.d2 ? `اتبعت ${U.d1 ? "من " + U.d1 : ""}${U.d1 && U.d2 ? " " : ""}${U.d2 ? "إلى " + U.d2 : ""}` : "كل التواريخ";
 function waitRows() {
-  const a = pending().filter(d => (!U.wf || d[4] === U.wf) && (!U.wt || d[5] === U.wt) && (!U.age || age(d) > U.age));
+  const a = pending().filter(d => (!U.wf || d[4] === U.wf) && (!U.wt || d[5] === U.wt) && (!U.age || age(d) > U.age) && (!U.d1 || d[2] >= U.d1) && (!U.d2 || d[2] <= U.d2));
   return a.sort({ old: (x, y) => x[2] < y[2] ? -1 : 1, new: (x, y) => x[2] < y[2] ? 1 : -1, big: (x, y) => docVal(y) - docVal(x) }[U.wsort]);
 }
 function waitView() {
   const all = pending(), a = waitRows(), sum = l => l.reduce((s, d) => s + docVal(d), 0), late = a.filter(d => age(d) > 7), old = a.reduce((m, d) => !m || d[2] < m[2] ? d : m, null);
   const ids = k => [...new Set(all.map(d => d[k]))].sort((x, y) => name(x).localeCompare(name(y), "ar")), opt = (k, v, t) => `<option value="">${t}</option>` + ids(k).map(i => `<option value="${i}" ${v === i ? "selected" : ""}>${esc(name(i))}</option>`).join("");
   const by = new Map(); for (const d of a) { const o = by.get(d[5]) || { id: d[5], n: 0, v: 0, late: 0 }; o.n++; o.v += docVal(d); if (age(d) > 7) o.late++; by.set(d[5], o); }
-  return `<div class="card noprint"><div class="row"><label class="fld">من<select id="wf">${opt(4, U.wf, "كل الأماكن")}</select></label><label class="fld">إلى<select id="wt">${opt(5, U.wt, "كل الأماكن")}</select></label>
+  return `<div class="card noprint"><div class="row"><label class="fld">اتبعت من تاريخ<input type="date" id="d1" value="${U.d1}" max="${D.data_time.slice(0, 10)}"></label><label class="fld">اتبعت إلى تاريخ<input type="date" id="d2" value="${U.d2}" max="${D.data_time.slice(0, 10)}"></label><label class="fld">من<select id="wf">${opt(4, U.wf, "كل الأماكن")}</select></label><label class="fld">إلى<select id="wt">${opt(5, U.wt, "كل الأماكن")}</select></label>
     <label class="fld">الترتيب<select id="ws">${[["old", "الأقدم الأول"], ["new", "الأحدث الأول"], ["big", "الأكبر قيمة"]].map(([k, t]) => `<option value="${k}" ${U.wsort === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>${vatSeg()}</div>
-   <div class="presets">${AGES.map(([n, t]) => `<button class="chip" type="button" data-age="${n}" aria-pressed="${U.age === n}">${t}</button>`).join("")}</div></div>
+   <div class="presets">${AGES.map(([n, t]) => `<button class="chip" type="button" data-age="${n}" aria-pressed="${U.age === n}">${t}</button>`).join("")}<span class="sepv"></span>${waitDates().map(([t, a, b]) => `<button class="chip" type="button" data-d1="${a}" data-d2="${b}" aria-pressed="${U.d1 === a && U.d2 === b}">${t}</button>`).join("")}</div></div>
   <div class="kp k4">${kpi("تحويلات معلقة", n0(a.length), "سند اتبعت ولسه ما اتستلمش")}${kpi("قيمتها", n0(sum(a)), "بالتكلفة " + taxT())}${kpi("متأخرة أكتر من أسبوع", n0(late.length), `بقيمة <span class="num">${n0(sum(late))}</span>`, late.length ? "neg" : "")}${kpi("أقدم سند", old ? esc(old[2]) : "—", old ? `من <span class="num">${age(old)}</span> يوم` : "")}</div>
   ${by.size ? `<div class="card"><h2>مستنية استلام مين؟</h2><div class="who">${[...by.values()].sort((x, y) => y.v - x.v).map(o => `<button class="wb" type="button" data-wt="${o.id}" aria-pressed="${U.wt === o.id}"><b>${esc(name(o.id))}</b><span><span class="num">${o.n}</span> سند بـ <span class="num">${n0(o.v)}</span></span>${o.late ? `<small class="neg"><span class="num">${o.late}</span> متأخر أكتر من أسبوع</small>` : ""}</button>`).join("")}</div></div>` : ""}
-  <div class="card"><h2>التحويلات المعلقة <span class="num mute" style="font-size:15px">${n0(a.length)}</span></h2>${a.length ? `<div class="scroll"><table class="stack"><thead><tr><th>تاريخ الإرسال</th><th>معلق من</th><th>من</th><th>إلى</th><th>رقم السند في ICP</th><th class="n">عدد الأصناف</th><th class="n">القيمة</th><th>الفئات</th></tr></thead><tbody>${a.map(d => `<tr class="go" data-doc="${d[0]}"><td data-l="تاريخ الإرسال"><span class="num">${esc(d[2])}</span></td><td data-l="معلق من">${ageTag(age(d))}</td><td data-l="من"><b>${esc(name(d[4]))}</b></td><td data-l="إلى"><b>${esc(name(d[5]))}</b></td><td data-l="رقم السند في ICP">${docNo(d)}</td><td class="n" data-l="عدد الأصناف"><span class="num">${docItems(d)}</span></td><td class="n" data-l="القيمة">${N(n2(docVal(d)))}</td><td data-l="الفئات">${cats(d)}</td></tr>`).join("")}</tbody><tfoot><tr><td data-l="">الإجمالي</td><td></td><td></td><td></td><td></td><td></td><td class="n" data-l="القيمة"><span class="num">${n2(sum(a))}</span></td><td></td></tr></tfoot></table></div>` : `<div class="empty">${all.length ? "مفيش تحويلات معلقة بالاختيار ده." : "مفيش تحويلات معلقة. كل اللي اتبعت اتستلم."}</div>`}</div>`;
+  <div class="card"><h2>التحويلات المعلقة <span class="num mute" style="font-size:15px">${n0(a.length)}</span>${U.d1 || U.d2 ? ` <small class="mute" style="font-weight:400;font-size:13px">${esc(datesT())}</small>` : ""}</h2>${a.length ? `<div class="scroll"><table class="stack"><thead><tr><th>تاريخ الإرسال</th><th>معلق من</th><th>من</th><th>إلى</th><th>رقم السند في ICP</th><th class="n">عدد الأصناف</th><th class="n">القيمة</th><th>الفئات</th></tr></thead><tbody>${a.map(d => `<tr class="go" data-doc="${d[0]}"><td data-l="تاريخ الإرسال"><span class="num">${esc(d[2])}</span></td><td data-l="معلق من">${ageTag(age(d))}</td><td data-l="من"><b>${esc(name(d[4]))}</b></td><td data-l="إلى"><b>${esc(name(d[5]))}</b></td><td data-l="رقم السند في ICP">${docNo(d)}</td><td class="n" data-l="عدد الأصناف"><span class="num">${docItems(d)}</span></td><td class="n" data-l="القيمة">${N(n2(docVal(d)))}</td><td data-l="الفئات">${cats(d)}</td></tr>`).join("")}</tbody><tfoot><tr><td data-l="">الإجمالي</td><td></td><td></td><td></td><td></td><td></td><td class="n" data-l="القيمة"><span class="num">${n2(sum(a))}</span></td><td></td></tr></tfoot></table></div>` : `<div class="empty">${all.length ? "مفيش تحويلات معلقة بالاختيار ده." : "مفيش تحويلات معلقة. كل اللي اتبعت اتستلم."}</div>`}</div>`;
 }
 
 // ---------- 2) out and in of every place, total and by category ----------
@@ -231,6 +233,8 @@ function render() {
 function bind() {
   const all = (s, f) => document.querySelectorAll(s).forEach(f), on = (id, f) => { const e = $(id); if (e) e.onchange = () => { if (e.value || e.tagName === "SELECT") { f(e.value); render(); } }; };
   on("from", v => { U.from = v < D.from ? D.from : v; if (U.to < U.from) U.to = U.from; }); on("to", v => { U.to = v < D.from ? D.from : v; if (U.from > U.to) U.from = U.to; });
+  for (const k of ["d1", "d2"]) if ($(k)) $(k).onchange = e => { U[k] = e.target.value; if (U.d1 && U.d2 && U.d1 > U.d2) U[k === "d1" ? "d2" : "d1"] = U[k]; render(); };
+  all("[data-d1]", b => b.onclick = () => { U.d1 = b.dataset.d1; U.d2 = b.dataset.d2; render(); });
   on("wf", v => { U.wf = v; }); on("wt", v => { U.wt = v; }); on("ws", v => { U.wsort = v; });
   all("[data-a]", b => b.onclick = () => { U.from = b.dataset.a; U.to = b.dataset.b; render(); });
   all("[data-vat]", b => b.onclick = () => { U.vat = +b.dataset.vat; render(); });
@@ -248,7 +252,7 @@ const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.
 async function excel() {
   let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
   const wb = X.utils.book_new(), sheets = [], sub = ["القيم بالتكلفة " + taxT(), "بيانات حتى " + D.data_time]; wb.Workbook = { Views: [{ RTL: true }] };
-  if (U.tab === "wait") sheets.push(["التحويلات المعلقة", [["التحويلات المعلقة", ...sub], [], ["تاريخ الإرسال", "معلق من (يوم)", "من", "إلى", "رقم السند في ICP", "عدد الأصناف", "القيمة", "الفئات"], ...waitRows().map(d => [d[2], age(d), name(d[4]), name(d[5]), d[1], docItems(d), r2(docVal(d)), d[7].map(c => D.cats[c[0]]).join("، ")])]]);
+  if (U.tab === "wait") sheets.push(["التحويلات المعلقة", [["التحويلات المعلقة", datesT(), ...sub], [], ["تاريخ الإرسال", "معلق من (يوم)", "من", "إلى", "رقم السند في ICP", "عدد الأصناف", "القيمة", "الفئات"], ...waitRows().map(d => [d[2], age(d), name(d[4]), name(d[5]), d[1], docItems(d), r2(docVal(d)), d[7].map(c => D.cats[c[0]]).join("، ")])]]);
   else {
     const R = transfers(D, U), top = [["الصادر والوارد", `من ${U.from} إلى ${U.to}`, ...sub], []], ps = U.place ? R.places.filter(p => p.id === U.place) : R.places;
     sheets.push(["الأماكن", [...top, ["المكان", "وارد", "عدد سندات الوارد", "صادر", "عدد سندات الصادر", "الصافي", "معلق جاي له", "معلق خارج منه"], ...ps.map(p => [p.name, r2(V(p.in)), p.in.n, r2(V(p.out)), p.out.n, r2(V(p.in) - V(p.out)), r2(V(p.wayIn)), r2(V(p.wayOut))])]]);
