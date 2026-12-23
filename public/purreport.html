@@ -26,7 +26,7 @@ nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;backgrou
 nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
 main{padding:18px 14px 50px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .mute{color:var(--mute)}.small{font-size:13px}
@@ -63,7 +63,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 @media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
 .presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.presets .chip{font-size:13px;min-height:38px;padding:4px 12px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
-.kp .k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.neg{color:var(--bad)}
+.kp .k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.k .pr{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;color:var(--ink,inherit)}.k .pr i{font-style:normal;white-space:nowrap}.k .pr strong{font-size:15px}@media(max-width:760px){.kp .k:last-child{grid-column:1/-1}}.neg{color:var(--bad)}
 .lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .b1{background:#2a5bd0}.b2{background:#1f9d76}
 .bars{min-width:150px;display:grid;gap:2px}.bars div{display:flex;align-items:center;gap:6px;font-size:12.5px}.bars i{display:block;height:10px;border-start-end-radius:4px;border-end-end-radius:4px;min-width:1px}
@@ -270,12 +270,13 @@ function supCard() {
 }
 function render() {
   const T = R.total, k = (t, v, s, c = "") => `<div class="k"><span>${t}</span><b class="num ${c}" style="text-align:right">${v}</b><small>${s}</small></div>`, p = discountPaid(T.buy);
+  const tp = R.cats.reduce((o, c) => (["sale", "saleVat", "unc", "cost"].forEach(f => o[f] += c[f]), o), { sale: 0, saleVat: 0, unc: 0, cost: 0 }), pcol = profit(tp) < 0 ? "neg" : "pct";
   $("body").innerHTML = `
   <div class="card noprint"><div class="row"><label class="fld">من<input type="date" id="from" value="${U.from}" max="${U.to}"></label><label class="fld">إلى<input type="date" id="to" value="${U.to}" min="${U.from}"></label>
     <div class="fld">حسب<div class="seg" role="group" aria-label="أساس التاريخ"><button type="button" data-basis="0" aria-pressed="${!U.basis}">تاريخ الفاتورة</button><button type="button" data-basis="1" aria-pressed="${!!U.basis}">تاريخ الإدخال</button></div></div>
     <div class="fld">القيم<div class="seg" role="group" aria-label="الضريبة"><button type="button" data-vat="1" aria-pressed="${!!U.vat}">شامل الضريبة</button><button type="button" data-vat="0" aria-pressed="${!U.vat}">قبل الضريبة</button></div></div></div>
    <div class="presets">${presets().map(([t, a, b]) => `<button class="chip" type="button" data-a="${a}" data-b="${b}" aria-pressed="${U.from === a && U.to === b}">${t}</button>`).join("")}</div></div>
-  <div class="kp">${k("المشتريات", n0(val(T.buy)), `<span class="num">${n0(T.buy.n)}</span> فاتورة`)}${k("مرتجعات الموردين", n0(val(T.ret)), `<span class="num">${n0(T.ret.n)}</span> مرتجع · <span class="num">${pc(share(val(T.ret), val(T.buy)))}</span> من المشتريات`, "neg")}${k("الصافي", n0(bal(T)), taxT())}${k("متوسط خصم الشراء", pc(discount(T.buy)), p == null || Math.abs(p - (discount(T.buy) ?? 0)) < .1 ? "على سعر الجمهور" : `من غير البونص <span class="num">${pc(p)}</span>`)}</div>
+  <div class="kp">${k("المشتريات", n0(val(T.buy)), `<span class="num">${n0(T.buy.n)}</span> فاتورة`)}${k("مرتجعات الموردين", n0(val(T.ret)), `<span class="num">${n0(T.ret.n)}</span> مرتجع · <span class="num">${pc(share(val(T.ret), val(T.buy)))}</span> من المشتريات`, "neg")}${k("الصافي", n0(bal(T)), taxT())}${k("متوسط خصم الشراء", pc(discount(T.buy)), p == null || Math.abs(p - (discount(T.buy) ?? 0)) < .1 ? "على سعر الجمهور" : `من غير البونص <span class="num">${pc(p)}</span>`)}${k("إجمالي المبيعات", n0(tp.sale + (U.vat ? tp.saleVat : 0)), `صافي ${taxT()}${D.prof ? `<span class="pr"><i>الربح من البيع <strong class="num ${pcol}">${pc(margin(tp))}</strong></i><i>الربح من التكلفة <strong class="num ${pcol}">${pc(markup(tp))}</strong></i></span>` : ""}`)}</div>
   ${catCard()}${drillCard()}${supCard()}
   <details class="how"><summary>الأرقام محسوبة إزاي؟</summary><div class="note">متوسط الخصم = إجمالي الخصم ÷ إجمالي سعر الجمهور قبل الضريبة في الفواتير، فالفاتورة الكبيرة بتأثر أكتر من الصغيرة. البضاعة المجانية (البونص) متسجلة في ICP بخصم 100%، عشان كده بيظهر الخصم مرة بيها ومرة من غيرها. المبيعات هي صافي مبيعات كل الصيدليات بعد مرتجع العملاء وبتاريخ البيع، ونسبة كل فئة من إجمالي مبيعات نفس الفترة. الأرصدة الافتتاحية المتسجلة باسم EASY BRAND بخصم 100% مش محسوبة لأنها مش مشتريات.</div></details>`;
   bind();
