@@ -34,6 +34,8 @@ export function report(D, U) {
 // lines ICP has not costed yet (`unc`) are left out of both
 export const profit = o => o.sale - o.unc - o.cost;
 export const margin = o => o.sale - o.unc > 0.005 ? profit(o) / (o.sale - o.unc) * 100 : null;
+// the same profit as % of the cost of what was sold (owner, 2026-12-23: the main percentage)
+export const markup = o => o.cost > 0.005 ? profit(o) / o.cost * 100 : null;
 // share of a part in a total, null when the total is not positive
 export const share = (v, t) => t > 0.005 ? v / t * 100 : null;
 
