@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
-import { buildReport } from './purreport_build.mjs';
+import { buildReport, buildDetail } from './purreport_build.mjs';
 
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'demo'), ITER = 250000;
 let seed = 20261223;
@@ -24,13 +24,22 @@ const doc = (heads, cats, id, k, back, free) => {
 for (let b = 0, n = 1000; b < 400; b++) {
   if (rnd() < .55) doc(T.invoices, T.invoiceCats, 'i' + n++, ri(0, SUP.length - 1), b, rnd() < .08);
   if (rnd() < .12) doc(T.returns, T.returnCats, 'r' + n++, ri(0, SUP.length - 1), b, false);
-  for (const a in SHARE) { const v = SHARE[a] * (.7 + rnd() * .6); T.sales.push({ d: add(b), br: '47', agent: a, net: s2(v), vat: s2(v * VAT[a]) }); if (rnd() < .2) T.salesReturns.push({ d: add(b), br: '47', agent: a, net: s2(v * .05), vat: s2(v * .05 * VAT[a]) }); }
+  for (const a in SHARE) { const v = SHARE[a] / 3 * (.7 + rnd() * .6); T.sales.push({ d: add(b), br: '47', agent: a, net: s2(v), vat: s2(v * VAT[a]) }); if (rnd() < .2) T.salesReturns.push({ d: add(b), br: '47', agent: a, net: s2(v * .05), vat: s2(v * .05 * VAT[a]) }); }
 }
 const data = buildReport(T, TODAY + ' 18:00');
+// the detail: invented companies and items; an invoice's value in a category is split over its items
+const CO = { 1: ['شركة ألف الدوائية', 'شركة باء الدوائية', 'شركة جيم الدوائية'], 2: ['ماركة ورد', 'ماركة لؤلؤ', 'ماركة نسيم'], 3: ['ماركة سلامة', 'ماركة عناية'], 4: ['ماركة نمو', 'ماركة حنان'], 5: ['ماركة طفلي', 'ماركة راحة', 'ماركة نونو'] };
+const FROM = add(395), X = { ...T, items: [], manuf: [], history: [], lines: [], retLines: [], itemSales: [], itemReturns: [] }, byA = {};
+for (const a in CO) CO[a].forEach((name, c) => { const m = a + c; X.manuf.push({ id: m, name }); for (let n = 0; n < 5; n++) { const ItemId = `${a}${c}${n}`, price = ri(12, 140); X.items.push({ ItemId, ItemCode: '80' + ItemId, ItemNameEn: `${name.replace(/^\S+ /, '')} DEMO ITEM ${n + 1}`, AgentId: a, ManufactureCompanyId: m, small_cost: s2(price * .65) }); (byA[a] ||= []).push({ ItemId, price, w: .3 + rnd() }); } });
+for (const [cats, out] of [[T.invoiceCats, X.lines], [T.returnCats, X.retLines]]) for (const c of cats) { const its = [pick(byA[c.agent]), pick(byA[c.agent])].filter((x, i, l) => l.indexOf(x) === i); for (const i of its) out.push({ id: c.id, item: i.ItemId, q: String(Math.max(1, Math.round(+c.gross / its.length / i.price))), bq: '0', gross: s2(c.gross / its.length), disc: s2(c.disc / its.length), vat: s2(c.vat / its.length), bonus: '0' }); }
+for (const s of T.sales) { const w = byA[s.agent].reduce((t, i) => t + i.w, 0); for (const i of byA[s.agent]) { const v = s.net * i.w / w; X.itemSales.push({ d: s.d, item: i.ItemId, q: s2(v / i.price), net: s2(v), vat: s2(v * VAT[s.agent]) }); } }
+const detail = buildDetail(X, data, FROM);
 const s = crypto.randomBytes(16), key = crypto.pbkdf2Sync('demo', s, ITER, 32, 'sha256');
 const enc = b => { const i = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, i); return [i.toString('base64'), Buffer.concat([c.update(b), c.final(), c.getAuthTag()]).toString('base64')]; };
 const write = (id, o) => fs.writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: String(v) }])) }));
-const [ci, cc] = enc(Buffer.from('ok')), [i, c] = enc(zlib.gzipSync(Buffer.from(JSON.stringify(data)), { level: 9 }));
-write('pur_p0_0', { part: c });
-write('pur_index', { vault: JSON.stringify({ iter: ITER, entries: [{ s: s.toString('base64'), ci, cc, i, parts: ['pur_p0_0'] }] }), stamp: data.data_time, data_time: data.data_time });
-console.log('purchases report demo:', data.inv.length, 'invoices,', data.ret.length, 'returns');
+for (const [pre, obj] of [['pur', data], ['pud', detail]]) {
+  const [ci, cc] = enc(Buffer.from('ok')), [i, c] = enc(zlib.gzipSync(Buffer.from(JSON.stringify(obj)), { level: 9 }));
+  write(pre + '_p0_0', { part: c });
+  write(pre + '_index', { vault: JSON.stringify({ iter: ITER, entries: [{ s: s.toString('base64'), ci, cc, i, parts: [pre + '_p0_0'] }] }), stamp: data.data_time, data_time: data.data_time });
+}
+console.log('purchases report demo:', data.inv.length, 'invoices,', data.ret.length, 'returns,', detail.it.length, 'items');

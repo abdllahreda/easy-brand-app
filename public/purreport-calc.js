@@ -32,3 +32,50 @@ export function report(D, U) {
 }
 // share of a part in a total, null when the total is not positive
 export const share = (v, t) => t > 0.005 ? v / t * 100 : null;
+
+// ---------- the detail: category -> company -> item (shape in tools/purreport_build.mjs, buildDetail) ----------
+// For every company or item: purchases, returns, sales, and `sold` = what the sold pieces cost at purchase prices, the figure purchases
+// can be compared with (sales are at selling price).
+const row = () => ({ buy: zero(), ret: zero(), bq: 0, rq: 0, sale: 0, saleVat: 0, sq: 0, sold: 0, soldVat: 0, guess: 0, n: 0 });
+export function detail(P, U) {
+  const items = new Map(), get = i => { let o = items.get(i); if (!o) items.set(i, o = { i, ...row(), docs: [] }); return o; };
+  const cat = i => U.cat < 0 || P.it[i][2] === U.cat;
+  for (const [list, k, q] of [[P.inv, "buy", "bq"], [P.ret, "ret", "rq"]]) for (const r of list) {
+    const d = r[U.basis] || r[0]; if (d < U.from || d > U.to) continue;
+    for (const l of r[4]) if (cat(l[0])) { const o = get(l[0]); add(o[k], l); o[k].n++; o[q] += l[1]; o.docs.push({ k, r, l }); }
+  }
+  const d0 = Date.parse(P.from + "T00:00:00Z"), a = (Date.parse(U.from + "T00:00:00Z") - d0) / 864e5, b = (Date.parse(U.to + "T00:00:00Z") - d0) / 864e5;
+  P.sales.forEach((s, i) => {
+    if (!cat(i)) return;
+    let o = null;
+    for (let j = 0; j < s.length; j += 4) if (s[j] >= a && s[j] <= b) { o ||= get(i); o.sq += s[j + 1]; o.sale += s[j + 2] / 100; o.saleVat += s[j + 3] / 100; }
+    if (o) { o.sold = o.sq * P.it[i][6]; o.soldVat = o.sold * P.it[i][7] / 100; }
+  });
+  const companies = new Map();
+  for (const o of items.values()) {
+    const c = P.it[o.i][3]; let g = companies.get(c); if (!g) companies.set(c, g = { c, name: P.co[c], items: [], brands: new Set(), ...row() });
+    for (const k of ["buy", "ret"]) for (const f of ["gross", "disc", "vat", "free", "n"]) g[k][f] += o[k][f];
+    for (const f of ["bq", "rq", "sale", "saleVat", "sq", "sold", "soldVat"]) g[f] += o[f];
+    g.items.push(o); if (P.it[o.i][5] === 2) g.guess++; if (P.it[o.i][4]) g.brands.add(P.it[o.i][4]);
+  }
+  return [...companies.values()];
+}
+// bought against what was sold, both at purchase price: "over" bought clearly more, "under" clearly less, "even" within 15% (or under 100 riyals apart)
+export function verdict(bought, sold) {
+  if (Math.abs(bought - sold) < 100 || (sold > 0 && Math.abs(bought / sold - 1) <= .15)) return "even";
+  return bought > sold ? "over" : "under";
+}
+// the invoice of the report (D) and its item lines in the detail (P): same date, supplier and ICP number; when ICP repeats a number, the closest value
+// -> { lines: Map(D row -> P row), head: Map(P row -> D row) }
+export function pair(D, P) {
+  const lines = new Map(), head = new Map();
+  for (const k of ["inv", "ret"]) {
+    const m = new Map(), key = r => r[0] + "|" + r[2] + "|" + r[3];
+    for (const r of D[k]) { const a = m.get(key(r)); if (a) a.push(r); else m.set(key(r), [r]); }
+    for (const p of P[k]) {
+      const v = p[4].reduce((t, l) => t + l[2] - l[3], 0), r = (m.get(key(p)) || []).filter(x => !lines.has(x)).sort((a, b) => Math.abs(a[6] - v) - Math.abs(b[6] - v))[0];
+      if (r) { lines.set(r, p); head.set(p, r); }
+    }
+  }
+  return { lines, head };
+}
