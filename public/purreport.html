@@ -107,7 +107,7 @@ details.how summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { getSession, logoutAll, logAct } from "./auth.js";
-import { report, pair, detail, verdict, net, discount, discountPaid, share, r1, r2 } from "./purreport-calc.js";
+import { report, pair, detail, verdict, net, discount, discountPaid, share, profit, margin, r1, r2 } from "./purreport-calc.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -163,19 +163,20 @@ function suppliers() {
 function catCard() {
   const rows = R.cats.filter(c => c.i < 5 || c.buy.n || c.ret.n || Math.abs(c.sale) > 0.5);
   const sale = c => c.sale + (U.vat ? c.saleVat : 0), tb = val(R.total.buy), tn = tb - val(R.total.ret), ts = rows.reduce((s, c) => s + sale(c), 0);
+  const tp = rows.reduce((o, c) => (o.sale += c.sale, o.unc += c.unc, o.cost += c.cost, o), { sale: 0, unc: 0, cost: 0 });
   const pur = rows.map(c => share(bal(c), tn)), sal = rows.map(c => share(sale(c), ts)), mx = Math.max(1, ...pur, ...sal);
   const bar = (v, cls, t) => `<div title="${t}: ${pc(v)}"><span class="t"><i class="${cls}" style="width:${Math.max(0, v || 0) / mx * 100}%"></i></span><span class="num">${pc(v)}</span></div>`;
   return `<div class="card"><h2>المشتريات حسب الفئة</h2>
    <div class="lg"><span><i class="b1"></i>نسبتها من صافي المشتريات</span><span><i class="b2"></i>نسبتها من صافي المبيعات</span></div>
-   <div class="scroll"><table class="stack ct"><thead><tr><th>الفئة</th><th class="n">المشتريات</th><th class="n">المرتجعات</th><th class="n">الصافي</th><th class="n">متوسط الخصم</th><th class="n">مبيعات نفس الفترة</th><th>النسبة: مشتريات ومبيعات</th></tr></thead><tbody>
+   <div class="scroll"><table class="stack ct"><thead><tr><th>الفئة</th><th class="n">المشتريات</th><th class="n">المرتجعات</th><th class="n">الصافي</th><th class="n">متوسط الخصم</th><th class="n">مبيعات نفس الفترة</th>${D.prof ? '<th class="n">ربحية نفس الفترة</th>' : ""}<th>النسبة: مشتريات ومبيعات</th></tr></thead><tbody>
    ${rows.map((c, j) => `<tr data-cat="${c.i}" aria-pressed="${U.cat === c.i}"><td data-l="الفئة"><button class="lk" type="button" title="شركات ${esc(c.name)}">${esc(c.name)}</button></td>
     <td class="n" data-l="المشتريات">${N(n0(val(c.buy)))}<br><small class="mute"><span class="num">${pc(share(val(c.buy), tb))}</span> من الإجمالي</small></td>
     <td class="n" data-l="المرتجعات">${c.ret.n ? N(n0(val(c.ret)), "neg") : '<span class="mute">—</span>'}</td>
     <td class="n" data-l="الصافي">${N(n0(bal(c)))}</td><td class="n" data-l="متوسط الخصم">${dsc(c.buy)}</td>
-    <td class="n" data-l="مبيعات نفس الفترة">${N(n0(sale(c)))}</td>
+    <td class="n" data-l="مبيعات نفس الفترة">${N(n0(sale(c)))}</td>${D.prof ? `<td class="n" data-l="ربحية نفس الفترة">${Math.abs(c.sale) > 0.005 ? `${N(n0(profit(c)), profit(c) < 0 ? "neg" : "")}<br><small class="mute"><span class="num">${pc(margin(c))}</span> من البيع</small>` : '<span class="mute">—</span>'}</td>` : ""}
     <td data-l="النسبة"><div class="bars">${bar(pur[j], "b1", "من صافي المشتريات")}${bar(sal[j], "b2", "من صافي المبيعات")}</div></td></tr>`).join("")}</tbody>
-   <tfoot><tr><td data-l="">الإجمالي</td><td class="n" data-l="المشتريات"><span class="num">${n0(tb)}</span></td><td class="n" data-l="المرتجعات"><span class="num">${n0(val(R.total.ret))}</span></td><td class="n" data-l="الصافي"><span class="num">${n0(tn)}</span></td><td class="n" data-l="متوسط الخصم"><span class="num">${pc(discount(R.total.buy))}</span></td><td class="n" data-l="مبيعات نفس الفترة"><span class="num">${n0(ts)}</span></td><td data-l="المشتريات ÷ المبيعات"><span class="num">${pc(share(tn, ts))}</span> <small class="mute">صافي المشتريات من المبيعات</small></td></tr></tfoot></table></div>
-   <div class="note" style="margin:8px 0 0">اضغط على أي فئة عشان تشوف كل شركة فيها: اشتريت منها بكام وبعت من منتجاتها بكام.</div></div>`;
+   <tfoot><tr><td data-l="">الإجمالي</td><td class="n" data-l="المشتريات"><span class="num">${n0(tb)}</span></td><td class="n" data-l="المرتجعات"><span class="num">${n0(val(R.total.ret))}</span></td><td class="n" data-l="الصافي"><span class="num">${n0(tn)}</span></td><td class="n" data-l="متوسط الخصم"><span class="num">${pc(discount(R.total.buy))}</span></td><td class="n" data-l="مبيعات نفس الفترة"><span class="num">${n0(ts)}</span></td>${D.prof ? `<td class="n" data-l="ربحية نفس الفترة"><span class="num">${n0(profit(tp))}</span> <small class="mute"><span class="num">${pc(margin(tp))}</span></small></td>` : ""}<td data-l="المشتريات ÷ المبيعات"><span class="num">${pc(share(tn, ts))}</span> <small class="mute">صافي المشتريات من المبيعات</small></td></tr></tfoot></table></div>
+   <div class="note" style="margin:8px 0 0">اضغط على أي فئة عشان تشوف كل شركة فيها: اشتريت منها بكام وبعت من منتجاتها بكام.${D.prof ? `<br>الربحية من فواتير البيع نفسها، قبل الضريبة: اللي اتحصّل بعد خصم العميل والمرتجعات ناقص تكلفة الأصناف في ICP.${Math.abs(tp.unc) > 0.5 ? ` مبيعات بـ <span class="num">${n0(tp.unc)}</span> لسه ICP ما سجّلش تكلفتها، فمش داخلة في الربحية.` : ""}` : ""}</div></div>`;
 }
 // ---------- category -> company -> item ----------
 const VD = { over: ["شراء أكتر من البيع", "r"], under: ["بيع أكتر من الشراء", "u"], even: ["متوازن", "e"] };
@@ -235,7 +236,7 @@ function drillCard() {
   const brands = !lvl && c ? [...c.brands] : [], over = rows.filter(x => verdict(bought(x), soldC(x)) === "over").sort((a, b) => gap(b) - gap(a))[0], under = rows.filter(x => verdict(bought(x), soldC(x)) === "under").sort((a, b) => gap(a) - gap(b))[0];
   const cell = (l, h) => `<div class="c"><span>${l}</span>${h}</div>`;
   const body = x => `<div><span class="nm">${esc(x.name)}</span> <small class="mute">${lvl ? `<span class="num">${x.items.length}</span> صنف${x.brands.size > 1 ? " · " + esc([...x.brands].slice(0, 4).join("، ")) : ""}${x.guess ? " · باسم المورد" : ""}` : `اشتريت <span class="num">${r1(x.bq - x.rq).toLocaleString("en-US")}</span> وبعت <span class="num">${r1(x.sq).toLocaleString("en-US")}</span> قطعة`}</small></div>
-   ${cell("صافي الشراء", N(n0(bought(x)), bought(x) < 0 ? "neg" : "") + (x.ret.n ? `<br><small class="mute">بعد مرتجع <span class="num">${n0(val(x.ret))}</span></small>` : ""))}${cell("متوسط الخصم", `<span class="num">${pc(discount(x.buy))}</span>`)}${cell("البيع", N(n0(sale$(x))))}${cell("تكلفة اللي اتباع", N(n0(soldC(x))))}${cell("الفرق", N(signed(gap(x))) + "<br>" + tag(x))}<div class="bars">${bar(bought(x), "b1", "صافي الشراء")}${bar(soldC(x), "b2", "تكلفة اللي اتباع")}</div>`;
+   ${cell("صافي الشراء", N(n0(bought(x)), bought(x) < 0 ? "neg" : "") + (x.ret.n ? `<br><small class="mute">بعد مرتجع <span class="num">${n0(val(x.ret))}</span></small>` : ""))}${cell("متوسط الخصم", `<span class="num">${pc(discount(x.buy))}</span>`)}${cell("البيع", N(n0(sale$(x))) + (P.costs && Math.abs(x.sale) > 0.005 ? `<br><small class="mute">ربح <span class="num">${n0(profit(x))}</span> · <span class="num">${pc(margin(x))}</span></small>` : ""))}${cell("تكلفة اللي اتباع", N(n0(soldC(x))))}${cell("الفرق", N(signed(gap(x))) + "<br>" + tag(x))}<div class="bars">${bar(bought(x), "b1", "صافي الشراء")}${bar(soldC(x), "b2", "تكلفة اللي اتباع")}</div>`;
   return `<div class="card" id="drill">${crumb}<h2>${lvl ? `شركات ${esc(name)}` : `أصناف ${esc(P.co[U.co])}`} <span class="mute num" style="font-size:15px">${n0(rows.length)}</span></h2>
    ${U.from < P.from ? `<div class="miss">تفاصيل الشركات والأصناف متاحة من <span class="num">${P.from}</span>، فأرقام القسم ده من التاريخ ده بس.</div>` : ""}
    ${over || under ? `<div class="hint">${over ? `أكتر شراء زيادة عن البيع: <b>${esc(over.name)}</b>، اشتريت بـ ${N(n0(bought(over)))} واللي اتباع تكلفته ${N(n0(soldC(over)))}.` : ""}${over && under ? "<br>" : ""}${under ? `أكتر بيع زيادة عن الشراء: <b>${esc(under.name)}</b>، اتباع بتكلفة ${N(n0(soldC(under)))} ${Math.round(bought(under)) > 0 ? `واشتريت بـ ${N(n0(bought(under)))}` : under.buy.n ? "ومرتجعه أكبر من شرائه" : "ومفيش شراء في الفترة"}.` : ""}</div>` : ""}
@@ -312,12 +313,12 @@ async function excel() {
   let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
   const top = [["تقرير المشتريات", `من ${U.from} إلى ${U.to}`, U.basis ? "بتاريخ الإدخال" : "بتاريخ الفاتورة", "القيم " + taxT(), "بيانات حتى " + D.data_time], []], p1 = v => v == null ? "" : r1(v);
   const tn = bal(R.total), sale = c => c.sale + (U.vat ? c.saleVat : 0), ts = R.cats.reduce((s, c) => s + sale(c), 0), a = suppliers();
-  const C = [...top, ["الفئة", "المشتريات", "المرتجعات", "الصافي", "نسبتها من صافي المشتريات %", "متوسط الخصم %", "الخصم من غير البونص %", "مبيعات نفس الفترة", "نسبتها من المبيعات %"], ...R.cats.map(c => [c.name, r2(val(c.buy)), r2(val(c.ret)), r2(bal(c)), p1(share(bal(c), tn)), p1(discount(c.buy)), p1(discountPaid(c.buy)), r2(sale(c)), p1(share(sale(c), ts))])];
+  const C = [...top, ["الفئة", "المشتريات", "المرتجعات", "الصافي", "نسبتها من صافي المشتريات %", "متوسط الخصم %", "الخصم من غير البونص %", "مبيعات نفس الفترة", "نسبتها من المبيعات %", ...(D.prof ? ["الربحية قبل الضريبة", "نسبة الربح %"] : [])], ...R.cats.map(c => [c.name, r2(val(c.buy)), r2(val(c.ret)), r2(bal(c)), p1(share(bal(c), tn)), p1(discount(c.buy)), p1(discountPaid(c.buy)), r2(sale(c)), p1(share(sale(c), ts)), ...(D.prof ? [r2(profit(c)), p1(margin(c))] : [])])];
   const PS = [...top, ["المورد", "عدد الفواتير", "المشتريات", "عدد المرتجعات", "المرتجعات", "الصافي", "متوسط الخصم %", "الخصم من غير البونص %"], ...a.map(s => [s.name, s.buy.n, r2(val(s.buy)), s.ret.n, r2(val(s.ret)), r2(bal(s)), p1(discount(s.buy)), p1(discountPaid(s.buy))])];
   const I = [...top, ["المورد", "النوع", "تاريخ الفاتورة", "تاريخ الإدخال", "رقم الفاتورة في ICP", "رقم فاتورة المورد", "المكان", "القيمة", "متوسط الخصم %", "الفئات"], ...a.flatMap(s => s.docs.map(({ k, r, o, cats }) => [s.name, k === "ret" ? "مرتجع" : "فاتورة", r[0], r[1], r[3], r[4], D.branches[r[5]] || "", r2(val(o)) * (k === "ret" ? -1 : 1), p1(discount(o)), cats.map(c => D.cats[c[0]]).join("، ")]))];
-  const G = [...top, ["الفئة", "الشركة", "الكود", "الصنف", "الماركة", "صافي الشراء", "الكمية المشتراة", "متوسط الخصم %", "البيع", "الكمية المباعة", "تكلفة اللي اتباع", "الفرق"]];
+  const G = [...top, ["الفئة", "الشركة", "الكود", "الصنف", "الماركة", "صافي الشراء", "الكمية المشتراة", "متوسط الخصم %", "البيع", "الكمية المباعة", "تكلفة اللي اتباع", "الفرق", "الربح قبل الضريبة", "نسبة الربح %"]];
   await loadDetail();
-  if (P) for (const g of detail(P, U)) for (const o of g.items) { const t = P.it[o.i]; G.push([D.cats[t[2]], g.name, t[0], t[1], t[4], r2(bought(o)), r1(o.bq - o.rq), p1(discount(o.buy)), r2(sale$(o)), r1(o.sq), r2(soldC(o)), r2(gap(o))]); }
+  if (P) for (const g of detail(P, U)) for (const o of g.items) { const t = P.it[o.i]; G.push([D.cats[t[2]], g.name, t[0], t[1], t[4], r2(bought(o)), r1(o.bq - o.rq), p1(discount(o.buy)), r2(sale$(o)), r1(o.sq), r2(soldC(o)), r2(gap(o)), P.costs ? r2(profit(o)) : null, P.costs ? p1(margin(o)) : null]); }
   const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
   for (const [t, rows] of [["الفئات", C], ["الشركات والأصناف", G], ["الموردين", PS], ["الفواتير", I]].filter(x => x[1].length > 3)) { const ws = X.utils.aoa_to_sheet(rows); ws["!cols"] = rows[2].map((h, j) => ({ wch: j === 0 ? 42 : 18 })); X.utils.book_append_sheet(wb, ws, t); }
   X.writeFile(wb, `تقرير المشتريات ${U.from} إلى ${U.to}.xlsx`);

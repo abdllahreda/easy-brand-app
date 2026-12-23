@@ -2,7 +2,7 @@
 // D = { data_time, cats: [name], branches: { id: name }, sup: { id: name },
 //       inv, ret: [[invoice date, entry date, supplier id, ICP invoice no., supplier's invoice no., branch id, net before VAT, total with VAT,
 //                   [[category, lines, public value, discount (lines + whole invoice), VAT, public value of the 100%-discount goods (bonus)]]]],
-//       sales: [[date, category, net before VAT, VAT]] (all pharmacies, after customers' returns), opening: opening-stock entries left out }
+//       sales: [[date, category, net before VAT, VAT, cost, net of the lines without a cost]] (all pharmacies, after customers' returns), opening: opening-stock entries left out }
 export const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
 const zero = () => ({ n: 0, gross: 0, disc: 0, vat: 0, free: 0 });
 const add = (o, c) => { o.gross += c[2]; o.disc += c[3]; o.vat += c[4]; o.free += c[5]; };
@@ -14,7 +14,7 @@ export const discountPaid = o => o.gross - o.free > 0.005 ? (o.disc - o.free) / 
 // U = { from, to (yyyy-mm-dd, both included), basis: 0 invoice date | 1 entry date, cat: -1 all | category index }
 export function report(D, U) {
   const inside = r => { const d = r[U.basis] || r[0]; return d >= U.from && d <= U.to; };
-  const total = { buy: zero(), ret: zero() }, cats = D.cats.map((name, i) => ({ i, name, buy: zero(), ret: zero(), sale: 0, saleVat: 0 })), S = new Map();
+  const total = { buy: zero(), ret: zero() }, cats = D.cats.map((name, i) => ({ i, name, buy: zero(), ret: zero(), sale: 0, saleVat: 0, cost: 0, unc: 0 })), S = new Map();
   for (const [list, k] of [[D.inv, "buy"], [D.ret, "ret"]]) for (const r of list) {
     if (!inside(r)) continue;
     total[k].n++;
@@ -26,17 +26,21 @@ export function report(D, U) {
     s[k].n++; for (const c of mine) add(s[k], c);
     s.docs.push({ k, r, o, cats: mine });
   }
-  for (const x of D.sales) if (x[0] >= U.from && x[0] <= U.to) { cats[x[1]].sale += x[2]; cats[x[1]].saleVat += x[3]; }
+  for (const x of D.sales) if (x[0] >= U.from && x[0] <= U.to) { const c = cats[x[1]]; c.sale += x[2]; c.saleVat += x[3]; c.cost += x[4] || 0; c.unc += x[5] || 0; }
   for (const s of S.values()) s.docs.sort((a, b) => (a.r[U.basis] < b.r[U.basis] ? 1 : a.r[U.basis] > b.r[U.basis] ? -1 : 0));
   return { total, cats, suppliers: [...S.values()] };
 }
+// profit of the sales invoices, before VAT: what was collected after the customer's discount - ICP's cost of the sold pieces (Stocks.InvoiceCost);
+// lines ICP has not costed yet (`unc`) are left out of both
+export const profit = o => o.sale - o.unc - o.cost;
+export const margin = o => o.sale - o.unc > 0.005 ? profit(o) / (o.sale - o.unc) * 100 : null;
 // share of a part in a total, null when the total is not positive
 export const share = (v, t) => t > 0.005 ? v / t * 100 : null;
 
 // ---------- the detail: category -> company -> item (shape in tools/purreport_build.mjs, buildDetail) ----------
 // For every company or item: purchases, returns, sales, and `sold` = what the sold pieces cost at purchase prices, the figure purchases
 // can be compared with (sales are at selling price).
-const row = () => ({ buy: zero(), ret: zero(), bq: 0, rq: 0, sale: 0, saleVat: 0, sq: 0, sold: 0, soldVat: 0, guess: 0, n: 0 });
+const row = () => ({ buy: zero(), ret: zero(), bq: 0, rq: 0, sale: 0, saleVat: 0, cost: 0, unc: 0, sq: 0, sold: 0, soldVat: 0, guess: 0, n: 0 });
 export function detail(P, U) {
   const items = new Map(), get = i => { let o = items.get(i); if (!o) items.set(i, o = { i, ...row(), docs: [] }); return o; };
   const cat = i => U.cat < 0 || P.it[i][2] === U.cat;
@@ -48,14 +52,14 @@ export function detail(P, U) {
   P.sales.forEach((s, i) => {
     if (!cat(i)) return;
     let o = null;
-    for (let j = 0; j < s.length; j += 4) if (s[j] >= a && s[j] <= b) { o ||= get(i); o.sq += s[j + 1]; o.sale += s[j + 2] / 100; o.saleVat += s[j + 3] / 100; }
+    for (let j = 0; j < s.length; j += 4) if (s[j] >= a && s[j] <= b) { o ||= get(i); o.sq += s[j + 1]; o.sale += s[j + 2] / 100; o.saleVat += s[j + 3] / 100; if (P.costs) { o.cost += P.costs[i][j / 2] / 100; o.unc += P.costs[i][j / 2 + 1] / 100; } }
     if (o) { o.sold = o.sq * P.it[i][6]; o.soldVat = o.sold * P.it[i][7] / 100; }
   });
   const companies = new Map();
   for (const o of items.values()) {
     const c = P.it[o.i][3]; let g = companies.get(c); if (!g) companies.set(c, g = { c, name: P.co[c], items: [], brands: new Set(), ...row() });
     for (const k of ["buy", "ret"]) for (const f of ["gross", "disc", "vat", "free", "n"]) g[k][f] += o[k][f];
-    for (const f of ["bq", "rq", "sale", "saleVat", "sq", "sold", "soldVat"]) g[f] += o[f];
+    for (const f of ["bq", "rq", "sale", "saleVat", "cost", "unc", "sq", "sold", "soldVat"]) g[f] += o[f];
     g.items.push(o); if (P.it[o.i][5] === 2) g.guess++; if (P.it[o.i][4]) g.brands.add(P.it[o.i][4]);
   }
   return [...companies.values()];

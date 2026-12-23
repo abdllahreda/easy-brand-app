@@ -39,9 +39,9 @@ export function buildReport(T, dataTime) {
   const inv = docs(T.invoices, T.invoiceCats), ret = docs(T.returns, T.returnCats);
   // net sales (after customers' returns) of all pharmacies per day and category
   const s = new Map();
-  for (const [rows, sign] of [[T.sales, 1], [T.salesReturns, -1]]) for (const r of rows) { const c = cat(r.agent), k = r.d + '|' + c, o = s.get(k) || [r.d, c, 0, 0]; o[2] += sign * f(r.net); o[3] += sign * f(r.vat); s.set(k, o); }
-  const sales = [...s.values()].map(o => [o[0], o[1], r2(o[2]), r2(o[3])]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]));
-  return { data_time: dataTime, cats, branches, sup, inv, ret, sales, opening };
+  for (const [rows, sign] of [[T.sales, 1], [T.salesReturns, -1]]) for (const r of rows) { const c = cat(r.agent), k = r.d + '|' + c, o = s.get(k) || [r.d, c, 0, 0, 0, 0]; o[2] += sign * f(r.net); o[3] += sign * f(r.vat); o[4] += sign * f(r.cost); o[5] += sign * f(r.unc); s.set(k, o); }
+  const sales = [...s.values()].map(o => [o[0], o[1], r2(o[2]), r2(o[3]), r2(o[4]), r2(o[5])]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]));
+  return { data_time: dataTime, cats, branches, sup, inv, ret, sales, opening, prof: T.sales.length > 0 && 'cost' in T.sales[0] };   // prof: the sales carry ICP's cost
 }
 
 // ---------- who makes the item ----------
@@ -70,13 +70,14 @@ const CASH = /نقدي|كاش|easy\s*brand/i;                                   
 // T2 = { items (inv_items), units?, manuf, invoices, returns, lines, retLines, itemSales, itemReturns, suppliers, agents, history }, base = buildReport's result
 // -> { data_time, from, co: [name], it: [[code, name, category, company, brand, src (0 name | 1 ICP | 2 supplier), cost per piece before VAT, VAT %]],
 //      inv, ret: [[invoice date, entry date, supplier id, ICP no., [[item, pieces with bonus, public value, discount, VAT, bonus value]]]],
-//      sales: [flat: days since `from`, pieces, net in halalas, VAT in halalas] per item }
+//      sales: [flat: days since `from`, pieces, net in halalas, VAT in halalas] per item,
+//      costs: [flat, same order as sales: ICP's cost of the sold pieces, net of the lines ICP has not costed yet, both in halalas] per item }
 export function buildDetail(T, base, from) {
   const agent = new Map(T.agents.map(r => { const n = r.AgentName.trim(); return [r.AgentId, NAME[n] || n]; })), names = new Map(T.suppliers.map(r => [r.SupplierId, r.SupplierName.trim()]));
   const IT = new Map(T.items.map(r => [r.ItemId, r])), MF = new Map(T.manuf.map(r => [r.id, String(r.name || r.en || '').trim()]));
   const main = new Map();
   for (const h of T.history) { const n = names.get(h.SupplierId) || '', v = f(h.total_price); if (CASH.test(n)) continue; const o = main.get(h.ItemId); if (!o || v > o[1]) main.set(h.ItemId, [n, v]); }
-  const co = [], ix = new Map(), it = [], sales = [], cost = [], day0 = Date.parse(from + 'T00:00:00Z');
+  const co = [], ix = new Map(), it = [], sales = [], costs = [], cost = [], day0 = Date.parse(from + 'T00:00:00Z');
   const company = n => { let i = co.indexOf(n); if (i < 0) i = co.push(n) - 1; return i; };
   const item = id => {
     if (ix.has(id)) return ix.get(id);
@@ -84,7 +85,7 @@ export function buildDetail(T, base, from) {
     const m = b ? null : known(mf || (s ? s[0] : ''));                    // the same company under its ICP or supplier name
     const [c, br, src] = b ? [b[1], b[2], 0] : m ? [m[1], '', 1] : mf ? [mf, '', 1] : s ? [s[0].replace(/\s*\(.*$/, '') || s[0], '', 2] : ['غير محددة', '', 2];
     const a = agent.get(r.AgentId) || 'بدون تصنيف', k = base.cats.indexOf(a), i = it.push([r.ItemCode || '', n, k < 0 ? base.cats.indexOf('بدون تصنيف') : k, company(c), br, src, f(r.small_cost), 0]) - 1;
-    sales.push([]); cost.push([0, 0, 0]); ix.set(id, i); return i;
+    sales.push([]); costs.push([]); cost.push([0, 0, 0]); ix.set(id, i); return i;
   };
   const docs = (heads, lines, sign) => {
     const by = new Map(); for (const l of lines) { const a = by.get(l.id); if (a) a.push(l); else by.set(l.id, [l]); }
@@ -104,13 +105,13 @@ export function buildDetail(T, base, from) {
   const inv = docs(T.invoices, T.lines, 1), ret = docs(T.returns, T.retLines, -1), m = new Map();
   for (const [rows, sign] of [[T.itemSales, 1], [T.itemReturns, -1]]) for (const r of rows) {
     if (r.d < from) continue;
-    const i = item(r.item), dd = Math.round((Date.parse(r.d + 'T00:00:00Z') - day0) / 864e5), key = i + '|' + dd, o = m.get(key) || [i, dd, 0, 0, 0];
-    o[2] += sign * f(r.q); o[3] += sign * f(r.net); o[4] += sign * f(r.vat); m.set(key, o);
+    const i = item(r.item), dd = Math.round((Date.parse(r.d + 'T00:00:00Z') - day0) / 864e5), key = i + '|' + dd, o = m.get(key) || [i, dd, 0, 0, 0, 0, 0];
+    o[2] += sign * f(r.q); o[3] += sign * f(r.net); o[4] += sign * f(r.vat); o[5] += sign * f(r.cost); o[6] += sign * f(r.unc); m.set(key, o);
   }
-  for (const o of m.values()) sales[o[0]].push(o[1], r2(o[2]), Math.round(o[3] * 100), Math.round(o[4] * 100));
+  for (const o of m.values()) { sales[o[0]].push(o[1], r2(o[2]), Math.round(o[3] * 100), Math.round(o[4] * 100)); costs[o[0]].push(Math.round(o[5] * 100), Math.round(o[6] * 100)); }
   // cost of one piece: what the purchases of the period really cost (bonus included); ICP's own item cost when it was not bought in it
   cost.forEach((c, i) => { if (c[1] > 0 && c[0] > 0) { it[i][6] = c[0] / c[1]; it[i][7] = r2(c[2] / c[0] * 100); } else { const s = sales[i]; let n = 0, v = 0; for (let j = 0; j < s.length; j += 4) { n += s[j + 2]; v += s[j + 3]; } it[i][7] = n > 0 ? r2(v / n * 100) : 0; } it[i][6] = Math.round(it[i][6] * 1e4) / 1e4; });
-  return { data_time: base.data_time, from, co, it, inv, ret, sales };
+  return { data_time: base.data_time, from, co, it, inv, ret, sales, costs };
 }
 // full history file + the last days read again: the last days replace the same days of the full file
 export const joinRecent = (full, recent, since) => [...full.filter(r => r.d < since), ...recent];
