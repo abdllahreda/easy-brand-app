@@ -107,6 +107,7 @@ const IC = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   att: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',
+  stag: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5"/><circle cx="17.5" cy="17" r="4.5"/><path d="M17.5 14.8V17l1.6 1"/>',
   star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/>',
   pay: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/><path d="M15 15h2.5"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6.2"/>',
@@ -123,7 +124,7 @@ const IC = {
   unw: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/><path d="M15.5 14.5l5 5M20.5 14.5l-5 5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const T_GRP = {sales: 0, cust: 0, req: 0, unw: 0, box: 0, star: 0, trans: 0, att: 0, me: 0, inv: 1, count: 1, target: 1, rep: 1, price: 1, cart: 1, bill: 1, pay: 1};
+const T_GRP = {sales: 0, cust: 0, req: 0, unw: 0, box: 0, star: 0, trans: 0, att: 0, me: 0, inv: 1, stag: 1, count: 1, target: 1, rep: 1, price: 1, cart: 1, bill: 1, pay: 1};
 const T_SEC = ['العمل اليومي', 'المخزون والمشتريات والتقارير', 'الإدارة والنظام'];
 const tile = (href, ic, title, sub, cls = "", tag = "") => ({
   g: cls === "own" ? 2 : (T_GRP[ic] ?? 1),
@@ -148,6 +149,7 @@ function showHome(s) {
   if (s.can("list")) t.push(tile("list.html", "star", "أصناف الليستة ومبيعاتها", "أصناف التحفيز المصنّفة صيدلانيًا ومبيعاتها"));
   if (["cust", "cust_an", "cust_pts"].some(m => s.can(m))) t.push(tile("customers.html", "cust", "مبيعات العملاء والنقاط", "ابحث بالرقم أو الاسم: مشتريات العميل في كل الفروع ونقاطه، وتحليلات العملاء"));
   if (s.can("inventory")) t.push(tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية للفروع"));
+  if (s.can("stagnant")) t.push(tile("stagnant.html", "stag", "حصر الرواكد والأوفر ستوك", "الراكد والزيادة لكل فرع وللمؤسسة: كمية وتكلفة وموردين وفواتير"));
   if (s.can("count")) t.push(tile("count.html", "count", "جرد الأصناف", "المباع والرصيد خلال 12 شهرًا لقائمة أو مورد"));
   if (s.can("count") || s.can("focus")) t.push(tile("focus.html", "target", "تتبع أصناف التركيز", "Item Focus Tracker · متابعة بيع وحركة أصناف مختارة لكل فرع وفترة زمنية"));
   if (s.can("pricing")) t.push(tile("pricing.html", "price", "مراجعة التسعير", "تكلفة وسعر وربحية كل صنف، ومين سعره ضعيف أو عالي"));

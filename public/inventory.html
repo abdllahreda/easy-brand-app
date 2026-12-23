@@ -936,8 +936,9 @@ function render() {
   if (ONLY && SESS && !SESS.can('transfers')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.</div>'; return; }
   if (LIST && SESS && !SESS.can('list')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.</div>'; return; }
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
-  $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}"${ONLY && k === 'trans' ? ' class="sub-end"' : k === 'exp' && n > 0 ? ' class="sub-exp"' : ''} aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('');
-  $('stabs').querySelectorAll('button').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
+  $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}"${ONLY && k === 'trans' ? ' class="sub-end"' : k === 'exp' && n > 0 ? ' class="sub-exp"' : ''} aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('') + (!ONLY && !STOCK && !LIST && SESS && SESS.can('stagnant') ? '<button type="button" id="stgo">حصر الرواكد والأوفر ستوك ←</button>' : '');
+  if ($('stgo')) $('stgo').onclick = () => { location.href = 'stagnant.html' + (window.EB_DEMO ? '?demo=1' : ''); };
+  $('stabs').querySelectorAll('button[data-s]').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
   $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, exp: rExp, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
   syncSticky();
   $('xl').onclick = () => exportXlsx(); $('pd').onclick = () => exportPdf();
