@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>جرد الأصناف</title>
+<title>جرد الأصناف - جرد الموردين</title>
 <meta name="theme-color" content="#1d3c8f">
 <link rel="icon" href="icons/logo-v2.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -71,7 +71,7 @@ tfoot td{font-weight:700;background:var(--bg)}
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><div><small>ايزي براند · الإدارة</small><h1>جرد الأصناف</h1></div>
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>جرد الأصناف - جرد الموردين</h1></div>
   <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
  <nav class="tabs" id="btabs" aria-label="الفرع"></nav>
 </div></header>
@@ -236,7 +236,7 @@ async function excel() {
   const head = ["كود الصنف", "الصنف", "التصنيف", "السعر قبل الضريبة", "الضريبة %", "السعر شامل الضريبة", "مصدر السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
   const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.net, x.vat, x.price, x.psrc, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
     .map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v));
-  const ws = X.utils.aoa_to_sheet([["جرد الأصناف: " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", C.data_time], [], head, ...rows]);
+  const ws = X.utils.aoa_to_sheet([["جرد الأصناف - جرد الموردين: " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", C.data_time], [], head, ...rows]);
   ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 14 }));
   const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, "الجرد");
   X.writeFile(wb, `جرد ${brn} ${RES.d0} إلى ${RES.d1}.xlsx`);
@@ -260,13 +260,13 @@ function applyC(data) {
   S = await getSession();
   if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (S.kind === "blocked" || !S.can("count")) { $("btabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">جرد الأصناف غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
+  if (S.kind === "blocked" || !S.can("count")) { $("btabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">جرد الأصناف - جرد الموردين غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
   if (!fromCache && window.EB_FAST && S.uid) {
     const c = await EB_FAST.getData(S.uid, "cnt");
     if (c && c.data) { fromCache = true; cStamp = c.stamp || ""; applyC(c.data); }
   }
   if (fromCache) {
-    logAct("فتح جرد الأصناف");
+    logAct("فتح جرد الأصناف - جرد الموردين");
     try {
       const st = await getStamp("cnt_index");
       if (st && st !== cStamp) {
@@ -279,7 +279,7 @@ function applyC(data) {
   let res = null; try { res = await unlock(S.keys, S.uid); } catch (e) { res = null; }
   if (!res) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل نصف ساعة من جهاز الإدارة.</div>'; return; }
   if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "cnt", { stamp: res.stamp, data: res.data }).catch(() => {});
-  logAct("فتح جرد الأصناف");
+  logAct("فتح جرد الأصناف - جرد الموردين");
   applyC(res.data);
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
