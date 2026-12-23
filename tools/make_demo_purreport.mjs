@@ -15,7 +15,7 @@ const TODAY = '2026-12-10', add = n => new Date(Date.parse(TODAY) - n * 864e5).t
 const SUP = [['شركة المثال للأدوية', ['1', '1', '3'], 22], ['مستودع التدريب الطبي', ['1'], 18], ['مؤسسة العينة للتجميل', ['2'], 46], ['شركة النموذج التجارية', ['2', '3'], 52], ['شركة التجربة للحليب', ['4'], 12], ['مصنع العرض للحفايض', ['5'], 25], ['مؤسسة الاختبار للمستلزمات', ['3'], 40], ['شركة الافتراض للعناية', ['2', '5'], 38]];
 const SHARE = { 1: 5200, 2: 3600, 3: 900, 4: 1500, 5: 1200 }, VAT = { 1: 0, 2: .15, 3: .15, 4: 0, 5: .15 };
 const T = { agents: [['1', 'دواء'], ['2', 'تجميل'], ['3', 'مستلزمات'], ['4', 'حليب'], ['5', 'حفايض']].map(([AgentId, AgentName]) => ({ AgentId, AgentName })), branches: [{ BranchId: '49', BranchName: 'مستودع تجريبي' }],
-  suppliers: [...SUP.map((s, i) => ({ SupplierId: String(i + 1), SupplierName: s[0] })), { SupplierId: '99', SupplierName: 'EASY BRAND' }], invoices: [], invoiceCats: [], returns: [], returnCats: [], sales: [], salesReturns: [] };
+  suppliers: [...SUP.map((s, i) => ({ SupplierId: String(i + 1), SupplierName: s[0] })), { SupplierId: '99', SupplierName: 'EASY BRAND' }], invoices: [], invoiceCats: [], returns: [], returnCats: [], sales: [], salesReturns: [], ded: [], batchBuy: [], batchSales: [], batchReturns: [] };
 const doc = (heads, cats, id, k, back, free) => {
   const [, ag, disc] = SUP[k]; let gross = 0, dis = 0, vat = 0;
   for (const a of new Set(ag)) { const g = ri(300, heads === T.returns ? 1500 : 9000), d = free ? g : g * (disc + ri(-6, 6)) / 100, v = (g - d) * VAT[a]; gross += g; dis += d; vat += v; cats.push({ id, agent: a, n: String(ri(2, 30)), bonus: '0', gross: s2(g), disc: s2(d), vat: s2(v), free: s2(free ? g : 0) }); }
@@ -27,6 +27,12 @@ for (let b = 0, n = 1000; b < 400; b++) {
   if (rnd() < .12) doc(T.returns, T.returnCats, 'r' + n++, ri(0, SUP.length - 1), b, false);
   for (const a in SHARE) { const v = SHARE[a] / 3 * (.7 + rnd() * .6); T.sales.push({ d: add(b), br: '47', agent: a, net: s2(v), vat: s2(v * VAT[a]), cost: s2(v * COST[a]), unc: '0' }); if (rnd() < .2) T.salesReturns.push({ d: add(b), br: '47', agent: a, net: s2(v * .05), vat: s2(v * .05 * VAT[a]), cost: s2(v * .05 * COST[a]), unc: '0' }); }
 }
+// invented deductions, and sales by batch: a batch belongs to one supplier, to two (split by pieces) or to no purchase invoice
+[['n', 40, 1, 420, 'خصم سداد 5%'], ['p', 20, 3, 650, 'خصم تحفيز'], ['p', 9, 5, 300, 'خصم سداد'], ['p', 6, 2, 5000, 'تسوية الحساب']].forEach(([k, back, sup, amt, txt], i) => T.ded.push({ k, code: String(70 + i), d: add(back), sup: String(sup), amt: s2(amt), txt }));
+for (const a in SHARE) for (let n = 0; n < 6; n++) { const own = SUP.map((x, i) => x[1].includes(a) ? i + 1 : 0).filter(Boolean); if (n < 5) T.batchBuy.push({ b: a + n, sup: String(own[n % own.length]), q: '60' }); if (n === 2 && own.length > 1) T.batchBuy.push({ b: a + n, sup: String(own[(n + 1) % own.length]), q: '40' }); }
+for (const r of T.sales) for (let n = 0; n < 6; n++) { const w = [.3, .25, .2, .1, .1, .05][n]; T.batchSales.push({ d: r.d, b: r.agent + n, agent: r.agent, net: s2(r.net * w), vat: s2(r.vat * w), cost: s2(r.cost * w), unc: '0' }); }
+for (const r of T.salesReturns) T.batchReturns.push({ ...r, b: r.agent + '0' });
+T.invoices.filter(h => +h.net < .01).slice(0, 3).forEach(h => { h.rem = 'تعويض عن العروض المباعة'; });
 const data = buildReport(T, TODAY + ' 18:00');
 // the detail: invented companies and items; an invoice's value in a category is split over its items
 const CO = { 1: ['شركة ألف الدوائية', 'شركة باء الدوائية', 'شركة جيم الدوائية'], 2: ['ماركة ورد', 'ماركة لؤلؤ', 'ماركة نسيم'], 3: ['ماركة سلامة', 'ماركة عناية'], 4: ['ماركة نمو', 'ماركة حنان'], 5: ['ماركة طفلي', 'ماركة راحة', 'ماركة نونو'] };
