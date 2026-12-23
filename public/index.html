@@ -149,15 +149,19 @@ function showHome(s) {
   if (s.can("inventory")) t.push(tile("inventory.html?s=stock", "box", "أرصدة وأسعار الأصناف", "رصيد الفروع والأسعار والعروض وتحفيز الليستة"));
   if (s.can("list")) t.push(tile("list.html", "star", "أصناف الليستة ومبيعاتها", "أصناف التحفيز المصنّفة صيدلانيًا ومبيعاتها"));
   if (["cust", "cust_an", "cust_pts"].some(m => s.can(m))) t.push(tile("customers.html", "cust", "مبيعات العملاء والنقاط", "ابحث بالرقم أو الاسم: مشتريات العميل في كل الفروع ونقاطه، وتحليلات العملاء"));
-  if (s.can("inventory")) t.push(tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية للفروع"));
-  if (s.can("stagnant")) t.push(tile("stagnant.html", "stag", "حصر الرواكد والأوفر ستوك", "الراكد والزيادة لكل فرع وللمؤسسة: كمية وتكلفة وموردين وفواتير"));
-  if (s.can("count")) t.push(tile("count.html", "count", "جرد الأصناف", "المباع والرصيد خلال 12 شهرًا لقائمة أو مورد"));
+  // stock screens share one tile (owner, 2026-12-23) that opens stock.html; a user with only one of them goes straight to it
+  const stock = [
+    s.can("inventory") && tile("inventory.html", "inv", "المخزون والنواقص", "النواقص والرواكد والتنبيهات الذكية للفروع"),
+    s.can("stagnant") && tile("stagnant.html", "stag", "حصر الرواكد والأوفر ستوك", "الراكد والزيادة لكل فرع وللمؤسسة: كمية وتكلفة وموردين وفواتير"),
+    s.can("count") && tile("count.html", "count", "جرد الأصناف", "المباع والرصيد خلال 12 شهرًا لقائمة أو مورد"),
+    (s.can("pur_rep") || s.can("tr_rep")) && tile("stockmoves.html", "trep", "حركة المخزون والتحويلات", "حركة بضاعة الفروع بالتكلفة وسعر الجمهور، وتقارير التحويلات"),
+  ].filter(Boolean);
+  if (stock.length > 1) t.push(tile("stock.html", "inv", "المخزون وجرده وتتبعه وحركته", "المخزون والنواقص، والرواكد والأوفر ستوك، وجرد الأصناف، وحركة المخزون والتحويلات، حسب صلاحياتك"));
+  else t.push(...stock);
   if (s.can("count") || s.can("focus")) t.push(tile("focus.html", "target", "تتبع أصناف التركيز", "Item Focus Tracker · متابعة بيع وحركة أصناف مختارة لكل فرع وفترة زمنية"));
   if (s.can("pricing")) t.push(tile("pricing.html", "price", "مراجعة التسعير", "تكلفة وسعر وربحية كل صنف، ومين سعره ضعيف أو عالي"));
   if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP حسب صلاحياتك"));
   if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "الطلبات اليومية، الاقتراحات، العاجلة، وسجل السيستم"));
-  // one tile for the goods movement reports (owner, 2026-12-23: he will add more inside it); each door in stockmoves.html keeps its own permission
-  if (s.can("pur_rep") || s.can("tr_rep")) t.push(tile("stockmoves.html", "trep", "حركة المخزون والتحويلات", "حركة بضاعة الفروع بالتكلفة وسعر الجمهور، وتقارير التحويلات"));
   if (s.can("ireq") || s.can("ireq_rep")) t.push(tile("itemreq.html", "req", "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب"));
   if (s.can("unw") || s.can("unw_rep")) t.push(tile("unwanted.html", "unw", "أصناف غير مرغوب فيها", "سجّل صنفًا بعته ومش عايزه يرجع للفرع (قريب الانتهاء أو توفير قديم) علشان يتخصم من الطلبية"));
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));
