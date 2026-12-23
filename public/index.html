@@ -156,7 +156,8 @@ function showHome(s) {
   if (s.can("pricing")) t.push(tile("pricing.html", "price", "مراجعة التسعير", "تكلفة وسعر وربحية كل صنف، ومين سعره ضعيف أو عالي"));
   if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP حسب صلاحياتك"));
   if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "الطلبات اليومية، الاقتراحات، العاجلة، وسجل السيستم"));
-  if (s.can("tr_rep")) t.push(tile("trreport.html", "trep", "تقارير التحويلات", "التحويلات المعلقة من فين لفين، والصادر والوارد لكل فرع في أي فترة كإجمالي وفئات"));
+  // one tile for the goods movement reports (owner, 2026-12-23: he will add more inside it); each door in stockmoves.html keeps its own permission
+  if (s.can("pur_rep") || s.can("tr_rep")) t.push(tile("stockmoves.html", "trep", "حركة المخزون والتحويلات", "حركة بضاعة الفروع بالتكلفة وسعر الجمهور، وتقارير التحويلات"));
   if (s.can("ireq") || s.can("ireq_rep")) t.push(tile("itemreq.html", "req", "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب"));
   if (s.can("unw") || s.can("unw_rep")) t.push(tile("unwanted.html", "unw", "أصناف غير مرغوب فيها", "سجّل صنفًا بعته ومش عايزه يرجع للفرع (قريب الانتهاء أو توفير قديم) علشان يتخصم من الطلبية"));
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));

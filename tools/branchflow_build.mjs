@@ -35,23 +35,33 @@ export function batchCosts(T) {
   };
 }
 
+// public price of ONE smallest unit, before VAT and before offers: the batch's own price in ICP, else the price on its purchase invoice, else the item card
+export function publicPrices(T) {
+  const IT = new Map(T.items.map(r => [r.ItemId, r])), U = i => Math.max(1, Math.trunc(f((IT.get(i) || {}).big_ratio)) || 1), card = i => f((IT.get(i) || {}).big_price) / U(i) || f((IT.get(i) || {}).small_price);
+  const fix = (i, p) => { const c = card(i), u = U(i); return u > 1 && c > 0 && p > c * u * .55 ? p / u : p; };            // a box price typed on a single tablet
+  const own = new Map(T.batches.filter(r => f(r.price) > 0).map(r => [r.id, f(r.price) / (f(r.ratio) || 1)])), inv = new Map();
+  for (const r of T.buy) if (r.batch && f(r.q) > 0 && f(r.gross) > 0) { const k = r.item + '|' + r.batch, o = inv.get(k); if (!o || o[0] < r.d) inv.set(k, [r.d, f(r.gross) / f(r.q)]); }
+  return (item, b) => { const p = own.get(b) || (inv.get(item + '|' + b) || [])[1]; return p ? fix(item, p) : card(item); };
+}
+
 // T = the export tables as arrays of row objects -> { data, detail }
 export function buildFlow(T, dataTime, from) {
   const agent = new Map(T.agents.map(r => { const n = r.AgentName.trim(); return [r.AgentId, NAME[n] || n]; })), IT = new Map(T.items.map(r => [r.ItemId, r]));
   const cats = [...CATS], cat = item => { const n = agent.get((IT.get(item) || {}).AgentId) || OTHER; let i = cats.indexOf(n); if (i < 0) i = cats.push(n) - 1; return i; };
   const place = n => (n.includes('(') && !/م\.\s*س/.test(n) ? n.slice(n.lastIndexOf('(') + 1) : n.replace(/\(.*$/, '')).replace(/[\s)]+$/, '').trim();
   const places = Object.fromEntries(T.branches.map(r => [r.BranchId, place(r.BranchName)])), names = new Map(T.suppliers.map(r => [r.SupplierId, r.SupplierName.trim()])), sup = {};
-  const cost = batchCosts(T), rate = item => f((IT.get(item) || {}).VATRatio) / 100, shop = new Set(SHOPS);
+  const cost = batchCosts(T), price = publicPrices(T), rate = item => f((IT.get(item) || {}).VATRatio) / 100, shop = new Set(SHOPS);
   const B = new Map(T.batches.map(r => [r.id, r])), bl = [], bi = new Map(), ids = [], ix = new Map();
   const item = i => { if (!ix.has(i)) ix.set(i, ids.push(i) - 1); return ix.get(i); };
   const bat = b => { if (!b) return -1; if (!bi.has(b)) { const r = B.get(b) || {}; bi.set(b, bl.push([String(r.no || '').trim(), ds(r.exp)]) - 1); } return bi.get(b); };
   const docs = [], lines = {};
-  const push = (id, code, sent, rec, a, b, s, ls) => {     // ls: [[item, batch, pieces, cost, vat, est]]
+  const push = (id, code, sent, rec, a, b, s, ls) => {     // ls: [[item, batch, pieces, cost, vat, est]]; the public value is added here for all of them
     const m = new Map();
-    for (const [i, , , c, v, e] of ls) { const k = cat(i), o = m.get(k) || [k, 0, 0, 0, 0]; o[1]++; o[2] += c; o[3] += v; if (e) o[4] += c; m.set(k, o); }
+    ls = ls.map(l => { const p = price(l[0], l[1]) * l[2]; return [...l, p, p * rate(l[0])]; });
+    for (const [i, , , c, v, e, p, pv] of ls) { const k = cat(i), o = m.get(k) || [k, 0, 0, 0, 0, 0, 0]; o[1]++; o[2] += c; o[3] += v; if (e) o[4] += c; o[5] += p; o[6] += pv; m.set(k, o); }
     if (!m.size) return;
     docs.push([id, String(code), sent, rec, a, b, s, [...m.values()].map(o => o.map(r2))]);
-    lines[id] = ls.map(([i, b2, q, c, v, e]) => [item(i), bat(b2), r2(q), h(c), h(v), e]);
+    lines[id] = ls.map(([i, b2, q, c, v, e, p, pv]) => [item(i), bat(b2), r2(q), h(c), h(v), e, h(p), h(pv)]);
   };
   const byCost = rows => rows.filter(r => f(r.q) > 0).map(r => { const [c, e] = cost(r.item, r.batch), v = c * f(r.q); return [r.item, r.batch, f(r.q), v, v * rate(r.item), e]; });
 
@@ -75,9 +85,9 @@ export function buildFlow(T, dataTime, from) {
   const d0 = day(from), S = new Map(), I = new Map();
   for (const [rows, sign] of [[T.sales, 1], [T.salesRet, -1]]) for (const r of rows) {
     if (!shop.has(r.br) || r.d < from) continue;
-    const j = SHOPS.indexOf(r.br), n = day(r.d) - d0, q = sign * f(r.q), sold = cost(r.item, r.batch)[0] * q, v = [q, sign * f(r.net), sign * f(r.vat), sign * f(r.cost), sign * f(r.unc), sold, sold * rate(r.item)];
-    const a = j + '|' + n + '|' + cat(r.item), b = j + '|' + item(r.item) + '|' + n, x = S.get(a) || [0, 0, 0, 0, 0, 0, 0], y = I.get(b) || [0, 0, 0, 0, 0, 0, 0];
-    for (let t = 0; t < 7; t++) { x[t] += v[t]; y[t] += v[t]; } S.set(a, x); I.set(b, y);
+    const j = SHOPS.indexOf(r.br), n = day(r.d) - d0, q = sign * f(r.q), sold = cost(r.item, r.batch)[0] * q, pub = price(r.item, r.batch) * q, v = [q, sign * f(r.net), sign * f(r.vat), sign * f(r.cost), sign * f(r.unc), sold, sold * rate(r.item), pub, pub * rate(r.item)];
+    const a = j + '|' + n + '|' + cat(r.item), b = j + '|' + item(r.item) + '|' + n, x = S.get(a) || Array(9).fill(0), y = I.get(b) || Array(9).fill(0);
+    for (let t = 0; t < 9; t++) { x[t] += v[t]; y[t] += v[t]; } S.set(a, x); I.set(b, y);
   }
   const sales = SHOPS.map(() => []), isales = SHOPS.map(() => ({}));
   for (const [k, v] of S) { const [j, n, c] = k.split('|').map(Number); sales[j].push([n, c, ...v.slice(1).map(r2)]); }
@@ -87,6 +97,6 @@ export function buildFlow(T, dataTime, from) {
   if (!cats.includes(OTHER)) cats.push(OTHER);
   const zero = ids.map(i => ({ d: from, item: i, q: '0', net: '0', vat: '0', cost: '0', unc: '0' }));
   const X = buildDetail({ ...T, invoices: [], returns: [], lines: [], retLines: [], itemSales: zero, itemReturns: [] }, { data_time: dataTime, cats, ded: [], comp: [], back: [] }, from);
-  const base = { data_time: dataTime, from };
+  const base = { data_time: dataTime, from, pub: 1 };
   return { data: { ...base, cats, places, shops: SHOPS, wh: WH, dmg: DMG, sup, docs, sales }, detail: { ...base, it: X.it.map(t => t.slice(0, 6)), co: X.co, bl, lines, sales: isales } };
 }
