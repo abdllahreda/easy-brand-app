@@ -41,6 +41,7 @@ export const MODS = [
   { id: "ireq_rep", name: "تقرير الأصناف المطلوبة من كل الفروع وتصديره Excel (تعديل = تغيير الحالة: تم الطلب / وصل / غير متوفر والرد على الفرع)", acts: ["v", "e"], page: "itemreq.html" },
   { id: "unw_rep", name: "شيت الأصناف غير المرغوب فيها من كل الفروع وتصديره Excel (تعديل = «يُسمح بطلبه» لإيقاف خصم صنف من الطلبية)", acts: ["v", "e"], page: "unwanted.html" },
   { id: "pricing", name: "مراجعة التسعير: تكلفة وسعر وربحية أصناف التجميل (يحتاج «كل الفروع» + «يرى التكلفة والأرباح»)؛ تعديل = تسجيل قرار المراجعة والربحية المقبولة", acts: ["v", "e"], page: "pricing.html" },
+  { id: "pur_rep", name: "تقرير المشتريات: مشتريات ومرتجعات كل مورد وفئة ومتوسط الخصم في أي فترة (يحتاج «كل الفروع» + «يرى التكلفة والأرباح»)", acts: ["v"], page: "purreport.html" },
   { id: "tr_cfg", name: "تحويلات الفروع: الإعلام وحدود التنبيهات للجميع", acts: ["v"], page: "inventory.html" },
 ];
 // screens shown to managers until the owner turns them off for that user (never to branches unless he turns them on)
