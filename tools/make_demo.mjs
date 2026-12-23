@@ -389,3 +389,6 @@ await import('./make_demo_stagnant.mjs');
 
 // «تقرير المشتريات» (its own generator too)
 await import('./make_demo_purreport.mjs');
+
+// «حركة بضاعة الفروع» (its own generator too)
+await import('./make_demo_branchflow.mjs');

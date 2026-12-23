@@ -99,7 +99,7 @@ details.how summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px
 <header><div class="wrap">
  <div class="top"><div><small>ايزي براند · الإدارة</small><h1>تقرير المشتريات</h1></div>
   <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
- <nav class="tabs" id="btabs" aria-label="الأقسام"></nav>
+ <nav class="tabs" aria-label="الشركة أو الفروع"><button type="button" aria-pressed="true">مشتريات الشركة</button><button type="button" aria-pressed="false" id="tobr">حركة بضاعة الفروع</button></nav>
 </div></header>
 <div class="subbar"><div class="wrap" id="meta"></div></div>
 <main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
@@ -351,6 +351,7 @@ async function excel() {
   logAct("فتح تقرير المشتريات");
   redraw();
 })();
+$("tobr").onclick = () => { location.href = "branchflow.html" + (window.EB_DEMO ? "?demo=1" : ""); };
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
 </script>
 <script type="module" src="devbox.js"></script>
