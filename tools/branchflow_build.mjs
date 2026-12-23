@@ -55,16 +55,14 @@ export function buildFlow(T, dataTime, from) {
   };
   const byCost = rows => rows.filter(r => f(r.q) > 0).map(r => { const [c, e] = cost(r.item, r.batch), v = c * f(r.q); return [r.item, r.batch, f(r.q), v, v * rate(r.item), e]; });
 
-  // transfers: counted on the day the receiving place entered the receipt, on both sides; sent and not received yet = rec ''
+  // transfers: counted on the day the receiving place entered the receipt, on both sides; sent and not received yet = rec ''. Between the warehouses too («تقارير التحويلات»)
   const RL = group(T.rline, 'id'), DL = group(T.dline, 'id'), R = group(T.rec.filter(r => r.dlv), 'dlv'), D = new Map(T.dlv.map(r => [r.id, r]));
-  const wanted = (a, b) => shop.has(a) || shop.has(b);
   for (const d of T.dlv) {
-    if (!wanted(d.br, d.tobr)) continue;
     const got = R.get(d.id) || [], done = got.length > 0 || /^(true|1)$/i.test(d.rcv), sent = ds(d.cd || d.d);
     if (!got.length) { const rec = done ? sent : ''; if (!rec || rec >= from) push('t' + d.id, d.code, sent, rec, d.br, d.tobr, '', byCost(DL.get(d.id) || [])); continue; }
     got.forEach((r, n) => { const rec = ds(r.cd || r.d); if (rec >= from) push('t' + d.id + (n ? '_' + n : ''), d.code, sent, rec, d.br, d.tobr, '', byCost(RL.get(r.id) || [])); });
   }
-  for (const r of T.rec) if (!D.has(r.dlv) && wanted(r.frombr, r.br)) { const rec = ds(r.cd || r.d); if (rec >= from) push('c' + r.id, r.code, rec, rec, r.frombr, r.br, '', byCost(RL.get(r.id) || [])); }
+  for (const r of T.rec) if (!D.has(r.dlv)) { const rec = ds(r.cd || r.d); if (rec >= from) push('c' + r.id, r.code, rec, rec, r.frombr, r.br, '', byCost(RL.get(r.id) || [])); }
   // supplier invoices and returns entered in the name of a pharmacy, at the invoice's own value
   for (const [rows, k] of [[T.buy, 'p'], [T.pret, 'r']]) for (const [id, ls] of group(rows.filter(r => shop.has(r.br) && ds(r.d) >= from), 'inv')) {
     const x = ls[0], n = names.get(x.sup) || 'مورد ' + x.sup; if (OWN.test(n)) continue;

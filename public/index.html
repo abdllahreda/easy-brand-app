@@ -113,6 +113,7 @@ const IC = {
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6.2"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a3.5 3.5 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/>',
   trans: '<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+  trep: '<path d="M3 7h11M11 3.5L14.500 7 11 10.500M21 12H10M13 8.500L9.500 12l3.500 3.500"/><path d="M5 21v-3M10 21v-2M15 21v-4M20 21v-3"/>',
   dev: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   count: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 10l1.5 1.5L13 8.5M8.5 16l1.5 1.5L13 14.5M15 11h1.5M15 17h1.5"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
@@ -155,6 +156,7 @@ function showHome(s) {
   if (s.can("pricing")) t.push(tile("pricing.html", "price", "مراجعة التسعير", "تكلفة وسعر وربحية كل صنف، ومين سعره ضعيف أو عالي"));
   if (s.can("reports")) t.push(tile("reports.html", "rep", "التقارير", "تقارير إضافية من ICP حسب صلاحياتك"));
   if (s.can("transfers")) t.push(tile("inventory.html?s=trans", "trans", "تحويلات الفروع", "الطلبات اليومية، الاقتراحات، العاجلة، وسجل السيستم"));
+  if (s.can("tr_rep")) t.push(tile("trreport.html", "trep", "تقارير التحويلات", "التحويلات المعلقة من فين لفين، والصادر والوارد لكل فرع في أي فترة كإجمالي وفئات"));
   if (s.can("ireq") || s.can("ireq_rep")) t.push(tile("itemreq.html", "req", "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب"));
   if (s.can("unw") || s.can("unw_rep")) t.push(tile("unwanted.html", "unw", "أصناف غير مرغوب فيها", "سجّل صنفًا بعته ومش عايزه يرجع للفرع (قريب الانتهاء أو توفير قديم) علشان يتخصم من الطلبية"));
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));

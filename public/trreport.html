@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تقارير التحويلات</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.subbar{background:var(--g);color:#dde5f5;font-size:12px;padding:0 18px 8px}.subbar:empty{display:none}
+nav.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs:empty{display:none;margin:0}
+nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:18px 14px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
+.kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;cursor:pointer;color:inherit}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pri{background:var(--g);color:#fff}.sec{background:var(--g2);color:var(--g)}
+input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:120px;resize:vertical}
+select{max-width:100%}
+.scroll{overflow-x:clip}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.miss{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.adm{font-size:11px;background:#f3d36b;color:#5a4300;border-radius:999px;padding:0 6px;margin-inline-start:4px}
+.more{display:block;margin:10px auto 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:18px}header a,header button.l{padding:4px 10px;font-size:13px;min-height:32px}nav.tabs{margin-top:6px}nav.tabs button{padding:4px 11px;min-height:32px;font-size:13px}.subbar{padding:0 12px 6px}.scroll{max-height:none;overflow-y:visible}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+ .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.presets .chip{font-size:13px;min-height:38px;padding:4px 12px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
+.kp .k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.k .pr{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;color:var(--ink,inherit)}.k .pr i{font-style:normal;white-space:nowrap}.k .pr strong{font-size:15px}@media(max-width:760px){.kp .k:last-child{grid-column:1/-1}}.neg{color:var(--bad)}
+.lg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:6px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.b1{background:#2a5bd0}.b2{background:#1f9d76}
+.bars{min-width:150px;display:grid;gap:2px}.bars div{display:flex;align-items:center;gap:6px;font-size:12.5px}.bars i{display:block;height:10px;border-start-end-radius:4px;border-end-end-radius:4px;min-width:1px}
+.bars .t{flex:1;display:flex}.bars .num{width:46px;text-align:left}
+.ct tbody tr{cursor:pointer}.ct tbody tr[aria-pressed=true]{background:var(--g2)}.ct .nm{font-weight:700}
+.lk{font:inherit;font-weight:700;color:var(--g);background:none;border:0;padding:4px 0;min-height:32px;cursor:pointer;text-align:start;text-decoration:underline;text-underline-offset:3px}
+.sg{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr)) minmax(0,.8fr) minmax(0,.8fr);gap:4px 10px;align-items:center}
+.sh{font-size:12px;color:var(--mute);padding:8px 10px;background:var(--bg);border-radius:10px}
+.sp{border-bottom:1px solid var(--line)}.sp>summary{list-style:none;cursor:pointer;padding:11px 10px;min-height:48px}.sp>summary::-webkit-details-marker{display:none}
+.sp>summary:hover{background:color-mix(in srgb,var(--g2) 45%,transparent)}.sp .nm::before{content:"‹";display:inline-block;color:var(--g);font-weight:700;margin-inline-end:7px;transition:transform .15s}.sp[open]>summary .nm::before{transform:rotate(-90deg)}
+.sg .c span{display:none;font-size:12px;color:var(--mute)}.docs{padding:2px 10px 14px;overflow-x:auto}.docs table{background:#fff;border:1px solid var(--line);border-radius:12px;font-size:13.5px}.docs thead th{position:static}
+.tg{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--g2);color:var(--g);white-space:nowrap}.tg.r{background:var(--badbg);color:var(--bad)}
+.dg{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.1fr);gap:4px 10px;align-items:center}
+.dr{width:100%;font:inherit;color:inherit;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 10px;cursor:pointer;min-height:48px}.dr:hover{background:color-mix(in srgb,var(--g2) 45%,transparent)}.dr .nm{font-weight:700;color:var(--g)}
+.dg .c span:not(.num):not(.tg):not(.mute):first-child{display:none;font-size:12px;color:var(--mute)}.tg.u{background:var(--warnbg);color:var(--warn)}.tg.e{background:var(--okbg);color:var(--ok)}
+.crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.hint{background:var(--g2);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14.5px}.sepv{width:1px;background:var(--line);margin:4px 2px}.dg .bars{min-width:0}.dg .bars div{height:11px}
+.pct{color:var(--ok)}#doc thead th{position:static}.go{cursor:pointer}.go:hover{background:color-mix(in srgb,var(--g2) 45%,transparent)}
+#doc{width:min(960px,calc(100vw - 20px));max-height:88vh;border:0;border-radius:18px;padding:18px;color:inherit;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.3)}#doc::backdrop{background:rgba(15,23,42,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}.dh h2{margin:0}.dm{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 12px;font-size:14px}.dm b{flex-basis:100%;font-size:16px}.dt{overflow-x:auto}.dsum{display:flex;flex-wrap:wrap;gap:6px 24px;background:var(--g2);border-radius:12px;padding:10px 14px;margin-top:12px}
+.tot{font-weight:700;padding:11px 10px;background:var(--bg);border-radius:10px;margin-top:6px}
+details.how summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px}
+@media(max-width:760px){.sh{display:none}.sg{grid-template-columns:repeat(3,minmax(0,1fr))}.sg>:first-child{grid-column:1/-1}.sg .c span,.tot .c span{display:block}.dg{grid-template-columns:repeat(3,minmax(0,1fr))}.dg>:first-child,.dg>.bars{grid-column:1/-1}.dg .c>span:first-child:not(.num){display:block!important}.docs{padding-inline:0}.docs .stack td{padding-inline:8.5em 8px}.docs .stack td::before{margin-inline-start:-8em;width:7.5em}.ct .stack td{padding-inline-start:9em}.seg{width:100%}.seg button{flex:1}.kp .k b{font-size:19px}}
+.tot .c span{font-size:12px;color:var(--mute);font-weight:400}@media(min-width:761px){.tot .c span{display:none}}
+@media print{.noprint{display:none!important}}
+nav.tabs a,nav.tabs b{flex:none;white-space:nowrap;font-size:15px;border-radius:999px;padding:7px 14px;min-height:38px;text-decoration:none;color:#dde5f5;background:none;font-weight:400}nav.tabs b{background:#fff;color:var(--g);font-weight:700}
+.dg{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.1fr)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two .card{margin-bottom:14px}.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.pt .nm{font-weight:700}
+.bt tbody tr{cursor:pointer}.bt .nm,.ct .nm{font-weight:700}
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:0}.dg{grid-template-columns:repeat(3,minmax(0,1fr))}nav.tabs a,nav.tabs b{padding:4px 11px;min-height:32px;font-size:13px}}
+.kp.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.wb{font:inherit;color:inherit;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;display:grid;gap:2px}.wb[aria-pressed=true]{border-color:var(--g);background:var(--g2)}
+@media(max-width:760px){.kp.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.kp.k4 .k:last-child{grid-column:auto}.who{grid-template-columns:1fr 1fr}}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>تقارير التحويلات</h1></div>
+  <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+ <nav class="tabs" aria-label="التقارير"><button type="button" data-tab="wait" aria-pressed="true">التحويلات المعلقة</button><button type="button" data-tab="flow" aria-pressed="false">الصادر والوارد لكل فرع</button></nav>
+</div></header>
+<div class="subbar"><div class="wrap" id="meta"></div></div>
+<main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
+<dialog id="doc" aria-label="أصناف السند"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { getSession, logoutAll, logAct } from "./auth.js";
+import { transfers, isTransfer, value } from "./branchflow-calc.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = v => Math.round(v || 0).toLocaleString("en-US").replace(/^-0$/, "0");
+const n2 = v => r2(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pc = v => v == null || !isFinite(v) ? "—" : r1(v).toLocaleString("en-US") + "%";
+const N = (t, c = "") => `<b class="num ${c}">${t}</b>`;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+
+// ---------- the encrypted report data (management password with cost only; never kept on the device) ----------
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+async function unlock(keys, uid, name = "brf") {
+  const f = await getDoc(name + "_index"), idx = JSON.parse(f.vault.stringValue);
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+    for (const e of idx.entries) {
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    }
+  }
+  return null;
+}
+
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, share = (v, t) => t > 0.005 ? v / t * 100 : null;
+
+// ---------- state ----------
+let S = null, D = null, P = null, P_JOB = null;      // P: the item lines, loaded when a voucher is opened
+const U = { tab: "wait", from: "", to: "", place: "", vat: 1, wf: "", wt: "", age: 0, wsort: "old" }, OPENED = new Set();
+const iso = d => d.toISOString().slice(0, 10), day = s => new Date(s + "T00:00:00Z");
+function presets() {
+  const t = D.data_time.slice(0, 10), y = +t.slice(0, 4), m = +t.slice(5, 7) - 1, back = n => iso(new Date(day(t) - n * 864e5)), lo = a => a < D.from ? D.from : a;
+  return [["النهارده", t, t], ["الشهر ده", t.slice(0, 8) + "01", t], ["الشهر اللي فات", iso(new Date(Date.UTC(y, m - 1, 1))), iso(new Date(Date.UTC(y, m, 0)))], ["آخر 7 أيام", back(6), t], ["آخر 30 يوم", back(29), t], ["آخر 90 يوم", back(89), t], ["السنة دي", lo(y + "-01-01"), t]];
+}
+const taxT = () => U.vat ? "شامل الضريبة" : "قبل الضريبة", dash = '<span class="mute">—</span>', signed = v => (Math.round(v) > 0 ? "+" : "") + n0(v);
+const name = id => D.places[id] || "—", docVal = d => d[7].reduce((s, c) => s + c[2] + (U.vat ? c[3] : 0), 0), docItems = d => d[7].reduce((s, c) => s + c[1], 0);
+const age = d => Math.round((day(D.data_time.slice(0, 10)) - day(d[2])) / 864e5), V = x => value(x, U.vat);
+const docNo = d => `<button class="lk num" type="button" title="افتح السند" data-doc="${d[0]}">${esc(d[1])}</button>`, cats = d => d[7].map(c => esc(D.cats[c[0]])).join("، ");
+const vatSeg = () => `<div class="fld">القيم بالتكلفة<div class="seg" role="group" aria-label="الضريبة"><button type="button" data-vat="1" aria-pressed="${!!U.vat}">شامل الضريبة</button><button type="button" data-vat="0" aria-pressed="${!U.vat}">قبل الضريبة</button></div></div><button class="btn sec" id="xl" type="button">Excel</button>`;
+const kpi = (t, v, s, c = "") => `<div class="k"><span>${t}</span><b class="num ${c}" style="text-align:right">${v}</b><small>${s}</small></div>`;
+
+// ---------- 1) pending: sent, not received yet ----------
+const AGES = [[0, "كل المعلق"], [3, "أكتر من 3 أيام"], [7, "أكتر من أسبوع"], [30, "أكتر من شهر"]];
+const pending = () => D.docs.filter(d => isTransfer(d) && !d[3]);
+const ageTag = n => `<span class="tg ${n > 30 ? "r" : n > 7 ? "u" : ""}"><span class="num">${n}</span> يوم</span>`;
+function waitRows() {
+  const a = pending().filter(d => (!U.wf || d[4] === U.wf) && (!U.wt || d[5] === U.wt) && (!U.age || age(d) > U.age));
+  return a.sort({ old: (x, y) => x[2] < y[2] ? -1 : 1, new: (x, y) => x[2] < y[2] ? 1 : -1, big: (x, y) => docVal(y) - docVal(x) }[U.wsort]);
+}
+function waitView() {
+  const all = pending(), a = waitRows(), sum = l => l.reduce((s, d) => s + docVal(d), 0), late = a.filter(d => age(d) > 7), old = a.reduce((m, d) => !m || d[2] < m[2] ? d : m, null);
+  const ids = k => [...new Set(all.map(d => d[k]))].sort((x, y) => name(x).localeCompare(name(y), "ar")), opt = (k, v, t) => `<option value="">${t}</option>` + ids(k).map(i => `<option value="${i}" ${v === i ? "selected" : ""}>${esc(name(i))}</option>`).join("");
+  const by = new Map(); for (const d of a) { const o = by.get(d[5]) || { id: d[5], n: 0, v: 0, late: 0 }; o.n++; o.v += docVal(d); if (age(d) > 7) o.late++; by.set(d[5], o); }
+  return `<div class="card noprint"><div class="row"><label class="fld">من<select id="wf">${opt(4, U.wf, "كل الأماكن")}</select></label><label class="fld">إلى<select id="wt">${opt(5, U.wt, "كل الأماكن")}</select></label>
+    <label class="fld">الترتيب<select id="ws">${[["old", "الأقدم الأول"], ["new", "الأحدث الأول"], ["big", "الأكبر قيمة"]].map(([k, t]) => `<option value="${k}" ${U.wsort === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>${vatSeg()}</div>
+   <div class="presets">${AGES.map(([n, t]) => `<button class="chip" type="button" data-age="${n}" aria-pressed="${U.age === n}">${t}</button>`).join("")}</div></div>
+  <div class="kp k4">${kpi("تحويلات معلقة", n0(a.length), "سند اتبعت ولسه ما اتستلمش")}${kpi("قيمتها", n0(sum(a)), "بالتكلفة " + taxT())}${kpi("متأخرة أكتر من أسبوع", n0(late.length), `بقيمة <span class="num">${n0(sum(late))}</span>`, late.length ? "neg" : "")}${kpi("أقدم سند", old ? esc(old[2]) : "—", old ? `من <span class="num">${age(old)}</span> يوم` : "")}</div>
+  ${by.size ? `<div class="card"><h2>مستنية استلام مين؟</h2><div class="who">${[...by.values()].sort((x, y) => y.v - x.v).map(o => `<button class="wb" type="button" data-wt="${o.id}" aria-pressed="${U.wt === o.id}"><b>${esc(name(o.id))}</b><span><span class="num">${o.n}</span> سند بـ <span class="num">${n0(o.v)}</span></span>${o.late ? `<small class="neg"><span class="num">${o.late}</span> متأخر أكتر من أسبوع</small>` : ""}</button>`).join("")}</div></div>` : ""}
+  <div class="card"><h2>التحويلات المعلقة <span class="num mute" style="font-size:15px">${n0(a.length)}</span></h2>${a.length ? `<div class="scroll"><table class="stack"><thead><tr><th>تاريخ الإرسال</th><th>معلق من</th><th>من</th><th>إلى</th><th>رقم السند في ICP</th><th class="n">عدد الأصناف</th><th class="n">القيمة</th><th>الفئات</th></tr></thead><tbody>${a.map(d => `<tr class="go" data-doc="${d[0]}"><td data-l="تاريخ الإرسال"><span class="num">${esc(d[2])}</span></td><td data-l="معلق من">${ageTag(age(d))}</td><td data-l="من"><b>${esc(name(d[4]))}</b></td><td data-l="إلى"><b>${esc(name(d[5]))}</b></td><td data-l="رقم السند في ICP">${docNo(d)}</td><td class="n" data-l="عدد الأصناف"><span class="num">${docItems(d)}</span></td><td class="n" data-l="القيمة">${N(n2(docVal(d)))}</td><td data-l="الفئات">${cats(d)}</td></tr>`).join("")}</tbody><tfoot><tr><td data-l="">الإجمالي</td><td></td><td></td><td></td><td></td><td></td><td class="n" data-l="القيمة"><span class="num">${n2(sum(a))}</span></td><td></td></tr></tfoot></table></div>` : `<div class="empty">${all.length ? "مفيش تحويلات معلقة بالاختيار ده." : "مفيش تحويلات معلقة. كل اللي اتبعت اتستلم."}</div>`}</div>`;
+}
+
+// ---------- 2) out and in of every place, total and by category ----------
+function vouchers(docs) {
+  return `<table class="stack"><thead><tr><th>تاريخ الاستلام</th><th>رقم السند في ICP</th><th class="n">القيمة ${taxT()}</th><th>الفئات</th></tr></thead><tbody>${docs.map(d => `<tr class="go" data-doc="${d[0]}"><td data-l="تاريخ الاستلام"><span class="num">${esc(d[3])}</span>${d[2] !== d[3] ? `<br><small class="mute">اتبعت <span class="num">${esc(d[2])}</span></small>` : ""}</td><td data-l="رقم السند في ICP">${docNo(d)}</td><td class="n" data-l="القيمة">${N(n2(docVal(d)))}</td><td data-l="الفئات">${cats(d)}</td></tr>`).join("")}</tbody></table>`;
+}
+const amount = (x, c = "") => x.n ? `${N(n0(V(x)), c)}<br><small class="mute"><span class="num">${n0(x.n)}</span> سند</small>` : dash;
+function catTable(x) {
+  const rows = x.cats.filter(c => c.i < 5 || c.in.n || c.out.n), ti = V(x.in), to = V(x.out), cell = (o, t, c) => o.n ? `${N(n0(V(o)), c)}<br><small class="mute num">${pc(share(V(o), t))}</small>` : dash;
+  return `<div class="scroll"><table class="stack"><thead><tr><th>الفئة</th><th class="n">وارد</th><th class="n">صادر</th><th class="n">الصافي</th></tr></thead><tbody>${rows.map(c => `<tr><td data-l="الفئة"><b>${esc(c.name)}</b></td><td class="n" data-l="وارد">${cell(c.in, ti, "")}</td><td class="n" data-l="صادر">${cell(c.out, to, "neg")}</td><td class="n" data-l="الصافي">${N(signed(V(c.in) - V(c.out)))}</td></tr>`).join("")}</tbody><tfoot><tr><td data-l="">الإجمالي</td><td class="n" data-l="وارد"><span class="num">${n0(ti)}</span></td><td class="n" data-l="صادر"><span class="num">${n0(to)}</span></td><td class="n" data-l="الصافي"><span class="num">${signed(ti - to)}</span></td></tr></tfoot></table></div>`;
+}
+function flowView() {
+  const R = transfers(D, U), x = U.place ? R.places.find(p => p.id === U.place) || null : null; if (U.place && !x) { U.place = ""; return flowView(); }
+  const sel = x || R.total, shops = R.places.filter(p => D.shops.includes(p.id)), other = R.places.filter(p => !D.shops.includes(p.id));
+  const row = p => `<tr class="go" data-place="${p.id}"><td data-l="المكان"><button class="lk" type="button">${esc(p.name)}</button></td><td class="n" data-l="وارد">${amount(p.in)}</td><td class="n" data-l="صادر">${amount(p.out, "neg")}</td><td class="n" data-l="الصافي">${N(signed(V(p.in) - V(p.out)))}</td><td class="n" data-l="معلق جاي له دلوقتي">${amount(p.wayIn)}</td><td class="n" data-l="معلق خارج منه دلوقتي">${amount(p.wayOut)}</td></tr>`;
+  const table = (t, l, foot) => l.length ? `<div class="card"><h2>${t}</h2><div class="scroll"><table class="stack"><thead><tr><th>المكان</th><th class="n">وارد</th><th class="n">صادر</th><th class="n">الصافي</th><th class="n">معلق جاي له دلوقتي</th><th class="n">معلق خارج منه دلوقتي</th></tr></thead><tbody>${l.map(row).join("")}</tbody>${foot ? `<tfoot><tr><td data-l="">الإجمالي</td><td class="n" data-l="وارد">${amount(R.total.in)}</td><td class="n" data-l="صادر">${amount(R.total.out)}</td><td class="n" data-l="الصافي"><span class="num">${signed(V(R.total.in) - V(R.total.out))}</span></td><td class="n" data-l="معلق جاي له دلوقتي">${amount(R.total.wayIn)}</td><td class="n" data-l="معلق خارج منه دلوقتي">${amount(R.total.wayOut)}</td></tr></tfoot>` : ""}</table></div>${foot ? '<div class="note" style="margin:8px 0 0">اضغط على الفرع تشوف فئاته، ومن فين جاله ولفين بعت. التحويل بين فرعين بيظهر صادر عند واحد ووارد عند التاني.</div>' : ""}</div>` : "";
+  const partners = (k, t, none) => { const a = [...x.partners.values()].filter(p => p.k === k).sort((p, q) => V(q) - V(p)); return `<div class="card"><h2>${t} <span class="num mute" style="font-size:15px">${n0(V(x[k]))}</span></h2>${a.length ? a.map(p => { const id = p.k + "|" + p.id; return `<details class="sp" data-pt="${id}" ${OPENED.has(id) ? "open" : ""}><summary><div class="pt"><div><span class="nm">${esc(name(p.id))}</span> <small class="mute"><span class="num">${p.n}</span> سند</small></div><div style="text-align:end">${N(n0(V(p)))} <small class="mute num">${pc(share(V(p), V(x[k])))}</small></div></div></summary><div class="docs">${OPENED.has(id) ? vouchers(p.docs) : ""}</div></details>`; }).join("") : `<div class="empty">${none}</div>`}</div>`; };
+  return `<div class="card noprint"><div class="row"><label class="fld">من تاريخ<input type="date" id="from" value="${U.from}" min="${D.from}" max="${U.to}"></label><label class="fld">إلى تاريخ<input type="date" id="to" value="${U.to}" min="${U.from}"></label>${vatSeg()}</div>
+   <div class="presets">${presets().map(([t, a, b]) => `<button class="chip" type="button" data-a="${a}" data-b="${b}" aria-pressed="${U.from === a && U.to === b}">${t}</button>`).join("")}</div>
+   <div class="presets" role="group" aria-label="المكان">${[["", "كل الفروع"], ...R.places.map(p => [p.id, p.name])].map(([id, t]) => `<button class="chip" type="button" data-place="${id}" aria-pressed="${U.place === id}">${esc(t)}</button>`).join("")}</div></div>
+  <div class="kp k4">${kpi("وارد", n0(V(sel.in)), `<span class="num">${n0(sel.in.n)}</span> سند`)}${kpi("صادر", n0(V(sel.out)), `<span class="num">${n0(sel.out.n)}</span> سند`, "neg")}${kpi("الصافي", signed(V(sel.in) - V(sel.out)), "وارد ناقص صادر، " + taxT())}${kpi("معلق دلوقتي", n0(V(sel.wayIn) + (x ? V(sel.wayOut) : 0)), x ? `جاي له <span class="num">${sel.wayIn.n}</span> سند، وخارج منه <span class="num">${sel.wayOut.n}</span>` : `<span class="num">${sel.wayIn.n}</span> سند جاي للفروع`)}</div>
+  ${x ? `<div class="card"><h2>${esc(x.name)} حسب الفئة</h2>${catTable(x)}</div><div class="two">${partners("in", "وارد من", "مفيش وارد في الفترة دي.")}${partners("out", "صادر إلى", "مفيش صادر في الفترة دي.")}</div>`
+    : table("الصادر والوارد لكل فرع", shops, true) + `<div class="card"><h2>كل الفروع حسب الفئة</h2>${catTable(R.total)}</div>` + table("المستودعات والتوالف", other, false)}`;
+}
+
+// ---------- one voucher with its items ----------
+function loadDetail() { return P_JOB ||= (async () => { try { P = await unlock(S.keys, S.uid, "brd"); } catch (e) { P = null; } if (!P) P_JOB = null; })(); }
+async function openDoc(id) {
+  const d = D.docs.find(x => x[0] === id), dlg = $("doc"); if (!d) return;
+  const show = body => { dlg.innerHTML = `<div class="dh"><h2>سند تحويل <span class="num">${esc(d[1])}</span></h2><button class="btn sec" type="button" data-close>إغلاق</button></div><div class="dm"><b>من ${esc(name(d[4]))} إلى ${esc(name(d[5]))}</b><span>اتبعت: <span class="num">${esc(d[2])}</span></span><span>${d[3] ? `اتستلمت: <span class="num">${esc(d[3])}</span>` : `لسه ما اتستلمتش، معلقة من <span class="num">${age(d)}</span> يوم`}</span></div>${body}`; };
+  dlg.dataset.id = id; show('<div class="empty">جارٍ تحميل أصناف السند…</div>'); if (!dlg.open) dlg.showModal();
+  if (!P) await loadDetail();
+  if (dlg.dataset.id !== id || !dlg.open) return;
+  const ls = P && P.lines[id]; if (!ls) return show('<div class="empty">أصناف السند لسه ما وصلتش من جهاز الإدارة.</div>');
+  const v = l => (l[3] + (U.vat ? l[4] : 0)) / 100;
+  show(`<div class="dt"><table class="stack"><thead><tr><th>الصنف</th><th>الباتش</th><th>الصلاحية</th><th class="n">الكمية</th><th class="n">تكلفة القطعة</th><th class="n">التكلفة ${taxT()}</th></tr></thead><tbody>${ls.map(l => { const t = P.it[l[0]], b = P.bl[l[1]] || ["", ""]; return `<tr><td data-l="الصنف"><b>${esc(t[1])}</b><br><small class="mute"><span class="num">${esc(t[0])}</span> · ${esc(D.cats[t[2]])}</small></td><td data-l="الباتش"><span class="num">${esc(b[0] || "—")}</span></td><td data-l="الصلاحية"><span class="num">${esc(b[1] || "—")}</span></td><td class="n" data-l="الكمية"><span class="num">${r1(l[2]).toLocaleString("en-US")}</span></td><td class="n" data-l="تكلفة القطعة"><span class="num">${l[2] ? n2(v(l) / l[2]) : "—"}</span>${l[5] ? '<br><span class="tg u">تقديري</span>' : ""}</td><td class="n" data-l="التكلفة">${N(n2(v(l)))}</td></tr>`; }).join("")}</tbody></table></div><div class="dsum"><span>عدد الأصناف <b class="num">${ls.length}</b></span><span>الإجمالي ${taxT()} <b class="num">${n2(ls.reduce((s, l) => s + v(l), 0))}</b></span></div>`);
+}
+document.addEventListener("click", e => {
+  const dlg = $("doc"); if (e.target === dlg || e.target.closest("[data-close]")) return dlg.close();
+  const t = e.target.closest("[data-doc]"); if (t && !String(getSelection())) openDoc(t.dataset.doc);
+});
+
+function render() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === U.tab));
+  $("body").innerHTML = (U.tab === "wait" ? waitView() : flowView()) + `<details class="how"><summary>الأرقام محسوبة إزاي؟</summary><div class="note">${U.tab === "wait" ? "المعلق = سند تحويل اتبعت من مكان ولسه المكان التاني ما سجّلش استلامه في ICP، مهما كان تاريخه. البيانات بتتحدث كل ساعة، فاللي اتستلم من شوية ممكن يفضل ظاهر لحد التحديث الجاي." : "كل سند بيتحسب بتاريخ ما المكان المستلم سجّل استلامه، عند الطرفين، والمعلق بيظهر لوحده لحد ما يتستلم. فواتير الموردين مش داخلة هنا، دي تحويلات بس."} القيمة = الكمية × تكلفة شراء الباتش من فاتورة المورد، مش السعر المكتوب في السند.</div></details>`;
+  bind(); if (window.EB_STICKY) EB_STICKY.sync();
+}
+function bind() {
+  const all = (s, f) => document.querySelectorAll(s).forEach(f), on = (id, f) => { const e = $(id); if (e) e.onchange = () => { if (e.value || e.tagName === "SELECT") { f(e.value); render(); } }; };
+  on("from", v => { U.from = v < D.from ? D.from : v; if (U.to < U.from) U.to = U.from; }); on("to", v => { U.to = v < D.from ? D.from : v; if (U.from > U.to) U.from = U.to; });
+  on("wf", v => { U.wf = v; }); on("wt", v => { U.wt = v; }); on("ws", v => { U.wsort = v; });
+  all("[data-a]", b => b.onclick = () => { U.from = b.dataset.a; U.to = b.dataset.b; render(); });
+  all("[data-vat]", b => b.onclick = () => { U.vat = +b.dataset.vat; render(); });
+  all("[data-age]", b => b.onclick = () => { U.age = +b.dataset.age; render(); });
+  all("[data-wt]", b => b.onclick = () => { U.wt = U.wt === b.dataset.wt ? "" : b.dataset.wt; render(); });
+  all("[data-place]", b => b.onclick = () => { U.place = b.dataset.place; OPENED.clear(); render(); if (b.tagName === "TR") scrollTo({ top: 0, behavior: "smooth" }); });
+  all("[data-pt]", d => d.addEventListener("toggle", () => { const i = d.dataset.pt, box = d.querySelector(".docs"); if (d.open) { OPENED.add(i); if (!box.innerHTML) box.innerHTML = vouchers(transfers(D, U).places.find(p => p.id === U.place).partners.get(i).docs); } else OPENED.delete(i); }));
+  if ($("xl")) $("xl").onclick = excel;
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { if (!D) return; U.tab = b.dataset.tab; render(); scrollTo(0, 0); });
+
+// ---------- Excel of what is shown ----------
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+async function excel() {
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const wb = X.utils.book_new(), sheets = [], sub = ["القيم بالتكلفة " + taxT(), "بيانات حتى " + D.data_time]; wb.Workbook = { Views: [{ RTL: true }] };
+  if (U.tab === "wait") sheets.push(["التحويلات المعلقة", [["التحويلات المعلقة", ...sub], [], ["تاريخ الإرسال", "معلق من (يوم)", "من", "إلى", "رقم السند في ICP", "عدد الأصناف", "القيمة", "الفئات"], ...waitRows().map(d => [d[2], age(d), name(d[4]), name(d[5]), d[1], docItems(d), r2(docVal(d)), d[7].map(c => D.cats[c[0]]).join("، ")])]]);
+  else {
+    const R = transfers(D, U), top = [["الصادر والوارد", `من ${U.from} إلى ${U.to}`, ...sub], []], ps = U.place ? R.places.filter(p => p.id === U.place) : R.places;
+    sheets.push(["الأماكن", [...top, ["المكان", "وارد", "عدد سندات الوارد", "صادر", "عدد سندات الصادر", "الصافي", "معلق جاي له", "معلق خارج منه"], ...ps.map(p => [p.name, r2(V(p.in)), p.in.n, r2(V(p.out)), p.out.n, r2(V(p.in) - V(p.out)), r2(V(p.wayIn)), r2(V(p.wayOut))])]]);
+    sheets.push(["الفئات", [...top, ["المكان", "الفئة", "وارد", "صادر", "الصافي"], ...ps.flatMap(p => p.cats.filter(c => c.in.n || c.out.n).map(c => [p.name, c.name, r2(V(c.in)), r2(V(c.out)), r2(V(c.in) - V(c.out))]))]]);
+    sheets.push(["السندات", [...top, ["تاريخ الاستلام", "تاريخ الإرسال", "من", "إلى", "رقم السند في ICP", "عدد الأصناف", "القيمة", "الفئات"], ...D.docs.filter(d => isTransfer(d) && d[3] >= U.from && d[3] <= U.to && (!U.place || d[4] === U.place || d[5] === U.place)).map(d => [d[3], d[2], name(d[4]), name(d[5]), d[1], docItems(d), r2(docVal(d)), d[7].map(c => D.cats[c[0]]).join("، ")])]]);
+  }
+  for (const [t, rows] of sheets) { const ws = X.utils.aoa_to_sheet(rows); ws["!cols"] = rows[2].map(() => ({ wch: 20 })); X.utils.book_append_sheet(wb, ws, t); }
+  X.writeFile(wb, U.tab === "wait" ? `التحويلات المعلقة ${D.data_time.slice(0, 10)}.xlsx` : `الصادر والوارد ${U.from} إلى ${U.to}.xlsx`);
+}
+
+// ---------- start ----------
+(async () => {
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  if (S.kind === "blocked" || S.kind === "branch" || !S.can("tr_rep")) { $("body").innerHTML = '<div class="card empty">تقارير التحويلات غير مفتوحة لحسابك. راجع الإدارة.</div>'; return; }
+  try { D = await unlock(S.keys, S.uid); } catch (e) { D = null; }
+  if (!D) { $("body").innerHTML = `<div class="card empty">${S.owner ? "لم تصل بيانات التحويلات بعد. تُحدَّث كل ساعة من جهاز الإدارة." : "تقارير التحويلات تحتاج «كل الفروع» و«يرى التكلفة والأرباح» في صلاحيات حسابك. راجع الإدارة."}</div>`; return; }
+  [, U.from, U.to] = presets()[1];
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
+  logAct("فتح تقارير التحويلات");
+  render();
+})();
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>

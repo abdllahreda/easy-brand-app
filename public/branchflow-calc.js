@@ -71,3 +71,25 @@ export function detail(D, P, U) {
   }
   return [...companies.values()];
 }
+// ---------- «تقارير التحويلات» (trreport.html): transfer vouchers only (no supplier invoices), for every place, the warehouses included ----------
+const CATS = D => D.cats.map((name, i) => ({ i, name, in: amt(), out: amt() }));
+export const isTransfer = d => d[0][0] === "t" || d[0][0] === "c";
+export function transfers(D, U) {
+  const order = [...D.shops, ...D.wh, ...D.dmg], places = new Map(), total = { in: amt(), out: amt(), wayIn: amt(), wayOut: amt(), cats: CATS(D) };
+  const get = id => { let p = places.get(id); if (!p) places.set(id, p = { id, name: D.places[id] || id, in: amt(), out: amt(), wayIn: amt(), wayOut: amt(), cats: CATS(D), partners: new Map() }); return p; };
+  for (const id of D.shops) get(id);
+  for (const d of D.docs) {
+    if (!isTransfer(d) || d[4] === d[5] || !inside(d, U)) continue;
+    for (const [id, k, other] of [[d[5], "in", d[4]], [d[4], "out", d[5]]]) {
+      const p = get(id), f = d[3] ? k : k === "in" ? "wayIn" : "wayOut"; p[f].n++;
+      for (const c of d[7]) plus(p[f], c[2], c[3], c[4]);
+      if (!d[3]) continue;
+      for (const c of d[7]) { const o = p.cats[c[0]][k]; o.n++; plus(o, c[2], c[3], c[4]); }
+      const key = k + "|" + other; let q = p.partners.get(key); if (!q) p.partners.set(key, q = { k, id: other, ...amt(), docs: [] }); q.n++; q.docs.push(d); for (const c of d[7]) plus(q, c[2], c[3], c[4]);
+    }
+  }
+  const list = [...places.values()].filter(p => D.shops.includes(p.id) || p.in.n || p.out.n || p.wayIn.n || p.wayOut.n).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  // the pharmacies together
+  for (const p of list) if (D.shops.includes(p.id)) { for (const k of ["in", "out", "wayIn", "wayOut"]) { total[k].n += p[k].n; plus(total[k], p[k].cost, p[k].vat, p[k].est); } p.cats.forEach((c, i) => { for (const k of ["in", "out"]) { total.cats[i][k].n += c[k].n; plus(total.cats[i][k], c[k].cost, c[k].vat, c[k].est); } }); }
+  return { places: list, total };
+}
