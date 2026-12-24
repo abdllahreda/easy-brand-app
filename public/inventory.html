@@ -520,14 +520,14 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .aud-btn:hover{background:#6d28d9;border-color:#6d28d9;color:#fff}
 .aud-btn.pri{background:#6d28d9;border-color:#6d28d9;color:#fff}
 .aud-btn.pri:hover{filter:brightness(1.08)}
-.aud-bar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
-.aud-bar-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.aud-bar-e{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-start:auto}
-.aud-cats{width:100%;display:flex;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--line);overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.aud-bar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.aud-bar-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;max-width:100%;flex:0 1 auto}
+.aud-bar-e{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-start:auto;flex:none}
+.aud-cats{display:flex;align-items:center;gap:6px;flex:1 1 240px;min-width:0;padding-inline-start:10px;border-inline-start:1.5px solid var(--line);overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 .aud-cats::-webkit-scrollbar{display:none}
 .aud-cats .tb-pill{flex:none;white-space:nowrap;padding:3px 10px;font-size:12px;min-height:28px}
 .aud-cats .tb-pill.cat-dn{border-color:light-dark(#86efac,#1f5c3e);background:light-dark(#ecfdf5,#102a1f);color:light-dark(#156d42,#6ee7b7)}
-.aud-sel{height:34px;min-height:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;max-width:340px}
+.aud-sel{height:34px;min-height:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;max-width:250px}
 .aud-bstat{display:flex;align-items:center;gap:6px;padding:7px 12px;margin-bottom:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .aud-bstat::-webkit-scrollbar{display:none}
 .aud-bs{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
@@ -575,7 +575,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .aud-radio label{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px}
 .aud-radio label.on{border-color:#6d28d9;background:light-dark(#f5f3ff,#251942)}
 .aud-radio input{margin-top:3px;accent-color:#6d28d9}
-@media(max-width:640px){.aud-sel{max-width:100%;width:100%}.aud-inp.nt-i{max-width:none}.aud-inp.dec-s{max-width:100%;width:100%}}
+@media(max-width:640px){.aud-bar-s{flex:1 1 100%;max-width:100%}.aud-sel{max-width:100%;width:100%;min-width:0}.aud-cats{flex:1 1 100%;padding-inline-start:0;border-inline-start:0;padding-top:6px;border-top:1px solid var(--line)}.aud-inp.nt-i{max-width:none}.aud-inp.dec-s{max-width:100%;width:100%}}
 .inc-wait h3{margin:0 0 8px;font-size:17px}
 .inc-wait p{margin:0 auto 8px;max-width:620px;font-size:13px;color:var(--mute);line-height:1.65}
 .inc-spec{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:12px;color:var(--mute);direction:ltr;unicode-bidi:isolate}
@@ -2735,10 +2735,8 @@ function rAuditBranch(branch) {
       </div>
       ${list.length > 1 ? `<select id="aud_sel" class="aud-sel" aria-label="اختيار التحقيق">${list.map(t => `<option value="${esc(t.auditId)}" ${cur && cur.auditId === t.auditId ? 'selected' : ''}>${esc(t.title)} (${fm((t.items || []).length)} صنف)</option>`).join('')}</select>` : ''}
     </div>
-    <div class="aud-bar-e">
-      ${canAuditMgr() ? '<button type="button" class="aud-btn" id="aud_go_mgr" title="العودة للوحة الإدارة لكل الفروع">👑 لوحة الإدارة (كل الفروع)</button>' : ''}
-    </div>
     ${catsBar}
+    ${canAuditMgr() ? `<div class="aud-bar-e"><button type="button" class="aud-btn" id="aud_go_mgr" title="العودة للوحة الإدارة لكل الفروع">👑 لوحة الإدارة (كل الفروع)</button></div>` : ''}
   </div>`;
   if (!cur) {
     h += `<div class="card empty">لا توجد مهام جرد معلّقة لفرع <b>${esc(branch)}</b> حاليًا 👍</div>`;
