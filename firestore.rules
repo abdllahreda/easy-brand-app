@@ -179,17 +179,17 @@ service cloud.firestore {
       allow write: if isAdmin() || canSc('tr_cfg');
     }
     // تحقيق التحويلات المعلّقة:
-    // - tr_audit/{id}: جولات التحقيق والأذون وقرارات الإدارة (المالك أو صلاحية tr_cfg فقط؛ لا تقرؤها الفروع)
+    // - tr_audit/{id}: جولات التحقيق والأذون وقرارات الإدارة (المالك أو صلاحية tr_cfg أو مستخدم إداري بنطاق «كل الفروع»؛ لا تقرؤها الفروع)
     // - tr_audit_task/{id}: مهمة جرد مخصّصة لكل فرع على حدة (الفرع يقرأ ويكتب جرد فرعه فقط ما دام التحقيق مفتوحًا)
+    function audMgr() { return isAdmin() || canSc('tr_cfg') || (activeUser() && trScope() == 'all'); }
     match /tr_audit/{id} {
-      allow read, write: if isAdmin() || canSc('tr_cfg');
+      allow read, write: if audMgr();
     }
     match /tr_audit_task/{id} {
-      allow read: if isAdmin() || canSc('tr_cfg')
-        || (activeUser() && (trScope() == 'all' || resource.data.branch == trScope()));
-      allow create, delete: if isAdmin() || canSc('tr_cfg');
-      allow update: if isAdmin() || canSc('tr_cfg')
-        || (activeUser() && (trScope() == 'all' || resource.data.branch == trScope())
+      allow read: if audMgr() || (activeUser() && resource.data.branch == trScope());
+      allow create, delete: if audMgr();
+      allow update: if audMgr()
+        || (activeUser() && resource.data.branch == trScope()
             && resource.data.status == 'open'
             && trChanged().hasOnly(['counts','submittedAt','submittedBy','submittedByName','upd'])
             && request.resource.data.counts is map

@@ -2427,7 +2427,7 @@ function rInc() {
 // ---------- تحقيق التحويلات المعلّقة (جرد الفروع + التشخيص التلقائي + قرارات الأذون المختلطة) ----------
 let AUDITS = [], AUDIT_TASKS = [], AUD_OFF_A = null, AUD_OFF_T = null;
 let AUD_UI = {id: '', st: 'open', brTab: 'open', modal: null, draft: {}};
-const canAuditMgr = () => !!(SESS && (SESS.admin || SESS.can('tr_cfg')));
+const canAuditMgr = () => !!(SESS && (SESS.owner || SESS.can('tr_cfg') || SESS.scope === 'all'));
 const audBrOrder = () => (D && D.branches ? D.branches.slice().sort((a, b) => brRank(a) - brRank(b)) : BR_ORD.slice());
 const audItemKey = (v, code) => `${v.no || ''}|${v.from}|${v.to}|${String(code)}`;
 const audVKey = v => `${v.no || ''}|${v.from}|${v.to}`;
