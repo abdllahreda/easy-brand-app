@@ -482,6 +482,8 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .inc-dfld{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap;flex:none}
 .inc-dfld input[type=date]{height:28px;min-height:28px;padding:0 7px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;direction:ltr}
 .inc-dfld input[type=date].on{border-color:var(--br,var(--g));background:color-mix(in srgb,var(--br,var(--g)) 8%,var(--card))}
+.inc-dfld .inc-older{width:64px;height:28px;min-height:28px;padding:0 6px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;text-align:center;direction:ltr}
+.inc-dfld .inc-older.on{border-color:#c98a00;background:light-dark(#fff7e0,#3a2d0f);color:light-dark(#8a5a00,#ffd97d)}
 .inc-dpre{border:1px solid light-dark(#cfd9d5,#334b44);background:var(--card);color:var(--ink);border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;min-height:26px;white-space:nowrap;flex:none;transition:background .15s,border-color .15s,color .15s}
 .inc-dpre:hover{border-color:var(--br,var(--g))}
 .inc-dpre[aria-pressed=true]{background:var(--br,var(--g));border-color:var(--br,var(--g));color:#fff}
@@ -1222,16 +1224,18 @@ function render() {
   $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; if (INC_UI.cp === 'all') INC_UI.cdir = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   if ($('inc_from')) $('inc_from').onchange = e => { INC_UI.from = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
   if ($('inc_to')) $('inc_to').onchange = e => { INC_UI.to = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
-  if ($('inc_d1')) $('inc_d1').onchange = e => { INC_UI.d1 = e.target.value; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d2 = INC_UI.d1; INC_UI.vno = {}; LIMIT = {}; render(); };
-  if ($('inc_d2')) $('inc_d2').onchange = e => { INC_UI.d2 = e.target.value; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d1 = INC_UI.d2; INC_UI.vno = {}; LIMIT = {}; render(); };
-  if ($('inc_dclr')) $('inc_dclr').onclick = () => { INC_UI.d1 = ''; INC_UI.d2 = ''; INC_UI.vno = {}; LIMIT = {}; render(); };
-  $('body').querySelectorAll('[data-idpre]').forEach(b => b.onclick = () => {
-    const k = b.dataset.idpre, now = Date.now(), day = 86400000;
-    if (k === 'old7') { const cut = incIsoLocal(now - 7 * day); const same = !INC_UI.d1 && INC_UI.d2 === cut; INC_UI.d1 = ''; INC_UI.d2 = same ? '' : cut; if (!same) INC_UI.sort = 'old'; }
-    else if (k === 'old30') { const cut = incIsoLocal(now - 30 * day); const same = !INC_UI.d1 && INC_UI.d2 === cut; INC_UI.d1 = ''; INC_UI.d2 = same ? '' : cut; if (!same) INC_UI.sort = 'old'; }
-    else if (k === 'last7') { const a = incIsoLocal(now - 6 * day), z = incIsoLocal(now); const same = INC_UI.d1 === a && INC_UI.d2 === z; INC_UI.d1 = same ? '' : a; INC_UI.d2 = same ? '' : z; }
-    INC_UI.vno = {}; LIMIT = {}; render();
-  });
+  if ($('inc_d1')) $('inc_d1').onchange = e => { INC_UI.d1 = e.target.value; INC_UI.older = ''; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d2 = INC_UI.d1; INC_UI.vno = {}; LIMIT = {}; render(); };
+  if ($('inc_d2')) $('inc_d2').onchange = e => { INC_UI.d2 = e.target.value; INC_UI.older = ''; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d1 = INC_UI.d2; INC_UI.vno = {}; LIMIT = {}; render(); };
+  if ($('inc_older')) {
+    $('inc_older').oninput = e => {
+      const prev = parseInt(INC_UI.older, 10) > 0, v = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+      INC_UI.older = v;
+      if (v) { INC_UI.d1 = ''; INC_UI.d2 = ''; if (!prev && parseInt(v, 10) > 0) INC_UI.sort = 'old'; }
+      clearTimeout(t); t = setTimeout(() => { INC_UI.vno = {}; LIMIT = {}; keepFocus(); }, 220);
+    };
+    $('inc_older').onkeydown = e => { if (e.key === 'Escape') { INC_UI.older = ''; INC_UI.vno = {}; LIMIT = {}; render(); } };
+  }
+  if ($('inc_dclr')) $('inc_dclr').onclick = () => { INC_UI.d1 = ''; INC_UI.d2 = ''; INC_UI.older = ''; INC_UI.vno = {}; LIMIT = {}; render(); };
   if ($('inc_sort')) $('inc_sort').onclick = () => { INC_UI.sort = INC_UI.sort === 'old' ? 'new' : 'old'; LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-imt]').forEach(b => b.onclick = () => { INC_UI.mt = b.dataset.imt; LIMIT = {}; render(); });
   if ($('inc_mt')) $('inc_mt').onchange = e => { INC_UI.mt = e.target.value; LIMIT = {}; render(); };
@@ -1578,7 +1582,7 @@ function rUrgent() {
 //   ]
 //   يعرض آخر 30 يومًا (المعلّقة قيد الاستلام + المُستلمة)، ويطابقها تلقائيًا مع طلبات الفروع لتفعيل ✓ بدون تدخل يدوي.
 const INC_DAYS = 30;
-let INC_UI = {st: 'open', dir: 'in', cdir: 'all', cp: 'all', from: 'all', to: 'all', d1: '', d2: '', sort: 'new', mt: 'all', q: '', srch: false, vno: {}};
+let INC_UI = {st: 'open', dir: 'in', cdir: 'all', cp: 'all', from: 'all', to: 'all', d1: '', d2: '', older: '', sort: 'new', mt: 'all', q: '', srch: false, vno: {}};
 const incIsWh = name => !!(name && D && D.branches && !D.branches.includes(name));
 const incPlaceCol = name => incIsWh(name) ? '#6d28d9' : brCol(name);
 const incPlaceLbl = name => incIsWh(name) ? '🏭 ' + name : brLbl(name);
@@ -1586,6 +1590,8 @@ const incPlaceRank = name => incIsWh(name) ? 50 : brRank(name);
 const incPlaceMatch = (place, sel) => sel === 'all' ? true : sel === '__WH__' ? incIsWh(place) : place === sel;
 const incIsoLocal = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function incDateOk(ts) {
+  const od = parseInt(INC_UI.older, 10);
+  if (od > 0) return !!ts && ts <= Date.now() - od * 86400000;
   if (!INC_UI.d1 && !INC_UI.d2) return true;
   if (!ts) return false;
   if (INC_UI.d1) { const p = INC_UI.d1.split('-').map(Number); if (ts < new Date(p[0], p[1] - 1, p[2], 0, 0, 0, 0).getTime()) return false; }
@@ -2093,14 +2099,12 @@ function rInc() {
         <button type="button" class="inc-tab" data-ist="rej" aria-pressed="${st === 'rej'}" style="--pc:#b3402c"><i class="tb-dot" style="background:#b3402c"></i>المرفوضة <em>${fm(rejTot)}</em></button>
       </div>`;
 
-  const todayIso = incIsoLocal(now), old7Iso = incIsoLocal(now - 7 * 86400000), old30Iso = incIsoLocal(now - 30 * 86400000), last7Iso = incIsoLocal(now - 6 * 86400000);
-  const dtBarHtml = showOld => `<div class="inc-dtrow" aria-label="فلترة حسب التاريخ">
+  const todayIso = incIsoLocal(now), hasDt = !!(INC_UI.d1 || INC_UI.d2 || parseInt(INC_UI.older, 10) > 0);
+  const dtBarHtml = () => `<div class="inc-dtrow" aria-label="فلترة حسب التاريخ">
     <label class="inc-dfld">من تاريخ<input type="date" id="inc_d1" value="${esc(INC_UI.d1)}" max="${todayIso}" class="${INC_UI.d1 ? 'on' : ''}" title="التحويلات من هذا التاريخ (بعده)"></label>
     <label class="inc-dfld">إلى تاريخ<input type="date" id="inc_d2" value="${esc(INC_UI.d2)}" max="${todayIso}" class="${INC_UI.d2 ? 'on' : ''}" title="التحويلات حتى هذا التاريخ (قبله)"></label>
-    ${showOld ? `<button type="button" class="inc-dpre warn" data-idpre="old7" aria-pressed="${!INC_UI.d1 && INC_UI.d2 === old7Iso}">أقدم من أسبوع</button>
-    <button type="button" class="inc-dpre warn" data-idpre="old30" aria-pressed="${!INC_UI.d1 && INC_UI.d2 === old30Iso}">أقدم من شهر</button>` : ''}
-    <button type="button" class="inc-dpre" data-idpre="last7" aria-pressed="${INC_UI.d1 === last7Iso && INC_UI.d2 === todayIso}">آخر 7 أيام</button>
-    ${(INC_UI.d1 || INC_UI.d2) ? '<button type="button" class="inc-dpre clr" id="inc_dclr" title="مسح فلتر التاريخ">✕ مسح</button>' : ''}
+    <label class="inc-dfld">أقدم من<input type="number" id="inc_older" min="1" max="3650" step="1" inputmode="numeric" placeholder="—" value="${esc(INC_UI.older)}" class="inc-older${parseInt(INC_UI.older, 10) > 0 ? ' on' : ''}" title="اكتب عدد الأيام (مثلاً: 7 أو 10 أو 50) لحصر كل التحويلات الأقدم من هذا العدد من اليوم">يوم</label>
+    ${hasDt ? '<button type="button" class="inc-dpre clr" id="inc_dclr" title="مسح فلتر التاريخ">✕ مسح</button>' : ''}
     <button type="button" class="inc-dpre" id="inc_sort" aria-pressed="${INC_UI.sort === 'old'}" style="margin-inline-start:auto" title="تبديل الترتيب بين الأحدث والأقدم">${INC_UI.sort === 'old' ? '↑ الأقدم أولًا' : '↓ الأحدث أولًا'}</button>
   </div>`;
 
