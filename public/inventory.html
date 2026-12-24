@@ -594,7 +594,7 @@ let EXP_UI = {f: 'all', sort: 'exp_asc'};
 let LIST_UI = {q: '', cat: 'all', sub: 'all', stock: 'all', promo: false, sort: 'val', ed: null};
 function listStart() {
   if (LIST_OFF || !(LIST || STOCK) || !window.EB_LIST) return;
-  LIST_OFF = EB_LIST.watchOverrides(m => { LIST_OV = m || {}; if (D && (LIST || STOCK)) keepFocus(); });
+  LIST_OFF = EB_LIST.watchOverrides(m => { LIST_OV = m || {}; if (D && LIST) keepFocus(); });   // the stock screen shows no categories: nothing to redraw
 }
 
 async function getDoc(id) {
@@ -602,8 +602,35 @@ async function getDoc(id) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return (await r.json()).fields || {};
 }
+// Management sessions with cost keep nothing on the device, so every opening downloads the data again. The documents are
+// encrypted and readable without a sign-in, so the download starts beside the live sign-in check instead of after it;
+// nothing is opened before that check gives the keys. Only the document names of the last opening are remembered
+// (sessionStorage), never data. Any failure here falls back to the usual download.
+const PARTS_KEY = 'eb_inv_parts';
+let PRE = null;
+function preload(uid) {
+  const soft = id => getDoc(id).catch(() => null);
+  PRE = {idx: soft('inv_index'), live: soft('inv_live'), parts: new Map()};
+  let m = null; try { m = JSON.parse(sessionStorage.getItem(PARTS_KEY)); } catch (e) {}
+  if (!m || m.uid !== uid || !Array.isArray(m.ids)) return;
+  const pre = PRE;
+  pre.idx = pre.idx.then(f => { if (f && f.stamp && f.stamp.stringValue === m.stamp) for (const id of m.ids) pre.parts.set(id, soft(id)); return f; });
+}
+const getPart = async id => { const p = PRE && PRE.parts.get(id), f = (p && await p) || await getDoc(id); return f.part.stringValue; };
+// the live stock is put on the data before the first drawing, so the screen is drawn once; it never holds the screen more than half a second.
+// Only for data with cost, which is never cached: cached data must stay as it was uploaded.
+async function liveFirst(d) {
+  const p = PRE && PRE.live; if (!p || d.scope !== 'all' || d.cost === false) return;
+  const get = (async () => {
+    const g = await p; if (!g || !g.vault || !g.base || g.base.stringValue !== STAMP) return null;
+    const L = await openLive(JSON.parse(g.vault.stringValue)); return L && L.base === STAMP ? {L, st: g.stamp.stringValue} : null;
+  })().catch(() => null);
+  const x = await Promise.race([get, new Promise(r => setTimeout(() => r(null), 500))]);
+  if (x) { D = d; liveApply(x.L); LIVE = x.st; }
+}
 async function loadIndex() {
-  const f = await getDoc('inv_index'); IDX = JSON.parse(f.vault.stringValue); STAMP = f.stamp ? f.stamp.stringValue : '';
+  const pre = PRE && PRE.idx; if (PRE) PRE.idx = null;
+  const f = (pre && await pre) || await getDoc('inv_index'); IDX = JSON.parse(f.vault.stringValue); STAMP = f.stamp ? f.stamp.stringValue : '';
   $('stamp').textContent = STAMP;
 }
 async function unlock(pw) {
@@ -614,8 +641,9 @@ async function unlock(pw) {
       ? await EB_FAST.deriveKey(uid, pw, e.s, IDX.iter, base)
       : await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.s), iterations: IDX.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
     try { await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.ci)}, key, b64(e.cc)); } catch (x) { continue; }
-    const parts = await Promise.all(e.parts.map(id => getDoc(id).then(f => f.part.stringValue)));
+    const parts = await Promise.all(e.parts.map(getPart));
     const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.i)}, key, b64(parts.join('')));
+    if (uid) try { sessionStorage.setItem(PARTS_KEY, JSON.stringify({uid, stamp: STAMP, ids: e.parts})); } catch (x) {}
     const txt = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     return JSON.parse(txt);
   }
@@ -652,6 +680,7 @@ async function login(pw, typed, fromSession) {
   $('go').disabled = false; $('go').textContent = 'دخول';
   if (!d) { if (typed && !$('err').textContent) $('err').textContent = 'كلمة المرور غير صحيحة.'; return false; }
   PW = pw; if (!fromSession) try { $('rem').checked ? localStorage.setItem(EB_LS, pw) : 0; } catch (e) {}
+  await liveFirst(d); PRE = null;
   openData(d, STAMP, false); trStart(); listStart(); liveCheck();
   if (fromSession && window.EB_LOG) EB_LOG('فتح المخزون');
   return true;
@@ -665,6 +694,7 @@ $('out').addEventListener('click', async () => { D = null; PW = null; try { loca
   let fromCache = false;
   if (fast && fast.can(needMod)) {
     SESS = fast; showAppShell();
+    if (fast.kind !== 'branch') preload(fast.uid);   // branches open from their own encrypted cache
     const [cInv, cLive] = await Promise.all([EB_FAST.getData(fast.uid, 'inv'), EB_FAST.getData(fast.uid, 'inv_live')]);
     if (cInv && cInv.data) {
       fromCache = true;
@@ -824,7 +854,7 @@ const admin = () => D.scope === 'all';
 const hasCost = () => D.scope === 'all' && D.cost !== false;
 const money = (p, c) => `<span class="num">${fm(p)}</span>${hasCost() && c != null ? `<small class="mute"> · تكلفة <span class="num">${fm(c)}</span></small>` : ''}`;
 const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
-const match = i => { const x = it(i); if (Q.cat && x[2] !== Q.cat) return false; if (EB_SCAN.has(x[3], Q.q)) return true; const w = nrm(Q.q).trim().split(' ').filter(Boolean), h = nrm(x[1]) + ' ' + x[0]; return w.every(t => h.includes(t)); };
+const match = i => { const x = it(i); if (Q.cat && x[2] !== Q.cat) return false; if (!Q.q.trim()) return true; if (EB_SCAN.has(x[3], Q.q)) return true; const w = nrm(Q.q).trim().split(' ').filter(Boolean), h = nrm(x[1]) + ' ' + x[0]; return w.every(t => h.includes(t)); };
 const byBarcode = v => { const r = []; for (let i = 0; i < D.items.length; i++) if (EB_SCAN.has(D.items[i][3], v)) r.push(i); return r; };
 const bks = () => view === 'all' ? Object.keys(D.b) : [view];
 const cats = () => [...new Set(D.items.map(x => x[2]))].sort();
@@ -924,7 +954,7 @@ function render() {
   $('sub').textContent = LIST_OUT ? 'أصناف الليستة غير المتوفرة في الفرع، وأين تتوفر لطلبها بتحويل' : LIST ? '' : STOCK ? '' : ONLY ? '' : view === 'all' ? 'النواقص وطلبية المستودع والرواكد لكل الفروع' : 'ماذا ينقصك، وما الذي يحتاج انتباهك';
   const S = bks().map(b => D.b[b]);
   const cnt = f => S.reduce((a, x) => a + f(x), 0);
-  const expCntAll = expShelfRows().length;
+  const expCntAll = ONLY || STOCK || LIST ? 0 : expShelfRows().length;   // only the inventory screen shows this count
   const secs = [['sum', 'الملخص'], ['stock', 'الأرصدة'], ['short', 'النواقص', cnt(x => x.short.length)], ['exp', 'منتهية على الرف', expCntAll], ['trans', 'التحويلات', view === 'all' ? cnt(x => x.tout.length) : cnt(x => x.tout.length + x.tin.length)],
     ['alerts', 'التحليل الذكي', cnt(x => x.alerts.length)], ['stag', 'الرواكد والإرجاع', cnt(x => x.stag.length)]];
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
@@ -3169,6 +3199,8 @@ function demoIncFor(i) {
   const h = (i * 2654435761 >>> 0) % 100;
   return h < 26 ? DEMO_INC_P[h % DEMO_INC_P.length] : 0;
 }
+// incentive % of a list item, without working out its whole price
+function incPctOf(i) { const r = pxOf(i); if (!r) return 0; return r[7] != null ? (+r[7] > 0 ? +r[7] : 0) : (window.EB_DEMO ? demoIncFor(i) : 0); }
 function priceChain(i) {
   const r = pxOf(i); if (!r) return null;
   const [, card, cst0, bat, , pro, vat0, inc0] = r;
@@ -3215,11 +3247,11 @@ function priceCell(i) {
 function rStock() {
   const BN = D.branches;
   let baseRows = D.stock.filter(r => match(r[0]));
-  const listCnt = baseRows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; }).length;
+  const listCnt = baseRows.filter(r => incPctOf(r[0]) > 0).length;
   const exMap = expItemMap();
   const expCnt = baseRows.filter(r => exMap.has(r[0])).length;
   let rows = baseRows;
-  if (STK_LIST) rows = rows.filter(r => { const c = priceChain(r[0]); return c && c.incPct > 0; });
+  if (STK_LIST) rows = rows.filter(r => incPctOf(r[0]) > 0);
   if (STK_EXP) rows = rows.filter(r => exMap.has(r[0]));
   const tot = r => r[1].reduce((a, x) => a + x, 0);
   rows.sort((x, y) => STK_EXP ? ((exMap.get(x[0])?.oldestDx ?? 0) - (exMap.get(y[0])?.oldestDx ?? 0) || tot(y) - tot(x)) : (tot(y) - tot(x)));
