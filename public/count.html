@@ -100,6 +100,7 @@ td.n.num{text-align:start}
 import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { supCount, supplierList, summary } from "./supcount-calc.js";
+import { boxPrice, label, loadDeals, offers, settle } from "./deals-calc.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -130,7 +131,7 @@ async function unlock(keys, uid, index = "cnt_index") {
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
       const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
-      return { data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()), stamp };
+      return { data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()), stamp, pw };
     }
   }
   return null;
@@ -142,7 +143,7 @@ async function unlock(keys, uid, index = "cnt_index") {
 //       cur: [[current stock per branch (boxes)] per item], mv: [[day, branch, sold, returned, net movement, ...] per item] }  (day = days after `from`)
 let S = null, C = null, BR = -1, RES = null, LIM = 100;
 // D = the batches with their suppliers (dash/cns_*, shape in supcount-calc.js), loaded only when «أصناف مورد» is opened and never kept on the device
-let D = null, DP = null, TERMS = {}, PUR = null, DERR = false, SUPL = [], SHOW = "all";
+let D = null, DP = null, TERMS = {}, PUR = null, PUD = null, DEALS = null, DERR = false, SUPL = [], SHOW = "all";
 const OPEN = new Set(), F = { from: "", to: "", mode: "list", list: "", sup: "" };
 const loadSup = () => DP ||= unlock(S.keys, S.uid, "cns_index").then(async r => {
   if (!r) throw new Error("no key");
@@ -150,6 +151,8 @@ const loadSup = () => DP ||= unlock(S.keys, S.uid, "cns_index").then(async r => 
   if (!window.EB_DEMO && (S.owner || S.can("payables"))) try { const s = await fs.getDoc(fs.doc(db, "po_pay", "cfg_terms")); if (s.exists()) TERMS = s.data().map || {}; } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المستخدم الشيت الأصلي."); }
   // the totals of the supplier invoices (the purchases report's data, cost key only; left out = worked out from the batches)
   if (r.data.cost) try { const p = await unlock(S.keys, S.uid, "pur_index"); PUR = p && p.data; } catch (e) { PUR = null; }
+  // the deals of the suppliers (suppliers.html): null = this account may not read them, or they could not be opened
+  if (r.data.cost && (S.owner || S.can("payables"))) try { DEALS = await loadDeals(fs, db, r.pw); } catch (e) { DEALS = null; }
   D = r.data; SUPL = supplierList(D); DERR = false; }).catch(() => { DP = null; DERR = true; });
 const DAY = 864e5, dn = s => Math.round(Date.parse(s + "T00:00:00Z") / DAY), ds = n => new Date(n * DAY).toISOString().slice(0, 10);
 const hasCost = () => !!C.cost;
@@ -280,6 +283,23 @@ function sumCard() {
     <tr><td>الباقي من بضاعته دلوقتي بسعر التكلفة</td><td class="n num" colspan="${RES.sum.length}"><b>${fm(RES.left[0])}</b>${br2(RES.left[0], RES.left[1], fm)}</td></tr></tbody></table></div>
     <div class="note" style="margin:0">${BR < 0 ? "" : "الفواتير والمرتجع لكل الشركة، والمباع والباقي للفرع المختار بس. "}المباع في الفترة ممكن يكون منه بضاعة من فواتير أقدم من أول الفترة. الباقي في الصيدليات من غير المستودعات.${est ? " إجمالي الفواتير هنا محسوب من التشغيلات (تقريبي)." : ""}</div></div>`;
 }
+// what he is paid: sold at his invoice cost, less his deals (suppliers.html). Deductions already entered in ICP are shown beside it, never taken off again
+const SKIP = { inv: "موجود في الفاتورة أصلًا، مش بيتخصم تاني", date: "مش ساري في الفترة دي", branch: "بيتحسب لكل الشركة، اختار كل الفروع" };
+function dealCard() {
+  if (!RES.sum || !(S.owner || S.can("payables"))) return "";
+  const link = `<a class="lnk" href="suppliers.html${window.EB_DEMO ? "?demo=1" : ""}">الموردين والديلات</a>`, x = RES.deal;
+  if (!x) return `<div class="card"><h2>الصافي بعد الديلات</h2><div class="miss" style="margin:0">تعذّر فتح ديلات الموردين، فالصافي مش ظاهر. حدّث الصفحة وحاول تاني.</div></div>`;
+  const kg = x.offers.length > 0;
+  if (!x.lines.length && !kg) return `<div class="card"><h2>الصافي بعد الديلات</h2><div class="note" style="margin:0">مفيش ديلات متسجلة للمورد ده. سجّلها من ${link} علشان يظهر الصافي اللي ياخده.</div></div>`;
+  return `<div class="card"><h2>الصافي بعد الديلات</h2><div class="in"><table class="sm"><thead><tr><th>بالريال شامل الضريبة</th><th class="n">الفترة المختارة</th></tr></thead><tbody>
+    <tr><td>المباع بسعر تكلفة فاتورته</td><td class="n num">${fm(x.raw)}</td></tr>
+    ${x.offers.map(r => `<tr><td>${esc(r.o.n)}: عرض ${r.o.b}+${r.o.f}<span class="cd">${r.price === null ? "سعر العلبة مش معروف، فالحساب زي ما هو" : `خرج ${fq(r.out)} علبة، يتحاسب على ${fq(r.paid)} × ${f2(r.price)} = ${fm(r.due)} (كانت محسوبة ${fm(r.was)})`}</span></td><td class="n num">${r.price === null ? "—" : fm(r.adj)}</td></tr>`).join("")}
+    ${kg ? `<tr><td><b>المباع اللي يتحاسب عليه</b></td><td class="n num"><b>${fm(x.sold)}</b></td></tr>` : ""}
+    ${x.lines.map(l => `<tr><td>${esc(l.x.n)}<span class="cd">${esc(label({ ...l.x, inv: 0 }))}${l.skip ? ` · ${SKIP[l.skip]}` : ""}</span></td><td class="n num">${l.skip ? "—" : fm(-l.amt)}</td></tr>`).join("")}
+    <tr><td>إجمالي الخصم</td><td class="n num">${fm(-x.total)}</td></tr><tr><td><b>الصافي اللي ياخده</b></td><td class="n num"><b>${fm(x.net)}</b></td></tr></tbody></table></div>
+    ${x.icp.n ? `<div class="alt" style="margin-bottom:8px">متسجل له في ICP في نفس الفترة ${x.icp.n} خصم بإجمالي ${`<b class="num">${fm(x.icp.v)}</b>`} ريال، ومش مخصوم هنا. لو هو نفس الديل، ماتخصمهوش مرتين وقت السداد.</div>` : ""}
+    <div class="note" style="margin:0">الصافي = المباع في الفترة ناقص الديلات، من غير المدفوعات السابقة. المبلغ الشهري بيتحسب بعدد أيام الفترة من الشهر.${kg ? ` في أصناف العروض العلب بتتعد من بداية العرض (أو من <span class="num">${esc(D.from)}</span>)، وسعر العلبة متوسط فواتيره المدفوعة بالبونص من غير الفواتير المجانية.${BR < 0 ? "" : " والعد هنا لعلب الفرع لوحده، فمجموع الفروع ممكن يفرق عن كل الشركة."}` : ""} التعديل من ${link}.</div></div>`;
+}
 function resultSup() {
   const all = RES.rows, r = shown(), sum = k => tot(r, k), brn = BR < 0 ? "كل الفروع" : D.branches[BR], multi = all.filter(x => x.others.length).length, cols = hasCost() ? 10 : 9;
   const line = x => `<tr class="has"><td data-l="الصنف"><span class="nm">${esc(x.name)}</span>${x.est ? ' <span class="est">فيه تقديري</span>' : ""}<span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
@@ -288,7 +308,7 @@ function resultSup() {
     <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b>${br2(x.close, x.pClose)}</td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}${br2(x.now, x.pNow)}</td><td class="n num" data-l="قيمة المباع">${fm(x.value)}${br2(x.value, x.pValue, fm)}</td></tr>
     <tr class="sub"><td colspan="${cols}">${altLine(x)}<button type="button" class="lnk" data-op="${x.i}" aria-expanded="${OPEN.has(x.i)}">${OPEN.has(x.i) ? "إخفاء التفاصيل" : `التشغيلات (${x.batches.length})${x.others.length ? ` والموردين التانيين (${x.others.length})` : ""}`}</button>${OPEN.has(x.i) ? inner(x) : ""}</td></tr>`;
   const foot = [["اشتريناه منه", "bought"], ["رصيد أول الفترة", "open"], ["المباع", "sold", "pSold"], ["وارد وتحويلات وتسويات", "other"], ["رصيد آخر الفترة", "close", "pClose"], ["الرصيد الحالي", "now", "pNow"]].map(([l, k, p]) => `<td class="n num" data-l="${l}">${fq(sum(k))}${p ? br2(sum(k), sum(p)) : ""}</td>`).join("");
-  return sumCard() + `<div class="kp"><div class="k"><b class="num">${fm(r.length)}</b><span>صنف من تشغيلاته</span></div><div class="k"><b class="num">${fq(sum("sold"))}${br2(sum("sold"), sum("pSold"))}</b><span>علبة مباعة من تشغيلاته</span></div>
+  return sumCard() + dealCard() + `<div class="kp"><div class="k"><b class="num">${fm(r.length)}</b><span>صنف من تشغيلاته</span></div><div class="k"><b class="num">${fq(sum("sold"))}${br2(sum("sold"), sum("pSold"))}</b><span>علبة مباعة من تشغيلاته</span></div>
    <div class="k"><b class="num">${fq(sum("close"))}${br2(sum("close"), sum("pClose"))}</b><span>رصيد تشغيلاته آخر الفترة (علبة)</span></div><div class="k"><b class="num">${fm(sum("value"))}${br2(sum("value"), sum("pValue"), fm)}</b><span>قيمة المباع شامل الضريبة</span></div></div>
    <div class="card"><h2>جرد ${esc(RES.sup)}${isCons(D.sups.indexOf(RES.sup)) ? ' <span class="est">تحت التصريف</span>' : ""} · ${esc(brn)} من <span class="num">${esc(RES.d0)}</span> إلى <span class="num">${esc(RES.d1)}</span></h2>
    <div class="row" role="group" aria-label="تصفية الأصناف" style="margin-bottom:8px">${[["all", "كل الأصناف", all.length], ["multi", "بييجي من مورد تاني", multi], ["only", "منه هو بس", all.length - multi]].map(([v, l, n]) => `<button type="button" class="chip" data-show="${v}" aria-pressed="${SHOW === v}">${l} (${fm(n)})</button>`).join("")}</div>
@@ -328,6 +348,21 @@ async function run(fromButton) {
       const col = (a, b, rows) => summary(rows, PUR, D.sid[s], a, b), whole = d0 <= D.from && d1 >= D.to;
       RES.sum = [["الفترة المختارة", col(d0, d1, RES.rows)]]; if (!whole) RES.sum.push(["آخر 12 شهر", col(D.from, D.to, supCount(D, s, D.from, D.to, BR, isCons))]);
       RES.left = [tot(RES.rows, "cNow"), tot(RES.rows, "cpNow")];
+      if (DEALS) {
+        const id = String(D.sid[s]), of = DEALS.s[id]?.offers || [], memo = new Map([[d0 + d1, RES.rows]]), rowsOf = (a, b) => { const k = a + b; if (!memo.has(k)) memo.set(k, supCount(D, s, a, b, BR, isCons)); return memo.get(k); };
+        // the item lines of every invoice tell the all-free invoices from the bonus; loaded once, only for a supplier with offers
+        if (of.length && !PUD) try { const p = await unlock(S.keys, S.uid, "pud_index"); PUD = p && p.data; } catch (e) { PUD = null; }
+        const left = (c, a, b) => { const x = rowsOf(a, b).find(r => r.code === c); return x ? { boxes: x.sold, cost: x.cSold } : { boxes: 0, cost: 0 }; };
+        const price = c => {
+          const it = D.items.find(x => x[0] === c); if (!it) return null;
+          const p = PUD ? boxPrice(PUD.inv.filter(r => String(r[2]) === id).flatMap(r => { const all = r[4].reduce((t, l) => t + l[2] - l[3], 0); return r[4].filter(l => PUD.it[l[0]][0] === c).map(l => [l[2] - l[3] + l[4], l[1] / (it[3] || 1), all]); })) : null;
+          if (p !== null) return p;
+          // not bought in the report's 400 days: the batches of his older invoices, a batch that cost nothing is a free one
+          return boxPrice(D.bt.filter(b => D.items[b[0]] === it && b[8] && b[8][s] > 0).map(b => { let q = 0; for (let k = 0; k < b[4].length; k += 3) if (b[4][k + 1] === s) q += b[4][k + 2]; q /= it[3] || 1; return [q * b[8][s] * (1 + (it[4] > 0 ? it[4] : 0) / 100), q, 1]; }));
+        };
+        const prices = new Map(of.map(o => [o.c, price(o.c)])), offs = (a, b) => offers(of, a, b, left, c => prices.get(c), D.from), at = (a, b) => summary(rowsOf(a, b), PUR, D.sid[s], a, b), sold = (a, b) => at(a, b).sold + offs(a, b).reduce((t, r) => t + r.adj, 0), ded = (PUR?.ded || []).filter(r => String(r[1]) === id && r[0] >= d0 && r[0] <= d1);
+        RES.deal = { ...settle(DEALS.s[id]?.deals || [], d0, d1, (on, a, b) => on === "buy" ? at(a, b).net : sold(a, b), BR < 0), raw: at(d0, d1).sold, offers: offs(d0, d1), icp: { n: ded.length, v: ded.reduce((t, r) => t + r[3], 0) } };
+      }
     }
   } else {
     if (!F.list.trim()) return toast("اكتب أسماء أو أكواد الأصناف أولًا.");
@@ -357,6 +392,7 @@ function excelSup(X) {
   const top = [["جرد المورد: " + RES.sup + " - " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", D.data_time], []], wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
   const add = (name, head, body) => { const ws = X.utils.aoa_to_sheet([...top, head, ...body.map(r => r.map(n))]); ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 15 })); X.utils.book_append_sheet(wb, ws, name); };
   if (RES.sum) add("الملخص", ["بالريال شامل الضريبة", ...RES.sum.map(c => c[0])], [["إجمالي فواتيره", "buy"], ["عدد الفواتير", "n"], ["مرتجع له", "back"], ["صافي المشترى منه", "net"], ["المباع بسعر تكلفة فاتورته", "sold"], ["المباع بالنسبة والتناسب", "pSold"], ...(BR < 0 ? [["نسبة المباع من صافي المشترى %", "pct"]] : []), ["نفس المباع بسعر البيع", "sales"]].map(([l, k]) => [l, ...RES.sum.map(c => c[1][k])]).concat([["الباقي دلوقتي بسعر التكلفة", RES.left[0]]]));
+  if (RES.deal && RES.deal.lines.length + RES.deal.offers.length) add("الصافي بعد الديلات", ["البيان", "الديل", "بالريال شامل الضريبة", "ملاحظة"], [["المباع بسعر تكلفة فاتورته", "", RES.deal.raw, ""], ...RES.deal.offers.map(r => [r.o.n, `عرض ${r.o.b}+${r.o.f}`, r.price === null ? "" : r.adj, r.price === null ? "سعر العلبة مش معروف" : `خرج ${fq(r.out)}، يتحاسب على ${fq(r.paid)} × ${f2(r.price)}`]), ["المباع اللي يتحاسب عليه", "", RES.deal.sold, ""], ...RES.deal.lines.map(l => [l.x.n, label({ ...l.x, inv: 0 }), l.skip ? "" : -l.amt, SKIP[l.skip] || ""]), ["إجمالي الخصم", "", -RES.deal.total, ""], ["الصافي اللي ياخده", "", RES.deal.net, ""], ...(RES.deal.icp.n ? [["متسجل له في ICP (مش مخصوم هنا)", "", RES.deal.icp.v, ""]] : [])]);
   add("الجرد", ["كود الصنف", "الصنف", "التصنيف", "السعر شامل الضريبة", ...(c ? ["التكلفة"] : []), "اشتريناه منه في الفترة", "رجّعنا له", "رصيد أول الفترة", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع", "المباع بالنسبة والتناسب", "رصيد آخر الفترة بالنسبة", "الرصيد الحالي بالنسبة", "قيمة المباع بالنسبة", "فيه تقديري", "موردين تانيين", "اشتريناه من غيره في الفترة", "من غيره في 12 شهر", "المباع من غيره", "رصيد غيره الحالي"],
     rows.map(x => [x.code, x.name, x.cat, x.price, ...(c ? [x.cost] : []), x.bought, x.back, x.open, x.sold, x.other, x.close, x.now, x.value, x.pSold, x.pClose, x.pNow, x.pValue, x.est ? "نعم" : "", x.others.map(o => o.name).join("، "), tot(x.others, "bought"), tot(x.others, "year"), tot(x.others, "sold"), tot(x.others, "now")]));
   add("التشغيلات", ["كود الصنف", "الصنف", "رقم التشغيلة", "الانتهاء", "السعر شامل الضريبة", ...(c ? ["التكلفة"] : []), "اشتريناه منه في الفترة", "رصيد أول الفترة", "المباع (صافي)", "رصيد آخر الفترة", "الرصيد الحالي", "المباع بالنسبة والتناسب", "الرصيد الحالي بالنسبة", "تقديري: نفس الرقم من"],

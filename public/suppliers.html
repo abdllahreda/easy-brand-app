@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الموردين والديلات</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.subbar{background:var(--g);color:#dde5f5;font-size:12px;padding:0 18px 8px}.subbar:empty{display:none}
+nav.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs:empty{display:none;margin:0}
+nav.tabs button{flex:none;white-space:nowrap;font:inherit;color:#dde5f5;background:none;border:0;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+nav.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:18px 14px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;cursor:pointer;color:inherit}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pri{background:var(--g);color:#fff}.sec{background:var(--g2);color:var(--g)}
+input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:120px;resize:vertical}
+select{max-width:100%}
+.scroll{overflow-x:clip}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.miss{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.adm{font-size:11px;background:#f3d36b;color:#5a4300;border-radius:999px;padding:0 6px;margin-inline-start:4px}
+.more{display:block;margin:10px auto 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:18px}header a,header button.l{padding:4px 10px;font-size:13px;min-height:32px}nav.tabs{margin-top:6px}nav.tabs button{padding:4px 11px;min-height:32px;font-size:13px}.subbar{padding:0 12px 6px}.scroll{max-height:none;overflow-y:visible}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+ .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
+
+.act{background:var(--g2);color:var(--g);border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:5px 12px;min-height:36px;cursor:pointer}
+.act.on{background:var(--ok);color:#fff}
+.goal{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:16px;margin-bottom:12px}
+.goal input{width:78px;font-family:inherit;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:center;font-weight:700;font-size:17px;min-height:42px}
+.gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gp{font:inherit;text-align:start;background:var(--bg);border:2px solid transparent;border-radius:14px;padding:12px 14px;cursor:pointer;color:inherit;min-width:0}
+.gp[aria-pressed=true]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 9%,#fff)}
+.gp b{display:block;text-align:right;font-size:26px;line-height:1.25;color:var(--gc)}.gp strong{display:block;font-size:15px}.gp small{color:var(--mute);font-size:12.5px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin-top:12px}.bar i{display:block;min-width:2px}
+.fl{display:flex;gap:7px;flex-wrap:wrap}.fl .chip{font-size:13px;min-height:38px;padding:4px 12px}
+.tg{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:2px 0 0 4px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.tg.loss,.tg.weak,.tg.offer{background:var(--badbg);color:var(--bad)}.tg.high{background:#efe8fb;color:#5b3aa6}.tg.two{background:var(--g2);color:var(--g)}
+.pu{display:grid;grid-template-columns:auto auto;gap:0 10px;justify-content:start;font-size:13px}.pu b{font-size:14px}.pu span{color:var(--mute)}
+.pct{font-size:18px;font-weight:700}.low{color:var(--bad)}.ok{color:var(--ok)}.high{color:#5b3aa6}
+.mk{width:86px;font:inherit;padding:5px 8px;border:1.5px solid var(--line);border-radius:10px;min-height:38px;background:#fff;color:var(--ink);text-align:center}
+dialog{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#10231e99}
+dialog input{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink);width:100%}dialog .fld{margin-top:10px}
+.pv{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px}.pv:empty{display:none}
+.tg.wait{background:var(--warnbg);color:var(--warn);margin:0}.tg.done{background:var(--okbg);color:var(--ok);margin:0}
+.tbl{min-width:1080px}.tbl td{font-size:13.5px}.tbl tr.done{opacity:.62}
+details.how summary,td details summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px}
+.bt{font-size:12.5px}.bt td,.bt th{padding:3px 6px;position:static}
+.menu{display:flex;gap:5px;flex-wrap:wrap}
+.tbl>thead th{color:var(--ink);font-weight:700}.tx{display:block;font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap}
+@media(min-width:761px) and (max-width:1180px){.scroll{overflow:auto;max-height:calc(100dvh - var(--th,0px) - 130px)}.scroll thead th{top:0}}
+@media(max-width:760px){.gr{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{min-width:0}.stack td{padding-inline-start:8em}.stack td::before{width:7.5em;margin-inline-start:-8em}.stack tr{display:block}.stack td.nmc{padding-inline-start:0;position:sticky;top:var(--th,0px);z-index:5;background:var(--card);transition:top .22s cubic-bezier(.2,.8,.2,1)}.stack td.nmc::before{display:none}.goal{font-size:15px}.stack .bt tr{display:table-row}.stack .bt td{display:table-cell;padding:3px 6px}.stack .bt td::before{display:none}}
+.sup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto auto;gap:6px 14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.sup:last-child{border:0}.sup b{font-size:16px}.st{font-size:12px;background:var(--g2);color:var(--g);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.dl{display:flex;flex-wrap:wrap;gap:5px}.dl span{font-size:13px;background:var(--okbg);color:var(--ok);border-radius:8px;padding:2px 9px}.dl span.i{background:var(--bg);color:var(--mute)}.dl span.old{text-decoration:line-through;background:var(--bg);color:var(--mute)}
+.deal{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+dialog select{width:100%;min-height:44px}.ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;min-height:40px}dialog .ck input{width:20px;height:20px;min-height:0;flex:none}
+.err{color:var(--bad);font-weight:700;margin-top:10px}.err:empty{display:none}.del{color:var(--bad);background:none;border:0;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
+@media(max-width:760px){.sup{grid-template-columns:minmax(0,1fr) auto}.sup .dl{grid-column:1/-1;order:3}.sup .buy{order:4}.sup .btn{order:5}}
+[hidden]{display:none!important}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>الموردين والديلات</h1></div>
+  <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+</div></header>
+<div class="subbar"><div class="wrap" id="meta"></div></div>
+<main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
+<dialog id="dlg" aria-label="تعريف المورد والديلات"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { getSession, logoutAll, logAct } from "./auth.js";
+import { db, fs } from "./common.js";
+import { runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { HOW, ON, label, problem, offerProblem, settle, loadDeals, saveSupplier } from "./deals-calc.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fm = v => Math.round(v).toLocaleString("en-US");
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+
+// ---------- the purchases report's data (management password with cost only; never kept on the device) ----------
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+async function unlock(keys, uid, index) {
+  const f = await getDoc(index), idx = JSON.parse(f.vault.stringValue);
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+    for (const e of idx.entries) {
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      return { pw, data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) };
+    }
+  }
+  return null;
+}
+
+// ---------- state ----------
+// L = suppliers: [{ id, name, buy: net invoices of the last 12 months with VAT, st: status in the payables screen }]; DL = the deals (deals-calc.js)
+let S = null, PUR = null, PW = null, L = [], DL = { s: {} }, CAN = false, LIM = 60, E = null, CNS = null;
+const U = { q: "", f: "all" }, today = new Date().toISOString().slice(0, 10);
+const stName = s => /^\d+$/.test(String(s)) ? s + " يوم" : s === "ت" ? "تحت التصريف" : s === "م" ? "مشاكل" : "";
+const dealsOf = id => DL.s[id]?.deals || [], offersOf = id => DL.s[id]?.offers || [], has = id => dealsOf(id).length + offersOf(id).length > 0;
+// the items of his invoices (from the supplier count's data), for the offers
+function itemsOf(id) {
+  if (!CNS) return [];
+  const s = CNS.sid.findIndex(x => String(x) === id), got = new Set(); if (s < 0) return [];
+  for (const b of CNS.bt) for (let k = 1; k < b[4].length; k += 3) if (b[4][k] === s) got.add(b[0]);
+  return [...got].map(i => [CNS.items[i][0], CNS.items[i][1]]).sort((a, b) => a[1].localeCompare(b[1]));
+}
+const old = x => x.how === "once" ? false : !!x.to && x.to < today;
+
+function shown() {
+  const w = nrm(U.q).split(" ").filter(Boolean);
+  return L.filter(s => w.every(x => nrm(s.name).includes(x)) && (U.f === "all" || (U.f === "with") === has(s.id)));
+}
+const line = s => `<div class="sup"><div><b>${esc(s.name)}</b>${stName(s.st) ? ` <span class="st">${esc(stName(s.st))}</span>` : ""}${DL.s[s.id]?.who ? `<div class="small mute">${esc(DL.s[s.id].who)}${DL.s[s.id].tel ? ` · <span class="num">${esc(DL.s[s.id].tel)}</span>` : ""}</div>` : ""}</div>
+  <div class="dl">${dealsOf(s.id).map(x => `<span class="${old(x) ? "old" : x.inv ? "i" : ""}">${esc(x.n)}: ${esc(label(x))}</span>`).join("") + offersOf(s.id).map(o => `<span>${esc(o.n)}: ${o.b}+${o.f} مجانًا</span>`).join("") || '<i class="small mute">مفيش ديلات متسجلة</i>'}</div>
+  <div class="small mute buy">مشتريات 12 شهر <b class="num" style="font-size:14px">${fm(s.buy)}</b></div>
+  <button type="button" class="btn sec" data-ed="${esc(s.id)}" aria-label="${CAN ? "تعديل" : "عرض"} ${esc(s.name)}">${CAN ? "تعديل" : "عرض"}</button></div>`;
+function list() {
+  const a = shown();
+  $("list").innerHTML = (a.slice(0, LIM).map(line).join("") || '<div class="empty">مفيش مورد مطابق.</div>') + (a.length > LIM ? `<button type="button" class="btn sec" id="more" style="display:block;margin:12px auto 0">عرض المزيد (${fm(a.length - LIM)} متبقٍ)</button>` : "");
+  document.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => edit(b.dataset.ed));
+  if ($("more")) $("more").onclick = () => { LIM += 100; list(); };
+}
+function render() {
+  const n = L.filter(s => has(s.id)).length;
+  $("body").innerHTML = `<div class="card"><div class="row"><label class="fld" style="flex:1 1 240px">المورد<input type="search" id="q" value="${esc(U.q)}" placeholder="اكتب جزءًا من اسم المورد"></label>
+    <div class="row" role="group" aria-label="تصفية الموردين">${[["all", "الكل", L.length], ["with", "له ديلات", n], ["none", "من غير ديلات", L.length - n]].map(([v, l, c]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${U.f === v}">${l} (${fm(c)})</button>`).join("")}</div></div>
+    <div class="note" style="margin:10px 0 0">الديلات اللي بتسجلها هنا بتتخصم من المباع في «جرد المورد» علشان يظهر الصافي اللي المورد ياخده. والصنف اللي عليه عرض (زي 2+1) بيتحاسب المورد فيه على العلب المدفوعة بس. حالة المورد (مدة السداد أو تحت التصريف) بتتغير من شاشة المستحقات.</div></div>
+    <div class="card" id="list"></div>`;
+  $("q").oninput = e => { U.q = e.target.value; LIM = 60; list(); };
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { U.f = b.dataset.f; LIM = 60; render(); });
+  list();
+}
+
+// ---------- one supplier ----------
+const NAMES = ["خصم سداد", "نسبة تحفيز", "خصم كمية", "خصم إضافي", "تعويض"];
+const blank = () => ({ n: "", how: "pct", v: "", on: "sold", after: 0, inv: 0, from: "", to: "" });
+const opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? "selected" : ""}>${t}</option>`).join("");
+const dealForm = (x, i) => `<fieldset class="deal" ${CAN ? "" : "disabled"}><legend class="small mute">ديل ${i + 1}</legend>
+  <div class="two"><label class="fld">الاسم<input data-i="${i}" data-k="n" list="names" maxlength="60" value="${esc(x.n)}" placeholder="مثال: نسبة تحفيز"></label>
+  <label class="fld">النوع<select data-i="${i}" data-k="how">${opt(HOW, x.how)}</select></label>
+  <label class="fld">${x.how === "pct" ? "النسبة %" : "المبلغ بالريال شامل الضريبة"}<input data-i="${i}" data-k="v" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.v)}"></label>
+  ${x.how === "pct" ? `<label class="fld">بتتحسب من<select data-i="${i}" data-k="on">${opt(ON, x.on)}</select></label>` : ""}
+  <label class="fld">${x.how === "once" ? "التاريخ" : "من تاريخ (اختياري)"}<input data-i="${i}" data-k="from" type="date" value="${esc(x.from)}"></label>
+  ${x.how === "once" ? "" : `<label class="fld">إلى تاريخ (اختياري)<input data-i="${i}" data-k="to" type="date" value="${esc(x.to)}"></label>`}</div>
+  ${x.how === "pct" && i ? `<label class="ck"><input type="checkbox" data-i="${i}" data-k="after" ${x.after ? "checked" : ""}> النسبة من الباقي بعد الديلات اللي قبله</label>` : ""}
+  <label class="ck"><input type="checkbox" data-i="${i}" data-k="inv" ${x.inv ? "checked" : ""}> الخصم ده موجود في سعر الفاتورة أصلًا (للعلم بس، مش هيتخصم تاني)</label>
+  ${CAN ? `<button type="button" class="del" data-rm="${i}">حذف الديل</button>` : ""}</fieldset>`;
+const offerForm = (o, i) => `<fieldset class="deal" ${CAN ? "" : "disabled"}><legend class="small mute">عرض ${i + 1}</legend>
+  <label class="fld">الصنف<input data-o="${i}" data-k="t" list="items" value="${esc(o.t)}" placeholder="${CNS ? "اكتب جزءًا من اسم الصنف واختره" : "جارٍ تحميل أصناف المورد…"}"></label>
+  <div class="two"><label class="fld">العميل يشتري (علبة)<input data-o="${i}" data-k="b" type="number" inputmode="numeric" min="1" step="1" value="${esc(o.b)}"></label>
+  <label class="fld">وياخد مجانًا (علبة)<input data-o="${i}" data-k="f" type="number" inputmode="numeric" min="1" step="1" value="${esc(o.f)}"></label>
+  <label class="fld">من تاريخ (اختياري)<input data-o="${i}" data-k="from" type="date" value="${esc(o.from)}"></label></div>
+  <div class="small mute" data-hint="${i}" style="margin-top:8px">${hint(o)}</div>
+  ${CAN ? `<button type="button" class="del" data-orm="${i}">حذف العرض</button>` : ""}</fieldset>`;
+const hint = o => o.b >= 1 && o.f >= 1 ? `من كل ${o.b + o.f} علب تخرج، سواء في العرض أو بيع عادي، المورد يتحاسب على ${o.b} بس.` : "";
+// an example on 10,000 sold and 10,000 bought today, so a wrong setting is seen before saving
+function example() {
+  const ok = E.deals.filter(x => !problem(x)); if (!ok.length) return "";
+  const r = settle(ok.map(x => x.how === "once" ? { ...x, from: today } : x), today.slice(0, 8) + "01", today.slice(0, 8) + new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate(), (on, a, b) => 10000 * ((Date.parse(b) - Date.parse(a)) / 864e5 + 1) / new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate());
+  return `<b>مثال:</b> لو اتباع له في الشهر ده بـ 10,000 واشترينا منه بـ 10,000، يتخصم <b class="num">${fm(r.total)}</b> وياخد <b class="num">${fm(r.net)}</b> ريال.`;
+}
+function edit(id) {
+  const s = L.find(x => x.id === id), o = DL.s[id] || {};
+  E = { id, name: s.name, who: o.who || "", tel: o.tel || "", note: o.note || "", deals: (o.deals || []).map(x => ({ ...x })), offers: (o.offers || []).map(x => ({ ...x, t: `${x.n} · ${x.c}` })) };
+  E.items = itemsOf(id);
+  if (!E.deals.length && !E.offers.length && CAN) E.deals.push(blank());
+  form(); $("dlg").showModal();
+}
+function form() {
+  const ded = (PUR.ded || []).filter(r => String(r[1]) === E.id).slice(0, 5);
+  $("dlg").innerHTML = `<h2>${esc(E.name)}</h2><datalist id="names">${NAMES.map(n => `<option value="${n}">`).join("")}</datalist>
+   <fieldset style="border:0;padding:0;margin:0" ${CAN ? "" : "disabled"}><div class="two"><label class="fld">المندوب أو المسؤول<input data-k="who" maxlength="80" value="${esc(E.who)}"></label><label class="fld">رقمه<input data-k="tel" type="tel" maxlength="30" value="${esc(E.tel)}"></label></div>
+   <label class="fld">ملاحظات<input data-k="note" maxlength="300" value="${esc(E.note)}"></label></fieldset>
+   ${E.deals.map(dealForm).join("")}
+   ${CAN ? '<button type="button" class="btn sec" id="add" style="margin-top:10px">+ إضافة ديل</button>' : ""}
+   <div class="pv" id="ex">${example()}</div>
+   <h3 style="margin:18px 0 0;font-size:16px">أصناف عليها عرض للعميل وبييجي لها بضاعة مجانية</h3><datalist id="items">${E.items.map(([c, n]) => `<option value="${esc(n)} · ${esc(c)}">`).join("")}</datalist>
+   ${E.offers.map(offerForm).join("")}
+   ${CAN ? '<button type="button" class="btn sec" id="oadd" style="margin-top:10px">+ إضافة صنف عليه عرض</button>' : ""}
+   ${ded.length ? `<div class="pv small"><b>خصومات متسجلة له في ICP (آخر ${ded.length}):</b>${ded.map(r => `<div><span class="num">${esc(r[0])}</span> · ${esc(r[4] || "إشعار مدين")} · <span class="num">${fm(r[3])}</span></div>`).join("")}</div>` : ""}
+   <div class="err" id="err" role="alert"></div>
+   <div class="row" style="margin-top:14px">${CAN ? '<button type="button" class="btn pri" id="save">حفظ</button>' : ""}<button type="button" class="btn sec" id="x">إغلاق</button></div>`;
+  $("dlg").querySelectorAll("[data-k]").forEach(el => el.addEventListener(el.matches("select,[type=checkbox]") ? "change" : "input", () => {
+    const k = el.dataset.k, t = "i" in el.dataset ? E.deals[+el.dataset.i] : "o" in el.dataset ? E.offers[+el.dataset.o] : E;
+    t[k] = el.type === "checkbox" ? +el.checked : ["v", "b", "f"].includes(k) ? (el.value === "" ? "" : +el.value) : el.value;
+    if (k === "how") { form(); $("dlg").querySelector(`[data-i="${el.dataset.i}"][data-k=how]`).focus(); } else { $("ex").innerHTML = example(); if (t.b !== undefined) $("dlg").querySelector(`[data-hint="${el.dataset.o}"]`).textContent = hint(t); }
+  }));
+  $("dlg").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { E.deals.splice(+b.dataset.rm, 1); form(); });
+  $("dlg").querySelectorAll("[data-orm]").forEach(b => b.onclick = () => { E.offers.splice(+b.dataset.orm, 1); form(); });
+  if ($("oadd")) $("oadd").onclick = () => { E.offers.push({ t: "", b: 2, f: 1, from: "" }); form(); $("dlg").querySelector(`[data-o="${E.offers.length - 1}"][data-k=t]`).focus(); };
+  if ($("add")) $("add").onclick = () => { E.deals.push(blank()); form(); $("dlg").querySelector(`[data-i="${E.deals.length - 1}"][data-k=n]`).focus(); };
+  if ($("save")) $("save").onclick = save;
+  $("x").onclick = () => $("dlg").close();
+}
+async function save() {
+  // an untouched empty deal is dropped, a half-filled one is reported
+  const deals = E.deals.filter(x => String(x.n).trim() || x.v !== "").map((x, i) => ({ n: String(x.n).trim(), how: x.how, v: +x.v || 0, on: x.how === "pct" ? x.on : "sold", after: x.how === "pct" && i ? +!!x.after : 0, inv: +!!x.inv, from: x.from || "", to: x.how === "once" ? "" : x.to || "" }));
+  const bad = deals.map(problem).find(Boolean); if (bad) { $("err").textContent = bad; return; }
+  const known = new Map(E.items.map(([c, n]) => [`${n} · ${c}`, [c, n]]));
+  const offers = E.offers.filter(o => String(o.t).trim()).map(o => { const h = known.get(String(o.t).trim()) || (o.c && o.t === `${o.n} · ${o.c}` ? [o.c, o.n] : []); return { c: h[0] || "", n: h[1] || "", b: +o.b, f: +o.f, from: o.from || "" }; });
+  const wrong = offers.map(offerProblem).find(Boolean) || (new Set(offers.map(o => o.c)).size < offers.length ? "نفس الصنف مكتوب في عرضين." : ""); if (wrong) { $("err").textContent = wrong; return; }
+  const who = E.who.trim(), tel = E.tel.trim(), note = E.note.trim(), entry = deals.length || offers.length || who || tel || note ? { who, tel, note, deals, offers, by: S.name || "", at: new Date().toISOString() } : null;
+  $("save").disabled = true;
+  try { DL = await saveSupplier(fs, db, runTransaction, PW, E.id, entry, S.name); logAct("عدّل ديلات المورد " + E.name); $("dlg").close(); render(); toast("تم الحفظ."); }
+  catch (e) { $("save").disabled = false; $("err").textContent = "تعذّر الحفظ. تأكد من الإنترنت وحاول مرة أخرى."; }
+}
+
+// ---------- start ----------
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+const stop = m => { $("body").innerHTML = `<div class="card empty">${m}</div>`; };
+(async () => {
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
+  if (S.kind === "blocked" || !(S.owner || S.can("payables"))) return stop("الموردين والديلات غير مفتوحة لحسابك. راجع الإدارة.");
+  let r = null; try { r = await unlock(S.keys, S.uid, "pur_index"); } catch (e) { return stop("تعذّر تحميل الموردين. تأكد من الإنترنت وحدّث الصفحة."); }
+  if (!r) return stop("الشاشة دي محتاجة حساب يرى التكلفة لكل الفروع. راجع الإدارة.");
+  PUR = r.data; PW = r.pw; CAN = S.owner || S.can("payables", "e");
+  try { DL = await loadDeals(fs, db, PW); } catch (e) { return stop("تعذّر فتح الديلات المسجلة. حدّث الصفحة وحاول مرة أخرى."); }
+  const from = new Date(Date.parse(PUR.data_time.slice(0, 10)) - 365 * 864e5).toISOString().slice(0, 10), m = new Map(Object.entries(PUR.sup).map(([id, name]) => [id, { id, name, buy: 0, st: "" }]));
+  for (const [rows, k] of [[PUR.inv, 1], [PUR.ret, -1]]) for (const x of rows) if (x[0] > from && m.has(String(x[2]))) m.get(String(x[2])).buy += k * x[7];
+  const sort = () => { L = [...m.values()].sort((a, b) => b.buy - a.buy || a.name.localeCompare(b.name, "ar")); };
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(PUR.data_time)}</span>`;
+  sort(); render(); logAct("فتح الموردين والديلات");
+  // the status of each supplier (the sheet, then what was changed in the payables screen), and suppliers the count knows and the report doesn't
+  try {
+    const c = await unlock(S.keys, S.uid, "cns_index"); if (!c) return; CNS = c.data;
+    let T = {}; if (!window.EB_DEMO) { const t = await fs.getDoc(fs.doc(db, "po_pay", "cfg_terms")); if (t.exists()) T = t.data().map || {}; }
+    c.data.sid.forEach((id, i) => { id = String(id); if (!m.has(id)) m.set(id, { id, name: c.data.sups[i], buy: 0, st: "" }); m.get(id).st = id in T ? T[id] : c.data.st[i]; });
+    sort(); if ($("dlg").open && E) { E.items = itemsOf(E.id); $("items").innerHTML = E.items.map(([c, n]) => `<option value="${esc(n)} · ${esc(c)}">`).join(""); list(); } else render();
+  } catch (e) {}
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>

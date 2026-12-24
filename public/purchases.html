@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* «المشتريات وتقاريرها»: a two-door hub (same look as list.html). Each door keeps its own permission. */
+/* «المشتريات وتقاريرها»: a hub of doors (same look as list.html). Each door keeps its own permission. */
 :root{--g:#1d3c8f;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
@@ -67,18 +67,24 @@ main{padding:20px 16px 32px}
    <span>مشتريات ومرتجعات كل مورد وفئة ومتوسط الخصم في أي فترة، ونسبتها من المبيعات.</span>
    <i class="go">افتح ←</i>
   </a>
+  <a class="door" id="d_sup" href="suppliers.html" style="--c1:#f0a23b;--c2:#a35c00" hidden>
+   <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></div>
+   <b>الموردين والديلات</b>
+   <span>تعريف كل مورد وخصوماته ونسبة التحفيز، علشان الصافي يتحسب في الجرد.</span>
+   <i class="go">افتح ←</i>
+  </a>
  </div>
 </div></main>
 <script type="module">
 import { getSession, getFastSession } from "./auth.js";
 const $ = id => document.getElementById(id);
 const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
-for (const id of ["d_po", "d_rep", "home"]) $(id).href = dq($(id).getAttribute("href"));
+for (const id of ["d_po", "d_rep", "d_sup", "home"]) $(id).href = dq($(id).getAttribute("href"));
 // the same permission checks as the two screens themselves; a door the user may not open is not shown
 function show(s) {
-  const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), rep = s.can("pur_rep"), ok = s.kind !== "blocked" && (po || rep);
+  const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), rep = s.can("pur_rep"), sup = s.owner || s.can("payables"), ok = s.kind !== "blocked" && (po || rep || sup);
   $("wait").hidden = true; $("denied").hidden = ok; $("doors").hidden = !ok;
-  $("d_po").hidden = !po; $("d_rep").hidden = !rep;
+  $("d_po").hidden = !po; $("d_rep").hidden = !rep; $("d_sup").hidden = !sup;
 }
 const fast = getFastSession();
 if (fast) show(fast);

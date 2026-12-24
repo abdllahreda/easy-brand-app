@@ -168,9 +168,10 @@ function showHome(s) {
   t.push(tile("me.html", "me", "ملفي", "قسيمة راتب الصيدلي بحسابه وكلمة مروره الخاصة"));
   // purchasing + its report share one tile (owner, 2026-12-23) that opens purchases.html; a user with only one of them goes straight to it
   const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), pr = s.can("pur_rep");
-  if (po && pr) t.push(tile("purchases.html", "cart", "المشتريات وتقاريرها", "المشتريات: الطلبية وعروض الأسعار والترسية، وتقرير المشتريات في أي فترة"));
+  if (po && pr) t.push(tile("purchases.html", "cart", "المشتريات وتقاريرها", "الطلبية وعروض الأسعار والترسية، وتقرير المشتريات، والموردين والديلات"));
   else if (po) t.push(tile("purchasing.html", "cart", "المشتريات", "الطلبية وعروض الأسعار والمقارنة والترسية"));
   else if (pr) t.push(tile("purreport.html", "bill", "تقرير المشتريات", "مشتريات ومرتجعات كل مورد وفئة ومتوسط الخصم في أي فترة، ونسبتها من المبيعات"));
+  if (s.can("payables") && !(po && pr) && s.kind !== "branch") t.push(tile("suppliers.html", "cart", "الموردين والديلات", "تعريف كل مورد وخصوماته ونسبة التحفيز"));
   if (s.can("payables")) t.push(tile("purchasing.html?v=pay", "pay", "المستحقات", "مديونية الموردين وأعمارها والمستحق والمتبقي"));
   if (!s.owner && ["dev", "dev_all", "sug_admin"].some(m => s.can(m))) t.push(tile(s.can("dev") || s.can("dev_all") ? "dev.html" : "dev.html?v=sug", "dev", s.can("dev") || s.can("dev_all") ? "طلبات التطوير" : "اقتراحات المستخدمين", s.can("dev") ? "إرسال طلبات التطوير ومتابعتها" : s.can("dev_all") ? "متابعة كل طلبات التطوير" : "قراءة اقتراحات المستخدمين", "own"));
   if (!s.owner && s.can("att_admin")) t.push(tile("admin.html", "gear", "إعدادات الدوام", s.can("att_admin", "e") ? "تقرير الساعات والموظفون ومواقع الفروع" : "تقرير ساعات الدوام", "own"));
