@@ -550,6 +550,11 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .aud-sent.chg{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
 .aud-pbar{height:4px;background:var(--line);border-radius:999px;overflow:hidden;width:100%;margin-top:6px}
 .aud-pbar i{display:block;height:100%;background:linear-gradient(90deg,#13865f,#22c55e);transition:width .25s ease}
+.aud-diff-c{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.aud-eq{border:1px solid light-dark(#cbd5e1,#334155);background:var(--bg);color:var(--mute);border-radius:999px;padding:2px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:24px;line-height:1.2;transition:background .15s,color .15s,border-color .15s}
+.aud-eq:hover{border-color:#13865f;color:#13865f;background:light-dark(#ecfdf5,#102a1f)}
+.aud-eq.on{border-color:light-dark(#86efac,#1f5c3e);background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7)}
+@media(max-width:640px){.aud-diff-c{flex-direction:row;gap:10px}}
 .aud-vh-s{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .aud-plan{padding:7px 14px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .aud-plan.ok{background:light-dark(#ecfdf5,#102a1f);color:light-dark(#156d42,#6ee7b7)}
@@ -1378,11 +1383,13 @@ function render() {
   const syncAudDiff = (tid, cd) => {
     const d = AUD_UI.draft[tid] && AUD_UI.draft[tid][cd];
     const sp = $('body').querySelector(`[data-aud-diff="${CSS.escape(cd)}"]`);
+    const eqBtn = $('body').querySelector(`[data-aud-eq="${CSS.escape(cd)}"]`);
     if (d && sp) {
       const has = d.sys !== '' && d.act !== '';
       const diff = has ? Math.round((Number(d.act) - Number(d.sys)) * 100) / 100 : null;
       sp.className = 'aud-c ' + (diff == null ? 'zero' : diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero');
       sp.innerHTML = `<b class="num">${diff == null ? '—' : (diff > 0 ? '+' + fq(diff) : fq(diff))}</b>`;
+      if (eqBtn) eqBtn.classList.toggle('on', has && diff === 0);
     }
     const allD = AUD_UI.draft[tid] || {};
     const tot = Object.keys(allD).length, fil = Object.values(allD).filter(x => x.sys !== '' && x.act !== '').length;
@@ -1399,8 +1406,22 @@ function render() {
         gp.textContent = gTot && gFil === gTot ? `✓ اكتمل (${fm(gFil)}/${fm(gTot)})` : `تم ${fm(gFil)}/${fm(gTot)}`;
       }
       secEl.classList.toggle('gdone', gTot > 0 && gFil === gTot);
+      const gsBtn = secEl.querySelector('[data-aud-gsave]');
+      if (gsBtn) gsBtn.classList.toggle('pri', gFil > 0);
     }
   };
+  $('body').querySelectorAll('[data-aud-eq]').forEach(bt => bt.onclick = () => {
+    const tid = bt.dataset.audTid, cd = bt.dataset.audEq;
+    if (!AUD_UI.draft[tid] || !AUD_UI.draft[tid][cd]) return;
+    const d = AUD_UI.draft[tid][cd];
+    const val = d.sys !== '' ? d.sys : String(bt.dataset.audSnap ?? '0');
+    d.sys = val; d.act = val;
+    const sInp = $('body').querySelector(`[data-aud-sys="${CSS.escape(cd)}"]`);
+    const aInp = $('body').querySelector(`[data-aud-act="${CSS.escape(cd)}"]`);
+    if (sInp) sInp.value = val;
+    if (aInp) aInp.value = val;
+    syncAudDiff(tid, cd);
+  });
   $('body').querySelectorAll('[data-aud-sys]').forEach(el => el.oninput = () => {
     const tid = el.dataset.audTid, cd = el.dataset.audSys;
     if (AUD_UI.draft[tid] && AUD_UI.draft[tid][cd]) { AUD_UI.draft[tid][cd].sys = el.value; syncAudDiff(tid, cd); }
@@ -2887,13 +2908,15 @@ function rAuditBranch(branch) {
     const diffCls = diff == null ? 'zero' : diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero';
     const diffTxt = diff == null ? '—' : (diff > 0 ? '+' + fq(diff) : fq(diff));
     const cLbl = catOf(itm);
-    let snapTxt = '';
-    if (bIdx >= 0) { const idx = itemIdxByCode(itm.code); if (idx >= 0) { const sr = stockRow(idx); if (sr) snapTxt = `<div class="small mute" style="font-size:10px;margin-top:2px">لقطة التطبيق: <span class="num">${fq(sr[1][bIdx] || 0)}</span></div>`; } }
+    let snapNum = 0, snapTxt = '';
+    if (bIdx >= 0) { const idx = itemIdxByCode(itm.code); if (idx >= 0) { const sr = stockRow(idx); if (sr) { snapNum = Number(sr[1][bIdx]) || 0; snapTxt = `<div class="small mute" style="font-size:10px;margin-top:2px">لقطة التطبيق: <span class="num">${fq(snapNum)}</span></div>`; } } }
+    const snapVal = String(Math.round(snapNum * 100) / 100);
+    const isEq = hasBoth && diff === 0;
     return `<tr>
       <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}<span class="aud-role ${esc(itm.role || 'check')}">${esc(AUD_ROLE_LBL[itm.role] || 'جرد')}</span>${extraV > 0 ? `<span class="aud-role both">+ مكرر في ${extraV === 1 ? 'إذن آخر' : fm(extraV) + ' أذون'}</span>` : ''}${sentTag}</span></div>${cLbl ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(cLbl)}</span></div>` : ''}</div></td>
       <td data-l="رصيد السيستم (ICP)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-sys="${esc(itm.code)}" value="${esc(d.sys)}" placeholder="—" ${isOpen ? '' : 'disabled'}>${snapTxt}</td>
       <td data-l="الرصيد الفعلي (الرف)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-act="${esc(itm.code)}" value="${esc(d.act)}" placeholder="—" ${isOpen ? '' : 'disabled'}></td>
-      <td data-l="الفرق" style="text-align:center"><span class="aud-c ${diffCls}" data-aud-diff="${esc(itm.code)}"><b class="num">${diffTxt}</b></span></td>
+      <td data-l="الفرق" style="text-align:center"><div class="aud-diff-c"><span class="aud-c ${diffCls}" data-aud-diff="${esc(itm.code)}"><b class="num">${diffTxt}</b></span>${isOpen ? `<button type="button" class="aud-eq${isEq ? ' on' : ''}" data-aud-eq="${esc(itm.code)}" data-aud-tid="${esc(cur.id)}" data-aud-snap="${esc(snapVal)}" title="مطابقة سريعة: تعبئة رصيد السيستم والفعلي بنفس الرقم (الفرق = 0)">✓ مطابق</button>` : ''}</div></td>
       <td data-l="ملاحظة"><input type="text" maxlength="200" class="aud-inp nt-i" data-aud-tid="${esc(cur.id)}" data-aud-nt="${esc(itm.code)}" value="${esc(d.note)}" placeholder="ملاحظة..." ${isOpen ? '' : 'disabled'}></td>
     </tr>`;
   };
