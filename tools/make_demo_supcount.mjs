@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { buildSup } from './supcount_build.mjs';
 
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'demo'), ITER = 250000;
+const f = v => parseFloat(v) || 0;
 let seed = 20261225;
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
@@ -41,10 +42,26 @@ C.items.forEach((x, i) => {
   });
   if (rnd() < .1) T.pret.push({ item: id, sup: 's' + main, d: day(ri(340, 364)), q: String(ri(1, 4)) });
 });
-const D = buildSup(T, { data_time: C.data_time, from: C.from, to: C.to, branches: C.branches, pharm }), s = crypto.randomBytes(16), key = crypto.pbkdf2Sync('demo', s, ITER, 32, 'sha256');
+// older history: 100 days before the 12 months, a copy of their first 100 days (what was sold came in the day before, so today's stock stays the same)
+const OLD = 100, H = { ...C, from: day(-OLD), first: day(-OLD), mv: C.mv.map(a => { const h = []; for (let k = 0; k < a.length && a[k] < OLD; k += 5) h.push(a[k], a[k + 1], a[k + 2], 0, 0); return h.concat(a.map((v, k) => k % 5 ? v : v + OLD)); }) };
+C.items.forEach((x, i) => {
+  const id = 'i' + i, b = id + 'b0', o = T.buy.find(r => r.batch === b); let n = 0;
+  for (let k = 0; k < C.mv[i].length && C.mv[i][k] < OLD; k += 5) { const q = C.mv[i][k + 2], r = { BranchId: pharm[C.mv[i][k + 1]], ItemId: id, b, d: day(C.mv[i][k] - OLD) }; if (!q) continue; n += q; T.sales.push({ ...r, q: String(q) }); }
+  if (n) T.buy.push({ ...o, d: day(-OLD - 1), q: String(n), bonus: '0', net: String(n * x[5]) });
+});
+// his account: owed something before the data, every invoice on credit, and paid about 55% of it month after month
+const inv = new Map(); for (const r of T.buy) { const it = T.items[+r.item.slice(1)], k = r.sup + '|' + r.d; inv.set(k, (inv.get(k) || 0) + f(r.net) * (1 + (it.vat || 0) / 100)); }
+T.invoices = [...inv].map(([k, v]) => ({ sup: k.split('|')[0], d: k.split('|')[1], net: String(v) })); T.payments = [];
+T.ledger = T.invoices.map(r => ({ sup: r.sup, d: r.d, cd: r.net }));
+C.sups.forEach((_, i) => {
+  const sup = 's' + i, all = T.invoices.filter(r => r.sup === sup).reduce((t, r) => t + f(r.net), 0), old = i % 2 ? 0 : 4000; if (old) T.ledger.push({ sup, d: day(-OLD), cd: String(old) });
+  for (let m = 0; m < 14; m++) { const v = Math.round((all * .55 + old) / 14 / 10) * 10, d = day(-60 + m * 30); T.payments.push({ sup, d, dr: String(v), cr: '0' }); T.ledger.push({ sup, d, cd: String(-v) }); }
+});
+const D = buildSup(T, { data_time: C.data_time, from: H.from, to: C.to, branches: C.branches, pharm }), s = crypto.randomBytes(16), key = crypto.pbkdf2Sync('demo', s, ITER, 32, 'sha256');
 const enc = b => { const i = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, i); return [i.toString('base64'), Buffer.concat([c.update(b), c.final(), c.getAuthTag()]).toString('base64')]; };
 const write = (id, o) => fs.writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { stringValue: String(v) }])) }));
 const [ci, cc] = enc(Buffer.from('ok')), [i, c] = enc(zlib.gzipSync(Buffer.from(JSON.stringify(D)), { level: 9 }));
-write('cns_p0_0', { part: c });
-write('cns_index', { vault: JSON.stringify({ iter: ITER, entries: [{ s: s.toString('base64'), ci, cc, i, parts: ['cns_p0_0'] }] }), stamp: C.data_time, data_time: C.data_time });
+const save = (pre, i, c) => { write(pre + '_p0_0', { part: c }); write(pre + '_index', { vault: JSON.stringify({ iter: ITER, entries: [{ s: s.toString('base64'), ci, cc, i, parts: [pre + '_p0_0'] }] }), stamp: C.data_time, data_time: C.data_time }); };
+save('cns', i, c);
+for (const [pre, x] of [['cnt', { ...C, first: H.from }], ['cnh', H]]) save(pre, ...enc(zlib.gzipSync(Buffer.from(JSON.stringify(x)), { level: 9 })));
 console.log('supplier count demo:', D.bt.length, 'batches,', D.sups.length, 'suppliers');
