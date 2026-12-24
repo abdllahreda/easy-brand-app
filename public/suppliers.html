@@ -116,7 +116,7 @@ dialog select{width:100%;min-height:44px}.ck{display:flex;gap:8px;align-items:ce
 import { getSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { HOW, ON, label, problem, offerProblem, settle, loadDeals, saveSupplier } from "./deals-calc.js";
+import { HOW, ON, label, problem, settle, loadDeals, saveSupplier } from "./deals-calc.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -147,25 +147,18 @@ async function unlock(keys, uid, index) {
 
 // ---------- state ----------
 // L = suppliers: [{ id, name, buy: net invoices of the last 12 months with VAT, st: status in the payables screen }]; DL = the deals (deals-calc.js)
-let S = null, PUR = null, PW = null, L = [], DL = { s: {} }, CAN = false, LIM = 60, E = null, CNS = null;
+let S = null, PUR = null, PW = null, L = [], DL = { s: {} }, CAN = false, LIM = 60, E = null;
 const U = { q: "", f: "all" }, today = new Date().toISOString().slice(0, 10);
 const stName = s => /^\d+$/.test(String(s)) ? s + " يوم" : s === "ت" ? "تحت التصريف" : s === "م" ? "مشاكل" : "";
-const dealsOf = id => DL.s[id]?.deals || [], offersOf = id => DL.s[id]?.offers || [], has = id => dealsOf(id).length + offersOf(id).length > 0;
-// the items of his invoices (from the supplier count's data), for the offers
-function itemsOf(id) {
-  if (!CNS) return [];
-  const s = CNS.sid.findIndex(x => String(x) === id), got = new Set(); if (s < 0) return [];
-  for (const b of CNS.bt) for (let k = 1; k < b[4].length; k += 3) if (b[4][k] === s) got.add(b[0]);
-  return [...got].map(i => [CNS.items[i][0], CNS.items[i][1]]).sort((a, b) => a[1].localeCompare(b[1]));
-}
+const dealsOf = id => DL.s[id]?.deals || [];
 const old = x => x.how === "once" ? false : !!x.to && x.to < today;
 
 function shown() {
   const w = nrm(U.q).split(" ").filter(Boolean);
-  return L.filter(s => w.every(x => nrm(s.name).includes(x)) && (U.f === "all" || (U.f === "with") === has(s.id)));
+  return L.filter(s => w.every(x => nrm(s.name).includes(x)) && (U.f === "all" || (U.f === "with") === dealsOf(s.id).length > 0));
 }
 const line = s => `<div class="sup"><div><b>${esc(s.name)}</b>${stName(s.st) ? ` <span class="st">${esc(stName(s.st))}</span>` : ""}${DL.s[s.id]?.who ? `<div class="small mute">${esc(DL.s[s.id].who)}${DL.s[s.id].tel ? ` · <span class="num">${esc(DL.s[s.id].tel)}</span>` : ""}</div>` : ""}</div>
-  <div class="dl">${dealsOf(s.id).map(x => `<span class="${old(x) ? "old" : x.inv ? "i" : ""}">${esc(x.n)}: ${esc(label(x))}</span>`).join("") + offersOf(s.id).map(o => `<span>${esc(o.n)}: ${o.b}+${o.f} مجانًا</span>`).join("") || '<i class="small mute">مفيش ديلات متسجلة</i>'}</div>
+  <div class="dl">${dealsOf(s.id).map(x => `<span class="${old(x) ? "old" : x.inv ? "i" : ""}">${esc(x.n)}: ${esc(label(x))}</span>`).join("") || '<i class="small mute">مفيش ديلات متسجلة</i>'}</div>
   <div class="small mute buy">مشتريات 12 شهر <b class="num" style="font-size:14px">${fm(s.buy)}</b></div>
   <button type="button" class="btn sec" data-ed="${esc(s.id)}" aria-label="${CAN ? "تعديل" : "عرض"} ${esc(s.name)}">${CAN ? "تعديل" : "عرض"}</button></div>`;
 function list() {
@@ -175,10 +168,10 @@ function list() {
   if ($("more")) $("more").onclick = () => { LIM += 100; list(); };
 }
 function render() {
-  const n = L.filter(s => has(s.id)).length;
+  const n = L.filter(s => dealsOf(s.id).length > 0).length;
   $("body").innerHTML = `<div class="card"><div class="row"><label class="fld" style="flex:1 1 240px">المورد<input type="search" id="q" value="${esc(U.q)}" placeholder="اكتب جزءًا من اسم المورد"></label>
     <div class="row" role="group" aria-label="تصفية الموردين">${[["all", "الكل", L.length], ["with", "له ديلات", n], ["none", "من غير ديلات", L.length - n]].map(([v, l, c]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${U.f === v}">${l} (${fm(c)})</button>`).join("")}</div></div>
-    <div class="note" style="margin:10px 0 0">الديلات اللي بتسجلها هنا بتتخصم من المباع في «جرد المورد» علشان يظهر الصافي اللي المورد ياخده. والصنف اللي عليه عرض (زي 2+1) بيتحاسب المورد فيه على العلب المدفوعة بس. حالة المورد (مدة السداد أو تحت التصريف) بتتغير من شاشة المستحقات.</div></div>
+    <div class="note" style="margin:10px 0 0">الديلات اللي بتسجلها هنا بتتخصم من المباع في «جرد المورد» علشان يظهر الصافي اللي المورد ياخده. البونص والبضاعة المجانية بيتحسبوا لوحدهم من الفواتير، مش محتاجين ديل. حالة المورد (مدة السداد أو تحت التصريف) بتتغير من شاشة المستحقات.</div></div>
     <div class="card" id="list"></div>`;
   $("q").oninput = e => { U.q = e.target.value; LIM = 60; list(); };
   document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { U.f = b.dataset.f; LIM = 60; render(); });
@@ -199,14 +192,6 @@ const dealForm = (x, i) => `<fieldset class="deal" ${CAN ? "" : "disabled"}><leg
   ${x.how === "pct" && i ? `<label class="ck"><input type="checkbox" data-i="${i}" data-k="after" ${x.after ? "checked" : ""}> النسبة من الباقي بعد الديلات اللي قبله</label>` : ""}
   <label class="ck"><input type="checkbox" data-i="${i}" data-k="inv" ${x.inv ? "checked" : ""}> الخصم ده موجود في سعر الفاتورة أصلًا (للعلم بس، مش هيتخصم تاني)</label>
   ${CAN ? `<button type="button" class="del" data-rm="${i}">حذف الديل</button>` : ""}</fieldset>`;
-const offerForm = (o, i) => `<fieldset class="deal" ${CAN ? "" : "disabled"}><legend class="small mute">عرض ${i + 1}</legend>
-  <label class="fld">الصنف<input data-o="${i}" data-k="t" list="items" value="${esc(o.t)}" placeholder="${CNS ? "اكتب جزءًا من اسم الصنف واختره" : "جارٍ تحميل أصناف المورد…"}"></label>
-  <div class="two"><label class="fld">العميل يشتري (علبة)<input data-o="${i}" data-k="b" type="number" inputmode="numeric" min="1" step="1" value="${esc(o.b)}"></label>
-  <label class="fld">وياخد مجانًا (علبة)<input data-o="${i}" data-k="f" type="number" inputmode="numeric" min="1" step="1" value="${esc(o.f)}"></label>
-  <label class="fld">من تاريخ (اختياري)<input data-o="${i}" data-k="from" type="date" value="${esc(o.from)}"></label></div>
-  <div class="small mute" data-hint="${i}" style="margin-top:8px">${hint(o)}</div>
-  ${CAN ? `<button type="button" class="del" data-orm="${i}">حذف العرض</button>` : ""}</fieldset>`;
-const hint = o => o.b >= 1 && o.f >= 1 ? `من كل ${o.b + o.f} علب تخرج، سواء في العرض أو بيع عادي، المورد يتحاسب على ${o.b} بس.` : "";
 // an example on 10,000 sold and 10,000 bought today, so a wrong setting is seen before saving
 function example() {
   const ok = E.deals.filter(x => !problem(x)); if (!ok.length) return "";
@@ -215,9 +200,8 @@ function example() {
 }
 function edit(id) {
   const s = L.find(x => x.id === id), o = DL.s[id] || {};
-  E = { id, name: s.name, who: o.who || "", tel: o.tel || "", note: o.note || "", deals: (o.deals || []).map(x => ({ ...x })), offers: (o.offers || []).map(x => ({ ...x, t: `${x.n} · ${x.c}` })) };
-  E.items = itemsOf(id);
-  if (!E.deals.length && !E.offers.length && CAN) E.deals.push(blank());
+  E = { id, name: s.name, who: o.who || "", tel: o.tel || "", note: o.note || "", deals: (o.deals || []).map(x => ({ ...x })) };
+  if (!E.deals.length && CAN) E.deals.push(blank());
   form(); $("dlg").showModal();
 }
 function form() {
@@ -228,20 +212,15 @@ function form() {
    ${E.deals.map(dealForm).join("")}
    ${CAN ? '<button type="button" class="btn sec" id="add" style="margin-top:10px">+ إضافة ديل</button>' : ""}
    <div class="pv" id="ex">${example()}</div>
-   <h3 style="margin:18px 0 0;font-size:16px">أصناف عليها عرض للعميل وبييجي لها بضاعة مجانية</h3><datalist id="items">${E.items.map(([c, n]) => `<option value="${esc(n)} · ${esc(c)}">`).join("")}</datalist>
-   ${E.offers.map(offerForm).join("")}
-   ${CAN ? '<button type="button" class="btn sec" id="oadd" style="margin-top:10px">+ إضافة صنف عليه عرض</button>' : ""}
    ${ded.length ? `<div class="pv small"><b>خصومات متسجلة له في ICP (آخر ${ded.length}):</b>${ded.map(r => `<div><span class="num">${esc(r[0])}</span> · ${esc(r[4] || "إشعار مدين")} · <span class="num">${fm(r[3])}</span></div>`).join("")}</div>` : ""}
    <div class="err" id="err" role="alert"></div>
    <div class="row" style="margin-top:14px">${CAN ? '<button type="button" class="btn pri" id="save">حفظ</button>' : ""}<button type="button" class="btn sec" id="x">إغلاق</button></div>`;
   $("dlg").querySelectorAll("[data-k]").forEach(el => el.addEventListener(el.matches("select,[type=checkbox]") ? "change" : "input", () => {
-    const k = el.dataset.k, t = "i" in el.dataset ? E.deals[+el.dataset.i] : "o" in el.dataset ? E.offers[+el.dataset.o] : E;
-    t[k] = el.type === "checkbox" ? +el.checked : ["v", "b", "f"].includes(k) ? (el.value === "" ? "" : +el.value) : el.value;
-    if (k === "how") { form(); $("dlg").querySelector(`[data-i="${el.dataset.i}"][data-k=how]`).focus(); } else { $("ex").innerHTML = example(); if (t.b !== undefined) $("dlg").querySelector(`[data-hint="${el.dataset.o}"]`).textContent = hint(t); }
+    const k = el.dataset.k, t = "i" in el.dataset ? E.deals[+el.dataset.i] : E;
+    t[k] = el.type === "checkbox" ? +el.checked : k === "v" ? (el.value === "" ? "" : +el.value) : el.value;
+    if (k === "how") { form(); $("dlg").querySelector(`[data-i="${el.dataset.i}"][data-k=how]`).focus(); } else $("ex").innerHTML = example();
   }));
   $("dlg").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { E.deals.splice(+b.dataset.rm, 1); form(); });
-  $("dlg").querySelectorAll("[data-orm]").forEach(b => b.onclick = () => { E.offers.splice(+b.dataset.orm, 1); form(); });
-  if ($("oadd")) $("oadd").onclick = () => { E.offers.push({ t: "", b: 2, f: 1, from: "" }); form(); $("dlg").querySelector(`[data-o="${E.offers.length - 1}"][data-k=t]`).focus(); };
   if ($("add")) $("add").onclick = () => { E.deals.push(blank()); form(); $("dlg").querySelector(`[data-i="${E.deals.length - 1}"][data-k=n]`).focus(); };
   if ($("save")) $("save").onclick = save;
   $("x").onclick = () => $("dlg").close();
@@ -250,10 +229,7 @@ async function save() {
   // an untouched empty deal is dropped, a half-filled one is reported
   const deals = E.deals.filter(x => String(x.n).trim() || x.v !== "").map((x, i) => ({ n: String(x.n).trim(), how: x.how, v: +x.v || 0, on: x.how === "pct" ? x.on : "sold", after: x.how === "pct" && i ? +!!x.after : 0, inv: +!!x.inv, from: x.from || "", to: x.how === "once" ? "" : x.to || "" }));
   const bad = deals.map(problem).find(Boolean); if (bad) { $("err").textContent = bad; return; }
-  const known = new Map(E.items.map(([c, n]) => [`${n} · ${c}`, [c, n]]));
-  const offers = E.offers.filter(o => String(o.t).trim()).map(o => { const h = known.get(String(o.t).trim()) || (o.c && o.t === `${o.n} · ${o.c}` ? [o.c, o.n] : []); return { c: h[0] || "", n: h[1] || "", b: +o.b, f: +o.f, from: o.from || "" }; });
-  const wrong = offers.map(offerProblem).find(Boolean) || (new Set(offers.map(o => o.c)).size < offers.length ? "نفس الصنف مكتوب في عرضين." : ""); if (wrong) { $("err").textContent = wrong; return; }
-  const who = E.who.trim(), tel = E.tel.trim(), note = E.note.trim(), entry = deals.length || offers.length || who || tel || note ? { who, tel, note, deals, offers, by: S.name || "", at: new Date().toISOString() } : null;
+  const who = E.who.trim(), tel = E.tel.trim(), note = E.note.trim(), entry = deals.length || who || tel || note ? { who, tel, note, deals, by: S.name || "", at: new Date().toISOString() } : null;
   $("save").disabled = true;
   try { DL = await saveSupplier(fs, db, runTransaction, PW, E.id, entry, S.name); logAct("عدّل ديلات المورد " + E.name); $("dlg").close(); render(); toast("تم الحفظ."); }
   catch (e) { $("save").disabled = false; $("err").textContent = "تعذّر الحفظ. تأكد من الإنترنت وحاول مرة أخرى."; }
@@ -278,10 +254,10 @@ const stop = m => { $("body").innerHTML = `<div class="card empty">${m}</div>`; 
   sort(); render(); logAct("فتح الموردين والديلات");
   // the status of each supplier (the sheet, then what was changed in the payables screen), and suppliers the count knows and the report doesn't
   try {
-    const c = await unlock(S.keys, S.uid, "cns_index"); if (!c) return; CNS = c.data;
+    const c = await unlock(S.keys, S.uid, "cns_index"); if (!c) return;
     let T = {}; if (!window.EB_DEMO) { const t = await fs.getDoc(fs.doc(db, "po_pay", "cfg_terms")); if (t.exists()) T = t.data().map || {}; }
     c.data.sid.forEach((id, i) => { id = String(id); if (!m.has(id)) m.set(id, { id, name: c.data.sups[i], buy: 0, st: "" }); m.get(id).st = id in T ? T[id] : c.data.st[i]; });
-    sort(); if ($("dlg").open && E) { E.items = itemsOf(E.id); $("items").innerHTML = E.items.map(([c, n]) => `<option value="${esc(n)} · ${esc(c)}">`).join(""); list(); } else render();
+    sort(); $("dlg").open ? list() : render();
   } catch (e) {}
 })();
 </script>

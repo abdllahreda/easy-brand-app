@@ -1,11 +1,9 @@
 // «الموردين والديلات» (owner, 2026-12-24): the deals agreed with each supplier (discount, incentive ...) and what they take off his money.
 // Used by suppliers.html (edit) and count.html (the net he is paid). The deals are one document, po_pay/cfg_deals, encrypted in the browser with a key
 // derived from the management password with cost; the rules of `po_pay` already limit it to the owner and the payables permission.
-// DL = { s: { supplier id: { who, tel, note, deals: [deal], offers: [offer], by, at } } }
+// DL = { s: { supplier id: { who, tel, note, deals: [deal], by, at } } }
 // deal = { n name, how: "pct" % | "month" riyals every month | "once" riyals one time (on `from`), v value, on: "sold" (sold at his invoice cost) | "buy" (net purchases),
 //          after: 1 = the % is taken from what is left after the deals above it, inv: 1 = already in the price of his invoices (shown, never deducted), from, to (yyyy-mm-dd | "") }
-// offer = { c item code, n item name, b, f, from }: the customer buys b and gets f free, and the supplier sends the free boxes on a free invoice.
-//         Of every b + f boxes that leave, given in the offer or sold one by one, he is paid for the first b only (owner, 2026-12-24).
 const DAY = 864e5, ms = s => Date.parse(s + "T00:00:00Z"), iso = t => new Date(t).toISOString().slice(0, 10), next = s => iso(ms(s) + DAY), prev = s => iso(ms(s) - DAY);
 export const HOW = { pct: "نسبة %", month: "مبلغ ثابت كل شهر", once: "مبلغ مرة واحدة" }, ON = { sold: "المباع بسعر تكلفة فاتورته", buy: "صافي المشترى منه" };
 const nf = v => (Math.round(v * 100) / 100).toLocaleString("en-US");
@@ -52,27 +50,6 @@ export function settle(deals, d0, d1, base, whole = true) {
   for (const l of on) if (l.x.how === "month") l.amt = l.x.v * months(l.x, d0, d1); else if (l.x.how === "once") l.amt = l.x.v;
   const total = lines.reduce((s, l) => s + l.amt, 0);
   return { sold, lines, total, net: sold - total };
-}
-
-// ---------- items with a customer offer ----------
-export const offerProblem = o => !o.c ? "اختر الصنف اللي عليه العرض من القائمة." : !(o.b >= 1 && o.f >= 1 && Number.isInteger(o.b) && Number.isInteger(o.f)) ? `اكتب عدد العلب في عرض «${o.n}» أرقام صحيحة.` : "";
-// boxes he is paid for out of n that left: 2+1 -> 1, 2, 2, 3, 4, 4 ...
-export function counted(n, b, f) { n = Math.max(0, n); const g = Math.floor((n + 1e-6) / (b + f)); return g * b + Math.min(b, Math.max(0, n - g * (b + f))); }
-// what one box he is paid for costs, VAT included: his invoices over their boxes, the bonus of a paid invoice included, the boxes of an all-free invoice not.
-// rows = [[item value with VAT, boxes, the whole invoice's value]]
-export function boxPrice(rows) { let v = 0, q = 0; for (const [x, n, all] of rows) if (all > 0.005) { v += x; q += n; } return q > 0 && v > 0 ? v / q : null; }
-// the offers in d0..d1. left(code, a, b) = { boxes, cost }: what left from a to b and its value at the average invoice cost; price(code) = boxPrice | null; first = first day of the data.
-// Boxes are counted from the start of the offer (or of the data), so the third box is free whichever period is shown, and two periods add up to one.
-// adj = what changes in «sold at invoice cost»: due - was. A box whose price is unknown changes nothing (`price` null).
-export function offers(list, d0, d1, left, price, first) {
-  return (list || []).map(o => {
-    const start = o.from > first ? o.from : first, a = start > d0 ? start : d0, r = { o, out: 0, paid: 0, price: price(o.c), was: 0, due: 0, adj: 0 };
-    if (a > d1) return r;
-    const now = left(o.c, a, d1), before = a > start ? left(o.c, start, prev(a)).boxes : 0;
-    r.out = now.boxes; r.was = now.cost; r.paid = counted(before + now.boxes, o.b, o.f) - counted(before, o.b, o.f);
-    if (r.price === null) r.due = r.was; else { r.due = r.paid * r.price; r.adj = r.due - r.was; }
-    return r;
-  });
 }
 
 // ---------- the encrypted document ----------

@@ -26,6 +26,7 @@ C.items.forEach((x, i) => {
     const b = id + 'b' + n, d = day(n * 92 - ri(3, 20)), q = sold[n] + ri(5, 30), put = (s, q, d) => T.buy.push({ batch: b, item: id, sup: 's' + s, d, q: String(q), bonus: '0', net: String(q * x[5]), hnet: '0', addd: '0' });
     T.batches.push({ id: b, no: pick(['LT', 'B', 'X', '']) + ri(1000, 99999), exp: day(600 + n * 90 + ri(0, 60)), price: String(x[4]), ratio: '1' });
     put(n % 2 && second !== main ? second : main, q, d); if (n === 2 && second !== main && rnd() < .5) put(second, Math.ceil(q / 3), day(n * 92 + 5));
+    if (n === 1 && i % 5 === 0) { T.buy[T.buy.length - 1].bonus = String(Math.ceil(q / 5)); T.buy.push({ batch: b + 'f', item: id, sup: 's' + main, d, q: String(Math.ceil(q / 6)), bonus: '0', net: '0', hnet: '0', addd: '0' }); }
     if (n === 3 && rnd() < .5) put(rnd() < .5 ? main : second, ri(6, 24), day(ri(345, 364)));
   }
   C.branches.forEach((_, j) => {

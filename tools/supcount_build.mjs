@@ -23,12 +23,16 @@ export function buildSup(T, meta) {
   for (const r of T.returns) cell(r, 1, f(r.q));
   for (const r of T.moves) cell(r, 2, f(r.net));
   // purchases of each batch: one entry per supplier and invoice day (days before the period are negative)
-  const seen = new Set(), itemOf = new Map();
+  const seen = new Set(), itemOf = new Map(), lots = new Map();
   const addBuy = (o, sup, d, q) => { const k = sup + '|' + (dn(d) - D0); o.buy.set(k, (o.buy.get(k) || 0) + q); };
   for (const r of T.buy) {
     if (r.batch) itemOf.set(r.batch, r.item);
     const q = f(r.q) + f(r.bonus); if (!(q > 0) || own(r.sup)) continue;
     const o = get(r.item, r.batch); if (!o) continue;
+    // the same purchase as paid pieces (with their value) and free ones: the bonus of the line, and a line that cost nothing
+    const paid = f(r.net) > 0.005, lk = r.item + '|' + r.sup, days = lots.get(lk) || new Map(), d = dn(r.d) - D0, x = days.get(d) || [0, 0, 0];
+    if (paid) { x[0] += f(r.q); x[1] += f(r.net) * (1 - (f(r.hnet) > 0 ? Math.min(1, f(r.addd) / f(r.hnet)) : 0)); x[2] += f(r.bonus); } else x[2] += q;
+    days.set(d, x); lots.set(lk, days);
     addBuy(o, r.sup, r.d, q); if (r.batch) seen.add(r.batch + '|' + r.sup + '|' + r.d);
     const p = o.paid.get(r.sup) || [0, 0]; p[0] += f(r.net) * (1 - (f(r.hnet) > 0 ? Math.min(1, f(r.addd) / f(r.hnet)) : 0)); p[1] += q; o.paid.set(r.sup, p);
   }
@@ -54,8 +58,10 @@ export function buildSup(T, meta) {
   // ... and per item for the whole period (ICP lets a return carry a batch bought from someone else)
   const pr = new Map();
   for (const r of T.pret) { const d = dn(r.d) - D0; if (d < 0 || own(r.sup) || !iIx.has(r.item)) continue; const k = iIx.get(r.item) + '|' + sx(r.sup) + '|' + d; pr.set(k, (pr.get(k) || 0) + f(r.q)); }
+  // only the items that a supplier ever sent free pieces of
+  const free = []; for (const [k, days] of lots) { const [id, s] = k.split('|'); if (!iIx.has(id) || ![...days.values()].some(x => x[2] > 0)) continue; free.push([iIx.get(id), sx(s), [...days].sort((a, b) => a[0] - b[0]).flatMap(([d, x]) => [d, q4(x[0]), r2(x[1]), q4(x[2])])]); }
   const status = supplierStatus(T.suppliers, T.terms, T.types), ids = [...sIx.keys()];
-  return { data_time: meta.data_time, from: meta.from, to: meta.to, branches: meta.branches, sups, sid: ids, st: ids.map(s => status.get(s) || ''), cost: true, items, bt, pret: [...pr].map(([k, q]) => [...k.split('|').map(Number), q4(q)]) };
+  return { data_time: meta.data_time, from: meta.from, to: meta.to, branches: meta.branches, sups, sid: ids, st: ids.map(s => status.get(s) || ''), cost: true, items, bt, pret: [...pr].map(([k, q]) => [...k.split('|').map(Number), q4(q)]), lots: free };
 }
 // the same data for the management password without cost
-export const noCost = d => ({ ...d, cost: false, bt: d.bt.map(b => b.slice(0, 8)) });
+export const noCost = d => ({ ...d, cost: false, lots: [], bt: d.bt.map(b => b.slice(0, 8)) });

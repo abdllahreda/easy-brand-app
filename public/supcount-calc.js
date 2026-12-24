@@ -3,6 +3,7 @@
 //       items: [[code, name, category, pieces per box, VAT % | null]],
 //       bt: [[item, batch no., expiry, price per box before VAT, buy [day, supplier, pieces, ...], [pieces now per branch], mv [day, branch, sold, returned, net movement, ...], sent back to him [day, supplier, pieces, ...], {supplier: cost per box}]],
 //       pret: [[item, supplier, day, pieces]] }      day = days after `from` (purchases may be before it: negative); quantities in pieces
+//       lots (cost only): [[item, supplier, [day, paid pieces, their value before VAT, free pieces (bonus, or an invoice line that cost nothing), ...]]], only items he ever sent free pieces of
 // A batch number bought from more than one supplier cannot be told apart on the shelf: it is split by the pieces bought from each
 // up to that day, as in the purchases report (`shared`, shown as «تقديري»).
 // When one of them is on consignment («تحت التصريف») and another is not (owner, 2026-12-24): what was sold is taken first from the companies with a
@@ -107,6 +108,56 @@ export function summary(rows, P, sid, d0, d1) {
   if (P && P.sup && P.sup[sid]) { const pick = L => L.filter(r => String(r[2]) === String(sid) && r[0] >= d0 && r[0] <= d1), I = pick(P.inv), sum = L => L.reduce((a, r) => a + r[7], 0); o.n = I.length; o.buy = sum(I); o.back = sum(pick(P.ret)); o.est = false; }
   o.net = o.buy - o.back; o.pct = o.net > 0.5 ? o.sold / o.net * 100 : null;
   return o;
+}
+// ---------- bonus and free goods (owner, 2026-12-24) ----------
+// The bonus and the free boxes count as sold first and he is paid nothing for them; after them every box is paid at its invoice price, up to the invoiced quantity:
+// 10 at 100 + 2 bonus + 5 free: 7 sold = 0, 10 sold = 300, 17 sold = 1,000. Worked out day by day for the whole company (a sale takes the free boxes that have
+// arrived, then the oldest paid ones), and each branch has its part of the day's sales, so days and branches always add up. Goods sold before their invoice wait for it.
+// -> [{ i, days: [[day, branch, boxes out, free, paid, due with VAT]] }], items with free pieces only; null = the data has no `lots` yet
+export function freeFlow(D, s, cons = q => (D.st || [])[q] === "ت") {
+  if (!D.lots) return null;
+  const nb = D.branches.length, mine = D.lots.filter(l => l[1] === s), by = new Map(mine.map(l => [l[0], []]));
+  for (const b of D.bt) if (by.has(b[0]) && suppliersOf(b[4]).includes(s)) by.get(b[0]).push(b);
+  return mine.map(([i, , L]) => {
+    const it = D.items[i], ratio = it[3] || 1, vat = 1 + (it[4] > 0 ? it[4] : 0) / 100, out = new Map(), rows = [];
+    let open = 0;
+    for (const b of by.get(i)) {
+      const buy = b[4], mv = b[6], one = suppliersOf(buy).length < 2, tl = mixedOf(buy, cons) ? timeline(b, cons) : null, w = d => one ? 1 : share(buy, s, d);
+      let all = b[5].reduce((x, y) => x + y, 0);
+      for (let k = 0; k < mv.length; k += 5) { const d = mv[k], o = out.get(d) || new Array(nb).fill(0); all -= mv[k + 4]; o[mv[k + 1]] += mv[k + 2] * (tl ? tl.sale(s, d) : w(d)) - mv[k + 3] * (tl ? tl.ret(s, d) : w(d)); out.set(d, o); }
+      open += Math.max(0, all) * (tl ? tl.stock(s, -1) : w(-1));
+    }
+    const lots = []; for (let k = 0; k < L.length; k += 4) lots.push({ d: L[k], q: L[k + 1], p: L[k + 1] > 0 ? L[k + 2] / L[k + 1] * vat : 0, f: L[k + 3] });
+    const back = D.pret.filter(r => r[0] === i && r[1] === s), days = [...new Set([...out.keys(), ...lots.map(l => l.d), ...back.map(r => r[2])].filter(d => d >= 0))].sort((a, b) => a - b), sum = a => a.reduce((x, y) => x + y, 0);
+    // what was left of the older invoices on the first day: the pharmacies' stock, or more when more than that was sold later (it was in the warehouse); free boxes went first
+    const old = lots.filter(l => l.d < 0); let run = 0, need = open;
+    for (const d of days) { for (const l of lots) if (l.d === d) run -= l.q + l.f; run += sum(out.get(d) || []); if (run > need) need = run; }
+    const pool = []; let free = 0, left = Math.min(need, old.reduce((t, l) => t + l.q + l.f, 0));
+    for (const l of old.slice().reverse()) { const q = Math.min(left, l.q); if (q > 0) { pool.unshift({ q, p: l.p }); left -= q; } } free = left;
+    const debt = new Array(nb).fill(0), done = [];
+    const put = (d, w, q, f, v) => w.forEach((x, j) => { if (Math.abs(x) > 1e-9) rows.push([d, j, 0, f * x / ratio, q * x / ratio, v * x]); });
+    const take = (d, a) => {
+      const t = sum(a); let q = t, f = Math.min(free, q), paid = 0, v = 0; free -= f; q -= f; if (f > 0) done.push({ q: f, p: null });
+      while (q > 1e-9 && pool.length) { const l = pool[0], x = Math.min(q, l.q); l.q -= x; q -= x; paid += x; v += x * l.p; done.push({ q: x, p: l.p }); if (l.q < 1e-9) pool.shift(); }
+      put(d, a.map(x => x / t), paid, f, v); return q / t;                          // the part no invoice covers yet
+    };
+    const undo = (d, a) => { let t = -sum(a), q = t, f = 0, paid = 0, v = 0; while (q > 1e-9 && done.length) { const l = done[done.length - 1], x = Math.min(q, l.q); l.q -= x; q -= x; if (l.p === null) { f += x; free += x; } else { paid += x; v += x * l.p; pool.unshift({ q: x, p: l.p }); } if (l.q < 1e-9) done.pop(); } put(d, a.map(x => -x / t), -paid, -f, -v); };
+    for (const d of days) {
+      for (const l of lots) if (l.d === d) { if (l.q > 0) pool.push({ q: l.q, p: l.p }); free += l.f; }
+      for (const r of back) if (r[2] === d) { let q = r[3]; while (q > 1e-9 && pool.length) { const l = pool[pool.length - 1], x = Math.min(q, l.q); l.q -= x; q -= x; if (l.q < 1e-9) pool.pop(); } free = Math.max(0, free - q); }
+      if (sum(debt) > 1e-9 && (free > 0 || pool.length)) { const k = take(d, debt.slice()); debt.forEach((x, j) => debt[j] = x * k); }
+      const o = out.get(d); if (!o) continue;
+      o.forEach((x, j) => { if (Math.abs(x) > 1e-9) rows.push([d, j, x / ratio, 0, 0, 0]); });
+      const t = sum(o); if (t > 1e-9) { const k = take(d, o); o.forEach((x, j) => debt[j] += x * k); } else if (t < -1e-9) undo(d, o);
+    }
+    return { i, days: rows };
+  });
+}
+// the flow in d0..d1 for one branch or all -> [{ i, out, free, paid, due, over (sold beyond everything invoiced up to then) }]
+export function freeIn(D, flow, d0, d1, br = -1) {
+  const z = dn(D.from), a = dn(d0) - z, e = dn(d1) - z;
+  return flow.map(x => { const r = { i: x.i, out: 0, free: 0, paid: 0, due: 0 }; for (const [d, j, o, f, p, v] of x.days) if (d >= a && d <= e && (br < 0 || j === br)) { r.out += o; r.free += f; r.paid += p; r.due += v; } r.over = r.out - r.free - r.paid; return r; })
+    .filter(r => ["out", "free", "paid", "due"].some(k => Math.abs(r[k]) > 0.004));
 }
 // suppliers of the drop-down list: [index, name, number of his items], by name
 export function supplierList(D) {
