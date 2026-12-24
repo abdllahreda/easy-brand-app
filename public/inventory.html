@@ -516,6 +516,62 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .prep-p6{background:light-dark(#fee2e2,#3d1a19);color:light-dark(#b91c1c,#fca5a5)}
 @media(max-width:640px){.prep-bar{padding:5px 9px;gap:6px}}
 .inc-wait{text-align:center;padding:26px 18px}
+.aud-btn{border:1px solid light-dark(#c4b5fd,#5b21b6);background:light-dark(#f5f3ff,#271a45);color:light-dark(#5b21b6,#c4b5fd);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;min-height:26px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:4px;transition:background .15s,color .15s}
+.aud-btn:hover{background:#6d28d9;border-color:#6d28d9;color:#fff}
+.aud-btn.pri{background:#6d28d9;border-color:#6d28d9;color:#fff}
+.aud-btn.pri:hover{filter:brightness(1.08)}
+.aud-bar{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.aud-bar-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.aud-bar-e{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-start:auto}
+.aud-sel{height:34px;min-height:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;max-width:340px}
+.aud-bstat{display:flex;align-items:center;gap:6px;padding:7px 12px;margin-bottom:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.aud-bstat::-webkit-scrollbar{display:none}
+.aud-bs{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.aud-bs.done{background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7);border-color:light-dark(#86efac,#1f5c3e)}
+.aud-bs.part{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d);border-color:light-dark(#fcd34d,#6b4c10)}
+.aud-v{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:clip}
+.aud-v.vdone{opacity:.72}
+.aud-vh{padding:10px 14px;background:color-mix(in srgb,var(--bg) 72%,var(--card));border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.aud-vh-s{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.aud-plan{padding:7px 14px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.aud-plan.ok{background:light-dark(#ecfdf5,#102a1f);color:light-dark(#156d42,#6ee7b7)}
+.aud-plan.warn{background:light-dark(#fffbeb,#2e240c);color:light-dark(#92400e,#ffd97d)}
+.aud-plan.mix{background:light-dark(#fff7ed,#332010);color:light-dark(#9a3412,#fdba74)}
+.aud-plan.purp{background:light-dark(#f5f3ff,#251942);color:light-dark(#5b21b6,#c4b5fd)}
+.aud-plan.bad{background:light-dark(#fef2f2,#331818);color:light-dark(#b91c1c,#fca5a5)}
+.aud-plan.wait{background:var(--bg);color:var(--mute)}
+.aud-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.aud-tag.aud-ok{background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7)}
+.aud-tag.aud-warn{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.aud-tag.aud-purp{background:light-dark(#ede9fe,#2a1c4d);color:light-dark(#5b21b6,#c4b5fd)}
+.aud-tag.aud-part{background:light-dark(#ffedd5,#3e2310);color:light-dark(#c2410c,#fdba74)}
+.aud-tag.aud-bad{background:light-dark(#fee2e2,#3d1a19);color:light-dark(#b91c1c,#fca5a5)}
+.aud-tag.aud-wait{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.aud-c{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;font-size:11px;white-space:nowrap}
+.aud-c b{font-size:12px;font-weight:700}
+.aud-c.pos b{color:light-dark(#156d42,#6ee7b7)}
+.aud-c.neg b{color:var(--badt)}
+.aud-c.zero b{color:var(--mute)}
+.aud-c small{font-size:10px;color:var(--mute)}
+.aud-col-from{background:color-mix(in srgb,#d97706 7%,transparent)}
+.aud-col-to{background:color-mix(in srgb,#13865f 8%,transparent)}
+.aud-inp{font:inherit;font-size:13px;padding:4px 7px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:32px;height:32px}
+.aud-inp.num-i{width:76px;text-align:center;font-weight:700;direction:ltr}
+.aud-inp.nt-i{width:100%;min-width:120px;max-width:210px}
+.aud-inp.dec-s{font-size:12px;font-weight:700;max-width:175px;cursor:pointer}
+.aud-role{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;margin-inline-start:5px;white-space:nowrap}
+.aud-role.in{background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7)}
+.aud-role.out{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.aud-role.both{background:light-dark(#dbeafe,#172b4d);color:light-dark(#1d4ed8,#93c5fd)}
+.aud-role.check{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.aud-vlist{max-height:210px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:6px;display:grid;gap:5px;margin:8px 0;background:var(--bg)}
+.aud-vchk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12.5px;cursor:pointer}
+.aud-vchk input{width:16px;height:16px;accent-color:#6d28d9;flex:none}
+.aud-radio{display:grid;gap:6px;margin:8px 0}
+.aud-radio label{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px}
+.aud-radio label.on{border-color:#6d28d9;background:light-dark(#f5f3ff,#251942)}
+.aud-radio input{margin-top:3px;accent-color:#6d28d9}
+@media(max-width:640px){.aud-sel{max-width:100%;width:100%}.aud-inp.nt-i{max-width:none}.aud-inp.dec-s{max-width:100%;width:100%}}
 .inc-wait h3{margin:0 0 8px;font-size:17px}
 .inc-wait p{margin:0 auto 8px;max-width:620px;font-size:13px;color:var(--mute);line-height:1.65}
 .inc-spec{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:12px;color:var(--mute);direction:ltr;unicode-bidi:isolate}
@@ -546,6 +602,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 <script src="scan.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="transfers.js"></script>
+<script type="module" src="audit.js"></script>
 <script type="module" src="list.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
@@ -1123,7 +1180,7 @@ function render() {
   if ($('tb_clean_go')) $('tb_clean_go').onclick = async () => { $('tb_clean_go').disabled = true; await trCleanDone(); };
   if ($('tb_warn_x')) $('tb_warn_x').onclick = () => { TR_UI.warn = null; render(); };
   if ($('tb_warn_go')) $('tb_warn_go').onclick = async () => { const p = TR_UI.warn && TR_UI.warn.payload; TR_UI.warn = null; if (p) await trSendOne(p, true); else await trSend(true); };
-  $('body').querySelectorAll('[data-tb-bg]').forEach(el => el.onclick = e => { if (e.target === el) { TR_UI.inst = false; TR_UI.clean = false; TR_UI.warn = null; TR_UI.banEd = false; LIST_UI.ed = null; render(); } });
+  $('body').querySelectorAll('[data-tb-bg]').forEach(el => el.onclick = e => { if (e.target === el) { TR_UI.inst = false; TR_UI.clean = false; TR_UI.warn = null; TR_UI.banEd = false; LIST_UI.ed = null; AUD_UI.modal = null; render(); } });
   // أرصدة وأسعار الأصناف + أصناف الليستة + منتهية الصلاحية
   if ($('stk_list_only')) $('stk_list_only').onclick = () => { STK_LIST = !STK_LIST; LIMIT = {}; render(); };
   if ($('stk_exp_only')) $('stk_exp_only').onclick = () => { STK_EXP = !STK_EXP; LIMIT = {}; render(); };
@@ -1247,6 +1304,76 @@ function render() {
     $('inc_q').oninput = e => { INC_UI.q = e.target.value; clearTimeout(t); t = setTimeout(() => { LIMIT = {}; keepFocus(); }, 250); };
     $('inc_q').onkeydown = e => { if (e.key === 'Escape') { INC_UI.q = ''; INC_UI.srch = false; LIMIT = {}; render(); } };
   }
+  // تحقيق التحويلات المعلّقة
+  if ($('aud_open_all')) $('aud_open_all').onclick = () => audOpenModal(incFiltered('open') || []);
+  $('body').querySelectorAll('[data-aud-one]').forEach(b => b.onclick = () => {
+    const vs = (incFiltered('open') || []).filter(v => (v.no || '') === b.dataset.audOne && v.from === b.dataset.audFrom && v.to === b.dataset.audTo);
+    audOpenModal(vs.length ? [vs[0]] : []);
+  });
+  if ($('aud_m_x')) $('aud_m_x').onclick = () => { AUD_UI.modal = null; render(); };
+  if ($('aud_m_x2')) $('aud_m_x2').onclick = () => { AUD_UI.modal = null; render(); };
+  if ($('aud_m_title')) $('aud_m_title').oninput = e => { if (AUD_UI.modal) AUD_UI.modal.title = e.target.value; };
+  if ($('aud_m_note')) $('aud_m_note').oninput = e => { if (AUD_UI.modal) AUD_UI.modal.note = e.target.value; };
+  if ($('aud_m_all')) $('aud_m_all').onclick = () => { if (AUD_UI.modal) { AUD_UI.modal.vs.forEach(x => x.on = true); render(); } };
+  if ($('aud_m_none')) $('aud_m_none').onclick = () => { if (AUD_UI.modal) { AUD_UI.modal.vs.forEach(x => x.on = false); render(); } };
+  $('body').querySelectorAll('[data-aud-mv]').forEach(cb => cb.onchange = () => {
+    if (!AUD_UI.modal) return;
+    const hit = AUD_UI.modal.vs.find(x => x.key === cb.dataset.audMv);
+    if (hit) { hit.on = cb.checked; render(); }
+  });
+  $('body').querySelectorAll('input[name="aud_sc"]').forEach(r => r.onchange = () => { if (AUD_UI.modal) { AUD_UI.modal.scopeMode = r.value; render(); } });
+  if ($('aud_m_go')) $('aud_m_go').onclick = () => audCreateGo();
+  $('body').querySelectorAll('[data-aud-st]').forEach(b => b.onclick = () => { AUD_UI.st = b.dataset.audSt; AUD_UI.id = ''; render(); });
+  $('body').querySelectorAll('[data-aud-bt]').forEach(b => b.onclick = () => { AUD_UI.brTab = b.dataset.audBt; AUD_UI.id = ''; render(); });
+  if ($('aud_sel')) $('aud_sel').onchange = e => { AUD_UI.id = e.target.value; render(); };
+  if ($('aud_new_go')) $('aud_new_go').onclick = () => { TR_UI.mode = 'log'; INC_UI.st = 'open'; render(); };
+  if ($('aud_empty_go')) $('aud_empty_go').onclick = () => { TR_UI.mode = 'log'; INC_UI.st = 'open'; render(); };
+  if ($('aud_go_mgr')) $('aud_go_mgr').onclick = () => { view = 'all'; render(); };
+  if ($('aud_toggle_st')) $('aud_toggle_st').onclick = e => audToggleStatus(e.currentTarget.dataset.audId);
+  if ($('aud_del')) $('aud_del').onclick = e => audDelete(e.currentTarget.dataset.audId);
+  $('body').querySelectorAll('[data-aud-vdone]').forEach(b => b.onclick = () => audToggleVDone(b.dataset.audId, b.dataset.audVdone));
+  $('body').querySelectorAll('[data-aud-dec]').forEach(el => el.onchange = async () => {
+    await audSaveDecision(el.dataset.audId, el.dataset.audDec, {act: el.value});
+    render();
+  });
+  $('body').querySelectorAll('[data-aud-decbr]').forEach(el => el.onchange = async () => {
+    await audSaveDecision(el.dataset.audId, el.dataset.audDecbr, {act: 'third', br: el.value});
+    render();
+  });
+  $('body').querySelectorAll('[data-aud-decnt]').forEach(el => {
+    el.onchange = () => audSaveDecision(el.dataset.audId, el.dataset.audDecnt, {note: el.value});
+    el.onkeydown = e => { if (e.key === 'Enter') el.blur(); };
+  });
+  const syncAudDiff = (tid, cd) => {
+    const d = AUD_UI.draft[tid] && AUD_UI.draft[tid][cd];
+    const sp = $('body').querySelector(`[data-aud-diff="${CSS.escape(cd)}"]`);
+    if (d && sp) {
+      const has = d.sys !== '' && d.act !== '';
+      const diff = has ? Math.round((Number(d.act) - Number(d.sys)) * 100) / 100 : null;
+      sp.className = 'aud-c ' + (diff == null ? 'zero' : diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero');
+      sp.innerHTML = `<b class="num">${diff == null ? '—' : (diff > 0 ? '+' + fq(diff) : fq(diff))}</b>`;
+    }
+    const allD = AUD_UI.draft[tid] || {};
+    const tot = Object.keys(allD).length, fil = Object.values(allD).filter(x => x.sys !== '' && x.act !== '').length;
+    for (const bid of ['aud_br_save', 'aud_br_save2']) {
+      const bt = $(bid);
+      if (bt) bt.textContent = `✓ حفظ وإرسال الجرد للإدارة (${fm(fil)}/${fm(tot)})`;
+    }
+  };
+  $('body').querySelectorAll('[data-aud-sys]').forEach(el => el.oninput = () => {
+    const tid = el.dataset.audTid, cd = el.dataset.audSys;
+    if (AUD_UI.draft[tid] && AUD_UI.draft[tid][cd]) { AUD_UI.draft[tid][cd].sys = el.value; syncAudDiff(tid, cd); }
+  });
+  $('body').querySelectorAll('[data-aud-act]').forEach(el => el.oninput = () => {
+    const tid = el.dataset.audTid, cd = el.dataset.audAct;
+    if (AUD_UI.draft[tid] && AUD_UI.draft[tid][cd]) { AUD_UI.draft[tid][cd].act = el.value; syncAudDiff(tid, cd); }
+  });
+  $('body').querySelectorAll('[data-aud-nt]').forEach(el => el.oninput = () => {
+    const tid = el.dataset.audTid, cd = el.dataset.audNt;
+    if (AUD_UI.draft[tid] && AUD_UI.draft[tid][cd]) AUD_UI.draft[tid][cd].note = el.value;
+  });
+  if ($('aud_br_save')) $('aud_br_save').onclick = e => audSaveBranch(e.currentTarget.dataset.audTid);
+  if ($('aud_br_save2')) $('aud_br_save2').onclick = e => audSaveBranch(e.currentTarget.dataset.audTid);
   $('body').querySelectorAll('[data-link]').forEach(b => b.onclick = () => { location.href = b.dataset.link; });
   $('body').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sec = b.dataset.go; if (b.dataset.kind) Q.kind = b.dataset.kind; if (b.dataset.st) Q.st = b.dataset.st; render(); });
 }
@@ -2101,11 +2228,12 @@ function rInc() {
       </div>`;
 
   const todayIso = incIsoLocal(now), hasDt = !!(INC_UI.d1 || INC_UI.d2 || parseInt(INC_UI.older, 10) > 0);
-  const dtBarHtml = () => `<div class="inc-dtrow" aria-label="فلترة حسب التاريخ">
+  const dtBarHtml = audCnt => `<div class="inc-dtrow" aria-label="فلترة حسب التاريخ">
     <label class="inc-dfld">من تاريخ<input type="date" id="inc_d1" value="${esc(INC_UI.d1)}" max="${todayIso}" class="${INC_UI.d1 ? 'on' : ''}" title="التحويلات من هذا التاريخ (بعده)"></label>
     <label class="inc-dfld">إلى تاريخ<input type="date" id="inc_d2" value="${esc(INC_UI.d2)}" max="${todayIso}" class="${INC_UI.d2 ? 'on' : ''}" title="التحويلات حتى هذا التاريخ (قبله)"></label>
     <label class="inc-dfld">أقدم من<input type="number" id="inc_older" min="1" max="3650" step="1" inputmode="numeric" placeholder="—" value="${esc(INC_UI.older)}" class="inc-older${parseInt(INC_UI.older, 10) > 0 ? ' on' : ''}" title="اكتب عدد الأيام (مثلاً: 7 أو 10 أو 50) لحصر كل التحويلات الأقدم من هذا العدد من اليوم">يوم</label>
     ${hasDt ? '<button type="button" class="inc-dpre clr" id="inc_dclr" title="مسح فلتر التاريخ">✕ مسح</button>' : ''}
+    ${audCnt > 0 && canAuditMgr() ? `<button type="button" class="aud-btn pri" id="aud_open_all" title="فتح تحقيق جرد للفروع على الأذون المعروضة حاليًا">🔍 فتح تحقيق (${fm(audCnt)})</button>` : ''}
     <button type="button" class="inc-dpre" id="inc_sort" aria-pressed="${INC_UI.sort === 'old'}" style="margin-inline-start:auto" title="تبديل الترتيب بين الأحدث والأقدم">${INC_UI.sort === 'old' ? '↑ الأقدم أولًا' : '↓ الأحدث أولًا'}</button>
   </div>`;
 
@@ -2155,7 +2283,7 @@ function rInc() {
         ${all ? adminFromTo(rejDtBase, true) : branchSel(rejDtBase, true)}
         <div class="inc-sub-e">${srchEl}</div>
       </div>
-      ${dtBarHtml(false)}
+      ${dtBarHtml(0)}
     </div>`;
     h += `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><div class="tb-gh-s"><span>${all ? `الطلبات المرفوضة (آخر ${INC_DAYS} يومًا)` : dir === 'out' ? `طلبات رفضتَها (آخر ${INC_DAYS} يومًا)` : `طلباتي المرفوضة (آخر ${INC_DAYS} يومًا)`}</span><span class="tb-gh-c">${fm(rows.length)} طلب</span></div></div></div>
       ${rows.length ? `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>التاريخ والوقت</th><th>${all ? 'الفرع الراسل ← الطالب' : dir === 'out' ? 'الفرع الطالب' : 'الفرع الراسل'}</th><th>الصنف</th><th class="n">المطلوب</th><th>ملاحظة الطالب</th><th>سبب الرفض</th></tr></thead><tbody>
@@ -2209,7 +2337,7 @@ function rInc() {
       ${all ? adminFromTo(dtBase, false) : branchSel(dtBase, false)}
       <div class="inc-sub-e">${mtSel}${srchEl}</div>
     </div>
-    ${dtBarHtml(st === 'open')}
+    ${dtBarHtml(st === 'open' ? shown.length : 0)}
   </div>`;
   h += rPrepBar();
 
@@ -2270,7 +2398,10 @@ function rInc() {
             ${ageTxt ? `<span class="inc-age${isOld ? ' old' : ''}">${isOld ? '⚠ ' : ''}${esc(ageTxt)}</span>` : ''}
             ${v.by ? `<span class="small mute">${esc(v.by)}</span>` : ''}
           </div>
-          <div class="small mute"><b>${fm(v.items.length)}</b> صنف · <b class="num">${fq(vQty)}</b> علبة</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="small mute"><b>${fm(v.items.length)}</b> صنف · <b class="num">${fq(vQty)}</b> علبة</div>
+            ${!v.received && canAuditMgr() ? `<button type="button" class="aud-btn" data-aud-one="${esc(v.no || '')}" data-aud-from="${esc(v.from)}" data-aud-to="${esc(v.to)}" title="فتح تحقيق جرد لهذا الإذن فقط">🔍 تحقيق</button>` : ''}
+          </div>
         </div>
         <div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th class="n">الكمية المحوّلة</th><th>المطابقة مع طلبات التطبيق</th></tr></thead><tbody>
         ${v.items.map(itm => {
@@ -2291,6 +2422,534 @@ function rInc() {
     h += `</section>`;
   }
   return h;
+}
+
+// ---------- تحقيق التحويلات المعلّقة (جرد الفروع + التشخيص التلقائي + قرارات الأذون المختلطة) ----------
+let AUDITS = [], AUDIT_TASKS = [], AUD_OFF_A = null, AUD_OFF_T = null;
+let AUD_UI = {id: '', st: 'open', brTab: 'open', modal: null, draft: {}};
+const canAuditMgr = () => !!(SESS && (SESS.admin || SESS.can('tr_cfg')));
+const audBrOrder = () => (D && D.branches ? D.branches.slice().sort((a, b) => brRank(a) - brRank(b)) : BR_ORD.slice());
+const audItemKey = (v, code) => `${v.no || ''}|${v.from}|${v.to}|${String(code)}`;
+const audVKey = v => `${v.no || ''}|${v.from}|${v.to}`;
+const AUD_DEC_META = {
+  receive: {icon: '✅', lbl: 'يُستلم عند المستلم', cls: 'aud-ok'},
+  cancel: {icon: '↩️', lbl: 'لا يُستلم (يُعاد للراسل)', cls: 'aud-warn'},
+  third: {icon: '🔀', lbl: 'تحويل لفرع ثالث', cls: 'aud-purp'},
+  partial: {icon: '🟠', lbl: 'تسوية جزئية', cls: 'aud-part'},
+  missing: {icon: '🔴', lbl: 'عجز قيد المراجعة', cls: 'aud-bad'}
+};
+const AUD_ROLE_LBL = {in: 'وارد لك', out: 'صادر منك', both: 'وارد وصادر', check: 'تأكيد احتياطي'};
+
+function audPendingCount() {
+  if (view !== 'all') {
+    let n = 0;
+    for (const t of AUDIT_TASKS) {
+      if (t.branch !== view || t.status !== 'open') continue;
+      for (const itm of t.items || []) {
+        const c = t.counts && t.counts[itm.code];
+        if (!(c && c.sys != null && c.act != null)) n++;
+      }
+    }
+    return n;
+  }
+  return canAuditMgr() ? AUDITS.filter(a => a.status === 'open').length : 0;
+}
+
+function audOpenModal(vouchers) {
+  const list = (vouchers || []).filter(v => v && !v.received && v.items && v.items.length);
+  if (!list.length) return toast('لا توجد أذون قيد الاستلام لفتح تحقيق عليها.');
+  const olderN = parseInt(INC_UI.older, 10);
+  const dStr = new Date().toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'});
+  const title = list.length === 1
+    ? `تحقيق إذن ${list[0].no || '—'} (${incPlaceLbl(list[0].from)} ← ${incPlaceLbl(list[0].to)})`
+    : olderN > 0
+      ? `تحقيق التحويلات المعلّقة (أقدم من ${olderN} يوم) — ${dStr}`
+      : `تحقيق التحويلات المعلّقة (${fm(list.length)} أذون) — ${dStr}`;
+  AUD_UI.modal = {
+    title,
+    note: 'يرجى مطابقة رصيد السيستم (ICP) مع الرصيد الفعلي على الرف بدقة وتسجيل أي ملاحظة.',
+    scopeMode: 'all5',
+    vs: list.map((v, k) => ({key: audVKey(v) + '|' + k, on: true, v}))
+  };
+  render();
+}
+
+async function audCreateGo() {
+  const m = AUD_UI.modal;
+  if (!m || !window.EB_AUDIT) return;
+  const picked = m.vs.filter(x => x.on).map(x => x.v);
+  if (!picked.length) return toast('اختر إذنًا واحدًا على الأقل.');
+  const title = String(m.title || '').trim() || `تحقيق تحويلات معلّقة (${fm(picked.length)})`;
+  const vouchers = picked.map(v => ({
+    no: String(v.no || '').slice(0, 40),
+    from: String(v.from || '').slice(0, 60),
+    to: String(v.to || '').slice(0, 60),
+    at: v.at || null,
+    atTxt: String(v.atTxt || '').slice(0, 40),
+    items: (v.items || []).map(x => ({
+      code: String(x.code || '').slice(0, 40),
+      name: String(x.name || x.code || '').slice(0, 200),
+      bc: String(x.bc || '').slice(0, 40),
+      cat: String(x.cat || '').slice(0, 40),
+      qty: Number(x.qty) || 0
+    }))
+  }));
+  const btn = $('aud_m_go');
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الإرسال…'; }
+  try {
+    const newId = await EB_AUDIT.createAudit({
+      title,
+      note: String(m.note || '').trim(),
+      scopeMode: m.scopeMode || 'all5',
+      branches: audBrOrder(),
+      vouchers,
+      byName: String((SESS && SESS.name) || '').slice(0, 80)
+    });
+    AUD_UI.modal = null;
+    AUD_UI.id = newId;
+    AUD_UI.st = 'open';
+    TR_UI.mode = 'audit';
+    if (window.EB_LOG) EB_LOG('فتح تحقيق تحويلات معلّقة');
+    toast(`تم فتح التحقيق وإرساله للفروع (${fm(vouchers.length)} ${vouchers.length === 1 ? 'إذن' : 'أذون'}).`);
+  } catch (e) {
+    toast('تعذّر فتح التحقيق. تأكد من الصلاحية أو الاتصال.');
+    if (btn) { btn.disabled = false; btn.textContent = '🚀 إرسال التحقيق للفروع'; }
+  }
+  render();
+}
+
+function audDiagnoseItem(audit, v, itm, taskByBr) {
+  const Q = Number(itm.qty) || 0, cd = String(itm.code), fromB = v.from, toB = v.to;
+  const fromIsWh = incIsWh(fromB), toIsWh = incIsWh(toB);
+  const branches = (audit.branches || []).slice().sort((a, b) => brRank(a) - brRank(b));
+  const brRes = new Map();
+  let doneCnt = 0;
+  for (const b of branches) {
+    const t = taskByBr.get(b), c = t && t.counts && t.counts[cd];
+    const has = !!(c && c.sys != null && c.act != null);
+    if (has) doneCnt++;
+    brRes.set(b, {has, sys: has ? c.sys : null, act: has ? c.act : null, diff: has ? Math.round((c.act - c.sys) * 100) / 100 : null, note: (c && c.note) || ''});
+  }
+  const toC = !toIsWh ? brRes.get(toB) : null;
+  const fromC = !fromIsWh ? brRes.get(fromB) : null;
+  const othersPos = [...brRes.entries()].filter(([b, x]) => b !== toB && b !== fromB && x.has && x.diff > 0).sort((a, b) => b[1].diff - a[1].diff);
+  const allPos = [...brRes.entries()].filter(([, x]) => x.has && x.diff > 0).sort((a, b) => b[1].diff - a[1].diff);
+  const allDone = branches.length > 0 && doneCnt === branches.length;
+  // Receiver monthly sales hint from D.stock (helps spot items sold before ICP receipt)
+  let recMo = 0;
+  if (!toIsWh && D && D.branches) {
+    const idx = itemIdxByCode(cd), j = D.branches.indexOf(toB);
+    if (idx >= 0 && j >= 0) { const sr = stockRow(idx); if (sr && sr[2]) recMo = Number(sr[2][j]) || 0; }
+  }
+  let diag;
+  if (toC && toC.has && toC.diff >= Q) {
+    diag = {code: 'receive', cls: 'aud-ok', icon: '🟢', lbl: 'وصل للمستلم', sub: `زيادة +${fq(toC.diff)} عند ${toB} (المطلوب ${fq(Q)})`};
+  } else if (fromC && fromC.has && fromC.diff >= Q && !(toC && toC.has && toC.diff > 0)) {
+    diag = {code: 'cancel', cls: 'aud-warn', icon: '🟡', lbl: 'لم يخرج من الراسل', sub: `زيادة +${fq(fromC.diff)} عند ${fromB} — لا يُستلم`};
+  } else if (othersPos.length && othersPos[0][1].diff >= Q && !(toC && toC.has && toC.diff > 0)) {
+    const [b3, x3] = othersPos[0];
+    diag = {code: 'third', thirdBr: b3, cls: 'aud-purp', icon: '🟣', lbl: `عند ${b3}`, sub: `زيادة +${fq(x3.diff)} عند فرع ثالث (${b3})`};
+  } else if (allPos.length) {
+    const parts = allPos.map(([b, x]) => `${b} (+${fq(x.diff)})`).join(' · ');
+    diag = {code: 'partial', cls: 'aud-part', icon: '🟠', lbl: 'توزيع جزئي / متفرّق', sub: `${parts} من أصل ${fq(Q)}`};
+  } else if (!allDone) {
+    const needTo = !toIsWh && !(toC && toC.has), needFrom = !fromIsWh && !(fromC && fromC.has);
+    const missLbl = [needTo ? toB : '', needFrom ? fromB : ''].filter(Boolean).join('، ');
+    diag = {code: 'wait', cls: 'aud-wait', icon: '⏳', lbl: 'بانتظار الجرد', sub: missLbl ? `بانتظار ${missLbl} (${fm(doneCnt)}/${fm(branches.length)})` : `تم جرد ${fm(doneCnt)}/${fm(branches.length)} فروع`};
+  } else {
+    diag = {
+      code: 'missing', cls: 'aud-bad', icon: '🔴', lbl: 'لا توجد زيادة بأي فرع',
+      sub: recMo > 0 ? `ربما بِيع عند ${toB} قبل الاستلام (بيع شهري ${fq(recMo)})` : 'راجع التسليم أو احتمالية عجز'
+    };
+  }
+  const key = audItemKey(v, cd), dec = (audit.decisions && audit.decisions[key]) || null;
+  const isManual = !!(dec && dec.act && dec.act !== 'auto');
+  const effCode = isManual ? dec.act : diag.code;
+  const effThird = isManual ? (dec.br || diag.thirdBr || '') : (diag.thirdBr || '');
+  return {key, diag, dec, isManual, effCode, effThird, brRes, recMo, doneCnt, totalBr: branches.length};
+}
+
+function audVoucherPlan(v, rows) {
+  const total = rows.length;
+  let nRec = 0, nCan = 0, nThird = 0, nPart = 0, nMiss = 0, nWait = 0;
+  for (const r of rows) {
+    if (r.effCode === 'receive') nRec++;
+    else if (r.effCode === 'cancel') nCan++;
+    else if (r.effCode === 'third') nThird++;
+    else if (r.effCode === 'partial') nPart++;
+    else if (r.effCode === 'missing') nMiss++;
+    else nWait++;
+  }
+  const toL = incPlaceLbl(v.to), fromL = incPlaceLbl(v.from);
+  if (nWait === total) return {cls: 'wait', title: '⏳ بانتظار اكتمال جرد الفروع لهذا الإذن', sub: ''};
+  if (nRec === total) return {cls: 'ok', title: `✅ يُستلم الإذن كاملًا على ICP عند ${toL}`, sub: `كل الأصناف (${fm(total)}) مؤكدة الوصول.`};
+  if (nCan === total) return {cls: 'warn', title: `↩️ لا يُستلم — يُلغى الإذن / يُعاد لرصيد ${fromL}`, sub: `كل الأصناف (${fm(total)}) لم تخرج من ${fromL}.`};
+  if (nThird === total) return {cls: 'purp', title: `🔀 لا يُستلم عند ${toL} — تُحوّل الأصناف للفرع الفعلي`, sub: 'الأصناف ظهرت كزيادة في فرع ثالث.'};
+  if (nMiss === total) return {cls: 'bad', title: '🔴 مراجعة إدارية — لا توجد زيادة بأي فرع', sub: `راجع مبيعات ${toL} وحركة التسليم قبل الاستلام أو الخصم.`};
+  const nonRec = nCan + nThird + nPart + nMiss;
+  if (nRec > 0 && nonRec > 0) {
+    const bits = [
+      `${fm(nRec)} يُستلم`,
+      nCan ? `${fm(nCan)} لا يُستلم` : '',
+      nThird ? `${fm(nThird)} فرع ثالث` : '',
+      nPart ? `${fm(nPart)} جزئي` : '',
+      nMiss ? `${fm(nMiss)} مراجعة` : '',
+      nWait ? `${fm(nWait)} انتظار` : ''
+    ].filter(Boolean).join(' · ');
+    const recTxt = nRec >= nonRec
+      ? `الأقصر على ICP: استلام الإذن كاملًا عند ${toL} ثم إرجاع/تصحيح ${fm(nonRec)} ${nonRec === 1 ? 'صنف' : 'أصناف'} فقط (أو إلغاؤه وإعادة تحويل ${fm(nRec)}).`
+      : `الأقصر على ICP: إلغاء الإذن وإعادة تحويل ${fm(nRec)} ${nRec === 1 ? 'صنف' : 'أصناف'} فقط إلى ${toL} (أو استلامه ثم إرجاع ${fm(nonRec)}).`;
+    return {cls: 'mix', title: `⚡ إذن مختلط (${bits})`, sub: recTxt};
+  }
+  return {cls: 'wait', title: `⏳ قرار مبدئي (${fm(total - nWait)} من ${fm(total)} صنف محددة)`, sub: 'بانتظار بقية الجرد أو اعتماد قرار الإدارة لإصدار خطة التنفيذ النهائية.'};
+}
+
+function audTaskDraft(task) {
+  if (!AUD_UI.draft[task.id]) {
+    const d = {};
+    for (const itm of task.items || []) {
+      const c = (task.counts && task.counts[itm.code]) || {};
+      d[itm.code] = {sys: c.sys != null ? String(c.sys) : '', act: c.act != null ? String(c.act) : '', note: c.note || ''};
+    }
+    AUD_UI.draft[task.id] = d;
+  }
+  return AUD_UI.draft[task.id];
+}
+
+async function audSaveBranch(taskId) {
+  const task = AUDIT_TASKS.find(x => x.id === taskId);
+  if (!task || !window.EB_AUDIT) return;
+  const draft = audTaskDraft(task);
+  const filled = Object.values(draft).filter(x => x.sys !== '' && x.act !== '').length;
+  if (!filled) return toast('أدخل رصيد السيستم والرصيد الفعلي لصنف واحد على الأقل قبل الحفظ.');
+  const btn = $('aud_br_save');
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ…'; }
+  try {
+    await EB_AUDIT.saveBranchCount(task.id, draft, String((SESS && SESS.name) || '').slice(0, 80));
+    delete AUD_UI.draft[task.id];
+    if (window.EB_LOG) EB_LOG('إرسال جرد تحقيق ' + task.branch);
+    toast(`تم حفظ وإرسال جرد ${fm(filled)} من ${fm((task.items || []).length)} صنف للإدارة ✓`);
+  } catch (e) {
+    toast('تعذّر الحفظ. ربما تم إغلاق التحقيق أو انقطع الاتصال.');
+    if (btn) { btn.disabled = false; btn.textContent = '✓ حفظ وإرسال الجرد للإدارة'; }
+  }
+  render();
+}
+
+async function audSaveDecision(auditId, itemKey, patch) {
+  const a = AUDITS.find(x => x.id === auditId);
+  if (!a || !window.EB_AUDIT) return;
+  const next = {...(a.decisions || {})};
+  const cur = {...(next[itemKey] || {}), ...patch};
+  if ((!cur.act || cur.act === 'auto') && !cur.note) delete next[itemKey];
+  else next[itemKey] = {act: cur.act || 'auto', br: cur.br || '', note: String(cur.note || '').trim().slice(0, 200)};
+  try {
+    await EB_AUDIT.saveAuditPatch(auditId, {decisions: next});
+  } catch (e) { toast('تعذّر حفظ القرار. تأكد من الاتصال.'); }
+}
+
+async function audToggleVDone(auditId, vKey) {
+  const a = AUDITS.find(x => x.id === auditId);
+  if (!a || !window.EB_AUDIT) return;
+  const next = {...(a.vDone || {})};
+  if (next[vKey]) delete next[vKey];
+  else next[vKey] = {at: Date.now(), by: String((SESS && SESS.name) || '').slice(0, 80)};
+  try {
+    await EB_AUDIT.saveAuditPatch(auditId, {vDone: next});
+    toast(next[vKey] ? 'تم تعليم الإذن كـ «منفّذ على ICP» ✓' : 'تم إلغاء علامة التنفيذ عن الإذن.');
+  } catch (e) { toast('تعذّر التحديث. تأكد من الاتصال.'); }
+  render();
+}
+
+async function audToggleStatus(auditId) {
+  const a = AUDITS.find(x => x.id === auditId);
+  if (!a || !window.EB_AUDIT) return;
+  const nextSt = a.status === 'open' ? 'closed' : 'open';
+  const tids = AUDIT_TASKS.filter(t => t.auditId === auditId).map(t => t.id);
+  try {
+    await EB_AUDIT.setAuditStatus(auditId, nextSt, tids);
+    AUD_UI.st = nextSt;
+    toast(nextSt === 'closed' ? 'تم إغلاق التحقيق وقفل الجرد على الفروع 🔒' : 'تم إعادة فتح التحقيق للفروع 🔓');
+  } catch (e) { toast('تعذّر تغيير حالة التحقيق.'); }
+  render();
+}
+
+async function audDelete(auditId) {
+  const a = AUDITS.find(x => x.id === auditId);
+  if (!a || !window.EB_AUDIT) return;
+  if (!confirm(`هل أنت متأكد من حذف التحقيق «${a.title}» وكل بيانات الجرد المرتبطة به؟`)) return;
+  const tids = AUDIT_TASKS.filter(t => t.auditId === auditId).map(t => t.id);
+  try {
+    await EB_AUDIT.deleteAudit(auditId, tids);
+    if (AUD_UI.id === auditId) AUD_UI.id = '';
+    toast('تم حذف التحقيق بنجاح.');
+  } catch (e) { toast('تعذّر حذف التحقيق.'); }
+  render();
+}
+
+function rAuditBranch(branch) {
+  const allT = AUDIT_TASKS.filter(t => t.branch === branch).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const openT = allT.filter(t => t.status === 'open'), closedT = allT.filter(t => t.status !== 'open');
+  const st = (AUD_UI.brTab === 'closed' && closedT.length) ? 'closed' : (openT.length ? 'open' : (closedT.length ? 'closed' : 'open'));
+  AUD_UI.brTab = st;
+  const list = st === 'closed' ? closedT : openT;
+  const cur = list.find(t => t.auditId === AUD_UI.id) || list[0] || null;
+  let h = `<div class="aud-bar flt-stick">
+    <div class="aud-bar-s">
+      <div class="inc-dir" role="tablist" aria-label="حالة مهام الجرد">
+        <button type="button" data-aud-bt="open" aria-pressed="${st === 'open'}" style="--pc:#6d28d9">مهام مفتوحة <em>(${fm(openT.length)})</em></button>
+        <button type="button" data-aud-bt="closed" aria-pressed="${st === 'closed'}" style="--pc:#13865f">مغلقة <em>(${fm(closedT.length)})</em></button>
+      </div>
+      ${list.length > 1 ? `<select id="aud_sel" class="aud-sel" aria-label="اختيار التحقيق">${list.map(t => `<option value="${esc(t.auditId)}" ${cur && cur.auditId === t.auditId ? 'selected' : ''}>${esc(t.title)} (${fm((t.items || []).length)} صنف)</option>`).join('')}</select>` : ''}
+    </div>
+    <div class="aud-bar-e">
+      ${canAuditMgr() ? '<button type="button" class="aud-btn" id="aud_go_mgr" title="العودة للوحة الإدارة لكل الفروع">👑 لوحة الإدارة (كل الفروع)</button>' : ''}
+    </div>
+  </div>`;
+  if (!cur) {
+    h += `<div class="card empty">لا توجد مهام جرد معلّقة لفرع <b>${esc(branch)}</b> حاليًا 👍</div>`;
+    return h;
+  }
+  const items = cur.items || [], draft = audTaskDraft(cur), isOpen = cur.status === 'open';
+  const doneCnt = items.filter(x => { const c = cur.counts && cur.counts[x.code]; return c && c.sys != null && c.act != null; }).length;
+  const filledCnt = items.filter(x => { const d = draft[x.code]; return d && d.sys !== '' && d.act !== ''; }).length;
+  const bIdx = D && D.branches ? D.branches.indexOf(branch) : -1;
+  h += `<section class="aud-v">
+    <div class="aud-vh">
+      <div class="aud-vh-s">
+        <b style="font-size:15px">🔍 ${esc(cur.title)}</b>
+        <span class="aud-tag ${isOpen ? (doneCnt === items.length ? 'aud-ok' : 'aud-warn') : 'aud-wait'}">${isOpen ? `تم إرسال ${fm(doneCnt)}/${fm(items.length)} صنف` : '🔒 مغلق'}</span>
+        ${cur.createdAt ? `<span class="small mute num">${esc(dt(cur.createdAt))}</span>` : ''}
+        ${cur.submittedAt ? `<span class="small mute">· آخر حفظ <span class="num">${esc(dt(cur.submittedAt))}</span>${cur.submittedByName ? ' (' + esc(cur.submittedByName) + ')' : ''}</span>` : ''}
+      </div>
+      ${isOpen ? `<button type="button" class="b2 ok sm" id="aud_br_save" data-aud-tid="${esc(cur.id)}">✓ حفظ وإرسال الجرد للإدارة (${fm(filledCnt)}/${fm(items.length)})</button>` : ''}
+    </div>
+    ${cur.note ? `<div class="aud-plan wait"><span>📌 <b>توجيه الإدارة:</b> ${esc(cur.note)}</span></div>` : ''}
+    <div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th style="text-align:center;width:130px">رصيد السيستم (ICP)</th><th style="text-align:center;width:130px">الرصيد الفعلي (الرف)</th><th style="text-align:center;width:85px">الفرق</th><th>ملاحظة (اختياري)</th></tr></thead><tbody>
+    ${items.map(itm => {
+      const d = draft[itm.code] || {sys: '', act: '', note: ''};
+      const hasBoth = d.sys !== '' && d.act !== '';
+      const diff = hasBoth ? Math.round((Number(d.act) - Number(d.sys)) * 100) / 100 : null;
+      const diffCls = diff == null ? 'zero' : diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero';
+      const diffTxt = diff == null ? '—' : (diff > 0 ? '+' + fq(diff) : fq(diff));
+      let snapTxt = '';
+      if (bIdx >= 0) { const idx = itemIdxByCode(itm.code); if (idx >= 0) { const sr = stockRow(idx); if (sr) snapTxt = `<div class="small mute" style="font-size:10px;margin-top:2px">لقطة التطبيق: <span class="num">${fq(sr[1][bIdx] || 0)}</span></div>`; } }
+      return `<tr>
+        <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}<span class="aud-role ${esc(itm.role || 'check')}">${esc(AUD_ROLE_LBL[itm.role] || 'جرد')}</span></span></div>${itm.cat ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(itm.cat)}</span></div>` : ''}</div></td>
+        <td data-l="رصيد السيستم (ICP)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-sys="${esc(itm.code)}" value="${esc(d.sys)}" placeholder="—" ${isOpen ? '' : 'disabled'}>${snapTxt}</td>
+        <td data-l="الرصيد الفعلي (الرف)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-act="${esc(itm.code)}" value="${esc(d.act)}" placeholder="—" ${isOpen ? '' : 'disabled'}></td>
+        <td data-l="الفرق" style="text-align:center"><span class="aud-c ${diffCls}" data-aud-diff="${esc(itm.code)}"><b class="num">${diffTxt}</b></span></td>
+        <td data-l="ملاحظة"><input type="text" maxlength="200" class="aud-inp nt-i" data-aud-tid="${esc(cur.id)}" data-aud-nt="${esc(itm.code)}" value="${esc(d.note)}" placeholder="ملاحظة..." ${isOpen ? '' : 'disabled'}></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>
+    ${isOpen ? `<div class="aud-vh" style="border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end"><button type="button" class="b2 ok" id="aud_br_save2" data-aud-tid="${esc(cur.id)}">✓ حفظ وإرسال الجرد للإدارة (${fm(filledCnt)}/${fm(items.length)})</button></div>` : ''}
+  </section>`;
+  return h;
+}
+
+function rAuditAdmin() {
+  const openA = AUDITS.filter(a => a.status === 'open'), closedA = AUDITS.filter(a => a.status !== 'open');
+  const st = (AUD_UI.st === 'closed' && closedA.length) ? 'closed' : (openA.length ? 'open' : (closedA.length ? 'closed' : 'open'));
+  AUD_UI.st = st;
+  const list = st === 'closed' ? closedA : openA;
+  const cur = list.find(a => a.id === AUD_UI.id) || list[0] || null;
+  if (cur) AUD_UI.id = cur.id;
+  let h = `<div class="aud-bar flt-stick">
+    <div class="aud-bar-s">
+      <div class="inc-dir" role="tablist" aria-label="حالة التحقيقات">
+        <button type="button" data-aud-st="open" aria-pressed="${st === 'open'}" style="--pc:#6d28d9">تحقيقات مفتوحة <em>(${fm(openA.length)})</em></button>
+        <button type="button" data-aud-st="closed" aria-pressed="${st === 'closed'}" style="--pc:#13865f">مغلقة <em>(${fm(closedA.length)})</em></button>
+      </div>
+      ${list.length ? `<select id="aud_sel" class="aud-sel" aria-label="اختيار التحقيق">${list.map(a => `<option value="${esc(a.id)}" ${cur && cur.id === a.id ? 'selected' : ''}>${esc(a.title)}</option>`).join('')}</select>` : ''}
+    </div>
+    <div class="aud-bar-e">
+      <button type="button" class="aud-btn pri" id="aud_new_go" title="الانتقال للسجل لاختيار أذون معلّقة وفتح تحقيق جديد">+ تحقيق جديد</button>
+      ${cur ? `<button type="button" class="aud-btn" id="aud_toggle_st" data-aud-id="${esc(cur.id)}">${cur.status === 'open' ? '🔒 إغلاق' : '🔓 إعادة فتح'}</button>
+        <button type="button" class="aud-btn" id="aud_del" data-aud-id="${esc(cur.id)}" style="color:var(--badt);border-color:color-mix(in srgb,var(--badt) 35%,var(--line))">🗑 حذف</button>` : ''}
+    </div>
+  </div>`;
+  if (!cur) {
+    h += `<div class="card inc-wait">
+      <h3>🔍 تحقيق التحويلات المعلّقة</h3>
+      <p>لم يتم فتح أي تحقيق ${st === 'closed' ? 'مغلق' : 'مفتوح'} بعد. افتح تبويب <b>«السجل ← قيد الاستلام»</b>، فلتر الأذون القديمة (مثلاً «أقدم من 30 يوم»)، ثم اضغط <b>«🔍 فتح تحقيق»</b> لتوجيه جرد فوري وموحّد لكل الفروع بدون تكرار.</p>
+      <button type="button" class="b2" id="aud_empty_go">الذهاب إلى «السجل ← قيد الاستلام»</button>
+    </div>`;
+    return h;
+  }
+  const branches = (cur.branches || []).slice().sort((a, b) => brRank(a) - brRank(b));
+  const taskByBr = new Map();
+  for (const t of AUDIT_TASKS) if (t.auditId === cur.id) taskByBr.set(t.branch, t);
+  const allPharm = audBrOrder();
+  // Branch completion strip
+  h += `<div class="aud-bstat" aria-label="حالة استجابة الفروع">
+    <span class="small mute" style="font-weight:700;flex:none">جرد الفروع:</span>
+    ${branches.map(b => {
+      const t = taskByBr.get(b), tot = (t && t.items && t.items.length) || 0;
+      const dn = (t && t.items || []).filter(x => { const c = t.counts && t.counts[x.code]; return c && c.sys != null && c.act != null; }).length;
+      const cls = tot && dn === tot ? 'done' : dn > 0 ? 'part' : '';
+      const tip = t && t.submittedAt ? `آخر إرسال: ${dt(t.submittedAt)}${t.submittedByName ? ' (' + t.submittedByName + ')' : ''}` : 'لم يُرسل بعد';
+      return `<span class="aud-bs ${cls}" title="${esc(tip)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(b)} <span class="num">${fm(dn)}/${fm(tot)}</span> ${cls === 'done' ? '✓' : cls === 'part' ? '◐' : '⏳'}</span>`;
+    }).join('')}
+  </div>`;
+  const vs = (cur.vouchers || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+  for (const v of vs) {
+    const vKey = audVKey(v), vDoneObj = cur.vDone && cur.vDone[vKey];
+    const vQty = (v.items || []).reduce((s, x) => s + (Number(x.qty) || 0), 0);
+    const rows = (v.items || []).map(itm => ({itm, ...audDiagnoseItem(cur, v, itm, taskByBr)}));
+    const plan = audVoucherPlan(v, rows);
+    const timeTxt = v.at ? dt(v.at) : v.atTxt;
+    const ageTxt = v.at ? 'منذ ' + trSince(v.at) : '';
+    h += `<section class="aud-v${vDoneObj ? ' vdone' : ''}">
+      <div class="aud-vh">
+        <div class="aud-vh-s">
+          <span class="inc-vno">إذن <span class="num">${esc(v.no || '—')}</span></span>
+          <span class="inc-route">من <b style="color:${incPlaceCol(v.from)}">${esc(incPlaceLbl(v.from))}</b> ← إلى <b style="color:${incPlaceCol(v.to)}">${esc(incPlaceLbl(v.to))}</b></span>
+          ${timeTxt ? `<span class="small mute num">${esc(timeTxt)}</span>` : ''}
+          ${ageTxt ? `<span class="inc-age old">${esc(ageTxt)}</span>` : ''}
+          <span class="small mute"><b>${fm(rows.length)}</b> صنف · <b class="num">${fq(vQty)}</b> علبة</span>
+        </div>
+        <button type="button" class="aud-btn${vDoneObj ? ' pri' : ''}" data-aud-vdone="${esc(vKey)}" data-aud-id="${esc(cur.id)}" title="${vDoneObj ? `نُفّذ ${dt(vDoneObj.at)} (${vDoneObj.by || ''})` : 'تعليم الإذن كمنفّذ على ICP'}">${vDoneObj ? '✓ تم التنفيذ على ICP' : '☐ تعليم كمنفّذ على ICP'}</button>
+      </div>
+      <div class="aud-plan ${plan.cls}"><div><b>${esc(plan.title)}</b>${plan.sub ? `<div style="margin-top:2px;font-weight:500">${esc(plan.sub)}</div>` : ''}</div></div>
+      <div class="scroll"><table class="stack tb-tbl"><thead><tr>
+        <th>الصنف</th><th class="n" style="width:66px">المعلّق</th>
+        ${branches.map(b => `<th style="text-align:center;min-width:74px" class="${b === v.from ? 'aud-col-from' : b === v.to ? 'aud-col-to' : ''}"><span style="color:${brCol(b)}">${esc(b)}</span>${b === v.from ? '<br><small style="color:#b45309;font-size:10px">الراسل</small>' : b === v.to ? '<br><small style="color:#13865f;font-size:10px">المستلم</small>' : ''}</th>`).join('')}
+        <th style="min-width:155px">التشخيص التلقائي</th><th style="min-width:190px">قرار الإدارة</th>
+      </tr></thead><tbody>
+      ${rows.map(r => {
+        const itm = r.itm, decAct = (r.dec && r.dec.act) || 'auto', decBr = (r.dec && r.dec.br) || r.effThird || '', decNt = (r.dec && r.dec.note) || '';
+        const effMeta = AUD_DEC_META[r.effCode];
+        return `<tr>
+          <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}</span></div></div></td>
+          <td data-l="المعلّق" class="n"><b class="num" style="font-size:15px">${fq(itm.qty)}</b></td>
+          ${branches.map(b => {
+            const c = r.brRes.get(b) || {has: false};
+            const tdCls = b === v.from ? 'aud-col-from' : b === v.to ? 'aud-col-to' : '';
+            if (!c.has) return `<td data-l="${esc(b)}" style="text-align:center" class="${tdCls}"><span class="small mute">⏳</span></td>`;
+            const dCls = c.diff > 0 ? 'pos' : c.diff < 0 ? 'neg' : 'zero';
+            const dStr = c.diff > 0 ? '+' + fq(c.diff) : fq(c.diff);
+            const tip = `الفعلي: ${fq(c.act)} | السيستم: ${fq(c.sys)} | الفرق: ${dStr}${c.note ? ' | ملاحظة: ' + c.note : ''}`;
+            return `<td data-l="${esc(b)}" style="text-align:center" class="${tdCls}" title="${esc(tip)}"><span class="aud-c ${dCls}"><b class="num">${dStr}</b><small class="num">ف${fq(c.act)}/س${fq(c.sys)}</small>${c.note ? '<small style="color:var(--ink)">💬</small>' : ''}</span></td>`;
+          }).join('')}
+          <td data-l="التشخيص التلقائي"><span class="aud-tag ${r.diag.cls}">${r.diag.icon} ${esc(r.diag.lbl)}</span>${r.diag.sub ? `<div class="small mute" style="margin-top:3px;font-size:11px;line-height:1.35">${esc(r.diag.sub)}</div>` : ''}</td>
+          <td data-l="قرار الإدارة"><div style="display:grid;gap:4px">
+            <select class="aud-inp dec-s" data-aud-dec="${esc(r.key)}" data-aud-id="${esc(cur.id)}" aria-label="قرار الإدارة للصنف">
+              <option value="auto" ${decAct === 'auto' ? 'selected' : ''}>تلقائي${effMeta && !r.isManual ? ` (${effMeta.icon})` : ''}</option>
+              <option value="receive" ${decAct === 'receive' ? 'selected' : ''}>✅ يُستلم عند المستلم</option>
+              <option value="cancel" ${decAct === 'cancel' ? 'selected' : ''}>↩️ لا يُستلم (يُعاد للراسل)</option>
+              <option value="third" ${decAct === 'third' ? 'selected' : ''}>🔀 تحويل لفرع ثالث</option>
+              <option value="partial" ${decAct === 'partial' ? 'selected' : ''}>🟠 تسوية جزئية</option>
+              <option value="missing" ${decAct === 'missing' ? 'selected' : ''}>🔴 عجز قيد المراجعة</option>
+            </select>
+            ${decAct === 'third' ? `<select class="aud-inp dec-s" data-aud-decbr="${esc(r.key)}" data-aud-id="${esc(cur.id)}" aria-label="الفرع الثالث"><option value="">— اختر الفرع —</option>${allPharm.map(b => `<option value="${esc(b)}" ${decBr === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>` : ''}
+            <input type="text" maxlength="200" class="aud-inp nt-i" style="min-width:0;max-width:none;height:28px;min-height:28px;font-size:12px" data-aud-decnt="${esc(r.key)}" data-aud-id="${esc(cur.id)}" value="${esc(decNt)}" placeholder="ملاحظة قرار الإدارة...">
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody></table></div>
+    </section>`;
+  }
+  return h;
+}
+
+function rAudit() {
+  if (view === 'all' && canAuditMgr()) return rAuditAdmin();
+  if (view !== 'all') return rAuditBranch(view);
+  return '<div class="card empty">اختر فرعك لعرض مهام الجرد المعلّقة.</div>';
+}
+
+function rAuditModal() {
+  const m = AUD_UI.modal;
+  if (!m) return '';
+  const picked = m.vs.filter(x => x.on);
+  const uniqCodes = new Set();
+  const invBrs = new Set();
+  const allBrs = audBrOrder();
+  for (const x of picked) {
+    if (allBrs.includes(x.v.from)) invBrs.add(x.v.from);
+    if (allBrs.includes(x.v.to)) invBrs.add(x.v.to);
+    for (const itm of x.v.items || []) uniqCodes.add(String(itm.code));
+  }
+  const brCount = m.scopeMode === 'involved' ? invBrs.size : allBrs.length;
+  return `<div class="tb-mod" data-tb-bg><div class="tb-mp" style="max-width:560px">
+    <h3><span>🔍 فتح تحقيق تحويلات معلّقة</span><button type="button" class="b2 gh sm" id="aud_m_x">إغلاق</button></h3>
+    <div style="display:grid;gap:8px">
+      <label class="small mute">عنوان التحقيق<input type="text" id="aud_m_title" maxlength="140" value="${esc(m.title)}" style="display:block;width:100%;margin-top:4px;font:inherit;font-size:14px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
+      <div>
+        <div class="tb-cln-qa" style="margin-bottom:4px"><span>الأذون المشمولة (<b>${fm(picked.length)}</b> من ${fm(m.vs.length)} · <b>${fm(uniqCodes.size)}</b> صنف فريد):</span><span><button type="button" id="aud_m_all">تحديد الكل</button> · <button type="button" id="aud_m_none">إلغاء</button></span></div>
+        <div class="aud-vlist">${m.vs.map(x => {
+          const v = x.v, dStr = v.at ? new Date(v.at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit'}) : '';
+          return `<label class="aud-vchk"><span style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" data-aud-mv="${esc(x.key)}" ${x.on ? 'checked' : ''}><span><b>إذن <span class="num">${esc(v.no || '—')}</span></b> · <span style="color:${incPlaceCol(v.from)}">${esc(incPlaceLbl(v.from))}</span> ← <span style="color:${incPlaceCol(v.to)}">${esc(incPlaceLbl(v.to))}</span>${dStr ? ` <span class="small mute num">(${dStr})</span>` : ''}</span></span><span class="small mute">${fm((v.items || []).length)} صنف</span></label>`;
+        }).join('')}</div>
+      </div>
+      <div>
+        <span class="small mute">نطاق الجرد المطلوب من الفروع:</span>
+        <div class="aud-radio">
+          <label class="${m.scopeMode === 'all5' ? 'on' : ''}"><input type="radio" name="aud_sc" value="all5" ${m.scopeMode === 'all5' ? 'checked' : ''}><span><b>كل الفروع (${fm(allBrs.length)} فروع) — موصى به</b><br><small class="mute">يكشف فورًا إن كانت البضاعة وصلت لفرع ثالث بالخطأ، وكل فرع يجرد قائمة أصناف مجمّعة بدون تكرار ولا يرى جرد الفروع الأخرى.</small></span></label>
+          <label class="${m.scopeMode === 'involved' ? 'on' : ''}"><input type="radio" name="aud_sc" value="involved" ${m.scopeMode === 'involved' ? 'checked' : ''}><span><b>الفروع المعنية فقط (${fm(invBrs.size)} ${invBrs.size === 1 ? 'فرع' : 'فروع'})</b><br><small class="mute">يقتصر الجرد على الراسل والمستلم في الأذون المختارة فقط.</small></span></label>
+        </div>
+      </div>
+      <label class="small mute">توجيه / ملاحظة للفروع (اختياري)<input type="text" id="aud_m_note" maxlength="400" value="${esc(m.note)}" placeholder="مثال: يرجى إنهاء الجرد قبل نهاية اليوم..." style="display:block;width:100%;margin-top:4px;font:inherit;font-size:13.5px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
+    </div>
+    <div class="act" style="margin-top:12px">
+      <button type="button" class="b2" id="aud_m_go" ${picked.length && brCount ? '' : 'disabled'}>🚀 إرسال التحقيق (${fm(brCount)} فروع · ${fm(uniqCodes.size)} صنف)</button>
+      <button type="button" class="b2 gh" id="aud_m_x2">إلغاء</button>
+    </div>
+  </div></div>`;
+}
+
+function audExportSheets() {
+  const out = [];
+  if (view === 'all' && canAuditMgr()) {
+    const cur = AUDITS.find(a => a.id === AUD_UI.id) || AUDITS[0];
+    if (!cur) return out;
+    const branches = (cur.branches || []).slice().sort((a, b) => brRank(a) - brRank(b));
+    const taskByBr = new Map();
+    for (const t of AUDIT_TASKS) if (t.auditId === cur.id) taskByBr.set(t.branch, t);
+    const s1 = [], s2 = [], uniq = new Map();
+    for (const v of cur.vouchers || []) {
+      const vKey = audVKey(v), vDone = !!(cur.vDone && cur.vDone[vKey]);
+      const rows = (v.items || []).map(itm => ({itm, ...audDiagnoseItem(cur, v, itm, taskByBr)}));
+      const plan = audVoucherPlan(v, rows);
+      s1.push([v.no || '', v.at ? dt(v.at) : v.atTxt, v.from, v.to, rows.length, rows.reduce((a, r) => a + (Number(r.itm.qty) || 0), 0), plan.title, plan.sub, vDone ? 'نعم' : 'لا']);
+      for (const r of rows) {
+        const itm = r.itm, dm = AUD_DEC_META[r.effCode];
+        const effLbl = dm ? dm.lbl : r.diag.lbl;
+        const brCells = [];
+        for (const b of branches) {
+          const c = r.brRes.get(b) || {has: false};
+          brCells.push(c.has ? c.sys : '', c.has ? c.act : '', c.has ? c.diff : '');
+        }
+        s2.push([v.no || '', v.from, v.to, itm.code, itm.bc || '', itm.name, itm.qty, r.diag.lbl, r.diag.sub || '', r.isManual ? `يدوي: ${effLbl}` : `تلقائي: ${effLbl}`, r.effThird || '', (r.dec && r.dec.note) || '', ...brCells]);
+        if (!uniq.has(itm.code)) uniq.set(itm.code, itm);
+      }
+    }
+    const s3 = [];
+    for (const [cd, itm] of uniq.entries()) {
+      const cells = [];
+      for (const b of branches) {
+        const t = taskByBr.get(b), c = t && t.counts && t.counts[cd];
+        const has = !!(c && c.sys != null && c.act != null);
+        cells.push(has ? c.sys : '', has ? c.act : '', has ? Math.round((c.act - c.sys) * 100) / 100 : '', (c && c.note) || '');
+      }
+      s3.push([cd, itm.bc || '', itm.name, ...cells]);
+    }
+    const brHead2 = branches.flatMap(b => [`سيستم ${b}`, `فعلي ${b}`, `فرق ${b}`]);
+    const brHead3 = branches.flatMap(b => [`سيستم ${b}`, `فعلي ${b}`, `فرق ${b}`, `ملاحظة ${b}`]);
+    out.push(['ملخص الأذون والقرارات', ['رقم الإذن', 'تاريخ التحويل', 'من', 'إلى', 'عدد الأصناف', 'إجمالي العلب', 'خطة التنفيذ', 'التوصية', 'تم التنفيذ على ICP'], s1]);
+    out.push(['تفاصيل التحقيق والقرارات', ['رقم الإذن', 'من', 'إلى', 'كود الصنف', 'الباركود', 'الصنف', 'الكمية المعلّقة', 'التشخيص التلقائي', 'تفاصيل التشخيص', 'القرار النهائي', 'الفرع الثالث', 'ملاحظة الإدارة', ...brHead2], s2]);
+    out.push(['جدول الجرد الموحّد', ['كود الصنف', 'الباركود', 'الصنف', ...brHead3], s3]);
+  } else if (view !== 'all') {
+    const list = AUDIT_TASKS.filter(t => t.branch === view);
+    const cur = list.find(t => t.auditId === AUD_UI.id) || list[0];
+    if (!cur) return out;
+    out.push(['جرد التحقيق - ' + view, ['كود الصنف', 'الباركود', 'الصنف', 'الدور', 'رصيد السيستم (ICP)', 'الرصيد الفعلي (الرف)', 'الفرق', 'ملاحظة'],
+      (cur.items || []).map(itm => {
+        const c = (cur.counts && cur.counts[itm.code]) || {};
+        const has = c.sys != null && c.act != null;
+        return [itm.code, itm.bc || '', itm.name, AUD_ROLE_LBL[itm.role] || '', has ? c.sys : '', has ? c.act : '', has ? Math.round((c.act - c.sys) * 100) / 100 : '', c.note || ''];
+      })]);
+  }
+  return out;
 }
 
 // ---------- طلبات الفروع (لوحة التحويلات اليومية الموحدة + السلة + السجل + التنبيهات الذكية) ----------
@@ -2384,6 +3043,10 @@ function trStart() {
   TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_ERR = ''; if (D) keepFocus(); },
     () => { TR_ERR = 'تعذّر تحميل طلبات التحويل. تأكد من الاتصال بالإنترنت ثم اضغط «تحديث».'; if (D) keepFocus(); });
   if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (D) keepFocus(); });
+  if (window.EB_AUDIT) {
+    if (!AUD_OFF_A) AUD_OFF_A = EB_AUDIT.watchAudits(canAuditMgr(), list => { AUDITS = list; if (D) keepFocus(); }, () => {});
+    if (!AUD_OFF_T) AUD_OFF_T = EB_AUDIT.watchTasks(trMe(), canAuditMgr(), list => { AUDIT_TASKS = list; if (D) keepFocus(); }, () => {});
+  }
 }
 const dt = ms => ms ? new Date(ms).toLocaleString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
 const trSinceShort = ms => {
@@ -2898,12 +3561,13 @@ function rReq() {
   if (banTxt && !banHide) {
     h += `<div class="tb-info"><p>${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt" title="تعديل الإعلام وحدود التنبيهات للجميع">تعديل</button>' : ''}<button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق (لن يظهر مجددًا إلا عند نشر إعلام جديد)">×</button></div></div>`;
   }
-  const waitCnt = trWaiting(), trkCnt = trTrackOpen(), icpCnt = incBadgeCount();
+  const waitCnt = trWaiting(), trkCnt = trTrackOpen(), icpCnt = incBadgeCount(), audCnt = audPendingCount();
   h += `<div class="tb-mode"><div class="tb-seg" role="tablist">
     <button type="button" data-tmode="track" aria-pressed="${mode === 'track'}">طلباتي${trkCnt ? `<i>${fm(trkCnt)}</i>` : ''}</button>
     <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
    </div><div class="tb-mode-e"><div class="tb-seg" role="tablist">
     <button type="button" class="tb-log-btn" data-tmode="log" aria-pressed="${mode === 'log' || mode === 'icp'}">السجل<span class="tb-tip" role="tooltip">آخر ${INC_DAYS} يومًا</span></button>
+    <button type="button" data-tmode="audit" aria-pressed="${mode === 'audit'}">🔍 تحقيق المعلّق${audCnt ? `<i${!all ? ' style="background:#dc2626;color:#fff"' : ''}>${fm(audCnt)}</i>` : ''}</button>
    </div>${canEditBan && (!banTxt || banHide) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div></div>`;
 
   // Smart urgent pending (>=urgLim) & heavy cleanup (>=clnLim) banners with dynamic live counts
@@ -2937,6 +3601,8 @@ function rReq() {
 
   if (mode === 'icp' || mode === 'log') {
     h += rInc();
+  } else if (mode === 'audit') {
+    h += rAudit();
   } else {
     const scoped = trScoped(mode), rows = trRows();
     const cPen = scoped.filter(r => trEff(r).status === 'pending').length;
@@ -3030,6 +3696,7 @@ function rReq() {
       <div class="tb-cln-opts">${cats.map(c => `<label class="tb-cln-opt${cfg[c.k] ? ' on' : ''}" style="--oc:${c.col}"><input type="checkbox" data-cln-k="${c.k}" ${cfg[c.k] ? 'checked' : ''}><span class="co-b"><span class="co-t"><i class="tb-dot" style="background:${c.col}"></i><span>${c.lbl}</span><span class="co-c">${fm(c.list.length)} طلب</span></span><small>${c.desc}</small></span></label>`).join('')}</div>
       <div class="act"><button type="button" class="b2 ok" id="tb_clean_go" ${selN ? '' : 'disabled'}>✓ تنظيف المحدد (${fm(selN)})</button><button type="button" class="b2 gh" data-clean-x>إلغاء</button></div></div></div>`;
   }
+  if (AUD_UI.modal) h += rAuditModal();
   h += `<button type="button" class="tb-inst-f" data-tb-inst aria-label="التعليمات" title="تعليمات تحويلات الفروع"><span class="tbi-ic" aria-hidden="true">📖</span><span class="tbi-lbl">التعليمات</span></button></div>`;
   return h;
 }
@@ -3279,7 +3946,7 @@ async function trAct(act, id, replyOverride) {
 }
 function keepFocus() {   // re-render (new data) without losing what the user is typing
   const a = document.activeElement;
-  if (a && (a.id === 'tb_ed_inp' || a.id === 'tb_ra_qty' || a.id === 'tb_ra_note' || a.id === 'tb_ng_qty' || a.id === 'tb_ng_reason' || a.classList.contains('tb-an') || a.classList.contains('tb-aq'))) return;
+  if (a && (a.id === 'tb_ed_inp' || a.id === 'tb_ra_qty' || a.id === 'tb_ra_note' || a.id === 'tb_ng_qty' || a.id === 'tb_ng_reason' || a.id === 'aud_m_title' || a.id === 'aud_m_note' || a.classList.contains('tb-an') || a.classList.contains('tb-aq') || a.classList.contains('aud-inp'))) return;
   const id = a && a.id && $('body').contains(a) ? a.id : null; let s = null;
   try { s = id ? [a.selectionStart, a.selectionEnd] : null; } catch (e) {}
   render(); if (id && $(id)) { $(id).focus(); try { if (s && s[0] != null) $(id).setSelectionRange(s[0], s[1]); } catch (e) {} }
@@ -3782,6 +4449,8 @@ function sheetsFor() {
   } else if (sec === 'urgent') {
     add('تحويلات عاجلة', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'البيع (' + URG_LBL[URG_DAYS] + ')', 'الرصيد الآن', 'الحد الأدنى', 'الحالة', 'متوفر عند'],
       urgentRows().map(r => [r.b, ...I3(r.i), r.sold, r.st, r.mn || '', r.zero ? 'نفد' : 'أقل من الحد الأدنى', r.from.length ? r.from.map(o => (o.surplus ? '★ ' : '') + o.b + ' ' + o.st + (o.surplus ? ' (فائض ' + fq(o.extra) + ')' : '')).join(' · ') : r.low.length ? 'رصيد 1 فقط: ' + r.low.map(o => o.b).join('، ') : '']));
+  } else if (sec === 'req' && TR_UI.mode === 'audit') {
+    for (const sh of audExportSheets()) add(sh[0], sh[1], sh[2]);
   } else if (sec === 'req' && (TR_UI.mode === 'icp' || TR_UI.mode === 'log')) {
     const st = INC_UI.st || 'open';
     if (st === 'rej') {
