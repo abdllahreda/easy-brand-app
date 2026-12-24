@@ -72,7 +72,7 @@ export function supCount(D, s, d0, d1, br = -1, cons = q => (D.st || [])[q] === 
   const out = [];
   for (const [i, all] of by) {
     if (!all.some(b => suppliersOf(b[4]).includes(s))) continue;
-    const it = D.items[i], vat = it[4] > 0 ? it[4] : 0, r = { i, code: it[0], name: it[1], cat: it[2], vat, vknown: it[4] != null, value: 0, pValue: 0, est: false, mixed: false, back: (back.get(i) || 0) / (it[3] || 1), batches: [], others: [], none: null };
+    const it = D.items[i], vat = it[4] > 0 ? it[4] : 0, r = { i, code: it[0], name: it[1], cat: it[2], vat, vknown: it[4] != null, value: 0, pValue: 0, cBuy: 0, cSold: 0, cpSold: 0, cNow: 0, cpNow: 0, cBack: 0, noCost: 0, est: false, mixed: false, back: (back.get(i) || 0) / (it[3] || 1), batches: [], others: [], none: null };
     for (const k of SUM) r[k] = 0;
     const oth = new Map(); let pick = null;
     for (const b of all) {
@@ -84,18 +84,29 @@ export function supCount(D, s, d0, d1, br = -1, cons = q => (D.st || [])[q] === 
         const rank = [x.now > 0.004 ? 1 : 0, x.now > 0.004 ? -(Date.parse(b[2]) || 9e15) : x.last]; if (!pick || rank[0] > pick[0][0] || (rank[0] === pick[0][0] && rank[1] > pick[0][1])) pick = [rank, b[3], b[8] ? b[8][s] ?? null : null];
         if (!["open", "close", "now", "gross", "ret", "bought", "pSold", "pClose", "pNow"].some(k => Math.abs(x[k]) > 0.004)) continue;
         for (const k of SUM) r[k] += x[k];
-        const price = Math.round(b[3] * (1 + vat / 100) * 100) / 100; r.value += x.sold * price; r.pValue += x.pSold * price; if (x.mixed) r.mixed = true; if (x.shared) r.est = true;
+        const price = Math.round(b[3] * (1 + vat / 100) * 100) / 100; r.value += x.sold * price; r.pValue += x.pSold * price; if (x.mixed) r.mixed = true;
+        const c = b[8] ? b[8][s] ?? null : null, cv = (c || 0) * (1 + vat / 100);   // the same pieces at what his invoices cost, VAT included (`c` fields)
+        if (c === null) r.noCost += x.bought; r.cBuy += x.bought * cv; r.cSold += x.sold * cv; r.cpSold += x.pSold * cv; r.cNow += x.now * cv; r.cpNow += x.pNow * cv; if (x.shared) r.est = true;
         r.batches.push({ ...x, no: b[1], exp: b[2], price, cost: b[8] ? b[8][s] ?? null : null, with: S.filter(q => q !== s).map(q => D.sups[q]) });
       }
     }
     if (!r.batches.length && !r.back) continue;
-    r.net = pick[1]; r.price = Math.round(pick[1] * (1 + vat / 100) * 100) / 100; r.cost = pick[2]; r.other = r.close - r.open + r.sold;
+    r.net = pick[1]; r.price = Math.round(pick[1] * (1 + vat / 100) * 100) / 100; r.cost = pick[2]; r.cBack = r.back * (r.cost || 0) * (1 + vat / 100); r.other = r.close - r.open + r.sold;
     r.batches.sort((p, q) => (q.now > 0.004) - (p.now > 0.004) || (p.exp < q.exp ? -1 : 1));
     for (const [p, o] of oth) if (some({ ...o, open: 0, close: 0, gross: 0, ret: 0, pClose: 0 })) { const x = { ...o, last: o.last === null ? null : new Date((o.last + z) * DAY).toISOString().slice(0, 10) }; if (p === NONE) r.none = x; else r.others.push({ name: D.sups[p], cons: cons(p), ...x }); }
     r.others.sort((p, q) => q.year - p.year || q.sold - p.sold);
     out.push(r);
   }
   return out.sort((p, q) => q.sold - p.sold || q.now - p.now || (p.name < q.name ? -1 : 1));
+}
+// the supplier's money summary for a period (owner, 2026-12-24), VAT included: his invoices and returns, and what was sold of his goods at the cost of his invoices.
+// rows = supCount of the period; P = the purchases report's data (dash/pur_*): the invoices' own totals; without it (or without him in it) they are worked out
+// from the batches (`est`). -> { n (invoices) | null, buy, back, net, sold, pSold, sales, pct (sold of net) | null, est }
+export function summary(rows, P, sid, d0, d1) {
+  const t = k => rows.reduce((a, x) => a + (x[k] || 0), 0), o = { n: null, buy: t("cBuy"), back: t("cBack"), sold: t("cSold"), pSold: t("cpSold"), sales: t("value"), est: true };
+  if (P && P.sup && P.sup[sid]) { const pick = L => L.filter(r => String(r[2]) === String(sid) && r[0] >= d0 && r[0] <= d1), I = pick(P.inv), sum = L => L.reduce((a, r) => a + r[7], 0); o.n = I.length; o.buy = sum(I); o.back = sum(pick(P.ret)); o.est = false; }
+  o.net = o.buy - o.back; o.pct = o.net > 0.5 ? o.sold / o.net * 100 : null;
+  return o;
 }
 // suppliers of the drop-down list: [index, name, number of his items], by name
 export function supplierList(D) {
