@@ -478,7 +478,18 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .inc-dir button em{font-style:normal;font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
 .inc-mt-sel{height:30px;min-height:30px;padding:0 9px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .inc-mt-sel.on{border-color:var(--br,var(--g));background:color-mix(in srgb,var(--br,var(--g)) 10%,var(--card))}
-@media(max-width:640px){.inc-sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:10px}.inc-sub::-webkit-scrollbar{display:none}.inc-fg{flex-wrap:nowrap;flex:none}.inc-sub .tb-pills{flex-wrap:nowrap}.inc-sub-e{flex:none}}
+.inc-dtrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 12px;border-top:1px solid color-mix(in srgb,var(--line) 68%,transparent);background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.inc-dfld{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap;flex:none}
+.inc-dfld input[type=date]{height:28px;min-height:28px;padding:0 7px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;direction:ltr}
+.inc-dfld input[type=date].on{border-color:var(--br,var(--g));background:color-mix(in srgb,var(--br,var(--g)) 8%,var(--card))}
+.inc-dpre{border:1px solid light-dark(#cfd9d5,#334b44);background:var(--card);color:var(--ink);border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;min-height:26px;white-space:nowrap;flex:none;transition:background .15s,border-color .15s,color .15s}
+.inc-dpre:hover{border-color:var(--br,var(--g))}
+.inc-dpre[aria-pressed=true]{background:var(--br,var(--g));border-color:var(--br,var(--g));color:#fff}
+.inc-dpre.warn[aria-pressed=true]{background:#c98a00;border-color:#c98a00}
+.inc-dpre.clr{color:var(--badt);border-color:light-dark(#f5c2be,#6e2c27)}
+.inc-dpre.clr:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.inc-route{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:12px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+@media(max-width:640px){.inc-sub,.inc-dtrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px}.inc-sub::-webkit-scrollbar,.inc-dtrow::-webkit-scrollbar{display:none}.inc-fg{flex-wrap:nowrap;flex:none}.inc-sub .tb-pills{flex-wrap:nowrap}.inc-sub-e{flex:none}}
 .inc-m{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .inc-m.ok{background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4)}
 .inc-m.less{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
@@ -1204,11 +1215,24 @@ function render() {
   tbFabSync();
   $('body').querySelectorAll('.rqf textarea').forEach(el => el.addEventListener('input', () => { DRAFT[el.id] = el.value; }));
   if ($('urgd')) $('urgd').onchange = e => { URG_DAYS = +e.target.value || 1; try { localStorage.setItem('eb_urg_days', URG_DAYS); } catch (x) {} LIMIT = {}; render(); };
-  // السجل الموحّد (30 يومًا: قيد الاستلام / تم الاستلام من ICP + المرفوضة)
+  // السجل الموحّد (قيد الاستلام / تم الاستلام من ICP + المرفوضة)
   $('body').querySelectorAll('[data-ist]').forEach(b => b.onclick = () => { INC_UI.st = b.dataset.ist; INC_UI.cp = 'all'; INC_UI.cdir = 'all'; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-idir]').forEach(b => b.onclick = () => { INC_UI.dir = b.dataset.idir; INC_UI.cp = 'all'; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-icdir]').forEach(b => b.onclick = () => { INC_UI.cdir = b.dataset.icdir; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; if (INC_UI.cp === 'all') INC_UI.cdir = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
+  if ($('inc_from')) $('inc_from').onchange = e => { INC_UI.from = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
+  if ($('inc_to')) $('inc_to').onchange = e => { INC_UI.to = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
+  if ($('inc_d1')) $('inc_d1').onchange = e => { INC_UI.d1 = e.target.value; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d2 = INC_UI.d1; INC_UI.vno = {}; LIMIT = {}; render(); };
+  if ($('inc_d2')) $('inc_d2').onchange = e => { INC_UI.d2 = e.target.value; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d1 = INC_UI.d2; INC_UI.vno = {}; LIMIT = {}; render(); };
+  if ($('inc_dclr')) $('inc_dclr').onclick = () => { INC_UI.d1 = ''; INC_UI.d2 = ''; INC_UI.vno = {}; LIMIT = {}; render(); };
+  $('body').querySelectorAll('[data-idpre]').forEach(b => b.onclick = () => {
+    const k = b.dataset.idpre, now = Date.now(), day = 86400000;
+    if (k === 'old7') { const cut = incIsoLocal(now - 7 * day); const same = !INC_UI.d1 && INC_UI.d2 === cut; INC_UI.d1 = ''; INC_UI.d2 = same ? '' : cut; if (!same) INC_UI.sort = 'old'; }
+    else if (k === 'old30') { const cut = incIsoLocal(now - 30 * day); const same = !INC_UI.d1 && INC_UI.d2 === cut; INC_UI.d1 = ''; INC_UI.d2 = same ? '' : cut; if (!same) INC_UI.sort = 'old'; }
+    else if (k === 'last7') { const a = incIsoLocal(now - 6 * day), z = incIsoLocal(now); const same = INC_UI.d1 === a && INC_UI.d2 === z; INC_UI.d1 = same ? '' : a; INC_UI.d2 = same ? '' : z; }
+    INC_UI.vno = {}; LIMIT = {}; render();
+  });
+  if ($('inc_sort')) $('inc_sort').onclick = () => { INC_UI.sort = INC_UI.sort === 'old' ? 'new' : 'old'; LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-imt]').forEach(b => b.onclick = () => { INC_UI.mt = b.dataset.imt; LIMIT = {}; render(); });
   if ($('inc_mt')) $('inc_mt').onchange = e => { INC_UI.mt = e.target.value; LIMIT = {}; render(); };
   $('body').querySelectorAll('[data-ivsel]').forEach(el => el.onchange = () => { INC_UI.vno ||= {}; INC_UI.vno[el.dataset.ivsel] = el.value; render(); });
@@ -1554,7 +1578,28 @@ function rUrgent() {
 //   ]
 //   يعرض آخر 30 يومًا (المعلّقة قيد الاستلام + المُستلمة)، ويطابقها تلقائيًا مع طلبات الفروع لتفعيل ✓ بدون تدخل يدوي.
 const INC_DAYS = 30;
-let INC_UI = {st: 'open', dir: 'in', cdir: 'all', cp: 'all', mt: 'all', q: '', srch: false, vno: {}};
+let INC_UI = {st: 'open', dir: 'in', cdir: 'all', cp: 'all', from: 'all', to: 'all', d1: '', d2: '', sort: 'new', mt: 'all', q: '', srch: false, vno: {}};
+const incIsWh = name => !!(name && D && D.branches && !D.branches.includes(name));
+const incPlaceCol = name => incIsWh(name) ? '#6d28d9' : brCol(name);
+const incPlaceLbl = name => incIsWh(name) ? '🏭 ' + name : brLbl(name);
+const incPlaceRank = name => incIsWh(name) ? 50 : brRank(name);
+const incPlaceMatch = (place, sel) => sel === 'all' ? true : sel === '__WH__' ? incIsWh(place) : place === sel;
+const incIsoLocal = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function incDateOk(ts) {
+  if (!INC_UI.d1 && !INC_UI.d2) return true;
+  if (!ts) return false;
+  if (INC_UI.d1) { const p = INC_UI.d1.split('-').map(Number); if (ts < new Date(p[0], p[1] - 1, p[2], 0, 0, 0, 0).getTime()) return false; }
+  if (INC_UI.d2) { const p = INC_UI.d2.split('-').map(Number); if (ts > new Date(p[0], p[1] - 1, p[2], 23, 59, 59, 999).getTime()) return false; }
+  return true;
+}
+function incWhList(vs) {
+  const s = new Set();
+  for (const v of (vs || [])) {
+    if (incIsWh(v.from)) s.add(v.from);
+    if (incIsWh(v.to)) s.add(v.to);
+  }
+  return [...s].sort((a, b) => a.localeCompare(b, 'ar'));
+}
 function incParseTs(v) {
   if (typeof v === 'number' && isFinite(v)) return v > 1e12 ? v : v * 1000;
   if (typeof v === 'string' && v.trim()) {
@@ -1607,10 +1652,21 @@ function demoIncVouchers() {
       [pickCode(3, '9000021'), 4],
       [pickCode(11, '9000077'), 2]
     ]},
+    // أذون مستودعات قديمة قيد الاستلام (لاختبار فلتر المستودعات والتاريخ)
+    {no: 'ICP-26-4120', from: 'المستودع الرئيسي', to: z, at: d(48), by: 'أمين المستودع', st: 'open', items: [
+      [pickCode(14, '9000098'), 12],
+      [pickCode(16, '9000112'), 6]
+    ]},
+    {no: 'ICP-26-4085', from: sh, to: 'مستودع التوالف', at: d(75), by: 'د. سارة', st: 'open', items: [
+      [pickCode(17, '9000119'), 4]
+    ]},
     // أذون مُستلمة خلال آخر 30 يومًا (للعرض في السجل الموحّد)
     {no: 'ICP-26-4755', from: j, to: z, at: d(2), recAt: d(2) + 3 * 3600000, by: 'د. محمود', recBy: 'د. عبدالله', st: 'done', items: [
       [pickCode(5, '9000035'), 6],
       [pickCode(8, '9000056'), 3]
+    ]},
+    {no: 'ICP-26-4710', from: 'المستودع الرئيسي', to: om, at: d(6), recAt: d(6) + 2 * 3600000, by: 'أمين المستودع', recBy: 'د. طارق', st: 'done', items: [
+      [pickCode(18, '9000126'), 10]
     ]},
     {no: 'ICP-26-4690', from: z, to: sh, at: d(9), recAt: d(9) + 5 * 3600000, by: 'د. عبدالله', recBy: 'د. سارة', st: 'done', items: [
       [pickCode(6, '9000042'), 4],
@@ -1886,8 +1942,7 @@ function incPrepStats() {
   if (!allV || !D || !D.branches) return [];
   const byBr = new Map(D.branches.map(b => [b, []]));
   for (const v of allV) {
-    if (!v.from || !v.at) continue;
-    if (!byBr.has(v.from)) byBr.set(v.from, []);
+    if (!v.from || !v.at || !byBr.has(v.from)) continue;
     for (const itm of v.items) {
       const m = incMatchItem(v, itm);
       if (m.prepMs != null) byBr.get(v.from).push(m.prepMs);
@@ -1941,18 +1996,20 @@ function incBadgeCount() {
   return list ? list.length : null;
 }
 function incFiltered(st) {
-  const dir = view === 'all' ? 'in' : (INC_UI.dir || 'in'), cdir = INC_UI.cdir || 'all';
+  const dir = view === 'all' ? 'in' : (INC_UI.dir || 'in');
   const base = incScoped(dir, st);
   if (!base) return null;
   const all = view === 'all', w = nrm(INC_UI.q).trim().split(/\s+/).filter(Boolean);
   const out = [];
   for (const v of base) {
-    if (INC_UI.cp !== 'all') {
-      const cpOk = all
-        ? (cdir === 'in' ? v.to === INC_UI.cp : cdir === 'out' ? v.from === INC_UI.cp : (v.from === INC_UI.cp || v.to === INC_UI.cp))
-        : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp);
-      if (!cpOk) continue;
+    if (all) {
+      if (!incPlaceMatch(v.from, INC_UI.from)) continue;
+      if (!incPlaceMatch(v.to, INC_UI.to)) continue;
+    } else if (INC_UI.cp !== 'all') {
+      const other = dir === 'out' ? v.to : v.from;
+      if (!incPlaceMatch(other, INC_UI.cp)) continue;
     }
+    if (!incDateOk(v.at)) continue;
     const noHit = w.length ? w.every(tok => nrm(v.no + ' ' + v.from + ' ' + v.to + ' ' + v.by + ' ' + v.recBy).includes(tok)) : false;
     const items = [];
     for (const itm of v.items) {
@@ -1966,25 +2023,28 @@ function incFiltered(st) {
     }
     if (items.length) out.push({...v, items});
   }
-  return out;
+  const mul = INC_UI.sort === 'old' ? 1 : -1;
+  return out.sort((a, b) => mul * ((a.at || 0) - (b.at || 0)) || mul * a.no.localeCompare(b.no));
 }
 const trIsEffRej = r => r.status === 'dismissed' || trEff(r).status === 'rejected';
 function incRejFiltered() {
-  const all = view === 'all', dir = all ? 'all' : (INC_UI.dir || 'in'), cdir = INC_UI.cdir || 'all', maxAge = INC_DAYS * 86400000, now = Date.now();
+  const all = view === 'all', dir = all ? 'all' : (INC_UI.dir || 'in'), maxAge = INC_DAYS * 86400000, now = Date.now();
   const w = nrm(INC_UI.q).trim().split(/\s+/).filter(Boolean);
+  const mul = INC_UI.sort === 'old' ? 1 : -1;
   return TR.filter(r => {
     if (!trIsEffRej(r)) return false;
     const ts = r.okAt || r.upd || r.at || 0;
     if (ts && (now - ts) > maxAge) return false;
+    if (!incDateOk(ts)) return false;
     if (!all) {
       if (dir === 'in' && r.from !== view) return false;
       if (dir === 'out' && r.to !== view) return false;
-    }
-    if (INC_UI.cp !== 'all') {
-      const cpOk = all
-        ? (cdir === 'in' ? r.from === INC_UI.cp : cdir === 'out' ? r.to === INC_UI.cp : (r.from === INC_UI.cp || r.to === INC_UI.cp))
-        : (dir === 'out' ? r.from === INC_UI.cp : r.to === INC_UI.cp);
-      if (!cpOk) return false;
+      if (INC_UI.cp !== 'all') {
+        const other = dir === 'out' ? r.from : r.to;
+        if (!incPlaceMatch(other, INC_UI.cp)) return false;
+      }
+    } else {
+      if (!incPlaceMatch(r.to, INC_UI.from) || !incPlaceMatch(r.from, INC_UI.to)) return false;
     }
     if (w.length) {
       const bc = barcodeOfCode(r.code);
@@ -1992,7 +2052,7 @@ function incRejFiltered() {
       if (!w.every(tok => hay.includes(tok)) && !EB_SCAN.has(bc, INC_UI.q)) return false;
     }
     return true;
-  }).sort((a, b) => ((b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0)));
+  }).sort((a, b) => mul * (((a.okAt || a.upd || a.at || 0) - (b.okAt || b.upd || b.at || 0))));
 }
 function rInc() {
   const all = view === 'all', dir = all ? 'in' : (INC_UI.dir || 'in'), cdir = INC_UI.cdir || 'all', st = INC_UI.st || 'open';
@@ -2010,6 +2070,12 @@ function rInc() {
   const outCnt = st === 'rej' ? rejOut.length : st === 'done' ? doneOut.length : openOut.length;
 
   const others = (all ? D.branches : D.branches.filter(b => b !== view)).slice().sort((a, b) => brRank(a) - brRank(b));
+  const allV = raw ? (incVouchers() || []) : [];
+  const whList = incWhList(all ? allV : allV.filter(v => v.from === view || v.to === view));
+  const validP = k => k === 'all' || (k === '__WH__' && whList.length > 0) || others.includes(k) || whList.includes(k);
+  if (!all && !validP(INC_UI.cp)) INC_UI.cp = 'all';
+  if (all && !validP(INC_UI.from)) INC_UI.from = 'all';
+  if (all && !validP(INC_UI.to)) INC_UI.to = 'all';
   const srchEl = (INC_UI.srch || INC_UI.q)
     ? `<div class="tb-sbox"><input type="search" id="inc_q" placeholder="ابحث بالصنف أو الكود أو الباركود أو رقم الإذن..." value="${esc(INC_UI.q)}" aria-label="بحث في السجل"><button type="button" class="tb-scls" id="inc_srch_x" title="إغلاق ومسح البحث" aria-label="إغلاق البحث">×</button></div>`
     : `<button type="button" class="tb-sbtn" id="inc_srch_open" title="بحث في السجل والأذون" aria-label="بحث">🔍</button>`;
@@ -2027,40 +2093,58 @@ function rInc() {
         <button type="button" class="inc-tab" data-ist="rej" aria-pressed="${st === 'rej'}" style="--pc:#b3402c"><i class="tb-dot" style="background:#b3402c"></i>المرفوضة <em>${fm(rejTot)}</em></button>
       </div>`;
 
-  // Secondary step: status toggle inside chosen direction (branch view) OR direction toggle inside chosen branch (company view)
-  const step2For = (cBase, isRej) => {
-    if (!all) {
-      return `<div class="inc-fg"><span class="inc-flbl">الحالة:</span><div class="inc-dir" role="tablist" aria-label="حالة التحويل">
-        <button type="button" data-ist="open" aria-pressed="${st === 'open'}" style="--pc:#c98a00">قيد الاستلام <em>(${fm(openAll.length)})</em></button>
-        <button type="button" data-ist="done" aria-pressed="${st === 'done'}" style="--pc:#13865f">تم الاستلام <em>(${fm(doneAll.length)})</em></button>
-        <button type="button" data-ist="rej" aria-pressed="${st === 'rej'}" style="--pc:#b3402c">${dir === 'out' ? 'رفضتُها' : 'المرفوضة'} <em>(${fm(rejBase.length)})</em></button>
-      </div></div>`;
-    }
-    if (INC_UI.cp === 'all') return '';
-    const cp = INC_UI.cp;
-    const cIn = cBase.filter(x => isRej ? x.from === cp : x.to === cp).length;
-    const cOut = cBase.filter(x => isRej ? x.to === cp : x.from === cp).length;
-    return `<div class="inc-fg"><span class="inc-flbl">الاتجاه:</span><div class="inc-dir" role="tablist" aria-label="اتجاه تحويل الفرع">
-      <button type="button" data-icdir="all" aria-pressed="${cdir === 'all'}">الكل <em>(${fm(cIn + cOut)})</em></button>
-      <button type="button" data-icdir="in" aria-pressed="${cdir === 'in'}" style="--pc:#13865f">${isRej ? `مرفوض لـ ${esc(cp)}` : `وارد لـ ${esc(cp)}`} <em>(${fm(cIn)})</em></button>
-      <button type="button" data-icdir="out" aria-pressed="${cdir === 'out'}" style="--pc:#d97706">${isRej ? `رفضه ${esc(cp)}` : `صادر من ${esc(cp)}`} <em>(${fm(cOut)})</em></button>
+  const todayIso = incIsoLocal(now), old7Iso = incIsoLocal(now - 7 * 86400000), old30Iso = incIsoLocal(now - 30 * 86400000), last7Iso = incIsoLocal(now - 6 * 86400000);
+  const dtBarHtml = showOld => `<div class="inc-dtrow" aria-label="فلترة حسب التاريخ">
+    <label class="inc-dfld">من تاريخ<input type="date" id="inc_d1" value="${esc(INC_UI.d1)}" max="${todayIso}" class="${INC_UI.d1 ? 'on' : ''}" title="التحويلات من هذا التاريخ (بعده)"></label>
+    <label class="inc-dfld">إلى تاريخ<input type="date" id="inc_d2" value="${esc(INC_UI.d2)}" max="${todayIso}" class="${INC_UI.d2 ? 'on' : ''}" title="التحويلات حتى هذا التاريخ (قبله)"></label>
+    ${showOld ? `<button type="button" class="inc-dpre warn" data-idpre="old7" aria-pressed="${!INC_UI.d1 && INC_UI.d2 === old7Iso}">أقدم من أسبوع</button>
+    <button type="button" class="inc-dpre warn" data-idpre="old30" aria-pressed="${!INC_UI.d1 && INC_UI.d2 === old30Iso}">أقدم من شهر</button>` : ''}
+    <button type="button" class="inc-dpre" data-idpre="last7" aria-pressed="${INC_UI.d1 === last7Iso && INC_UI.d2 === todayIso}">آخر 7 أيام</button>
+    ${(INC_UI.d1 || INC_UI.d2) ? '<button type="button" class="inc-dpre clr" id="inc_dclr" title="مسح فلتر التاريخ">✕ مسح</button>' : ''}
+    <button type="button" class="inc-dpre" id="inc_sort" aria-pressed="${INC_UI.sort === 'old'}" style="margin-inline-start:auto" title="تبديل الترتيب بين الأحدث والأقدم">${INC_UI.sort === 'old' ? '↑ الأقدم أولًا' : '↓ الأحدث أولًا'}</button>
+  </div>`;
+
+  const adminFromTo = (cBase, isRej) => {
+    const fromOf = x => isRej ? x.to : x.from, toOf = x => isRej ? x.from : x.to;
+    const cntF = k => cBase.filter(x => incPlaceMatch(fromOf(x), k)).length;
+    const cntT = k => cBase.filter(x => incPlaceMatch(toOf(x), k)).length;
+    const mkOpts = (sel, cnt, lbl) => {
+      let o = `<option value="all" ${sel === 'all' ? 'selected' : ''}>${lbl}: الكل (${fm(cBase.length)})</option>`;
+      if (!isRej && whList.length) o += `<option value="__WH__" ${sel === '__WH__' ? 'selected' : ''}>🏭 كل المستودعات (${fm(cnt('__WH__'))})</option>`;
+      for (const b of others) { const n = cnt(b); o += `<option value="${esc(b)}" ${sel === b ? 'selected' : ''}>${esc(b)}${n ? ` (${fm(n)})` : ''}</option>`; }
+      if (!isRej && whList.length) for (const w of whList) { const n = cnt(w); o += `<option value="${esc(w)}" ${sel === w ? 'selected' : ''}>🏭 ${esc(w)}${n ? ` (${fm(n)})` : ''}</option>`; }
+      return o;
+    };
+    return `<div class="inc-fg"><span class="inc-flbl">من:</span><select id="inc_from" class="inc-mt-sel${INC_UI.from !== 'all' ? ' on' : ''}" aria-label="الجهة المرسلة">${mkOpts(INC_UI.from, cntF, 'من')}</select></div>
+      <div class="inc-fg"><span class="inc-flbl">إلى:</span><select id="inc_to" class="inc-mt-sel${INC_UI.to !== 'all' ? ' on' : ''}" aria-label="الجهة المستلمة">${mkOpts(INC_UI.to, cntT, 'إلى')}</select></div>`;
+  };
+
+  // Secondary step: status toggle inside chosen direction (branch view)
+  const step2For = () => {
+    if (all) return '';
+    return `<div class="inc-fg"><span class="inc-flbl">الحالة:</span><div class="inc-dir" role="tablist" aria-label="حالة التحويل">
+      <button type="button" data-ist="open" aria-pressed="${st === 'open'}" style="--pc:#c98a00">قيد الاستلام <em>(${fm(openAll.length)})</em></button>
+      <button type="button" data-ist="done" aria-pressed="${st === 'done'}" style="--pc:#13865f">تم الاستلام <em>(${fm(doneAll.length)})</em></button>
+      <button type="button" data-ist="rej" aria-pressed="${st === 'rej'}" style="--pc:#b3402c">${dir === 'out' ? 'رفضتُها' : 'المرفوضة'} <em>(${fm(rejBase.length)})</em></button>
     </div></div>`;
   };
 
   // Rejected slice (30 days)
   if (st === 'rej') {
     const rows = incRejFiltered();
-    const cpCntR = b => rejBase.filter(r => all ? (r.from === b || r.to === b) : (dir === 'out' ? r.from === b : r.to === b)).length;
+    const rejDtBase = rejBase.filter(r => incDateOk(r.okAt || r.upd || r.at || 0));
+    const cpCntR = b => rejDtBase.filter(r => dir === 'out' ? r.from === b : r.to === b).length;
     let h = `<div class="inc-flt flt-stick">
       ${topTabs}
       <div class="inc-sub">
-        ${step2For(rejBase, true)}
-        <div class="inc-fg"><span class="inc-flbl">الفرع:</span><div class="tb-pills">
+        ${step2For()}
+        ${all ? adminFromTo(rejDtBase, true) : `<div class="inc-fg"><span class="inc-flbl">${dir === 'out' ? 'إلى:' : 'من:'}</span><div class="tb-pills">
           <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل</button>
           ${others.map(b => { const n = cpCntR(b); return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`; }).join('')}
-        </div></div>
+        </div></div>`}
         <div class="inc-sub-e">${srchEl}</div>
       </div>
+      ${dtBarHtml(false)}
     </div>`;
     h += `<section class="tb-grp"><div class="tb-gh tb-gh-b"><div class="tb-gh-t"><div class="tb-gh-s"><span>${all ? `الطلبات المرفوضة (آخر ${INC_DAYS} يومًا)` : dir === 'out' ? `طلبات رفضتَها (آخر ${INC_DAYS} يومًا)` : `طلباتي المرفوضة (آخر ${INC_DAYS} يومًا)`}</span><span class="tb-gh-c">${fm(rows.length)} طلب</span></div></div></div>
       ${rows.length ? `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>التاريخ والوقت</th><th>${all ? 'الفرع الراسل ← الطالب' : dir === 'out' ? 'الفرع الطالب' : 'الفرع الراسل'}</th><th>الصنف</th><th class="n">المطلوب</th><th>ملاحظة الطالب</th><th>سبب الرفض</th></tr></thead><tbody>
@@ -2072,13 +2156,13 @@ function rInc() {
           <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
           <td data-l="ملاحظة الطالب" class="small">${trRenderNote(r.note) || '—'}</td>
           <td data-l="سبب الرفض" class="small" style="color:var(--badt);font-weight:600">${esc(r.reply || '—')}</td></tr>`;
-      }).join('')}</tbody></table></div>${more('tlog', rows.length)}` : `<div class="empty">لا توجد طلبات مرفوضة خلال آخر ${INC_DAYS} يومًا.</div>`}</section>`;
+      }).join('')}</tbody></table></div>${more('tlog', rows.length)}` : `<div class="empty">لا توجد طلبات مرفوضة مطابقة للفلتر الحالي.</div>`}</section>`;
     return h;
   }
 
   // ICP vouchers slice (open / done)
   if (!raw) {
-    return `<div class="inc-flt flt-stick">${topTabs}${!all ? `<div class="inc-sub">${step2For([], false)}</div>` : ''}</div>
+    return `<div class="inc-flt flt-stick">${topTabs}${!all ? `<div class="inc-sub">${step2For()}</div>` : ''}</div>
       <div class="card inc-wait">
       <h3>🖥️ سجل التحويلات الموحّد من نظام ICP (آخر ${INC_DAYS} يومًا)</h3>
       <p>تعرض هذه الشاشة تلقائيًا أذون التحويل المنفّذة على نظام <b>ICP</b> (قيد الاستلام + المُستلمة خلال آخر ${INC_DAYS} يومًا) وتُفعّل علامة <b>✓</b> تلقائيًا عند الطرفين بدون ضغط يدوي.</p>
@@ -2087,34 +2171,48 @@ function rInc() {
     </div>`;
   }
   const base = st === 'done' ? doneAll : openAll;
+  const dtBase = base.filter(v => incDateOk(v.at));
   const shown = incFiltered(st) || [];
-  const cpBase = base.filter(v => INC_UI.cp === 'all' ? true : (all ? (cdir === 'in' ? v.to === INC_UI.cp : cdir === 'out' ? v.from === INC_UI.cp : (v.from === INC_UI.cp || v.to === INC_UI.cp)) : (dir === 'out' ? v.to === INC_UI.cp : v.from === INC_UI.cp)));
+  const cpBase = dtBase.filter(v => all
+    ? (incPlaceMatch(v.from, INC_UI.from) && incPlaceMatch(v.to, INC_UI.to))
+    : (INC_UI.cp === 'all' ? true : incPlaceMatch(dir === 'out' ? v.to : v.from, INC_UI.cp)));
   let cItemsAll = 0, cOk = 0, cDiff = 0, cUnreq = 0;
   for (const v of cpBase) for (const itm of v.items) {
     cItemsAll++;
     const k = incMatchItem(v, itm).kind;
     if (k === 'match') cOk++; else if (k === 'diff') cDiff++; else cUnreq++;
   }
-  const isOutMode = all ? (INC_UI.cp !== 'all' && cdir === 'out') : dir === 'out';
+  const isOutMode = all ? (INC_UI.from !== 'all' && INC_UI.to === 'all') : dir === 'out';
   let h = '';
 
-  const cpCnt = b => base.filter(v => all ? (v.from === b || v.to === b) : (dir === 'out' ? v.to === b : v.from === b)).length;
+  const cpCnt = k => dtBase.filter(v => incPlaceMatch(dir === 'out' ? v.to : v.from, k)).length;
   const mtSel = `<select id="inc_mt" class="inc-mt-sel${INC_UI.mt !== 'all' ? ' on' : ''}" aria-label="فلتر المطابقة مع طلبات التطبيق">
     <option value="all" ${INC_UI.mt === 'all' ? 'selected' : ''}>المطابقة: الكل (${fm(cItemsAll)})</option>
     ${cOk || INC_UI.mt === 'match' ? `<option value="match" ${INC_UI.mt === 'match' ? 'selected' : ''}>✓ مطابق للطلب (${fm(cOk)})</option>` : ''}
     ${cDiff || INC_UI.mt === 'diff' ? `<option value="diff" ${INC_UI.mt === 'diff' ? 'selected' : ''}>⚡ فرق كمية (${fm(cDiff)})</option>` : ''}
     ${cUnreq || INC_UI.mt === 'unreq' ? `<option value="unreq" ${INC_UI.mt === 'unreq' ? 'selected' : ''}>بدون طلب مسبق (${fm(cUnreq)})</option>` : ''}
   </select>`;
+  const branchPills = () => {
+    const whAllBtn = whList.length > 1
+      ? (() => { const n = cpCnt('__WH__'); return `<button type="button" class="tb-pill" data-icp="__WH__" aria-pressed="${INC_UI.cp === '__WH__'}" style="--pc:#6d28d9">🏭 المستودعات${n ? ` (${fm(n)})` : ''}</button>`; })()
+      : '';
+    const listBtns = [...others, ...whList].map(b => {
+      const n = cpCnt(b), col = incPlaceCol(b), isW = incIsWh(b);
+      return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${col}">${isW ? '🏭 ' : `<i class="tb-dot" style="background:${col}"></i>`}${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`;
+    }).join('');
+    return `<div class="inc-fg"><span class="inc-flbl">${dir === 'out' ? 'إلى:' : 'من:'}</span><div class="tb-pills">
+      <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل (${fm(dtBase.length)})</button>
+      ${whAllBtn}${listBtns}
+    </div></div>`;
+  };
   h += `<div class="inc-flt flt-stick">
     ${topTabs}
     <div class="inc-sub">
-      ${step2For(base, false)}
-      <div class="inc-fg"><span class="inc-flbl">الفرع:</span><div class="tb-pills">
-        <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل</button>
-        ${others.map(b => { const n = cpCnt(b); return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`; }).join('')}
-      </div></div>
+      ${step2For()}
+      ${all ? adminFromTo(dtBase, false) : branchPills()}
       <div class="inc-sub-e">${mtSel}${srchEl}</div>
     </div>
+    ${dtBarHtml(st === 'open')}
   </div>`;
   h += rPrepBar();
 
@@ -2134,40 +2232,42 @@ function rInc() {
     if (!byBr.has(gb)) byBr.set(gb, []);
     byBr.get(gb).push(v);
   }
-  const groups = [...byBr.entries()].sort((a, b) => brRank(a[0]) - brRank(b[0]) || (b[1][0].at - a[1][0].at));
+  const groups = [...byBr.entries()].sort((a, b) => incPlaceRank(a[0]) - incPlaceRank(b[0]) || a[0].localeCompare(b[0], 'ar'));
   for (const [gb, vs] of groups) {
+    const gCol = incPlaceCol(gb), gLbl = incPlaceLbl(gb);
     const vKey = (v, idx_) => v.no || ('#' + idx_);
     let selV = (INC_UI.vno && INC_UI.vno[gb]) || 'all';
     if (selV !== 'all' && !vs.some((v, idx_) => vKey(v, idx_) === selV)) selV = 'all';
     const shownVs = selV === 'all' ? vs : vs.filter((v, idx_) => vKey(v, idx_) === selV);
     const gItems = shownVs.reduce((a, v) => a + v.items.length, 0);
     const gQty = shownVs.reduce((a, v) => a + v.items.reduce((s, x) => s + x.qty, 0), 0);
-    const gPrefix = isOutMode ? 'صادر إلى ' : 'وارد من ';
+    const gPrefix = all ? (isOutMode ? 'إلى ' : 'من ') : (isOutMode ? 'صادر إلى ' : 'وارد من ');
     const gSub = selV === 'all'
       ? `${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة`
       : `إذن ${esc(selV)} من ${fm(vs.length)} ${vs.length === 1 ? 'إذن' : 'أذون'} · ${fm(gItems)} صنف · ${fq(gQty)} علبة`;
     const vOpts = vs.map((v, idx_) => {
       const k = vKey(v, idx_), dStr = v.at ? new Date(v.at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit'}) : '';
-      const lbl = `إذن ${v.no || ('#' + (idx_ + 1))}${all ? ' ← ' + brLbl(v.to) : ''}${dStr ? ' · ' + dStr : ''} (${fm(v.items.length)} صنف)`;
+      const otherP = isOutMode ? v.from : v.to;
+      const lbl = `إذن ${v.no || ('#' + (idx_ + 1))}${all ? (isOutMode ? ' من ' : ' ← ') + incPlaceLbl(otherP) : ''}${dStr ? ' · ' + dStr : ''} (${fm(v.items.length)} صنف)`;
       return `<option value="${esc(k)}" ${k === selV ? 'selected' : ''}>${esc(lbl)}</option>`;
     }).join('');
-    const vSelHtml = `<select class="inc-vsel${selV !== 'all' ? ' on' : ''}" style="--gc:${brCol(gb)}" data-ivsel="${esc(gb)}" aria-label="اختيار إذن من ${esc(brLbl(gb))}"><option value="all" ${selV === 'all' ? 'selected' : ''}>كل الأذون (${fm(vs.length)})</option>${vOpts}</select>`;
-    h += `<section class="tb-grp" style="--br:${brCol(gb)}">
-      <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${brCol(gb)};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${brCol(gb)}">${gPrefix}${esc(brLbl(gb))}</span><span class="tb-gh-c">${gSub}</span></div></div>${vSelHtml}</div>`;
+    const vSelHtml = `<select class="inc-vsel${selV !== 'all' ? ' on' : ''}" style="--gc:${gCol}" data-ivsel="${esc(gb)}" aria-label="اختيار إذن ${esc(gLbl)}"><option value="all" ${selV === 'all' ? 'selected' : ''}>كل الأذون (${fm(vs.length)})</option>${vOpts}</select>`;
+    h += `<section class="tb-grp" style="--br:${gCol}">
+      <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${gCol};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${gCol}">${gPrefix}${esc(gLbl)}</span><span class="tb-gh-c">${gSub}</span></div></div>${vSelHtml}</div>`;
     for (const v of shownVs) {
       const vQty = v.items.reduce((a, x) => a + x.qty, 0);
       const isOld = !v.received && v.at && (now - v.at) >= 86400000;
       const ageTxt = !v.received && v.at ? 'منذ ' + trSince(v.at) : '';
       const timeTxt = v.at ? dt(v.at) : v.atTxt;
       const recTxt = v.received && v.recAt ? dt(v.recAt) : '';
-      const toTag = all ? `<span class="small">← إلى <b style="color:${brCol(v.to)}">${esc(brLbl(v.to))}</b></span>` : '';
+      const routeTag = `<span class="inc-route">من <b style="color:${incPlaceCol(v.from)}">${esc(incPlaceLbl(v.from))}</b> ← إلى <b style="color:${incPlaceCol(v.to)}">${esc(incPlaceLbl(v.to))}</b></span>`;
       const stBadge = v.received ? '<span class="inc-st done">✓ تم الاستلام</span>' : '<span class="inc-st open">⏳ قيد الاستلام</span>';
       h += `<div class="inc-v">
         <div class="inc-vh">
           <div class="inc-vh-s">
             <span class="inc-vno">إذن <span class="num">${esc(v.no || '—')}</span></span>
             ${stBadge}
-            ${toTag}
+            ${routeTag}
             ${timeTxt ? `<span class="small mute num">${esc(timeTxt)}</span>` : ''}
             ${recTxt ? `<span class="small mute">· استُلم <span class="num">${esc(recTxt)}</span>${v.recBy ? ' (' + esc(v.recBy) + ')' : ''}</span>` : ''}
             ${ageTxt ? `<span class="inc-age${isOld ? ' old' : ''}">${isOld ? '⚠ ' : ''}${esc(ageTxt)}</span>` : ''}
