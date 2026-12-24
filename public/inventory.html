@@ -150,7 +150,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .rqf input,.rqf select,.rqf textarea,.rq textarea,.rq input{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
 .rq input[type=number]{width:9em}
 .pc{min-width:210px;max-width:300px;font-size:13px}.pp{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;justify-content:space-between;padding:2px 0}.pp>span{color:var(--mute)}.pp small{flex-basis:100%;font-size:11px}
-.pp.pol b{color:var(--gt)}.pp.pro b{color:var(--badt)}.pp.fin{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}.pp.fin b{font-size:15px;color:var(--okt)}.pp.cst b{color:light-dark(#8a5a00,#ffd166)}
+.pp.pol b{color:var(--gt)}.pp.pro b{color:var(--badt)}.pp.fin{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}.pp.fin b{font-size:15px;color:var(--okt)}.pp.cst b{color:light-dark(#8a5a00,#ffd166)}.pp.cst.old{padding-inline-start:10px}.pp.cst.old b{font-weight:600;font-size:12.5px}.pp.cst .up{color:var(--badt)}.pp.cst .dn{color:var(--okt)}
 .pp.inc{margin-top:5px;padding:4px 8px;border-radius:8px;background:light-dark(#ecfdf3,#123025);border:1px solid light-dark(#9fd4bd,#265c47);align-items:center}
 .pp.inc>span{color:light-dark(#0c5a3f,#7ee0b4);font-weight:700;font-size:12px}
 .pp.inc b{color:light-dark(#0c5a3f,#7ee0b4);font-size:14px}
@@ -3187,7 +3187,16 @@ function priceChain(i) {
   // preferred-list incentive % (from ICP in r[7]; synthetic fallback in ?demo=1 only)
   const incPct = inc0 != null ? (+inc0 > 0 ? +inc0 : 0) : (window.EB_DEMO ? demoIncFor(i) : 0);
   const incVal = incPct > 0 && net > 0 ? r2(net * incPct / 100) : 0;
-  return {card, cst: hasCost() ? cst : null, base, fromBatch: priced.length > 0, prices, batches: here, p1, promos, vat, net: r2(net), tax: r2(final - r2(net)), final, known: vat0 != null, incPct, incVal};
+  // the last purchase invoices, newest first (owner, 2026-12-24): [date, supplier, ICP invoice no., paid boxes, free boxes, cost per box]; management data with cost only
+  const last = hasCost() && Array.isArray(r[8]) ? r[8] : [];
+  return {card, cst: hasCost() ? cst : null, last, base, fromBatch: priced.length > 0, prices, batches: here, p1, promos, vat, net: r2(net), tax: r2(final - r2(net)), final, known: vat0 != null, incPct, incVal};
+}
+// cost per box of the last purchase invoice, and the ones before it (3 invoices in all)
+function costRows(c) {
+  const [l, ...old] = c.last, p = old.length ? old[0][5] : null, df = p > 0 ? (l[5] / p - 1) * 100 : 0;
+  const from = x => `<span class="num">${esc(x[0])}</span> · ${esc(x[1])}${x[4] > 0 ? ` · فيها بونص <span class="num">${fq(x[4])}</span>` : ''}`;
+  return `<div class="pp cst"><span>تكلفة آخر فاتورة شراء <span class="adm">للإدارة</span></span><b class="num">${f2(l[5])}</b><small class="mute">${from(l)}</small>${Math.abs(df) >= 0.1 ? `<small class="${df > 0 ? 'up' : 'dn'}">${df > 0 ? '▲ أغلى' : '▼ أرخص'} <span class="num">${fq(Math.abs(df))}%</span> من الفاتورة اللي قبلها</small>` : ''}${c.net > 0 ? `<small class="mute">الربح ${fq((1 - l[5] / c.net) * 100)}% من السعر قبل الضريبة</small>` : ''}</div>
+   ${old.map((x, k) => `<div class="pp cst old"><span>${k ? 'اللي قبلها' : 'الفاتورة اللي قبلها'}</span><b class="num">${f2(x[5])}</b><small class="mute">${from(x)}</small></div>`).join('')}`;
 }
 function priceCell(i) {
   const c = priceChain(i); if (!c) return '<span class="mute small">لا توجد بيانات أسعار</span>';
@@ -3198,7 +3207,7 @@ function priceCell(i) {
    ${c.vat ? `<div class="pp"><span>الضريبة ${fq(c.vat)}%</span><b class="num">+${f2(c.tax)}</b></div>` : ''}
    <div class="pp fin"><span>السعر النهائي${c.vat ? ' شامل الضريبة' : c.known ? ' <small class="mute">(معفى من الضريبة)</small>' : ''}</span><b class="num">${f2(c.final)}</b></div>
    ${c.incPct > 0 ? `<div class="pp inc"><span>⭐ صنف ليستة · <b class="num">${fq(c.incPct)}%</b></span><b style="white-space:nowrap"><span class="num">${f2(c.incVal)}</span> ر.س</b></div>` : ''}
-   ${c.cst != null ? `<div class="pp cst"><span>التكلفة <span class="adm">للإدارة</span></span><b class="num">${f2(c.cst)}</b>${c.net > 0 ? `<small class="mute">الربح ${fq((1 - c.cst / c.net) * 100)}% من السعر قبل الضريبة</small>` : ''}</div>` : ''}
+   ${c.last.length ? costRows(c) : c.cst != null ? `<div class="pp cst"><span>التكلفة <span class="adm">للإدارة</span></span><b class="num">${f2(c.cst)}</b>${c.net > 0 ? `<small class="mute">الربح ${fq((1 - c.cst / c.net) * 100)}% من السعر قبل الضريبة</small>` : ''}</div>` : ''}
    ${c.batches.length ? `<details><summary>التشغيلات (${fm(c.batches.length)})</summary><table class="bt"><thead><tr>${view === 'all' ? '<th>الفرع</th>' : ''}<th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">السعر</th>${c.cst != null ? '<th class="n">التكلفة</th>' : ''}</tr></thead><tbody>
      ${c.batches.map(b => { const isE = b[2] && expRefDay() && b[2] < expRefDay(); return `<tr${isE ? ' style="background:light-dark(#fff2f0,#2f1715)"' : ''}>${view === 'all' ? `<td>${esc(b[0])}</td>` : ''}<td class="num">${esc(b[1] || 'بدون رقم')}</td><td class="num"${isE ? ' style="color:var(--badt);font-weight:700"' : ''}>${esc(b[2])}${isE ? ' <small>(منتهي)</small>' : ''}</td><td class="n">${fq(b[3])}</td><td class="n">${f2(b[4])}</td>${c.cst != null ? `<td class="n">${f2(b[5])}</td>` : ''}</tr>`; }).join('')}</tbody></table></details>` : ''}
   </div>`;
@@ -3223,7 +3232,7 @@ function rStock() {
     const e = exMap.get(i); if (!e) return '';
     return `<span class="exp-badge">⛔ منتهي على الرف · ${fq(e.qty)} علبة${e.oldestExp ? ` · <span class="num">${esc(e.oldestExp)}</span>` : ''}${view === 'all' && e.branches.length ? ` (${e.branches.map(esc).join('، ')})` : ''}</span>`;
   };
-  return tools({}, listBtn) + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وبجانبه التكلفة الفعلية من فاتورة شراء التشغيلة بعد الخصم والبونص' : ''}.</div>
+  return tools({}, listBtn) + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وتحته تكلفة العلبة قبل الضريبة في آخر 3 فواتير شراء بعد الخصم والبونص (الأحدث أولًا)، وتكلفة كل تشغيلة داخل «التشغيلات»' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
   ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}${expTag(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;
@@ -3617,8 +3626,10 @@ function sheetsFor() {
     }
   } else if (sec === 'stock') {
     const BN = D.branches, exMap = STK_EXP ? expItemMap() : null;
-    const pc = i => { const c = priceChain(i); return c ? [c.base, c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.vat, c.tax, c.final, c.incPct || '', c.incPct ? c.incVal : '', ...(hasCost() ? [c.cst ?? ''] : [])] : ['', '', '', '', '', '', '', '', ...(hasCost() ? [''] : [])]; };
-    add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'السعر بعد العرض', 'العرض', 'الضريبة %', 'قيمة الضريبة', 'السعر النهائي شامل الضريبة', 'نسبة التحفيز %', 'قيمة التحفيز (ر.س)', ...(hasCost() ? ['التكلفة'] : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
+    const LAST_H = ['تكلفة آخر فاتورة شراء', 'تاريخ آخر فاتورة', 'مورد آخر فاتورة', 'تكلفة الفاتورة قبل الأخيرة', 'تاريخ الفاتورة قبل الأخيرة', 'تكلفة ثالث آخر فاتورة', 'تاريخ ثالث آخر فاتورة'];
+    const lastCols = c => { const [a, b, d] = c.last; return [a ? a[5] : c.cst ?? '', a ? a[0] : '', a ? a[1] : '', b ? b[5] : '', b ? b[0] : '', d ? d[5] : '', d ? d[0] : '']; };
+    const pc = i => { const c = priceChain(i); return c ? [c.base, c.promos.length ? c.promos[0].after : '', c.promos.length ? c.promos.map(x => x.t + ' ' + x.d + '%').join(' | ') : '', c.vat, c.tax, c.final, c.incPct || '', c.incPct ? c.incVal : '', ...(hasCost() ? lastCols(c) : [])] : ['', '', '', '', '', '', '', '', ...(hasCost() ? LAST_H.map(() => '') : [])]; };
+    add('الأرصدة', ['كود الصنف', 'الصنف', 'التصنيف', 'سعر التشغيلة', 'السعر بعد العرض', 'العرض', 'الضريبة %', 'قيمة الضريبة', 'السعر النهائي شامل الضريبة', 'نسبة التحفيز %', 'قيمة التحفيز (ر.س)', ...(hasCost() ? LAST_H : []), ...BN.map(b => 'رصيد ' + b), 'إجمالي الفروع', ...BN.map(b => 'بيع شهري ' + b), 'بيع شهري (الكل)'],
       D.stock.filter(r => match(r[0]) && (!STK_LIST || ((priceChain(r[0]) || {}).incPct > 0)) && (!exMap || exMap.has(r[0]))).map(([i, st, mo]) => [...I3(i), ...pc(i), ...st, st.reduce((a, x) => a + x, 0), ...mo, mo.reduce((a, x) => a + x, 0)]));
   } else if (sec === 'list') {
     const rows = listFiltered(listAllRows());

@@ -8,6 +8,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { buildCustomers, normPhone } from './cust_build.mjs';
 import * as CS from './cust_seal.mjs';
+import { lastCosts } from './lastcost_build.mjs';
 
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public', 'demo');
 const ITER = 250000;
@@ -139,7 +140,7 @@ const sumOf = (bn, admin) => {
 const hideCost = B => ({ ...B, alerts: B.alerts.map(r => { const x = r.slice(); x[3] = null; return x; }), stag: B.stag.map(r => { const x = r.slice(); x[9] = null; return x; }) });
 // prices for «أرصدة الأصناف» (same shape as inv_app.mjs): [item, card price, cost|null, batches [[branch, batch no, expiry, qty, price]],
 //   (batch: + cost per box, management only) policy [[name, price, discount %]] (not used in the price), promotions [[code, title, type, qty needed, discount %, max qty, price, end, branches]],
-//   vat %, preferred-list incentive % (0 or null if not on the preferred list)]
+//   vat %, preferred-list incentive % (0 or null if not on the preferred list), last purchase invoices (management only, see lastcost_build.mjs)]
 let seed2 = 7310; const rnd2 = () => { seed2 = (seed2 * 1103515245 + 12345) % 2147483648; return seed2 / 2147483648; };
 const INC_P = [2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10];
 const PXI = stock.map(([i]) => {
@@ -150,7 +151,17 @@ const PXI = stock.map(([i]) => {
   const inc = i === N ? 7 : (rnd2() < 0.26 ? INC_P[Math.floor(rnd2() * INC_P.length)] : 0);
   return [i, bat, pol, pro, inc];
 });
-const pxFor = (admin, only) => PXI.map(([i, bat, pol, pro, inc]) => [i, price[i], admin ? cost[i] : null, (only ? bat.filter(b => b[0] === only) : bat).map(b => admin ? b : [...b.slice(0, 5), null]), pol, pro.filter(p => !only || !p[8].length || p[8].includes(only)), items[i][2] === 'دواء' ? 0 : 15, inc]);   // VAT % + preferred-list incentive %
+// the last purchase invoices of every item, in the shape of branchflow's bf_buy; every 6th has its free goods on an invoice of their own
+const BUY = []; let bn = 5000;
+items.forEach((_, i) => {
+  if (i % 17 === 3) return;   // never bought: only the item's cost is shown
+  for (let k = 0, n = 1 + i % 4; k < n; k++) {
+    const d = addDays(TODAY, -(4 + i % 20 + k * 47)), sup = String((i + (k === 1 ? 1 : 0)) % SUP.length), q = 10 + (i * 7 + k * 5) % 50, c = cost[i] * (1 - k * (i % 3 - 1) * 0.03), row = (inv, x) => BUY.push({ inv: String(inv), code: String(inv), d, sup, item: String(i), batch: 'x', q: String(q), bonus: '0', net: '0', hnet: '0', addd: '0', ...x });
+    row(bn++, { net: String(q * c), hnet: String(q * c) }); if (i % 6 === 0 && !k) row(bn++, { q: String(Math.ceil(q / 5)) });
+  }
+});
+const LAST = lastCosts(BUY, SUP.map((s, k) => ({ SupplierId: String(k), SupplierName: s[0] })), () => 1);
+const pxFor = (admin, only) => PXI.map(([i, bat, pol, pro, inc]) => [i, price[i], admin ? cost[i] : null, (only ? bat.filter(b => b[0] === only) : bat).map(b => admin ? b : [...b.slice(0, 5), null]), pol, pro.filter(p => !only || !p[8].length || p[8].includes(only)), items[i][2] === 'دواء' ? 0 : 15, inc, ...(admin && LAST.has(String(i)) ? [LAST.get(String(i))] : [])]);   // VAT % + preferred-list incentive %
 const invBase = { generated: NOW, data_time: '2026-12-10 17:45', branches: BR, rules: { COVER_MIN, COVER_MAX, FAST_90: 30, MED_90: 9 }, stock, items };
 const invAll = { ...invBase, px: pxFor(true, null), scope: 'all', b: Object.fromEntries(BR.map(n => [n, { ...b[n], sum: sumOf(n, true) }])), order, company: Object.values(company) };
 const entries = [], partsDocs = {};
