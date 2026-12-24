@@ -52,12 +52,28 @@ tfoot td{font-weight:700;background:var(--bg)}
 .miss{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
 .adm{font-size:11px;background:#f3d36b;color:#5a4300;border-radius:999px;padding:0 6px;margin-inline-start:4px}
 .more{display:block;margin:10px auto 0}
+.card.sel{overflow:visible;position:relative;z-index:8}
+.combo{position:relative}.combo input{width:100%;font:inherit;font-size:15px;padding:8px 10px;padding-inline-end:44px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+.combo .arr{position:absolute;inset-inline-end:4px;bottom:4px;width:36px;height:36px;border:0;background:none;cursor:pointer;color:var(--mute);font:inherit}
+.combo ul{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;margin:0;padding:4px;list-style:none;max-height:min(320px,50vh);overflow-y:auto;overscroll-behavior:contain;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0003}
+.combo li{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:8px;cursor:pointer;font-size:15px}.combo li span{color:var(--mute);font-size:13px;white-space:nowrap}
+.combo li.on,.combo li:hover{background:var(--g2)}.combo li.none{color:var(--mute);cursor:default;background:none}
+.est{font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.alt{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:7px 11px;font-size:13px}.alt b{font-weight:700}
+.lnk{font:inherit;font-size:13px;font-weight:700;color:var(--g);background:none;border:0;padding:6px 0;min-height:34px;cursor:pointer;text-decoration:underline}
+tr.has>td{border-bottom:0}tr.sub>td{padding-top:0}
+td.n.num{text-align:start}
+.in{max-width:100%;margin:4px 0 8px;border:1px solid var(--line);border-radius:10px;overflow-x:auto}.in table{font-size:13px}.in h3{margin:0;padding:8px 10px 2px;font-size:13px}.in thead th{position:static;box-shadow:none}
 #toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
 #toast.on{display:block}
 [hidden]{display:none!important}
 @media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:18px}header a,header button.l{padding:4px 10px;font-size:13px;min-height:32px}nav.tabs{margin-top:6px}nav.tabs button{padding:4px 11px;min-height:32px;font-size:13px}.subbar{padding:0 12px 6px}.scroll{max-height:none;overflow-y:visible}
  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}
  .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}
+ .stack,.stack tbody,.stack tfoot{display:block}.stack tr{grid-template-columns:minmax(0,1fr)}.stack .in table{display:table}.stack .in tbody{display:table-row-group}
+ .stack td.num{direction:inherit}
+ .stack tr.has{border-bottom:0;padding-bottom:2px}.stack tr.sub>td{padding-inline-start:0}.stack tr.sub>td::before{display:none}
+ .in thead{display:table-header-group!important}.in tr{display:table-row!important}.stack .in td{display:table-cell;padding:6px 8px;border-bottom:1px solid var(--line)}.stack .in td.n{text-align:end}.stack .in td::before{display:none}.in th,.in td{white-space:nowrap}
  .stack tfoot tr{background:var(--bg)}.row>.fld{flex:1 1 140px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
@@ -80,6 +96,8 @@ tfoot td{font-weight:700;background:var(--bg)}
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
+import { db, fs } from "./common.js";
+import { supCount, supplierList } from "./supcount-calc.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -99,8 +117,8 @@ async function getStamp(id) {
   if (!r.ok) return "";
   const f = (await r.json()).fields || {}; return f.stamp ? f.stamp.stringValue : "";
 }
-async function unlock(keys, uid) {
-  const f = await getDoc("cnt_index"), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "";
+async function unlock(keys, uid, index = "cnt_index") {
+  const f = await getDoc(index), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "";
   for (const pw of keys) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
     for (const e of idx.entries) {
@@ -121,7 +139,14 @@ async function unlock(keys, uid) {
 //                only from that supplier 0/1, price source "b" batch / "c" item card, [price per box of the batch in stock that expires first, per branch | null], VAT % | null]],
 //       cur: [[current stock per branch (boxes)] per item], mv: [[day, branch, sold, returned, net movement, ...] per item] }  (day = days after `from`)
 let S = null, C = null, BR = -1, RES = null, LIM = 100;
-const F = { from: "", to: "", mode: "list", list: "", sup: "", excl: false, supq: "" };
+// D = the batches with their suppliers (dash/cns_*, shape in supcount-calc.js), loaded only when «أصناف مورد» is opened and never kept on the device
+let D = null, DP = null, TERMS = {}, DERR = false, SUPL = [], SHOW = "all";
+const OPEN = new Set(), F = { from: "", to: "", mode: "list", list: "", sup: "" };
+const loadSup = () => DP ||= unlock(S.keys, S.uid, "cns_index").then(async r => {
+  if (!r) throw new Error("no key");
+  // supplier status changed inside «المستحقات» wins over the sheet; an account without that permission uses the sheet as it is
+  if (!window.EB_DEMO && (S.owner || S.can("payables"))) try { const s = await fs.getDoc(fs.doc(db, "po_pay", "cfg_terms")); if (s.exists()) TERMS = s.data().map || {}; } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المستخدم الشيت الأصلي."); }
+  D = r.data; SUPL = supplierList(D); DERR = false; }).catch(() => { DP = null; DERR = true; });
 const DAY = 864e5, dn = s => Math.round(Date.parse(s + "T00:00:00Z") / DAY), ds = n => new Date(n * DAY).toISOString().slice(0, 10);
 const hasCost = () => !!C.cost;
 
@@ -136,7 +161,6 @@ function pickList(text) {
   }
   return { items: [...got], miss, lines: lines.length };
 }
-function pickSup(si, excl) { const r = []; for (let i = 0; i < C.items.length; i++) { const x = C.items[i]; if (x[6] === si && (!excl || x[7])) r.push(i); } return { items: r, miss: [], lines: 0 }; }
 
 // ---------- the count: opening, sold, other movements, closing, current ----------
 function count(items, d0, d1) {
@@ -160,11 +184,31 @@ function tabs() {
   $("btabs").innerHTML = [["-1", "كل الفروع"], ...C.branches.map((b, j) => [String(j), b])].map(([v, t]) => `<button type="button" data-br="${v}" aria-pressed="${String(BR) === v}">${esc(t)}</button>`).join("");
   document.querySelectorAll("[data-br]").forEach(b => b.onclick = () => { BR = +b.dataset.br; tabs(); if (RES) run(); });
 }
-function supOptions() {
-  const cnt = new Map(); for (const x of C.items) if (x[6] >= 0) cnt.set(x[6], (cnt.get(x[6]) || 0) + 1);
-  const q = nrm(F.supq);
-  return [...cnt].map(([s, n]) => [s, C.sups[s], n]).filter(r => !q || nrm(r[1]).includes(q)).sort((p, q2) => p[1].localeCompare(q2[1], "ar"))
-    .map(([s, name, n]) => `<option value="${s}" ${String(s) === F.sup ? "selected" : ""}>${esc(name)} (${n} صنف)</option>`).join("");
+// one field: type part of the name (or open the arrow) and pick the supplier from the list under it
+const supHits = q => { const w = nrm(q).split(" ").filter(Boolean); return SUPL.filter(r => { const n = nrm(r[1]); return w.every(x => n.includes(x)); }); };
+function combo() {
+  const inp = $("supq"), ul = $("supl"); if (!inp) return;
+  let hits = [], at = -1;
+  const mark = () => { [...ul.children].forEach((li, k) => { li.classList.toggle("on", k === at); if (li.role) li.setAttribute("aria-selected", k === at); }); const li = at >= 0 && ul.children[at]; if (li) { li.scrollIntoView({ block: "nearest" }); inp.setAttribute("aria-activedescendant", li.id); } else inp.removeAttribute("aria-activedescendant"); };
+  const close = () => { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); at = -1; };
+  const open = all => {
+    hits = supHits(all ? "" : inp.value); at = all ? hits.findIndex(r => r[1] === F.sup) : hits.length && inp.value.trim() ? 0 : -1;
+    ul.innerHTML = hits.length ? hits.map((r, k) => `<li role="option" id="so${k}" data-k="${k}">${esc(r[1])}<span>${fm(r[2])} صنف</span></li>`).join("") : `<li class="none">${D ? "لا يوجد مورد بهذا الاسم" : "جارٍ تحميل الموردين…"}</li>`;
+    ul.hidden = false; inp.setAttribute("aria-expanded", "true"); mark();
+  };
+  const choose = k => { const r = hits[k]; if (!r) return; F.sup = r[1]; inp.value = r[1]; close(); };
+  inp.onfocus = () => { inp.select(); open(true); };
+  inp.onclick = () => { if (ul.hidden) open(true); };
+  inp.oninput = () => { F.sup = ""; open(false); };
+  inp.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (ul.hidden) return open(true); if (hits.length) { at = (at + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length; mark(); } }
+    else if (e.key === "Enter") { e.preventDefault(); if (!ul.hidden && at >= 0) choose(at); else if (F.sup) $("go").click(); }
+    else if (e.key === "Escape") close();
+  };
+  // leaving the field: a name typed in full (or the only match) counts as chosen, anything else goes back to the last choice
+  inp.onblur = () => { const h = inp.value.trim() ? supHits(inp.value) : [], x = h.find(r => nrm(r[1]) === nrm(inp.value)) || (h.length === 1 ? h[0] : null); if (x) { F.sup = x[1]; inp.value = x[1]; } close(); };
+  ul.onmousedown = e => { e.preventDefault(); const li = e.target.closest("[data-k]"); if (li) choose(+li.dataset.k); };
+  $("suparr").onmousedown = e => { e.preventDefault(); if (ul.hidden) { if (document.activeElement === inp) open(true); else inp.focus(); } else close(); };
 }
 function form() {
   return `<div class="card sel">
@@ -177,10 +221,10 @@ function form() {
    </div>
    ${F.mode === "list" ? `<label class="fld">اكتب أو الصق أسماء الأصناف أو أكوادها أو باركوداتها، كل صنف في سطر
      <textarea id="list" placeholder="مثال:&#10;PANADOL 500&#10;9000014&#10;6281086011131">${esc(F.list)}</textarea></label>`
-   : `<div class="row"><label class="fld" style="flex:1 1 220px">بحث عن مورد<input type="search" id="supq" value="${esc(F.supq)}" placeholder="اكتب جزءًا من اسم المورد"></label>
-     <label class="fld" style="flex:2 1 280px">المورد<select id="sup"><option value="">اختر المورد</option>${supOptions()}</select></label></div>
-     <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:10px;min-height:42px"><input type="checkbox" id="excl" ${F.excl ? "checked" : ""} style="width:20px;height:20px"> الأصناف التي لا تأتي إلا من هذا المورد فقط</label>
-     <div class="note">أصناف المورد = الأصناف التي اشتُري معظمها منه (من كل فواتير الشراء). مع الخيار أعلاه: التي لم تُشترَ من أي مورد آخر.</div>`}
+   : `<div class="fld combo"><label for="supq">المورد</label><input type="text" id="supq" role="combobox" aria-expanded="false" aria-controls="supl" aria-autocomplete="list" autocomplete="off" value="${esc(F.sup)}" placeholder="اكتب اسم المورد أو اختره من القائمة">
+     <button type="button" class="arr" id="suparr" tabindex="-1" aria-label="فتح قائمة الموردين">▾</button><ul id="supl" role="listbox" aria-label="الموردون" hidden></ul></div>
+     ${DERR ? '<div class="miss" style="margin:10px 0 0">بيانات تشغيلات الموردين لم تصل بعد من جهاز الإدارة. جرّب بعد قليل.</div>' : ""}
+     <div class="note" style="margin-top:8px">الجرد من التشغيلات (رقم الباتش) اللي جت في فواتير المورد ده بس: رصيدها ومبيعاتها. ولو الصنف بييجي من مورد تاني يظهر تنبيه تحته بالكمية اللي بتيجي منه واللي بتتباع.</div>`}
    <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="go">جرد</button>${RES ? `<button type="button" class="btn sec" id="xl">تنزيل Excel</button><button type="button" class="btn sec" id="pr">طباعة / PDF</button>` : ""}</div>
   </div>`;
 }
@@ -203,28 +247,72 @@ function result() {
     <tfoot><tr><td data-l="الإجمالي">الإجمالي (${fm(r.length)} صنف)</td><td></td>${hasCost() ? "<td></td>" : ""}<td class="n num" data-l="رصيد أول الفترة">${fq(sum("open"))}</td><td class="n num" data-l="المباع">${fq(sum("sold"))}</td><td class="n num" data-l="وارد وتحويلات وتسويات">${fq(sum("other"))}</td><td class="n num" data-l="رصيد آخر الفترة">${fq(sum("close"))}</td><td class="n num" data-l="الرصيد الحالي">${fq(sum("now"))}</td><td class="n num" data-l="قيمة المباع">${fm(val("sold", "price"))}</td></tr></tfoot></table></div>
     ${r.length > LIM ? `<button type="button" class="btn sec more" id="more">عرض المزيد (${fm(r.length - LIM)} متبقٍ)</button>` : ""}` : '<div class="empty">لا توجد أصناف مطابقة.</div>'}</div>`;
 }
+// ---------- the count of one supplier ----------
+const isCons = s => (D.sid[s] in TERMS ? TERMS[D.sid[s]] : D.st[s]) === "ت";
+const br2 = (v, p, f = fq) => f(v) === f(p) ? "" : ` <span class="cd" style="display:inline" title="بالنسبة والتناسب من المشترى">(${f(p)})</span>`;   // the split by pieces, between brackets
+const boxes = v => `<b class="num">${fq(v)}</b>`;
+const shown = () => RES.rows.filter(x => SHOW === "all" || (SHOW === "multi") === x.others.length > 0);
+const tot = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
+function altLine(x) {
+  if (!x.others.length) return "";
+  const n = x.others.map(o => esc(o.name));
+  return `<div class="alt">⚠ الصنف ده بييجي كمان من <b>${n.slice(0, 2).join(" و")}${n.length > 2 ? ` و${n.length - 2} غيرهم` : ""}</b>: اشترينا ${n.length > 1 ? "منهم" : "منه"} ${boxes(tot(x.others, "bought"))} في الفترة (${boxes(tot(x.others, "year"))} في آخر 12 شهر)، واتباع ${boxes(tot(x.others, "sold"))}${br2(tot(x.others, "sold"), tot(x.others, "pSold"))}، والرصيد ${boxes(tot(x.others, "now"))}${br2(tot(x.others, "now"), tot(x.others, "pNow"))}.</div>`;
+}
+function inner(x) {
+  const cost = hasCost();
+  const b = x.batches.map(p => `<tr><td><span class="num">${esc(p.no || "بدون رقم")}</span>${p.shared ? ` <span class="est" title="نفس رقم التشغيلة جه كمان من ${esc(p.with.join("، "))}">تقديري</span><span class="cd">نفس الرقم جه من: ${esc(p.with.join("، "))}</span>` : ""}</td><td class="num">${esc(p.exp || "—")}</td><td class="n num">${f2(p.price)}</td>${cost ? `<td class="n num">${f2(p.cost)}</td>` : ""}<td class="n num">${fq(p.bought)}</td><td class="n num">${fq(p.open)}</td><td class="n num"><b>${fq(p.sold)}</b>${br2(p.sold, p.pSold)}</td><td class="n num">${fq(p.close)}${br2(p.close, p.pClose)}</td><td class="n num">${fq(p.now)}${br2(p.now, p.pNow)}</td></tr>`).join("");
+  const o = [...x.others, ...(x.none ? [{ ...x.none, name: "من غير فاتورة مورد (رصيد افتتاحي أو قديم)", none: true }] : [])].map(p => `<tr><td>${esc(p.name)}${p.cons ? ' <span class="est">تحت التصريف</span>' : ""}</td><td class="n num">${p.none ? "—" : fq(p.bought)}</td><td class="n num">${p.none ? "—" : fq(p.year)}</td><td class="n num"><b>${fq(p.sold)}</b>${br2(p.sold, p.pSold)}</td><td class="n num">${fq(p.now)}${br2(p.now, p.pNow)}</td><td class="num">${esc(p.last || "—")}</td></tr>`).join("");
+  return (b ? `<div class="in"><h3>تشغيلات ${esc(RES.sup)}</h3><table><thead><tr><th>رقم التشغيلة</th><th>الانتهاء</th><th class="n">السعر</th>${cost ? '<th class="n">التكلفة</th>' : ""}<th class="n">اشتريناه منه</th><th class="n">أول الفترة</th><th class="n">المباع</th><th class="n">آخر الفترة</th><th class="n">الحالي</th></tr></thead><tbody>${b}</tbody></table></div>` : "")
+    + (o ? `<div class="in"><h3>نفس الصنف من مصادر تانية</h3><table><thead><tr><th>المورد</th><th class="n">اشتريناه في الفترة</th><th class="n">في آخر 12 شهر</th><th class="n">المباع في الفترة</th><th class="n">رصيده الحالي</th><th>آخر فاتورة</th></tr></thead><tbody>${o}</tbody></table></div>` : "");
+}
+function resultSup() {
+  const all = RES.rows, r = shown(), sum = k => tot(r, k), brn = BR < 0 ? "كل الفروع" : D.branches[BR], multi = all.filter(x => x.others.length).length, cols = hasCost() ? 10 : 9;
+  const line = x => `<tr class="has"><td data-l="الصنف"><span class="nm">${esc(x.name)}</span>${x.est ? ' <span class="est">فيه تقديري</span>' : ""}<span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
+    <td class="n" data-l="السعر"><span class="num">${f2(x.price)}</span>${x.vat ? `<span class="cd">قبل الضريبة ${f2(x.net)} + ${fq(x.vat)}%</span>` : x.vknown ? '<span class="cd">معفى من الضريبة</span>' : ""}</td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
+    <td class="n num" data-l="اشتريناه منه">${fq(x.bought)}${x.back ? `<span class="cd">رجّعنا له ${fq(x.back)}</span>` : ""}</td><td class="n num" data-l="رصيد أول الفترة">${fq(x.open)}</td><td class="n num" data-l="المباع"><b>${fq(x.sold)}</b>${br2(x.sold, x.pSold)}${x.ret > 0.004 ? `<span class="cd">بيع ${fq(x.gross)} − مرتجع ${fq(x.ret)}</span>` : ""}</td>
+    <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b>${br2(x.close, x.pClose)}</td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}${br2(x.now, x.pNow)}</td><td class="n num" data-l="قيمة المباع">${fm(x.value)}${br2(x.value, x.pValue, fm)}</td></tr>
+    <tr class="sub"><td colspan="${cols}">${altLine(x)}<button type="button" class="lnk" data-op="${x.i}" aria-expanded="${OPEN.has(x.i)}">${OPEN.has(x.i) ? "إخفاء التفاصيل" : `التشغيلات (${x.batches.length})${x.others.length ? ` والموردين التانيين (${x.others.length})` : ""}`}</button>${OPEN.has(x.i) ? inner(x) : ""}</td></tr>`;
+  const foot = [["اشتريناه منه", "bought"], ["رصيد أول الفترة", "open"], ["المباع", "sold", "pSold"], ["وارد وتحويلات وتسويات", "other"], ["رصيد آخر الفترة", "close", "pClose"], ["الرصيد الحالي", "now", "pNow"]].map(([l, k, p]) => `<td class="n num" data-l="${l}">${fq(sum(k))}${p ? br2(sum(k), sum(p)) : ""}</td>`).join("");
+  return `<div class="kp"><div class="k"><b class="num">${fm(r.length)}</b><span>صنف من تشغيلاته</span></div><div class="k"><b class="num">${fq(sum("sold"))}${br2(sum("sold"), sum("pSold"))}</b><span>علبة مباعة من تشغيلاته</span></div>
+   <div class="k"><b class="num">${fq(sum("close"))}${br2(sum("close"), sum("pClose"))}</b><span>رصيد تشغيلاته آخر الفترة (علبة)</span></div><div class="k"><b class="num">${fm(sum("value"))}${br2(sum("value"), sum("pValue"), fm)}</b><span>قيمة المباع شامل الضريبة</span></div></div>
+   <div class="card"><h2>جرد ${esc(RES.sup)}${isCons(D.sups.indexOf(RES.sup)) ? ' <span class="est">تحت التصريف</span>' : ""} · ${esc(brn)} من <span class="num">${esc(RES.d0)}</span> إلى <span class="num">${esc(RES.d1)}</span></h2>
+   <div class="row" role="group" aria-label="تصفية الأصناف" style="margin-bottom:8px">${[["all", "كل الأصناف", all.length], ["multi", "بييجي من مورد تاني", multi], ["only", "منه هو بس", all.length - multi]].map(([v, l, n]) => `<button type="button" class="chip" data-show="${v}" aria-pressed="${SHOW === v}">${l} (${fm(n)})</button>`).join("")}</div>
+   <div class="note">الكميات بالعلبة، في الصيدليات من غير المستودعات. الرصيد والمبيعات من التشغيلات اللي جت في فواتير المورد بس. «اشتريناه منه» = فواتيره في الفترة لكل الشركة (حتى لو اخترت فرع واحد). «تقديري» = نفس رقم التشغيلة جه من أكتر من مورد ومفيش طريقة تفرّق العلبة: لو واحد منهم تحت التصريف، المباع بيتحسب الأول من شركات مدة السداد والشركات الرئيسية لحد ما كميتها تخلص، وبعدها من اللي تحت التصريف، والرقم بين القوسين هو النسبة والتناسب من المشترى. غير كده بتتقسم بنسبة المشترى من كل واحد. السعر سعر بيع التشغيلة شامل الضريبة.</div>
+   ${r.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الصنف</th><th class="n">السعر</th>${hasCost() ? '<th class="n">التكلفة</th>' : ""}<th class="n">اشتريناه منه</th><th class="n">رصيد أول الفترة</th><th class="n">المباع</th><th class="n">وارد وتحويلات وتسويات</th><th class="n">رصيد آخر الفترة</th><th class="n">الرصيد الحالي</th><th class="n">قيمة المباع</th></tr></thead><tbody>${r.slice(0, LIM).map(line).join("")}</tbody>
+    <tfoot><tr><td data-l="الإجمالي">الإجمالي (${fm(r.length)} صنف)</td><td></td>${hasCost() ? "<td></td>" : ""}${foot}<td class="n num" data-l="قيمة المباع">${fm(sum("value"))}${br2(sum("value"), sum("pValue"), fm)}</td></tr></tfoot></table></div>
+    ${r.length > LIM ? `<button type="button" class="btn sec more" id="more">عرض المزيد (${fm(r.length - LIM)} متبقٍ)</button>` : ""}` : '<div class="empty">لا توجد أصناف في هذا العرض.</div>'}</div>`;
+}
 function render() {
-  $("body").innerHTML = form() + result();
+  $("body").innerHTML = form() + (RES && RES.sup ? resultSup() : result());
   const keep = (id, k, ev = "input") => { const el = $(id); if (el) el.addEventListener(ev, () => { F[k] = el.type === "checkbox" ? el.checked : el.value; }); };
-  keep("d0", "from", "change"); keep("d1", "to", "change"); keep("list", "list"); keep("sup", "sup", "change"); keep("excl", "excl", "change");
-  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { F.mode = b.dataset.mode; render(); });
-  let t; if ($("supq")) $("supq").oninput = e => { F.supq = e.target.value; clearTimeout(t); t = setTimeout(() => { $("sup").innerHTML = '<option value="">اختر المورد</option>' + supOptions(); }, 250); };
+  keep("d0", "from", "change"); keep("d1", "to", "change"); keep("list", "list");
+  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { F.mode = b.dataset.mode; RES = null; render(); if (F.mode === "sup" && !D) loadSup().then(() => { if (F.mode !== "sup") return; if (DERR) return render(); if (document.activeElement === $("supq")) $("supq").oninput(); }); });
+  combo();
+  document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { SHOW = b.dataset.show; LIM = 100; render(); });
+  document.querySelectorAll("[data-op]").forEach(b => b.onclick = () => { const i = +b.dataset.op; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); const y = scrollY; render(); scrollTo(0, y); });
   $("go").onclick = () => { LIM = 100; run(true); };
   if ($("more")) $("more").onclick = () => { LIM += 200; render(); };
   if ($("xl")) $("xl").onclick = excel;
   if ($("pr")) $("pr").onclick = () => { LIM = 1e9; render(); setTimeout(() => print(), 100); };
   if (window.EB_STICKY) EB_STICKY.sync();
 }
-function run(fromButton) {
+async function run(fromButton) {
   let d0 = F.from, d1 = F.to;
   if (!d0 || !d1) return toast("اختر تاريخ البداية والنهاية.");
   if (d0 > d1) [d0, d1] = [d1, d0];
   if (d0 < C.from) { d0 = C.from; toast("أقدم تاريخ متاح " + C.from); }
   if (d1 > C.to) d1 = C.to;
-  let p;
-  if (F.mode === "list") { if (!F.list.trim()) return toast("اكتب أسماء أو أكواد الأصناف أولًا."); p = pickList(F.list); }
-  else { if (F.sup === "") return toast("اختر المورد أولًا."); p = pickSup(+F.sup, F.excl); }
-  RES = { d0, d1, miss: p.miss, rows: count(p.items, d0, d1) };
+  if (F.mode === "sup") {
+    if (!F.sup) return toast("اختر المورد أولًا.");
+    if (!D) { toast("جارٍ تحميل تشغيلات الموردين…"); await loadSup(); if (!D) return render(); }
+    const s = D.sups.indexOf(F.sup); if (s < 0) return toast("المورد غير موجود في البيانات.");
+    if (d0 < D.from) d0 = D.from;
+    if (fromButton) { SHOW = "all"; OPEN.clear(); }
+    RES = { d0, d1, miss: [], sup: F.sup, rows: supCount(D, s, d0, d1, BR, isCons) };
+  } else {
+    if (!F.list.trim()) return toast("اكتب أسماء أو أكواد الأصناف أولًا.");
+    const p = pickList(F.list); RES = { d0, d1, miss: p.miss, rows: count(p.items, d0, d1) };
+  }
   render();
   if (fromButton) { logAct("جرد " + RES.rows.length + " صنف"); document.querySelector(".kp")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
 }
@@ -232,6 +320,7 @@ let XLSX_P = null;
 const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
 async function excel() {
   let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  if (RES.sup) return excelSup(X);
   const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
   const head = ["كود الصنف", "الصنف", "التصنيف", "السعر قبل الضريبة", "الضريبة %", "السعر شامل الضريبة", "مصدر السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
   const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.net, x.vat, x.price, x.psrc, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
@@ -240,6 +329,20 @@ async function excel() {
   ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 14 }));
   const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, "الجرد");
   X.writeFile(wb, `جرد ${brn} ${RES.d0} إلى ${RES.d1}.xlsx`);
+}
+
+// supplier count: the items, his batches, and the other suppliers of the same items
+function excelSup(X) {
+  const brn = BR < 0 ? "كل الفروع" : D.branches[BR], rows = shown(), c = hasCost(), n = v => typeof v === "number" ? Math.round(v * 100) / 100 : v ?? "";
+  const top = [["جرد المورد: " + RES.sup + " - " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", D.data_time], []], wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const add = (name, head, body) => { const ws = X.utils.aoa_to_sheet([...top, head, ...body.map(r => r.map(n))]); ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 15 })); X.utils.book_append_sheet(wb, ws, name); };
+  add("الجرد", ["كود الصنف", "الصنف", "التصنيف", "السعر شامل الضريبة", ...(c ? ["التكلفة"] : []), "اشتريناه منه في الفترة", "رجّعنا له", "رصيد أول الفترة", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع", "المباع بالنسبة والتناسب", "رصيد آخر الفترة بالنسبة", "الرصيد الحالي بالنسبة", "قيمة المباع بالنسبة", "فيه تقديري", "موردين تانيين", "اشتريناه من غيره في الفترة", "من غيره في 12 شهر", "المباع من غيره", "رصيد غيره الحالي"],
+    rows.map(x => [x.code, x.name, x.cat, x.price, ...(c ? [x.cost] : []), x.bought, x.back, x.open, x.sold, x.other, x.close, x.now, x.value, x.pSold, x.pClose, x.pNow, x.pValue, x.est ? "نعم" : "", x.others.map(o => o.name).join("، "), tot(x.others, "bought"), tot(x.others, "year"), tot(x.others, "sold"), tot(x.others, "now")]));
+  add("التشغيلات", ["كود الصنف", "الصنف", "رقم التشغيلة", "الانتهاء", "السعر شامل الضريبة", ...(c ? ["التكلفة"] : []), "اشتريناه منه في الفترة", "رصيد أول الفترة", "المباع (صافي)", "رصيد آخر الفترة", "الرصيد الحالي", "المباع بالنسبة والتناسب", "الرصيد الحالي بالنسبة", "تقديري: نفس الرقم من"],
+    rows.flatMap(x => x.batches.map(p => [x.code, x.name, p.no, p.exp, p.price, ...(c ? [p.cost] : []), p.bought, p.open, p.sold, p.close, p.now, p.pSold, p.pNow, p.with.join("، ")])));
+  add("موردين تانيين", ["كود الصنف", "الصنف", "المورد التاني", "اشتريناه منه في الفترة", "في آخر 12 شهر", "المباع في الفترة", "المباع بالنسبة والتناسب", "رصيده الحالي", "آخر فاتورة"],
+    rows.flatMap(x => x.others.map(o => [x.code, x.name, o.name, o.bought, o.year, o.sold, o.pSold, o.now, o.last])));
+  X.writeFile(wb, `جرد ${RES.sup.replace(/[\\/:*?"<>|]/g, " ")} ${brn} ${RES.d0} إلى ${RES.d1}.xlsx`);
 }
 
 // ---------- start ----------
@@ -277,7 +380,7 @@ function applyC(data) {
     return;
   }
   let res = null; try { res = await unlock(S.keys, S.uid); } catch (e) { res = null; }
-  if (!res) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل نصف ساعة من جهاز الإدارة.</div>'; return; }
+  if (!res) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل ساعة من جهاز الإدارة.</div>'; return; }
   if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "cnt", { stamp: res.stamp, data: res.data }).catch(() => {});
   logAct("فتح جرد الأصناف - جرد الموردين");
   applyC(res.data);

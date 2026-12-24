@@ -392,3 +392,6 @@ await import('./make_demo_purreport.mjs');
 
 // «حركة بضاعة الفروع» (its own generator too)
 await import('./make_demo_branchflow.mjs');
+
+// «جرد الموردين» (its own generator too, from the demo count above)
+await import('./make_demo_supcount.mjs');
