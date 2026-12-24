@@ -173,12 +173,29 @@ export function account(D, s, d1) {
   const list = upTo(a.pay), all = sum(list), old = Math.max(0, Math.min(all, a.open - a.old));
   return { all, old, paid: all - old, ded: sum(upTo(a.ded)), list: list.reverse(), bal: a.bal };
 }
+// ---------- the second method: average cost per box (owner, 2026-12-24) ----------
+// What his invoices up to day d1 cost after every discount, divided by ALL the boxes that came on them, bonus and free included. The free boxes are not sold first:
+// they make every box cheaper. 10 at 100 + 2 bonus + 5 free = 58.82 a box: 7 sold = 411.8, 17 sold = 1,000, the same total as the first method once all is sold.
+// -> Map item -> { got (boxes), free (boxes), unit (riyals a box, VAT included) }
+export function average(D, s, d1) {
+  const e = dn(d1) - dn(D.from), m = new Map(), out = new Map();
+  for (const b of D.bt) {
+    const c = b[8] ? b[8][s] : null; if (c == null) continue;                        // no price on his invoice yet
+    const x = m.get(b[0]) || [0, 0, 0, 0], L = b[4]; for (let k = 0; k < L.length; k += 3) if (L[k + 1] === s) { x[2] += L[k + 2]; x[3] += L[k + 2] * c; if (L[k] <= e) { x[0] += L[k + 2]; x[1] += L[k + 2] * c; } } m.set(b[0], x);
+  }
+  const free = new Map(); for (const [i, p, L] of D.lots || []) if (p === s) { let n = 0; for (let k = 0; k < L.length; k += 4) if (L[k] <= e) n += L[k + 3]; free.set(i, n); }
+  for (const [i, x] of m) { const it = D.items[i], r = it[3] || 1, vat = 1 + (it[4] > 0 ? it[4] : 0) / 100, [q, v] = x[0] > 0 ? x : [x[2], x[3]]; if (q > 0) out.set(i, { got: x[0] / r, free: (free.get(i) || 0) / r, unit: v / q * vat }); }   // sold before his first invoice: its price
+  return out;
+}
+// rows = supCount(...) -> [{ i, code, name, out (boxes sold), got, free, unit, due }]
+export const averageIn = (rows, avg) => rows.map(r => { const a = avg.get(r.i) || { got: 0, free: 0, unit: 0 }; return { i: r.i, code: r.code, name: r.name, out: r.sold, ...a, due: r.sold * a.unit }; }).filter(r => Math.abs(r.out) > 0.004);
+
 // what was sold beyond everything he supplied of an item (bought less sent back), at cost with VAT, over the WHOLE history: batch numbers are not always the
 // ones really sold (old stock, a wrong pick at the till), and nobody is owed for more than he brought. rows = supCount(D, s, D.from, last day);
-// skip = items already limited to his invoices (freeIn). -> riyals
-export function beyond(D, s, rows, skip = []) {
+// skip = items already limited to his invoices (freeIn); avg = priced at the average cost instead (`average`). -> riyals
+export function beyond(D, s, rows, skip = [], avg = null) {
   const back = new Map(), no = new Set(skip); for (const b of D.bt) { const L = b[7] || []; for (let k = 0; k < L.length; k += 3) if (L[k + 1] === s) back.set(b[0], (back.get(b[0]) || 0) + L[k + 2]); }
-  return rows.reduce((t, r) => { if (no.has(r.i) || r.cSold <= 0) return t; const it = D.items[r.i], unit = r.bought > 0 ? r.cBuy / r.bought : (r.cost || 0) * (1 + r.vat / 100); return t + Math.max(0, r.cSold - Math.max(0, r.cBuy - (back.get(r.i) || 0) / (it[3] || 1) * unit)); }, 0);
+  return rows.reduce((t, r) => { if (avg) return t + Math.max(0, r.sold - Math.max(0, r.bought - (back.get(r.i) || 0) / (D.items[r.i][3] || 1))) * (avg.get(r.i)?.unit || 0); if (no.has(r.i) || r.cSold <= 0) return t; const it = D.items[r.i], unit = r.bought > 0 ? r.cBuy / r.bought : (r.cost || 0) * (1 + r.vat / 100); return t + Math.max(0, r.cSold - Math.max(0, r.cBuy - (back.get(r.i) || 0) / (it[3] || 1) * unit)); }, 0);
 }
 // suppliers of the drop-down list: [index, name, number of his items], by name
 export function supplierList(D) {
