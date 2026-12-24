@@ -535,7 +535,18 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .aud-bs.part{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d);border-color:light-dark(#fcd34d,#6b4c10)}
 .aud-v{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:clip}
 .aud-v.vdone{opacity:.72}
+.aud-v.gdone{border-color:light-dark(#86efac,#1f5c3e)}
+.aud-v.gdone>.aud-vh{background:light-dark(#ecfdf5,#102a1f)}
 .aud-vh{padding:10px 14px;background:color-mix(in srgb,var(--bg) 72%,var(--card));border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.aud-vh.fold-h{cursor:pointer;user-select:none}
+.aud-vh.fold-h:hover{filter:brightness(.98)}
+.aud-v.folded>.aud-vh{border-bottom:0}
+.aud-chev{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:11px;color:var(--mute);flex:none}
+.aud-sent{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;margin-inline-start:4px;white-space:nowrap}
+.aud-sent.ok{background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7)}
+.aud-sent.chg{background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d)}
+.aud-pbar{height:4px;background:var(--line);border-radius:999px;overflow:hidden;width:100%;margin-top:6px}
+.aud-pbar i{display:block;height:100%;background:linear-gradient(90deg,#13865f,#22c55e);transition:width .25s ease}
 .aud-vh-s{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .aud-plan{padding:7px 14px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
 .aud-plan.ok{background:light-dark(#ecfdf5,#102a1f);color:light-dark(#156d42,#6ee7b7)}
@@ -1328,9 +1339,16 @@ function render() {
   $('body').querySelectorAll('input[name="aud_sc"]').forEach(r => r.onchange = () => { if (AUD_UI.modal) { AUD_UI.modal.scopeMode = r.value; render(); } });
   if ($('aud_m_go')) $('aud_m_go').onclick = () => audCreateGo();
   $('body').querySelectorAll('[data-aud-st]').forEach(b => b.onclick = () => { AUD_UI.st = b.dataset.audSt; AUD_UI.id = ''; render(); });
-  $('body').querySelectorAll('[data-aud-bt]').forEach(b => b.onclick = () => { AUD_UI.brTab = b.dataset.audBt; AUD_UI.id = ''; AUD_UI.brCat = 'all'; AUD_UI.brRem = false; render(); });
-  if ($('aud_sel')) $('aud_sel').onchange = e => { AUD_UI.id = e.target.value; AUD_UI.brCat = 'all'; AUD_UI.brRem = false; render(); };
+  $('body').querySelectorAll('[data-aud-bt]').forEach(b => b.onclick = () => { AUD_UI.brTab = b.dataset.audBt; AUD_UI.id = ''; AUD_UI.brCat = 'all'; AUD_UI.brRem = false; AUD_UI.brFold = {}; render(); });
+  if ($('aud_sel')) $('aud_sel').onchange = e => { AUD_UI.id = e.target.value; AUD_UI.brCat = 'all'; AUD_UI.brRem = false; AUD_UI.brFold = {}; render(); };
   $('body').querySelectorAll('[data-aud-cat]').forEach(b => b.onclick = () => { AUD_UI.brCat = b.dataset.audCat; render(); });
+  $('body').querySelectorAll('[data-aud-grp]').forEach(b => b.onclick = () => { AUD_UI.brGrp = b.dataset.audGrp; AUD_UI.brFold = {}; render(); });
+  $('body').querySelectorAll('[data-aud-fold]').forEach(el => el.onclick = e => {
+    if (e.target.closest('button')) return;
+    const k = el.dataset.audFold;
+    AUD_UI.brFold[k] = !AUD_UI.brFold[k];
+    render();
+  });
   if ($('aud_rem_only')) $('aud_rem_only').onclick = () => { AUD_UI.brRem = !AUD_UI.brRem; render(); };
   if ($('aud_new_go')) $('aud_new_go').onclick = () => { TR_UI.mode = 'log'; INC_UI.st = 'open'; render(); };
   if ($('aud_empty_go')) $('aud_empty_go').onclick = () => { TR_UI.mode = 'log'; INC_UI.st = 'open'; render(); };
@@ -1361,9 +1379,19 @@ function render() {
     }
     const allD = AUD_UI.draft[tid] || {};
     const tot = Object.keys(allD).length, fil = Object.values(allD).filter(x => x.sys !== '' && x.act !== '').length;
-    for (const bid of ['aud_br_save', 'aud_br_save2']) {
-      const bt = $(bid);
-      if (bt) bt.textContent = `✓ حفظ وإرسال الجرد للإدارة (${fm(fil)}/${fm(tot)})`;
+    $('body').querySelectorAll('[data-aud-save-tot]').forEach(bt => {
+      bt.textContent = `✓ حفظ وإرسال الجرد (${fm(fil)}/${fm(tot)})`;
+    });
+    const secEl = sp && sp.closest('[data-aud-gkey]');
+    if (secEl) {
+      const codes = (secEl.dataset.audGcodes || '').split(',').filter(Boolean);
+      const gTot = codes.length, gFil = codes.filter(c => allD[c] && allD[c].sys !== '' && allD[c].act !== '').length;
+      const gp = secEl.querySelector('[data-aud-gprog]');
+      if (gp) {
+        gp.className = 'aud-tag ' + (gTot && gFil === gTot ? 'aud-ok' : gFil > 0 ? 'aud-warn' : 'aud-wait');
+        gp.textContent = gTot && gFil === gTot ? `✓ اكتمل (${fm(gFil)}/${fm(gTot)})` : `تم ${fm(gFil)}/${fm(gTot)}`;
+      }
+      secEl.classList.toggle('gdone', gTot > 0 && gFil === gTot);
     }
   };
   $('body').querySelectorAll('[data-aud-sys]').forEach(el => el.oninput = () => {
@@ -1378,8 +1406,10 @@ function render() {
     const tid = el.dataset.audTid, cd = el.dataset.audNt;
     if (AUD_UI.draft[tid] && AUD_UI.draft[tid][cd]) AUD_UI.draft[tid][cd].note = el.value;
   });
-  if ($('aud_br_save')) $('aud_br_save').onclick = e => audSaveBranch(e.currentTarget.dataset.audTid);
-  if ($('aud_br_save2')) $('aud_br_save2').onclick = e => audSaveBranch(e.currentTarget.dataset.audTid);
+  $('body').querySelectorAll('[data-aud-gsave]').forEach(bt => bt.onclick = e => {
+    e.stopPropagation();
+    audSaveBranch(bt.dataset.audGsave, bt);
+  });
   $('body').querySelectorAll('[data-link]').forEach(b => b.onclick = () => { location.href = b.dataset.link; });
   $('body').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { sec = b.dataset.go; if (b.dataset.kind) Q.kind = b.dataset.kind; if (b.dataset.st) Q.st = b.dataset.st; render(); });
 }
@@ -2432,7 +2462,7 @@ function rInc() {
 
 // ---------- تحقيق التحويلات المعلّقة (جرد الفروع + التشخيص التلقائي + قرارات الأذون المختلطة) ----------
 let AUDITS = [], AUDIT_TASKS = [], AUD_OFF_A = null, AUD_OFF_T = null;
-let AUD_UI = {id: '', st: 'open', brTab: 'open', brCat: 'all', brRem: false, modal: null, draft: {}};
+let AUD_UI = {id: '', st: 'open', brTab: 'open', brCat: 'all', brGrp: 'v', brRem: false, brFold: {}, modal: null, draft: {}};
 const canAuditMgr = () => !!(SESS && (SESS.admin || SESS.can('tr_cfg')));
 const audBrOrder = () => (D && D.branches ? D.branches.slice().sort((a, b) => brRank(a) - brRank(b)) : BR_ORD.slice());
 const audItemKey = (v, code) => `${v.no || ''}|${v.from}|${v.to}|${String(code)}`;
@@ -2622,13 +2652,14 @@ function audTaskDraft(task) {
   return AUD_UI.draft[task.id];
 }
 
-async function audSaveBranch(taskId) {
+async function audSaveBranch(taskId, trigBtn) {
   const task = AUDIT_TASKS.find(x => x.id === taskId);
   if (!task || !window.EB_AUDIT) return;
   const draft = audTaskDraft(task);
   const filled = Object.values(draft).filter(x => x.sys !== '' && x.act !== '').length;
   if (!filled) return toast('أدخل رصيد السيستم والرصيد الفعلي لصنف واحد على الأقل قبل الحفظ.');
-  const btn = $('aud_br_save');
+  const btn = trigBtn || $('aud_br_save');
+  const oldTxt = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ…'; }
   try {
     await EB_AUDIT.saveBranchCount(task.id, draft, String((SESS && SESS.name) || '').slice(0, 80));
@@ -2637,7 +2668,7 @@ async function audSaveBranch(taskId) {
     toast(`تم حفظ وإرسال جرد ${fm(filled)} من ${fm((task.items || []).length)} صنف للإدارة ✓`);
   } catch (e) {
     toast('تعذّر الحفظ. ربما تم إغلاق التحقيق أو انقطع الاتصال.');
-    if (btn) { btn.disabled = false; btn.textContent = '✓ حفظ وإرسال الجرد للإدارة'; }
+    if (btn) { btn.disabled = false; btn.textContent = oldTxt || '✓ حفظ وإرسال الجرد'; }
   }
   render();
 }
@@ -2743,39 +2774,148 @@ function rAuditBranch(branch) {
     return h;
   }
   const doneCnt = items.filter(x => { const c = cur.counts && cur.counts[x.code]; return c && c.sys != null && c.act != null; }).length;
+  const donePct = items.length ? Math.round((doneCnt * 100) / items.length) : 0;
   const bIdx = D && D.branches ? D.branches.indexOf(branch) : -1;
+  const grpMode = AUD_UI.brGrp === 'c' ? 'c' : 'v';
+
+  // Group shown items cleanly without duplicates:
+  // - Mode 'v': branch's own open ICP vouchers (one compact card per voucher) + backup-check items grouped by category (privacy-safe: never exposes other branches' vouchers)
+  // - Mode 'c': all items grouped into small cards by pharmacy category
+  const groups = [];
+  if (grpMode === 'c') {
+    const byC = new Map();
+    for (const itm of shownItems) {
+      const c = catOf(itm);
+      if (!byC.has(c)) byC.set(c, []);
+      byC.get(c).push({itm, extraV: 0});
+    }
+    for (const [c, arr] of [...byC.entries()].sort((a, b) => catRk(a[0]) - catRk(b[0]) || b[1].length - a[1].length || a[0].localeCompare(b[0], 'ar'))) {
+      groups.push({key: 'c:' + c, kind: 'cat', title: `قسم ${c}`, sub: '', badge: '', badgeCol: '#6d28d9', list: arr});
+    }
+  } else {
+    const myOpenV = (incVouchers() || [])
+      .filter(v => !v.received && (v.from === branch || v.to === branch))
+      .sort((a, b) => (a.at || 0) - (b.at || 0));
+    const codeVs = new Map();
+    for (const v of myOpenV) {
+      for (const x of v.items || []) {
+        const cd = String(x.code || '');
+        if (!cd) continue;
+        if (!codeVs.has(cd)) codeVs.set(cd, []);
+        const arr = codeVs.get(cd);
+        if (!arr.includes(v)) arr.push(v);
+      }
+    }
+    const byV = new Map(), byChk = new Map(), byOther = new Map();
+    for (const itm of shownItems) {
+      const cd = String(itm.code), vs = itm.role !== 'check' ? (codeVs.get(cd) || []) : [];
+      if (vs.length) {
+        const v0 = vs[0], vk = 'v:' + audVKey(v0);
+        if (!byV.has(vk)) byV.set(vk, {v: v0, list: []});
+        byV.get(vk).list.push({itm, extraV: vs.length - 1});
+      } else if (itm.role === 'check') {
+        const c = catOf(itm);
+        if (!byChk.has(c)) byChk.set(c, []);
+        byChk.get(c).push({itm, extraV: 0});
+      } else {
+        const c = catOf(itm);
+        if (!byOther.has(c)) byOther.set(c, []);
+        byOther.get(c).push({itm, extraV: 0});
+      }
+    }
+    for (const [vk, o] of byV.entries()) {
+      const v = o.v, isIn = v.to === branch, otherP = isIn ? v.from : v.to;
+      const dStr = v.at ? new Date(v.at).toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'}) : '';
+      groups.push({
+        key: vk, kind: 'v',
+        title: `إذن ${v.no || '—'}`,
+        sub: dStr,
+        badge: isIn ? `وارد من ${incPlaceLbl(otherP)}` : `صادر إلى ${incPlaceLbl(otherP)}`,
+        badgeCls: isIn ? 'in' : 'out',
+        list: o.list
+      });
+    }
+    for (const [c, arr] of [...byOther.entries()].sort((a, b) => catRk(a[0]) - catRk(b[0]) || b[1].length - a[1].length)) {
+      groups.push({key: 'oth:' + c, kind: 'cat', title: `أصناف الفرع — ${c}`, sub: '', badge: '', list: arr});
+    }
+    for (const [c, arr] of [...byChk.entries()].sort((a, b) => catRk(a[0]) - catRk(b[0]) || b[1].length - a[1].length)) {
+      groups.push({key: 'chk:' + c, kind: 'chk', title: `تأكيد احتياطي — ${c}`, sub: 'جرد احتياطي للتأكد من عدم وصولها بالخطأ', badge: 'تأكيد احتياطي', badgeCls: 'check', list: arr});
+    }
+  }
+
+  // Overall summary card with progress bar, grouping switcher, and master save button
   h += `<section class="aud-v">
     <div class="aud-vh">
-      <div class="aud-vh-s">
+      <div class="aud-vh-s" style="flex:1 1 260px">
         <b style="font-size:15px">🔍 ${esc(cur.title)}</b>
-        <span class="aud-tag ${isOpen ? (doneCnt === items.length ? 'aud-ok' : 'aud-warn') : 'aud-wait'}">${isOpen ? `تم إرسال ${fm(doneCnt)}/${fm(items.length)} صنف` : '🔒 مغلق'}</span>
+        <span class="aud-tag ${isOpen ? (doneCnt === items.length ? 'aud-ok' : 'aud-warn') : 'aud-wait'}">${isOpen ? `مُرسل للإدارة ${fm(doneCnt)}/${fm(items.length)} (${donePct}%)` : '🔒 مغلق'}</span>
         ${AUD_UI.brCat !== 'all' || AUD_UI.brRem ? `<span class="aud-tag aud-purp">معروض: ${fm(shownItems.length)} من ${fm(items.length)}</span>` : ''}
-        ${cur.createdAt ? `<span class="small mute num">${esc(dt(cur.createdAt))}</span>` : ''}
-        ${cur.submittedAt ? `<span class="small mute">· آخر حفظ <span class="num">${esc(dt(cur.submittedAt))}</span>${cur.submittedByName ? ' (' + esc(cur.submittedByName) + ')' : ''}</span>` : ''}
+        ${cur.submittedAt ? `<span class="small mute">· آخر إرسال <span class="num">${esc(dt(cur.submittedAt))}</span>${cur.submittedByName ? ' (' + esc(cur.submittedByName) + ')' : ''}</span>` : ''}
+        <div class="aud-pbar" aria-label="نسبة إنجاز الجرد"><i style="width:${donePct}%"></i></div>
       </div>
-      ${isOpen ? `<button type="button" class="b2 ok sm" id="aud_br_save" data-aud-tid="${esc(cur.id)}">✓ حفظ وإرسال الجرد للإدارة (${fm(filledCnt)}/${fm(items.length)})</button>` : ''}
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="inc-dir" role="tablist" aria-label="طريقة تقسيم الجداول">
+          <button type="button" data-aud-grp="v" aria-pressed="${grpMode === 'v'}" style="--pc:#6d28d9">حسب الإذن</button>
+          <button type="button" data-aud-grp="c" aria-pressed="${grpMode === 'c'}" style="--pc:#6d28d9">حسب القسم</button>
+        </div>
+        ${isOpen ? `<button type="button" class="b2 ok sm" id="aud_br_save" data-aud-gsave="${esc(cur.id)}" data-aud-save-tot="1">✓ حفظ وإرسال الجرد (${fm(filledCnt)}/${fm(items.length)})</button>` : ''}
+      </div>
     </div>
     ${cur.note ? `<div class="aud-plan wait"><span>📌 <b>توجيه الإدارة:</b> ${esc(cur.note)}</span></div>` : ''}
-    ${shownItems.length ? `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th style="text-align:center;width:130px">رصيد السيستم (ICP)</th><th style="text-align:center;width:130px">الرصيد الفعلي (الرف)</th><th style="text-align:center;width:85px">الفرق</th><th>ملاحظة (اختياري)</th></tr></thead><tbody>
-    ${shownItems.map(itm => {
-      const d = draft[itm.code] || {sys: '', act: '', note: ''};
-      const hasBoth = d.sys !== '' && d.act !== '';
-      const diff = hasBoth ? Math.round((Number(d.act) - Number(d.sys)) * 100) / 100 : null;
-      const diffCls = diff == null ? 'zero' : diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero';
-      const diffTxt = diff == null ? '—' : (diff > 0 ? '+' + fq(diff) : fq(diff));
-      const cLbl = catOf(itm);
-      let snapTxt = '';
-      if (bIdx >= 0) { const idx = itemIdxByCode(itm.code); if (idx >= 0) { const sr = stockRow(idx); if (sr) snapTxt = `<div class="small mute" style="font-size:10px;margin-top:2px">لقطة التطبيق: <span class="num">${fq(sr[1][bIdx] || 0)}</span></div>`; } }
-      return `<tr>
-        <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}<span class="aud-role ${esc(itm.role || 'check')}">${esc(AUD_ROLE_LBL[itm.role] || 'جرد')}</span></span></div>${cLbl ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(cLbl)}</span></div>` : ''}</div></td>
-        <td data-l="رصيد السيستم (ICP)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-sys="${esc(itm.code)}" value="${esc(d.sys)}" placeholder="—" ${isOpen ? '' : 'disabled'}>${snapTxt}</td>
-        <td data-l="الرصيد الفعلي (الرف)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-act="${esc(itm.code)}" value="${esc(d.act)}" placeholder="—" ${isOpen ? '' : 'disabled'}></td>
-        <td data-l="الفرق" style="text-align:center"><span class="aud-c ${diffCls}" data-aud-diff="${esc(itm.code)}"><b class="num">${diffTxt}</b></span></td>
-        <td data-l="ملاحظة"><input type="text" maxlength="200" class="aud-inp nt-i" data-aud-tid="${esc(cur.id)}" data-aud-nt="${esc(itm.code)}" value="${esc(d.note)}" placeholder="ملاحظة..." ${isOpen ? '' : 'disabled'}></td>
-      </tr>`;
-    }).join('')}</tbody></table></div>` : `<div class="empty">تم جرد كل الأصناف في هذا القسم 👍</div>`}
-    ${isOpen ? `<div class="aud-vh" style="border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end"><button type="button" class="b2 ok" id="aud_br_save2" data-aud-tid="${esc(cur.id)}">✓ حفظ وإرسال الجرد للإدارة (${fm(filledCnt)}/${fm(items.length)})</button></div>` : ''}
   </section>`;
+
+  if (!shownItems.length) {
+    h += `<div class="card empty">تم جرد كل الأصناف في هذا القسم 👍</div>`;
+    return h;
+  }
+
+  const renderRow = ({itm, extraV}) => {
+    const d = draft[itm.code] || {sys: '', act: '', note: ''};
+    const sv = cur.counts && cur.counts[itm.code];
+    const hasSv = !!(sv && sv.sys != null && sv.act != null);
+    const sameSv = hasSv && String(sv.sys) === d.sys && String(sv.act) === d.act && String(sv.note || '') === String(d.note || '');
+    const sentTag = sameSv ? '<span class="aud-sent ok">✓ مُرسل</span>' : hasSv ? '<span class="aud-sent chg">● تعديل غير محفوظ</span>' : '';
+    const hasBoth = d.sys !== '' && d.act !== '';
+    const diff = hasBoth ? Math.round((Number(d.act) - Number(d.sys)) * 100) / 100 : null;
+    const diffCls = diff == null ? 'zero' : diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero';
+    const diffTxt = diff == null ? '—' : (diff > 0 ? '+' + fq(diff) : fq(diff));
+    const cLbl = catOf(itm);
+    let snapTxt = '';
+    if (bIdx >= 0) { const idx = itemIdxByCode(itm.code); if (idx >= 0) { const sr = stockRow(idx); if (sr) snapTxt = `<div class="small mute" style="font-size:10px;margin-top:2px">لقطة التطبيق: <span class="num">${fq(sr[1][bIdx] || 0)}</span></div>`; } }
+    return `<tr>
+      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}<span class="aud-role ${esc(itm.role || 'check')}">${esc(AUD_ROLE_LBL[itm.role] || 'جرد')}</span>${extraV > 0 ? `<span class="aud-role both">+ مكرر في ${extraV === 1 ? 'إذن آخر' : fm(extraV) + ' أذون'}</span>` : ''}${sentTag}</span></div>${cLbl ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(cLbl)}</span></div>` : ''}</div></td>
+      <td data-l="رصيد السيستم (ICP)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-sys="${esc(itm.code)}" value="${esc(d.sys)}" placeholder="—" ${isOpen ? '' : 'disabled'}>${snapTxt}</td>
+      <td data-l="الرصيد الفعلي (الرف)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-act="${esc(itm.code)}" value="${esc(d.act)}" placeholder="—" ${isOpen ? '' : 'disabled'}></td>
+      <td data-l="الفرق" style="text-align:center"><span class="aud-c ${diffCls}" data-aud-diff="${esc(itm.code)}"><b class="num">${diffTxt}</b></span></td>
+      <td data-l="ملاحظة"><input type="text" maxlength="200" class="aud-inp nt-i" data-aud-tid="${esc(cur.id)}" data-aud-nt="${esc(itm.code)}" value="${esc(d.note)}" placeholder="ملاحظة..." ${isOpen ? '' : 'disabled'}></td>
+    </tr>`;
+  };
+
+  for (const g of groups) {
+    const gCodes = g.list.map(x => x.itm.code);
+    const gTot = g.list.length;
+    const gFil = g.list.filter(x => isFil(x.itm)).length;
+    const gDone = gTot > 0 && gFil === gTot;
+    const folded = !!AUD_UI.brFold[g.key];
+    const ico = g.kind === 'v' ? '📦' : g.kind === 'chk' ? '🔍' : '🏷';
+    h += `<section class="aud-v${gDone ? ' gdone' : ''}${folded ? ' folded' : ''}" data-aud-gkey="${esc(g.key)}" data-aud-gcodes="${esc(gCodes.join(','))}">
+      <div class="aud-vh fold-h" data-aud-fold="${esc(g.key)}" title="اضغط لطيّ أو فتح هذه المجموعة">
+        <div class="aud-vh-s">
+          <span class="aud-chev" aria-hidden="true">${folded ? '◂' : '▾'}</span>
+          <b style="font-size:14px">${ico} ${esc(g.title)}</b>
+          ${g.badge ? `<span class="aud-role ${esc(g.badgeCls || 'check')}">${esc(g.badge)}</span>` : ''}
+          <span class="aud-tag ${gDone ? 'aud-ok' : gFil > 0 ? 'aud-warn' : 'aud-wait'}" data-aud-gprog="1">${gDone ? `✓ اكتمل (${fm(gFil)}/${fm(gTot)})` : `تم ${fm(gFil)}/${fm(gTot)}`}</span>
+          ${g.sub ? `<span class="small mute num">${esc(g.sub)}</span>` : ''}
+        </div>
+        ${isOpen ? `<button type="button" class="aud-btn${gFil > 0 ? ' pri' : ''}" data-aud-gsave="${esc(cur.id)}" title="حفظ وإرسال الأصناف المجرودة حتى الآن للإدارة">✓ حفظ وإرسال</button>` : ''}
+      </div>
+      ${folded ? '' : `<div class="scroll"><table class="stack tb-tbl"><thead><tr><th>الصنف</th><th style="text-align:center;width:130px">رصيد السيستم (ICP)</th><th style="text-align:center;width:130px">الرصيد الفعلي (الرف)</th><th style="text-align:center;width:85px">الفرق</th><th>ملاحظة (اختياري)</th></tr></thead><tbody>
+      ${g.list.map(renderRow).join('')}</tbody></table></div>`}
+    </section>`;
+  }
+  if (isOpen && groups.length > 1) {
+    h += `<div style="display:flex;justify-content:flex-end;margin-top:4px"><button type="button" class="b2 ok" data-aud-gsave="${esc(cur.id)}" data-aud-save-tot="1">✓ حفظ وإرسال الجرد (${fm(filledCnt)}/${fm(items.length)})</button></div>`;
+  }
   return h;
 }
 
