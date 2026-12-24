@@ -1222,6 +1222,7 @@ function render() {
   $('body').querySelectorAll('[data-idir]').forEach(b => b.onclick = () => { INC_UI.dir = b.dataset.idir; INC_UI.cp = 'all'; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-icdir]').forEach(b => b.onclick = () => { INC_UI.cdir = b.dataset.icdir; INC_UI.mt = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
   $('body').querySelectorAll('[data-icp]').forEach(b => b.onclick = () => { INC_UI.cp = b.dataset.icp; if (INC_UI.cp === 'all') INC_UI.cdir = 'all'; INC_UI.vno = {}; LIMIT = {}; render(); });
+  if ($('inc_cp')) $('inc_cp').onchange = e => { INC_UI.cp = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
   if ($('inc_from')) $('inc_from').onchange = e => { INC_UI.from = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
   if ($('inc_to')) $('inc_to').onchange = e => { INC_UI.to = e.target.value; INC_UI.vno = {}; LIMIT = {}; render(); };
   if ($('inc_d1')) $('inc_d1').onchange = e => { INC_UI.d1 = e.target.value; INC_UI.older = ''; if (INC_UI.d1 && INC_UI.d2 && INC_UI.d1 > INC_UI.d2) INC_UI.d2 = INC_UI.d1; INC_UI.vno = {}; LIMIT = {}; render(); };
@@ -2133,19 +2134,25 @@ function rInc() {
     </div></div>`;
   };
 
+  const branchSel = (cBase, isRej) => {
+    const lbl = dir === 'out' ? 'إلى:' : 'من:';
+    const cnt = k => cBase.filter(x => incPlaceMatch(isRej ? (dir === 'out' ? x.from : x.to) : (dir === 'out' ? x.to : x.from), k)).length;
+    let o = `<option value="all" ${INC_UI.cp === 'all' ? 'selected' : ''}>الكل (${fm(cBase.length)})</option>`;
+    if (!isRej && whList.length) o += `<option value="__WH__" ${INC_UI.cp === '__WH__' ? 'selected' : ''}>🏭 كل المستودعات (${fm(cnt('__WH__'))})</option>`;
+    for (const b of others) { const n = cnt(b); o += `<option value="${esc(b)}" ${INC_UI.cp === b ? 'selected' : ''}>${esc(b)}${n ? ` (${fm(n)})` : ''}</option>`; }
+    if (!isRej && whList.length) for (const w of whList) { const n = cnt(w); o += `<option value="${esc(w)}" ${INC_UI.cp === w ? 'selected' : ''}>🏭 ${esc(w)}${n ? ` (${fm(n)})` : ''}</option>`; }
+    return `<div class="inc-fg"><span class="inc-flbl">${lbl}</span><select id="inc_cp" class="inc-mt-sel${INC_UI.cp !== 'all' ? ' on' : ''}" aria-label="اختيار الفرع أو المستودع">${o}</select></div>`;
+  };
+
   // Rejected slice (30 days)
   if (st === 'rej') {
     const rows = incRejFiltered();
     const rejDtBase = rejBase.filter(r => incDateOk(r.okAt || r.upd || r.at || 0));
-    const cpCntR = b => rejDtBase.filter(r => dir === 'out' ? r.from === b : r.to === b).length;
     let h = `<div class="inc-flt flt-stick">
       ${topTabs}
       <div class="inc-sub">
         ${step2For()}
-        ${all ? adminFromTo(rejDtBase, true) : `<div class="inc-fg"><span class="inc-flbl">${dir === 'out' ? 'إلى:' : 'من:'}</span><div class="tb-pills">
-          <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل</button>
-          ${others.map(b => { const n = cpCntR(b); return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${brCol(b)}"><i class="tb-dot" style="background:${brCol(b)}"></i>${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`; }).join('')}
-        </div></div>`}
+        ${all ? adminFromTo(rejDtBase, true) : branchSel(rejDtBase, true)}
         <div class="inc-sub-e">${srchEl}</div>
       </div>
       ${dtBarHtml(false)}
@@ -2189,31 +2196,17 @@ function rInc() {
   const isOutMode = all ? (INC_UI.from !== 'all' && INC_UI.to === 'all') : dir === 'out';
   let h = '';
 
-  const cpCnt = k => dtBase.filter(v => incPlaceMatch(dir === 'out' ? v.to : v.from, k)).length;
   const mtSel = `<select id="inc_mt" class="inc-mt-sel${INC_UI.mt !== 'all' ? ' on' : ''}" aria-label="فلتر المطابقة مع طلبات التطبيق">
     <option value="all" ${INC_UI.mt === 'all' ? 'selected' : ''}>المطابقة: الكل (${fm(cItemsAll)})</option>
     ${cOk || INC_UI.mt === 'match' ? `<option value="match" ${INC_UI.mt === 'match' ? 'selected' : ''}>✓ مطابق للطلب (${fm(cOk)})</option>` : ''}
     ${cDiff || INC_UI.mt === 'diff' ? `<option value="diff" ${INC_UI.mt === 'diff' ? 'selected' : ''}>⚡ فرق كمية (${fm(cDiff)})</option>` : ''}
     ${cUnreq || INC_UI.mt === 'unreq' ? `<option value="unreq" ${INC_UI.mt === 'unreq' ? 'selected' : ''}>بدون طلب مسبق (${fm(cUnreq)})</option>` : ''}
   </select>`;
-  const branchPills = () => {
-    const whAllBtn = whList.length > 1
-      ? (() => { const n = cpCnt('__WH__'); return `<button type="button" class="tb-pill" data-icp="__WH__" aria-pressed="${INC_UI.cp === '__WH__'}" style="--pc:#6d28d9">🏭 المستودعات${n ? ` (${fm(n)})` : ''}</button>`; })()
-      : '';
-    const listBtns = [...others, ...whList].map(b => {
-      const n = cpCnt(b), col = incPlaceCol(b), isW = incIsWh(b);
-      return `<button type="button" class="tb-pill" data-icp="${esc(b)}" aria-pressed="${INC_UI.cp === b}" style="--pc:${col}">${isW ? '🏭 ' : `<i class="tb-dot" style="background:${col}"></i>`}${esc(b)}${n ? ` (${fm(n)})` : ''}</button>`;
-    }).join('');
-    return `<div class="inc-fg"><span class="inc-flbl">${dir === 'out' ? 'إلى:' : 'من:'}</span><div class="tb-pills">
-      <button type="button" class="tb-pill" data-icp="all" aria-pressed="${INC_UI.cp === 'all'}">الكل (${fm(dtBase.length)})</button>
-      ${whAllBtn}${listBtns}
-    </div></div>`;
-  };
   h += `<div class="inc-flt flt-stick">
     ${topTabs}
     <div class="inc-sub">
       ${step2For()}
-      ${all ? adminFromTo(dtBase, false) : branchPills()}
+      ${all ? adminFromTo(dtBase, false) : branchSel(dtBase, false)}
       <div class="inc-sub-e">${mtSel}${srchEl}</div>
     </div>
     ${dtBarHtml(st === 'open')}
