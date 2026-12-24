@@ -178,6 +178,26 @@ service cloud.firestore {
       allow read: if isAdmin() || activeUser();
       allow write: if isAdmin() || canSc('tr_cfg');
     }
+    // تحقيق التحويلات المعلّقة:
+    // - tr_audit/{id}: جولات التحقيق والأذون وقرارات الإدارة (المالك أو صلاحية tr_cfg فقط؛ لا تقرؤها الفروع)
+    // - tr_audit_task/{id}: مهمة جرد مخصّصة لكل فرع على حدة (الفرع يقرأ ويكتب جرد فرعه فقط ما دام التحقيق مفتوحًا)
+    match /tr_audit/{id} {
+      allow read, write: if isAdmin() || canSc('tr_cfg');
+    }
+    match /tr_audit_task/{id} {
+      allow read: if isAdmin() || canSc('tr_cfg')
+        || (activeUser() && (trScope() == 'all' || resource.data.branch == trScope()));
+      allow create, delete: if isAdmin() || canSc('tr_cfg');
+      allow update: if isAdmin() || canSc('tr_cfg')
+        || (activeUser() && (trScope() == 'all' || resource.data.branch == trScope())
+            && resource.data.status == 'open'
+            && trChanged().hasOnly(['counts','submittedAt','submittedBy','submittedByName','upd'])
+            && request.resource.data.counts is map
+            && request.resource.data.submittedBy == request.auth.uid
+            && request.resource.data.submittedAt == request.time
+            && request.resource.data.upd == request.time
+            && trText(request.resource.data, 'submittedByName', 80));
+    }
     // تعديلات التصنيف الصيدلاني لأصناف الليستة: يقرؤها كل مستخدم نشط، ويكتبها المالك أو من فتح له صلاحية list_cat
     match /list_cat/{code} {
       allow read: if isAdmin() || activeUser();
