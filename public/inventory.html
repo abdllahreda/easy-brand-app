@@ -538,6 +538,9 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .aud-v.gdone{border-color:light-dark(#86efac,#1f5c3e)}
 .aud-v.gdone>.aud-vh{background:light-dark(#ecfdf5,#102a1f)}
 .aud-vh{padding:10px 14px;background:color-mix(in srgb,var(--bg) 72%,var(--card));border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.aud-v:not(.aud-sum)>.aud-vh{position:sticky;top:var(--th,0px);z-index:10;background:color-mix(in srgb,var(--bg) 92%,var(--card));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.aud-v.gdone:not(.aud-sum)>.aud-vh{background:color-mix(in srgb,light-dark(#ecfdf5,#102a1f) 94%,transparent)}
+.aud-v:not(.aud-sum) thead th{top:calc(var(--th,0px) + var(--avh,48px))}
 .aud-vh.fold-h{cursor:pointer;user-select:none}
 .aud-vh.fold-h:hover{filter:brightness(.98)}
 .aud-v.folded>.aud-vh{border-bottom:0}
@@ -606,7 +609,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
  .card{break-inside:auto;border:0;padding:0;margin-bottom:10px}.al,.k{break-inside:avoid;box-shadow:none;border-color:#ccc}tr{break-inside:avoid}
  .card h2{font-size:14px}.note{font-size:10px}.tag{font-size:9px;padding:0 5px}td .cd{font-size:9px}
  .kp{grid-template-columns:repeat(4,1fr)}
- th,.tb-gh,.inc-vh{position:static}
+ th,.tb-gh,.inc-vh,.aud-vh{position:static}
  table{font-size:9.5px}.small,td small{font-size:8.5px}.stack thead{display:table-header-group}.stack tr{display:table-row}.stack td{display:table-cell;padding:4px 5px;border-bottom:1px solid #ddd}.stack td::before{content:none}
  details>*{display:block}
 }
@@ -1011,6 +1014,10 @@ function syncSticky() {
   document.querySelectorAll('.inc-v').forEach(v => {
     const vh = v.querySelector('.inc-vh');
     if (vh) v.style.setProperty('--vh', vh.getBoundingClientRect().height.toFixed(1) + 'px');
+  });
+  document.querySelectorAll('.aud-v:not(.aud-sum)').forEach(v => {
+    const vh = v.querySelector('.aud-vh');
+    if (vh) v.style.setProperty('--avh', vh.getBoundingClientRect().height.toFixed(1) + 'px');
   });
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSticky);
@@ -2844,7 +2851,7 @@ function rAuditBranch(branch) {
   }
 
   // Overall summary card with progress bar, grouping switcher, and master save button
-  h += `<section class="aud-v">
+  h += `<section class="aud-v aud-sum">
     <div class="aud-vh">
       <div class="aud-vh-s" style="flex:1 1 260px">
         <b style="font-size:15px">🔍 ${esc(cur.title)}</b>
