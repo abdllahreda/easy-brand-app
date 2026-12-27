@@ -19,8 +19,8 @@ export function seller(it, j, o) {
   return { j, stock: sum(p[5], l => l[1]), inc: sum((it.tr || []).filter(t => t[3] === j), t => t[1]), rate: six >= 3 ? six / Math.min(6, old) : per(12) / Math.min(12, old), last: p[2], hist: [3, 6, 9, 12].map(m => soldBack(p, o.today, m, m - 3)) };
 }
 
-// o = the options of analyze() + { every: a pharmacy may receive when it sells at least one box every `every` months, fill: months of its own sales to fill it up to }
-// one row per item, sender and receiver, whole boxes only: { it, place: sender, dest, state: "move", kind: "stag" | "over", q, c, p, lots, sup, src, to: seller, before / end (its stock with what is on its way, without and with the move), level, notes }
+// o = the options of analyze() + { every: a pharmacy may receive when it sells at least one box every `every` months, fill: months of its own sales to fill it up to, keep: boxes that stay with the sender (0 = it may be emptied) }
+// one row per item, sender and receiver, whole boxes only: { it, place: sender, dest, state: "move", kind: "stag" | "over", q, c, p, lots, sup, src, to: seller, before / end (its stock with what is on its way, without and with the move), level, notes, stay (what the sender has left after all its moves) }
 export function moves(D, o) {
   const from = new Map(), out = [];
   for (let j = 0; j < D.branches.length; j++) for (const r of analyze(D, { ...o, place: j })) if (r.state !== "new") { const a = from.get(r.it) || []; a.push(r); from.set(r.it, a); }
@@ -36,16 +36,19 @@ export function moves(D, o) {
     to.sort((a, b) => (a.stock + a.inc) / a.rate - (b.stock + b.inc) / b.rate || b.rate - a.rate); src.sort((a, b) => (a.state === "over") - (b.state === "over") || b.q - a.q);
     const wh = sum(it.p.filter(p => p[0] === D.branches.length), p => sum(p[5], l => l[1]));
     for (const r of src) {
+      // what may leave: the stagnant stock or the excess, without the boxes kept for the sender (expired boxes do not count as kept)
+      let free = sum((r.full || r.lots).filter(l => !l.exp || l.exp > o.today), l => l.q) - (o.keep || 0); const mark = out.length;
       const lots = r.lots.map(l => ({ ...l })).sort((a, b) => ((a.exp || "9999") < (b.exp || "9999") ? -1 : 1));
       for (const s of to) {
         // a lot goes only as far as the receiver can sell it before it expires, after what it already has
         const plan = room => { const got = []; let n = 0; for (const l of lots) { if (!(l.q > EPS) || n >= room - EPS) continue; const until = l.exp ? s.rate * Math.max(0, daysTo(o.today, l.exp)) / MON - s.stock - s.inc - s.got - n : Infinity, q = Math.min(l.q, room - n, until); if (q > EPS) { got.push([l, q]); n += q; } } return [got, n]; };
-        const box = Math.floor(plan(s.room - s.got)[1] + EPS); if (box < 1) continue;
-        const take = plan(box)[0], mine = take.map(([l, q]) => { l.q -= q; return { ...l, q }; }); s.got += box;
+        const box = Math.floor(plan(Math.min(s.room - s.got, free))[1] + EPS); if (box < 1) continue;
+        const take = plan(box)[0], mine = take.map(([l, q]) => { l.q -= q; return { ...l, q }; }); s.got += box; free -= box;
         const m = money(mine, it.v, o.vat), row = { it, place: r.place, dest: s.j, state: "move", kind: r.state === "over" ? "over" : "stag", ...m, q: box, lots: mine, full: r.full, all: r.all, left: r.q, sup: bySupplier(mine, it.v, o.vat, o), src: { ...seller(it, r.place, o), idle: r.idle, last: r.last }, to: { ...s }, before: s.stock + s.inc + s.got - box, wh,
           exp: mine.map(l => l.exp).filter(Boolean).sort()[0] || "", est: mine.some(l => l.b[4]), idle: r.idle, expired: 0, key: `${r.place}>${s.j}` };
         out.push(judge(row, o));
       }
+      const gone = sum(out.slice(mark), x => x.q); for (const x of out.slice(mark)) x.stay = Math.max(0, r.all - gone);
     }
   }
   return out;
