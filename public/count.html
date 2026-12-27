@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>جرد الأصناف - جرد الموردين</title>
+<title>جرد الأصناف</title>
 <meta name="theme-color" content="#1d3c8f">
 <link rel="icon" href="icons/logo-v2.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@ td.n.num{text-align:start}
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><div><small>ايزي براند · الإدارة</small><h1>جرد الأصناف - جرد الموردين</h1></div>
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1 id="ttl">جرد الأصناف</h1></div>
   <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
  <nav class="tabs" id="btabs" aria-label="الفرع"></nav>
 </div></header>
@@ -176,9 +176,11 @@ async function unlock(keys, uid, index = "cnt_index") {
 //                only from that supplier 0/1, price source "b" batch / "c" item card, [price per box of the batch in stock that expires first, per branch | null], VAT % | null]],
 //       cur: [[current stock per branch (boxes)] per item], mv: [[day, branch, sold, returned, net movement, ...] per item] }  (day = days after `from`)
 let S = null, C = null, BR = -1, RES = null, LIM = 100;
-// D = the batches with their suppliers (dash/cns_*, shape in supcount-calc.js), loaded only when «أصناف مورد» is opened and never kept on the device
+// D = the batches with their suppliers (dash/cns_*, shape in supcount-calc.js), loaded only on the supplier count screen and never kept on the device
 let D = null, DP = null, TERMS = {}, PUR = null, DEALS = null, DERR = false, SUPL = [], SHOW = "all";
-const OPEN = new Set(), F = { from: "", to: "", mode: "list", list: "", sup: "" };
+const OPEN = new Set(), F = { from: "", to: "", mode: new URLSearchParams(location.search).get("m") === "sup" ? "sup" : "list", list: "", sup: "" };
+// two screens in one file (owner 2026-12-27): ?m=sup = «جرد الموردين», anything else = «جرد الأصناف»; counts.html asks which one
+const TITLE = F.mode === "sup" ? "جرد الموردين" : "جرد الأصناف"; document.title = $("ttl").textContent = TITLE;
 const loadSup = () => DP ||= unlock(S.keys, S.uid, "cns_index").then(async r => {
   if (!r) throw new Error("no key");
   // supplier status changed inside «المستحقات» wins over the sheet; an account without that permission uses the sheet as it is
@@ -200,6 +202,9 @@ const oldest = () => [C.first || C.from, D && F.mode === "sup" ? D.from : ""].fi
 let AP = null;
 const loadAll = () => AP ||= unlock(S.keys, S.uid, "cnh_index").then(r => { if (!r) throw new Error("no key"); C = r.data; meta(); return true; }).catch(() => { AP = null; return false; });
 const meta = () => { $("meta").innerHTML = `بيانات حتى <span class="num">${esc(C.data_time)}</span> · الجرد متاح من <span class="num">${esc(C.first || C.from)}</span>`; };
+
+// the supplier screen loads the batches as it opens, so the list of suppliers is ready when the field is pressed
+const startSup = () => loadSup().then(() => { if (!C || !$("d0")) return; if (DERR) return render(); $("d0").min = $("d1").min = oldest(); if (document.activeElement === $("supq")) $("supq").oninput(); });
 
 // ---------- pick the items ----------
 function pickList(text) {
@@ -266,9 +271,6 @@ function form() {
    <div class="row" style="margin-bottom:12px">
     <label class="fld">من تاريخ<input type="date" id="d0" value="${F.from}" min="${oldest()}" max="${C.to}"></label>
     <label class="fld">إلى تاريخ<input type="date" id="d1" value="${F.to}" min="${oldest()}" max="${C.to}"></label>
-    <div class="row" role="group" aria-label="طريقة اختيار الأصناف" style="align-items:center">
-     <button type="button" class="chip" data-mode="list" aria-pressed="${F.mode === "list"}">قائمة أصناف</button>
-     <button type="button" class="chip" data-mode="sup" aria-pressed="${F.mode === "sup"}">أصناف مورد</button></div>
    </div>
    ${F.mode === "list" ? `<label class="fld">اكتب أو الصق أسماء الأصناف أو أكوادها أو باركوداتها، كل صنف في سطر
      <textarea id="list" placeholder="مثال:&#10;PANADOL 500&#10;9000014&#10;6281086011131">${esc(F.list)}</textarea></label>`
@@ -459,7 +461,6 @@ function render() {
   $("body").innerHTML = form() + (RES && RES.sup ? resultSup() : result());
   const keep = (id, k, ev = "input") => { const el = $(id); if (el) el.addEventListener(ev, () => { F[k] = el.type === "checkbox" ? el.checked : el.value; }); };
   keep("d0", "from", "change"); keep("d1", "to", "change"); keep("list", "list");
-  document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { F.mode = b.dataset.mode; RES = null; render(); if (F.mode === "sup" && !D) loadSup().then(() => { if (F.mode !== "sup") return; if (DERR) return render(); if (document.activeElement === $("supq")) $("supq").oninput(); }); });
   combo();
   document.querySelectorAll("[data-how]").forEach(b => b.onclick = () => { METHOD = b.dataset.how; try { localStorage.setItem("eb_sup_method", METHOD); } catch (e) {} useMethod(); const y = scrollY; render(); scrollTo(0, y); });
   document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { SHOW = b.dataset.show; LIM = 100; render(); });
@@ -528,7 +529,7 @@ async function excel(one = null) {
   const head = ["كود الصنف", "الصنف", "التصنيف", "السعر قبل الضريبة", "الضريبة %", "السعر شامل الضريبة", "مصدر السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
   const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.net, x.vat, x.price, x.psrc, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
     .map(v => typeof v === "number" ? Math.round(v * 100) / 100 : v));
-  const ws = X.utils.aoa_to_sheet([["جرد الأصناف - جرد الموردين: " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", C.data_time], [], head, ...rows]);
+  const ws = X.utils.aoa_to_sheet([["جرد الأصناف: " + brn], ["من", RES.d0, "إلى", RES.d1], ["بيانات حتى", C.data_time], [], head, ...rows]);
   ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 14 }));
   const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] }; X.utils.book_append_sheet(wb, ws, "الجرد");
   X.writeFile(wb, `جرد ${brn} ${RES.d0} إلى ${RES.d1}.xlsx`);
@@ -584,13 +585,14 @@ function applyC(data) {
   S = await getSession();
   if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (S.kind === "blocked" || !S.can("count")) { $("btabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">جرد الأصناف - جرد الموردين غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
+  if (S.kind === "blocked" || !S.can("count")) { $("btabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">' + TITLE + ' غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
+  if (F.mode === "sup") startSup();
   if (!fromCache && window.EB_FAST && S.uid) {
     const c = await EB_FAST.getData(S.uid, "cnt");
     if (c && c.data) { fromCache = true; cStamp = c.stamp || ""; applyC(c.data); }
   }
   if (fromCache) {
-    logAct("فتح جرد الأصناف - جرد الموردين");
+    logAct("فتح " + TITLE);
     try {
       const st = await getStamp("cnt_index");
       if (st && st !== cStamp) {
@@ -603,7 +605,7 @@ function applyC(data) {
   let res = null; try { res = await unlock(S.keys, S.uid); } catch (e) { res = null; }
   if (!res) { $("body").innerHTML = '<div class="card empty">لم تصل بيانات الجرد بعد، أو لم تُفعَّل لحسابك. تُحدَّث كل ساعة من جهاز الإدارة.</div>'; return; }
   if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "cnt", { stamp: res.stamp, data: res.data }).catch(() => {});
-  logAct("فتح جرد الأصناف - جرد الموردين");
+  logAct("فتح " + TITLE);
   applyC(res.data);
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
