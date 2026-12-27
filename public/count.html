@@ -80,6 +80,38 @@ td.n.num{text-align:start}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
 .fr summary{cursor:pointer;font-weight:700;min-height:36px}
+.k b.num{text-align:end}
+.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.gap{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.g0{background:var(--okbg);color:var(--ok)}.g1{background:var(--warnbg);color:var(--warn)}.g2{background:var(--badbg);color:var(--bad)}
+.ip-t td{vertical-align:middle}.ip-t tr.r{cursor:pointer}.ip-t tr.on>td{background:var(--g2)}
+.ip-t .nm{font:inherit;font-weight:500;color:inherit;background:none;border:0;padding:0;text-align:start;cursor:pointer}
+.ip-t tr.d>td{padding:0;background:#f3f6fd}.ip-a{color:var(--mute);width:26px}
+.ip{padding:18px}.ip-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.ip-h h2{margin:0;font-size:20px;text-align:right}
+.ip-s{border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:15px}
+.ip-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.ip-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0}
+.ip-k .l{display:block;font-size:13px;color:var(--mute)}.ip-k b{display:block;font-size:24px;line-height:1.35}.ip-k small{color:var(--mute);font-size:12.5px;display:block}
+.ip-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.ip-c h3{margin:0 0 2px;font-size:15px}.ip-c .s{font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.ip-b{display:grid;grid-template-columns:110px 1fr 84px;gap:10px;align-items:center;margin:9px 0;font-size:14px}.ip-b i{display:block;height:20px;border-radius:4px 0 0 4px;min-width:2px}.ip-b b{text-align:end}
+.ip-r{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:9px;margin-top:10px;font-weight:700}
+.ip-m{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ip-m:last-child{border:0;padding-bottom:0}.ip-m small{display:block;font-size:12.5px;color:var(--mute)}.ip-m>b{font-size:23px}
+.ip-c table{font-size:14px}.ip-c thead th{position:static;background:none;box-shadow:none}.ip-c tr.me td{background:var(--g2)}
+.ip-n{display:flex;align-items:center;gap:8px}.ip-n b{min-width:30px}.ip-n i{height:8px;background:#3b66c9;border-radius:4px 0 0 4px}
+.ip-l{display:flex;gap:16px;font-size:12.5px;color:var(--mute);margin:4px 0 8px}.ip-l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.ip-c svg{width:100%;display:block}.ip-c svg text{font-size:11px;fill:var(--mute)}
+.ip-v{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-top:8px}.ip-v b{display:block;font-size:19px}.ip-v span.l{font-size:12.5px;color:var(--mute)}
+@media(max-width:760px){.kp5{grid-template-columns:repeat(2,minmax(0,1fr))}.kp5 .k:first-child{grid-column:1/-1}
+ .ip-t,.ip-t>tbody,.ip-t>tfoot{display:block}.ip-t>thead{display:none}
+ .ip-t tr.r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+ .ip-t tr.r.on{border:2px solid var(--g);margin-bottom:0;border-radius:14px 14px 0 0;background:var(--g2)}.ip-t tr.on>td{background:none}
+ .ip-t tr.r>td{border:0;padding:0;font-weight:700;font-size:15px}.ip-t tr.r>td::before{content:attr(data-l);display:block;font-size:12px;font-weight:400;color:var(--mute)}.ip-t tr.r>td:first-child{grid-column:1/-1;font-size:14px}.ip-t tr.r>td:first-child::before,.ip-t .ip-a,.ip-t .hm{display:none}
+ .ip-t tr.d,.ip-t tr.d>td{display:block}.ip-t tr.d{border:2px solid var(--g);border-top:0;border-radius:0 0 14px 14px;margin-bottom:10px;overflow:hidden}
+ .ip{padding:12px 8px}.ip-g{grid-template-columns:minmax(0,1fr)}.ip-k{grid-template-columns:1fr 1fr;gap:8px}.ip-k b{font-size:20px}.ip-b{grid-template-columns:88px 1fr 66px;font-size:13px}
+ .ip-c{padding:12px 10px}.ip-c table{font-size:12.5px}.ip-c th,.ip-c td{padding:8px 3px}.ip-c .hm,.ip-n i{display:none}.ip-n b{min-width:0}.ip-v b{font-size:16px}.ip-v span.l{font-size:11.5px}}
+@media print{body.one .kp,body.one .card>:not(.scroll),body.one .ip-t>:not(tbody),body.one .ip-t>tbody>tr:not(.d),body.one .ip-h .row{display:none!important}.ip-c{break-inside:avoid}}
 </style>
 <script src="demo.js"></script>
 <script src="fast.js"></script>
@@ -102,6 +134,7 @@ import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { account, average, averageIn, beyond, freeFlow, freeIn, supCount, supplierList, summary } from "./supcount-calc.js";
 import { label, loadDeals, settle } from "./deals-calc.js";
+import { discount, itemSales, lastBuys, margins, piecesPerBox } from "./item-profit.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -155,6 +188,11 @@ const loadSup = () => DP ||= unlock(S.keys, S.uid, "cns_index").then(async r => 
   // the deals of the suppliers (suppliers.html): null = this account may not read them, or they could not be opened
   if (r.data.cost && (S.owner || S.can("payables"))) try { DEALS = await loadDeals(fs, db, r.pw); } catch (e) { DEALS = null; }
   D = r.data; SUPL = supplierList(D); DERR = false; }).catch(() => { DP = null; DERR = true; });
+// P = what every item sold for and cost (dash/brd_*, the data of «حركة بضاعة الفروع»; shapes in item-profit.js), X = the lines of the purchase invoices (dash/pud_*),
+// loaded when an item is opened. Management password with cost only, never kept on the device; the demo has both in one document of its own
+let P = null, PJ = null, PERR = false, X = null, XJ = null, XERR = false, VIEW = "profit"; const IOPEN = new Set();
+const loadProfit = () => PJ ||= unlock(S.keys, S.uid, window.EB_DEMO ? "cnp_index" : "brd_index").then(r => { if (!r) throw new Error("no key"); P = r.data; PERR = false; }).catch(() => { PJ = null; PERR = true; });
+const loadBuys = () => XJ ||= (window.EB_DEMO ? loadProfit().then(() => { X = P.buys; }) : Promise.all(["pud_index", "pur_index"].map(n => unlock(S.keys, S.uid, n))).then(([a, b]) => { if (!a || !b) throw new Error("no key"); X = { ...a.data, sup: b.data.sup }; })).then(() => { XERR = false; }).catch(() => { XJ = null; XERR = true; });
 const DAY = 864e5, dn = s => Math.round(Date.parse(s + "T00:00:00Z") / DAY), ds = n => new Date(n * DAY).toISOString().slice(0, 10);
 const hasCost = () => !!C.cost;
 // C holds the last 12 months; the same count from the first day in ICP (dash/cnh_*, owner 2026-12-24) is downloaded only when an older date is asked for
@@ -241,23 +279,89 @@ function form() {
    <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="go">جرد</button>${RES ? `<button type="button" class="btn sec" id="xl">تنزيل Excel</button><button type="button" class="btn sec" id="pr">طباعة / PDF</button>` : ""}</div>
   </div>`;
 }
+// ---------- what the items sold for and earned (cost key only, owner 2026-12-27) ----------
+const pc = v => v == null || !isFinite(v) ? "—" : (Math.round(v * 10) / 10).toFixed(1) + "%", num = v => `<span class="num">${v}</span>`, loses = o => margins(o).profit < -.5;
+const tone = o => loses(o) ? "g2" : (margins(o).gap || 0) > 3 ? "g1" : "g0", gapOf = o => { const g = margins(o).gap; return g === null ? "—" : `<span class="gap ${tone(o)}">${num((Math.round(g * 10) / 10).toFixed(1))} نقطة</span>`; };
+const money = v => `<b class="num ${v < -.5 ? "neg" : "pos"}">${fm(v)}</b>`;
+// the figures of the list on the screen, worked out once per count
+function profits() {
+  if (RES.pr) return RES.pr;
+  const from = RES.d0 < P.from ? P.from : RES.d0; if (from > RES.d1) return RES.pr = { from, none: true, rows: [] };
+  const by = new Map(RES.rows.map(x => [String(x.code), x.i])), r = itemSales(P, [...by.keys()], c => piecesPerBox(P, C, by.get(c)), from, RES.d1, BR);
+  const rows = RES.rows.map(x => ({ x, o: r.items.get(String(x.code)) })).sort((a, b) => b.o.net + b.o.vat - a.o.net - a.o.vat || b.x.now - a.x.now), all = { q: 0, net: 0, vat: 0, cost: 0, pub: 0, none: 0 };
+  for (const { o } of rows) for (const k in all) all[k] += o[k];
+  return RES.pr = { from, by: r.by, days: r.days, rows, all };
+}
+function verdict(o) {
+  const m = margins(o), g = discount(o);
+  if (Math.abs(o.q) < .004 && Math.abs(o.net) < .5) return ["g0", "<b>مفيش مبيعات للصنف في الفترة.</b>"];
+  if (m.profit < -.5) return ["g2", `<b>الصنف اتباع بأقل من تكلفته المباشرة بـ ${num(fm(-m.profit))} ريال.</b> اشتريته بخصم ${num(pc(m.onPub))} من سعر الجمهور، واتباع للعميل بخصم ${num(pc(g))}. الرقم ده من غير أي تعويض أو ديل من المورد.`];
+  if (g < -1) return ["g0", `<b>الصنف اتباع بأعلى من سعر الجمهور المسجل على التشغيلة.</b> ربحك الفعلي ${num(pc(m.onSale))} من سعر البيع.`];
+  if (m.gap > 3) return ["g1", `<b>الخصومات خدت ${num(fm(o.pub - o.net))} ريال من مكسب الصنف.</b> اشتريته بخصم ${num(pc(m.onPub))} من سعر الجمهور، والعميل خد في المتوسط خصم ${num(pc(g))}، فربحك الفعلي بقى ${num(pc(m.onSale))} من سعر البيع.`];
+  return ["g0", `<b>الصنف اتباع بسعره تقريبًا.</b> خصومات العملاء ${num(pc(Math.max(0, g)))} بس، وربحك الفعلي ${num(pc(m.onSale))} من سعر البيع.`];
+}
+function chart(o, R) {
+  const small = innerWidth < 761, W = small ? 300 : 560, H = 170, n = o.time.length, st = W / n, bw = Math.min(26, st * .62), top = Math.max(1, ...o.time.map(t => Math.max(t.pub, t.net))) * 1.08, h = v => Math.max(0, v) / top * (H - 34), y = H - 20;
+  const step = [1, 2, 5].flatMap(k => [1, 10, 100, 1e3, 1e4, 1e5, 1e6].map(e => k * e)).sort((a, b) => a - b).find(k => top / k <= 4) || top, each = Math.ceil(n / (small ? 5 : 8)); let s = "";
+  for (let v = step; v < top; v += step) s += `<line x1="0" x2="${W}" y1="${y - h(v)}" y2="${y - h(v)}" stroke="#e6ecf5"/><text x="${W + 4}" y="${y + 4 - h(v)}">${v.toLocaleString("en-US")}</text>`;
+  o.time.forEach((t, k) => {
+    const x = k * st + (st - bw) / 2, a = h(t.net), d = h(t.pub) - a - 2, [p, q] = R.days[k], dm = z => +z.slice(8) + "/" + +z.slice(5, 7);
+    s += `<g><title>${dm(p)}${p === q ? "" : " - " + dm(q)}: اتباع ${fm(t.net)}، خصم ${fm(Math.max(0, t.pub - t.net))}</title><rect x="${k * st}" y="0" width="${st}" height="${y}" fill="transparent"/><rect x="${x}" y="${y - a}" width="${bw}" height="${a}" fill="#3b66c9"/>${d > .5 ? `<rect x="${x}" y="${y - a - 2 - d}" width="${bw}" height="${d}" rx="${Math.min(3, d / 2)}" fill="#d98a1f"/>` : ""}</g>`;
+    if (k % each === 0) s += `<text x="${x + bw / 2}" y="${H - 4}" text-anchor="middle">${R.by === "شهر" ? p.slice(2, 7) : dm(p)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W + 44} ${H}" direction="ltr" role="img" aria-label="البيع والخصم كل ${R.by}"><line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#c9d3e3"/>${s}</svg>`;
+}
+function detail({ x, o }, R) {
+  const m = margins(o), vat = 1 + x.vat / 100, [cl, say] = verdict(o), lost = m.profit < -.5, bad = `class="num ${lost ? "neg" : "pos"}"`, per = v => o.q > .004 ? v / o.q : null, top = Math.max(o.pub, o.net, m.cost, 1), most = Math.max(1, ...o.br.map(b => b.q));
+  const bar = (n, v, c) => `<div class="ip-b"><span>${n}</span><i style="width:${Math.max(0, v) / top * 100}%;background:${c}"></i><b class="num">${fm(v)}</b></div>`;
+  const buys = X ? lastBuys(X, X.sup, x.code, piecesPerBox(P, C, x.i)) : null;
+  return `<div class="ip"><div class="ip-h"><div><h2 dir="auto">${esc(x.name)}</h2><span class="mute small">${num(esc(x.code))} · ${esc(x.cat)} · ${x.vat ? `ضريبة ${num(fq(x.vat) + "%")}` : x.vknown ? "معفى من الضريبة" : "الضريبة غير معروفة"}${o.q > .004 ? ` · سعر الجمهور ${num(f2(per(o.pub) * vat))} ريال` : ""}</span></div><div class="row"><button type="button" class="btn sec" data-ix="${x.i}">Excel</button><button type="button" class="btn sec" data-ip="${x.i}">طباعة</button></div></div>
+  <div class="ip-s ${cl}">${say}</div>${o.none > .5 ? `<div class="miss">فيه مبيعات بـ ${num(fm(o.none))} ريال من غير تكلفة مسجلة، فالمكسب الظاهر أعلى من الحقيقي.</div>` : ""}
+  <div class="ip-k"><div class="ip-c"><span class="l">المباع</span><b>${num(fq(o.q))} علبة</b><small>${x.ret ? `بعد مرتجع ${num(fq(x.ret))} علبة` : "من غير مرتجع"}</small></div>
+   <div class="ip-c"><span class="l">قيمة المباع من الفواتير</span><b>${num(fm(o.net + o.vat))} ريال</b><small>${o.vat > .005 ? `شامل الضريبة · قبلها ${num(fm(o.net))}` : "الصنف معفى من الضريبة"}</small></div>
+   <div class="ip-c"><span class="l">متوسط بيع العلبة</span><b>${num(f2(per(o.net + o.vat)))}</b><small>سعر الجمهور ${num(f2(per(o.pub) === null ? null : per(o.pub) * vat))}</small></div>
+   <div class="ip-c"><span class="l">${lost ? "أقل من التكلفة بـ" : "المكسب"}</span><b class="${lost ? "neg" : "pos"}">${num(fm(Math.abs(m.profit)))} ريال</b><small>${num(f2(per(Math.abs(m.profit))))} في كل علبة</small></div></div>
+  <div class="ip-g"><div class="ip-c"><h3>من سعر الجمهور للمكسب</h3><div class="s">كل المباع في الفترة، بالريال${x.vat ? " قبل الضريبة" : ""}</div>${bar("بسعر الجمهور", o.pub, "#aab6cc")}${bar("اتباع فعلًا", o.net, "#3b66c9")}${bar("خصم للعملاء", Math.max(0, o.pub - o.net), "#d98a1f")}${bar("تكلفته", m.cost, "#6b7a90")}<div class="ip-r"><span>${lost ? "اتباع بأقل من تكلفته بـ" : "المكسب = اتباع فعلًا ناقص تكلفته"}</span><span ${bad}>${fm(Math.abs(m.profit))}</span></div></div>
+   <div class="ip-c"><h3>نسبة الربح</h3><div class="s">قبل خصم العميل وبعده</div>
+    <div class="ip-m"><div>من سعر الجمهور<small>هي نفسها خصم الشراء</small></div><b class="num">${pc(m.onPub)}</b></div><div class="ip-m"><div>من سعر البيع الفعلي<small>بعد أي خصم أو عرض</small></div><b class="num${m.onSale < 0 ? " neg" : ""}">${pc(m.onSale)}</b></div><div class="ip-m"><div>الفرق بينهم<small>اللي راح من النسبة بسبب الخصومات</small></div>${gapOf(o)}</div></div></div>
+  <div class="ip-c" style="margin-bottom:12px"><h3>كل فرع باع قد إيه وبكام</h3><div class="s">مترتبين حسب الكمية</div><table><thead><tr><th>الفرع</th><th>باع (علبة)</th><th>بكام${o.vat > .005 ? " (شامل الضريبة)" : ""}</th><th class="hm">متوسط العلبة</th><th>خصم العميل</th><th>المكسب</th><th>من سعر البيع</th><th class="hm">الرصيد الحالي</th></tr></thead><tbody>
+   ${o.br.map((b, j) => [b, j]).sort((p, q) => q[0].q - p[0].q).map(([b, j]) => { const t = margins(b), sold = Math.abs(b.q) > .004 || Math.abs(b.net) > .005; return `<tr${BR === j ? ' class="me"' : ""}><td>${esc(C.branches[j])}</td><td><div class="ip-n"><b class="num">${fq(b.q)}</b><i style="width:${Math.max(0, b.q) / most * 90}px"></i></div></td><td>${num(fm(b.net + b.vat))}</td><td class="hm">${num(b.q > .004 ? f2((b.net + b.vat) / b.q) : "—")}</td><td>${num(sold ? pc(discount(b)) : "—")}</td><td>${sold ? money(t.profit) : "—"}</td><td>${num(pc(t.onSale))}</td><td class="hm">${num(fq(nowOf(x.i, j)))}</td></tr>`; }).join("")}</tbody></table></div>
+  <div class="ip-g"><div class="ip-c"><h3>البيع والخصم كل ${R.by}</h3><div class="ip-l"><span><i style="background:#3b66c9"></i>اتباع فعلًا</span><span><i style="background:#d98a1f"></i>خصم للعملاء</span></div>${chart(o, R)}</div>
+   <div class="ip-c"><h3>آخر 3 فواتير شراء</h3><div class="s">تكلفة العلبة بعد الخصم والبونص${x.vat ? " وقبل الضريبة" : ""}</div>${!buys ? `<div class="mute small">${XERR ? "فواتير الشراء غير متاحة الآن. اقفل الصنف وافتحه تاني." : "جارٍ تحميل فواتير الشراء…"}</div>` : buys.length ? `<table><thead><tr><th>المورد والتاريخ</th><th>الكمية</th><th>تكلفة العلبة</th><th>خصم الشراء</th></tr></thead><tbody>${buys.map(b => `<tr><td>${esc(b.name)}<span class="cd">${num(b.d)}</span></td><td>${num(fq(b.q))}${b.free > .004 ? `<span class="cd">منهم ${num(fq(b.free))} مجاني</span>` : ""}</td><td><b class="num">${f2(b.unit)}</b></td><td>${num(pc(b.disc))}</td></tr>`).join("")}</tbody></table>` : `<div class="mute small">مفيش فواتير شراء للصنف من ${num(X.from)}.</div>`}</div></div>
+  <div class="ip-c"><h3>حركة الرصيد في الفترة (علبة)</h3><div class="ip-v">${[["أول الفترة", fq(x.open)], ["المباع", fq(-x.sold)], ["وارد وتحويلات وتسويات", (x.other > 0 ? "+" : "") + fq(x.other)], ["آخر الفترة", fq(x.close)]].map(([l, v]) => `<div><b class="num">${v}</b><span class="l">${l}</span></div>`).join("")}</div></div></div>`;
+}
+function resultProfit(views) {
+  const brn = BR < 0 ? "كل الفروع" : C.branches[BR], title = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">جرد ${esc(brn)} من ${num(esc(RES.d0))} إلى ${num(esc(RES.d1))}</h2>${views}</div>${RES.miss.length ? `<div class="miss">لم يُعثر على: ${RES.miss.map(esc).join("، ")}</div>` : ""}`;
+  if (!P) return `<div class="card">${title}<div class="empty">${PERR ? 'بيانات البيع والتكلفة غير متاحة الآن. <button type="button" class="lnk" id="again">جرّب تاني</button>' : "جارٍ تحميل قيمة البيع والتكلفة…"}</div></div>`;
+  const R = profits(); if (R.none) return `<div class="card">${title}<div class="empty">قيمة البيع والمكسب متاحين من ${num(P.from)}. للفترات الأقدم افتح «حركة الرصيد».</div></div>`;
+  const a = R.all, m = margins(a);
+  const line = r => { const { x, o } = r, t = margins(o), on = IOPEN.has(x.i); return `<tr class="r${on ? " on" : ""}" data-it="${x.i}"><td><button type="button" class="nm" aria-expanded="${on}" dir="auto">${esc(x.name)}</button><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td><td data-l="المباع"><b class="num">${fq(o.q)}</b></td><td data-l="قيمة المباع"><b class="num">${fm(o.net + o.vat)}</b>${o.vat > .005 ? `<span class="cd hm">قبل الضريبة ${num(fm(o.net))}</span>` : ""}</td><td class="hm" data-l="تكلفته">${num(fm(t.cost))}</td><td data-l="المكسب">${money(t.profit)}</td><td data-l="ربح من الجمهور">${num(pc(t.onPub))}</td><td data-l="ربح من البيع"><span class="num${t.onSale < 0 ? " neg" : ""}">${pc(t.onSale)}</span></td><td data-l="الفرق">${gapOf(o)}</td><td class="ip-a" aria-hidden="true">${on ? "▴" : "▾"}</td></tr>${on ? `<tr class="d"><td colspan="9">${detail(r, R)}</td></tr>` : ""}`; };
+  return `<div class="kp kp5"><div class="k"><b class="num">${fm(a.net + a.vat)}</b><span>قيمة المباع من الفواتير، شامل الضريبة</span></div><div class="k"><b class="num ${m.profit < 0 ? "neg" : "pos"}">${fm(m.profit)}</b><span>المكسب</span></div><div class="k"><b class="num">${fm(Math.max(0, a.pub - a.net))}</b><span>خصومات للعملاء</span></div><div class="k"><b class="num">${pc(m.onPub)}</b><span>ربح من سعر الجمهور</span></div><div class="k"><b class="num">${pc(m.onSale)}</b><span>ربح من سعر البيع</span></div></div>
+   <div class="card">${title}${R.from > RES.d0 ? `<div class="miss">قيمة البيع والمكسب متاحين من ${num(P.from)}، فالأرقام دي من أول اليوم ده.</div>` : ""}
+   <div class="note">قيمة المباع من فواتير البيع بعد الخصومات والمرتجع. المكسب والنسب قبل الضريبة، بتكلفة التشغيلة اللي اتباعت، من غير تعويضات أو ديلات الموردين. بيانات البيع حتى ${num(esc(P.data_time))}، وبتتحدث كل 3 ساعات. اضغط على الصنف لتفاصيله.</div>
+   ${R.rows.length ? `<div class="scroll"><table class="ip-t"><thead><tr><th>الصنف</th><th>المباع (علبة)</th><th>قيمة المباع من الفواتير</th><th>تكلفته</th><th>المكسب</th><th>ربح من سعر الجمهور</th><th>ربح من سعر البيع</th><th>الفرق بسبب الخصم</th><th></th></tr></thead><tbody>${R.rows.slice(0, LIM).map(line).join("")}</tbody></table></div>
+   ${R.rows.length > LIM ? `<button type="button" class="btn sec more" id="more">عرض المزيد (${fm(R.rows.length - LIM)} متبقٍ)</button>` : ""}` : '<div class="empty">لا توجد أصناف مطابقة.</div>'}</div>`;
+}
+const nowOf = (i, j) => (C.cur[i] || [])[j] || 0;
 function result() {
   if (!RES) return "";
+  const views = hasCost() ? `<div class="row" role="group" aria-label="طريقة العرض">${[["profit", "المبيعات والربح"], ["stock", "حركة الرصيد"]].map(([v, l]) => `<button type="button" class="chip" data-view="${v}" aria-pressed="${VIEW === v}">${l}</button>`).join("")}</div>` : "";
+  if (hasCost() && VIEW === "profit") return resultProfit(views);
   const r = RES.rows, sum = k => r.reduce((a, x) => a + (x[k] || 0), 0), val = (k, p) => r.reduce((a, x) => a + (x[k] || 0) * (x[p] || 0), 0);
   const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
-  const head = `<tr><th>الصنف</th><th class="n">السعر</th>${hasCost() ? '<th class="n">التكلفة</th>' : ""}<th class="n">رصيد أول الفترة</th><th class="n">المباع</th><th class="n">وارد وتحويلات وتسويات</th><th class="n">رصيد آخر الفترة</th><th class="n">الرصيد الحالي</th><th class="n">قيمة المباع</th></tr>`;
+  const head = `<tr><th>الصنف</th><th class="n">السعر</th>${hasCost() ? '<th class="n">التكلفة</th>' : ""}<th class="n">رصيد أول الفترة</th><th class="n">المباع</th><th class="n">وارد وتحويلات وتسويات</th><th class="n">رصيد آخر الفترة</th><th class="n">الرصيد الحالي</th><th class="n">قيمة المباع بالسعر الحالي</th></tr>`;
   const line = x => `<tr><td data-l="الصنف"><span class="nm">${esc(x.name)}</span><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
     <td class="n" data-l="السعر"><span class="num">${f2(x.price)}</span><span class="cd">${esc(x.psrc)}${x.vat ? ` · قبل الضريبة ${f2(x.net)} + ${fq(x.vat)}%` : x.vknown ? " · معفى من الضريبة" : ""}</span></td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
     <td class="n num" data-l="رصيد أول الفترة">${fq(x.open)}</td><td class="n num" data-l="المباع"><b>${fq(x.sold)}</b>${x.ret ? `<span class="cd">بيع ${fq(x.gross)} − مرتجع ${fq(x.ret)}</span>` : ""}</td>
     <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b></td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}</td>
-    <td class="n num" data-l="قيمة المباع">${fm(x.sold * (x.price || 0))}</td></tr>`;
+    <td class="n num" data-l="قيمة المباع بالسعر الحالي">${fm(x.sold * (x.price || 0))}</td></tr>`;
   return `<div class="kp"><div class="k"><b class="num">${fm(r.length)}</b><span>صنف في الجرد</span></div><div class="k"><b class="num">${fq(sum("sold"))}</b><span>علبة مباعة في الفترة</span></div>
-   <div class="k"><b class="num">${fq(sum("close"))}</b><span>رصيد آخر الفترة (علبة)</span></div><div class="k"><b class="num">${fm(val("sold", "price"))}</b><span>قيمة المباع شامل الضريبة</span></div></div>
-   <div class="card"><h2>جرد ${esc(brn)} من <span class="num">${esc(RES.d0)}</span> إلى <span class="num">${esc(RES.d1)}</span></h2>
+   <div class="k"><b class="num">${fq(sum("close"))}</b><span>رصيد آخر الفترة (علبة)</span></div><div class="k"><b class="num">${fm(val("sold", "price"))}</b><span>قيمة المباع بالسعر الحالي، شامل الضريبة</span></div></div>
+   <div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">جرد ${esc(brn)} من <span class="num">${esc(RES.d0)}</span> إلى <span class="num">${esc(RES.d1)}</span></h2>${views}</div>
    <div class="note">الكميات بالعلبة. المباع = البيع ناقص مرتجع البيع. «وارد وتحويلات وتسويات» = المشتريات والتحويلات الواردة والصادرة ومرتجع الشراء والتسويات خلال الفترة. رصيد آخر الفترة محسوب من الرصيد الحالي وكل الحركات بعد الفترة. السعر للعلبة شامل الضريبة (للأصناف الخاضعة لها) من التشغيلة (سعر البيع المسجّل في فاتورة الشراء): في الفرع الواحد التشغيلة الموجودة الأقرب انتهاءً، وفي كل الفروع تشغيلة آخر فاتورة شراء${hasCost() ? "، والتكلفة آخر تكلفة شراء بعد الخصم والبونص" : ""}.</div>
    ${RES.miss.length ? `<div class="miss">لم يُعثر على: ${RES.miss.map(esc).join("، ")}</div>` : ""}
    ${r.length ? `<div class="scroll"><table class="stack"><thead>${head}</thead><tbody>${r.slice(0, LIM).map(line).join("")}</tbody>
-    <tfoot><tr><td data-l="الإجمالي">الإجمالي (${fm(r.length)} صنف)</td><td></td>${hasCost() ? "<td></td>" : ""}<td class="n num" data-l="رصيد أول الفترة">${fq(sum("open"))}</td><td class="n num" data-l="المباع">${fq(sum("sold"))}</td><td class="n num" data-l="وارد وتحويلات وتسويات">${fq(sum("other"))}</td><td class="n num" data-l="رصيد آخر الفترة">${fq(sum("close"))}</td><td class="n num" data-l="الرصيد الحالي">${fq(sum("now"))}</td><td class="n num" data-l="قيمة المباع">${fm(val("sold", "price"))}</td></tr></tfoot></table></div>
+    <tfoot><tr><td data-l="الإجمالي">الإجمالي (${fm(r.length)} صنف)</td><td></td>${hasCost() ? "<td></td>" : ""}<td class="n num" data-l="رصيد أول الفترة">${fq(sum("open"))}</td><td class="n num" data-l="المباع">${fq(sum("sold"))}</td><td class="n num" data-l="وارد وتحويلات وتسويات">${fq(sum("other"))}</td><td class="n num" data-l="رصيد آخر الفترة">${fq(sum("close"))}</td><td class="n num" data-l="الرصيد الحالي">${fq(sum("now"))}</td><td class="n num" data-l="قيمة المباع بالسعر الحالي">${fm(val("sold", "price"))}</td></tr></tfoot></table></div>
     ${r.length > LIM ? `<button type="button" class="btn sec more" id="more">عرض المزيد (${fm(r.length - LIM)} متبقٍ)</button>` : ""}` : '<div class="empty">لا توجد أصناف مطابقة.</div>'}</div>`;
 }
 // ---------- the count of one supplier ----------
@@ -360,12 +464,19 @@ function render() {
   document.querySelectorAll("[data-how]").forEach(b => b.onclick = () => { METHOD = b.dataset.how; try { localStorage.setItem("eb_sup_method", METHOD); } catch (e) {} useMethod(); const y = scrollY; render(); scrollTo(0, y); });
   document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { SHOW = b.dataset.show; LIM = 100; render(); });
   document.querySelectorAll("[data-op]").forEach(b => b.onclick = () => { const i = +b.dataset.op; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); const y = scrollY; render(); scrollTo(0, y); });
+  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { VIEW = b.dataset.view; LIM = 100; const y = scrollY; render(); scrollTo(0, y); needProfit(); });
+  const stay = () => { const y = scrollY; render(); scrollTo(0, y); };
+  document.querySelectorAll("tr[data-it]").forEach(t => t.onclick = () => { const i = +t.dataset.it; if (IOPEN.has(i)) IOPEN.delete(i); else { IOPEN.add(i); if (!X) loadBuys().then(() => { if (RES && IOPEN.size) stay(); }); } stay(); document.querySelector(`tr[data-it="${i}"] .nm`)?.focus({ preventScroll: true }); });
+  document.querySelectorAll("[data-ix]").forEach(b => b.onclick = () => excel(+b.dataset.ix));
+  document.querySelectorAll("[data-ip]").forEach(b => b.onclick = () => { const was = [...IOPEN]; IOPEN.clear(); IOPEN.add(+b.dataset.ip); stay(); document.body.classList.add("one"); setTimeout(() => { print(); document.body.classList.remove("one"); was.forEach(i => IOPEN.add(i)); stay(); }, 100); });
+  if ($("again")) $("again").onclick = () => { PERR = false; render(); needProfit(); };
   $("go").onclick = () => { LIM = 100; run(true); };
   if ($("more")) $("more").onclick = () => { LIM += 200; render(); };
-  if ($("xl")) $("xl").onclick = excel;
+  if ($("xl")) $("xl").onclick = () => excel();
   if ($("pr")) $("pr").onclick = () => { LIM = 1e9; render(); setTimeout(() => print(), 100); };
   if (window.EB_STICKY) EB_STICKY.sync();
 }
+const needProfit = () => { if (RES && !RES.sup && hasCost() && VIEW === "profit" && !P) loadProfit().then(() => { if (RES && !RES.sup) { const y = scrollY; render(); scrollTo(0, y); } }); };
 async function run(fromButton) {
   let d0 = F.from, d1 = F.to;
   if (!d0 || !d1) return toast("اختر تاريخ البداية والنهاية.");
@@ -399,18 +510,20 @@ async function run(fromButton) {
     }
   } else {
     if (!F.list.trim()) return toast("اكتب أسماء أو أكواد الأصناف أولًا.");
+    if (fromButton) IOPEN.clear();
     if (d0 < C.from && C.first && C.first < C.from) { toast("جارٍ تحميل الجرد القديم…"); if (!await loadAll()) toast("تعذّر تحميل الجرد القديم. جرّب تاني بعد شوية."); }
     if (d0 < C.from) { d0 = C.from; if (!C.first || C.first >= C.from) toast("أقدم تاريخ متاح " + d0); } if (d1 < d0) d1 = d0;
     const p = pickList(F.list); RES = { d0, d1, miss: p.miss, rows: count(p.items, d0, d1) };
   }
-  render();
+  render(); needProfit();
   if (fromButton) { logAct("جرد " + RES.rows.length + " صنف"); (document.querySelector(".sm")?.closest(".card") || document.querySelector(".kp"))?.scrollIntoView({ behavior: "smooth", block: "start" }); }
 }
 let XLSX_P = null;
 const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
-async function excel() {
+async function excel(one = null) {
   let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
   if (RES.sup) return excelSup(X);
+  if (one !== null || (hasCost() && VIEW === "profit")) { if (!P) return toast("استنى لحد ما قيمة البيع تتحمّل."); return excelProfit(X, one); }
   const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
   const head = ["كود الصنف", "الصنف", "التصنيف", "السعر قبل الضريبة", "الضريبة %", "السعر شامل الضريبة", "مصدر السعر", ...(hasCost() ? ["التكلفة"] : []), "رصيد أول الفترة", "البيع", "مرتجع البيع", "المباع (صافي)", "وارد وتحويلات وتسويات", "رصيد آخر الفترة", "الرصيد الحالي", "قيمة المباع"];
   const rows = RES.rows.map(x => [x.code, x.name, x.cat, x.net, x.vat, x.price, x.psrc, ...(hasCost() ? [x.cost] : []), x.open, x.gross, x.ret, x.sold, x.other, x.close, x.now, Math.round(x.sold * (x.price || 0) * 100) / 100]
@@ -421,6 +534,16 @@ async function excel() {
   X.writeFile(wb, `جرد ${brn} ${RES.d0} إلى ${RES.d1}.xlsx`);
 }
 
+// sales and profit: the items, then every pharmacy; one = a single item
+function excelProfit(X, one) {
+  const R = profits(), rows = one === null ? R.rows : R.rows.filter(r => r.x.i === one), brn = BR < 0 ? "كل الفروع" : C.branches[BR], n = v => typeof v === "number" ? Math.round(v * 100) / 100 : v ?? "", wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  if (!rows.length) return toast("لا توجد أرقام للتنزيل في الفترة دي.");
+  const cols = o => { const m = margins(o); return [o.q, o.net + o.vat, o.net, o.pub, o.pub - o.net, discount(o), m.cost, m.profit, m.onPub, m.onSale, m.gap]; }, H = ["المباع (علبة)", "قيمة المباع شامل الضريبة", "قبل الضريبة", "بسعر الجمهور قبل الضريبة", "خصم للعملاء", "خصم العميل %", "التكلفة", "المكسب", "ربح من سعر الجمهور %", "ربح من سعر البيع %", "الفرق (نقطة)"];
+  const add = (name, head, body) => { const ws = X.utils.aoa_to_sheet([["المبيعات والربح: " + brn], ["من", R.from, "إلى", RES.d1], ["بيانات البيع حتى", P.data_time], [], head, ...body.map(r => r.map(n))]); ws["!cols"] = head.map((h, j) => ({ wch: j === 1 ? 40 : 15 })); X.utils.book_append_sheet(wb, ws, name); };
+  add("الأصناف", ["كود الصنف", "الصنف", "التصنيف", ...H], rows.map(({ x, o }) => [x.code, x.name, x.cat, ...cols(o)]));
+  add("الفروع", ["كود الصنف", "الصنف", "الفرع", ...H, "الرصيد الحالي"], rows.flatMap(({ x, o }) => o.br.map((b, j) => [x.code, x.name, C.branches[j], ...cols(b), nowOf(x.i, j)])));
+  X.writeFile(wb, `المبيعات والربح ${one === null ? brn : rows[0].x.code} ${R.from} إلى ${RES.d1}.xlsx`);
+}
 // supplier count: the items, his batches, and the other suppliers of the same items
 function excelSup(X) {
   const brn = BR < 0 ? "كل الفروع" : D.branches[BR], rows = shown(), c = hasCost(), n = v => typeof v === "number" ? Math.round(v * 100) / 100 : v ?? "";
