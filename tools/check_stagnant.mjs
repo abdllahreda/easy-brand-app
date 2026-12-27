@@ -1,0 +1,24 @@
+// Checks of «حصر الرواكد والأوفر ستوك» on the management PC (reads only, prints totals, uploads nothing): old rules = new rules at 6 months, ICP movements = current stock.
+// node check_stagnant.mjs <dry.json from stagnant_app.mjs --dry> <_قاعدة البيانات> <stagnant-calc.mjs> <older stagnant-calc.mjs>
+import fs from 'node:fs'; import zlib from 'node:zlib'; import { pathToFileURL as U } from 'node:url';
+const [dry, db, nc, oc] = process.argv.slice(2), N = await import(U(nc).href), O = await import(U(oc).href);
+const D = JSON.parse(fs.readFileSync(dry, 'utf8')), today = D.data_time.slice(0, 10), js = JSON.stringify(D), st = s => D.sup[s]?.[1];
+console.log('data', D.data_time, 'base', D.base, 'items', D.items.length, 'with stock', D.items.filter(i => i.bt.length).length, 'b64 KB', Math.round(zlib.gzipSync(js, { level: 9 }).length * 4 / 3 / 1024));
+const road = D.items.map(i => i.p.filter(p => p[0] === 6)); for (const i of D.items) i.p = i.p.filter(p => p[0] !== 6);      // the older rules did not know the goods on the road
+const old = [-1, 0, 1, 2, 3, 4].map(p => [O.analyze(D, { today, stag: 6, over: 6, place: p, vat: true, statusOf: st }), O.rebuy(D, { today, stag: 6, over: 6, place: p, vat: true, statusOf: st })]);
+N.prepare(D); const o = { today, from: N.addDays(N.monthsBack(today, 6), 1), to: today, over: 6, need: 3, vat: true, statusOf: st };
+const T = a => { const m = {}; for (const r of a) { const x = m[r.state] ||= [0, 0, 0]; x[0]++; x[1] += r.q; x[2] += r.c; } return Object.entries(m).sort().map(([k, v]) => k + ' ' + v.map(n => Math.round(n)).join('/')).join(' | '); };
+[-1, 0, 1, 2, 3, 4].forEach((p, i) => { const a = T(N.analyze(D, { ...o, place: p })) + ' | ' + T(N.rebuy(D, { ...o, place: p })), b = T(old[i][0]) + ' | ' + T(old[i][1]); console.log('place', p, a === b ? 'SAME' : 'DIFF', a, a === b ? '' : '\n   old: ' + b); });
+D.items.forEach((i, k) => i.p.push(...road[k])); N.prepare(D); console.log('with the road:', T(N.analyze(D, { ...o, place: -1 }))); { const t = D.items.flatMap(i => (i.tr || []).map(x => [x, i.bt[x[0]][3]])); console.log('road: lines', t.length, 'vouchers', new Set(t.map(x => x[0][2] + '|' + x[0][5])).size, 'boxes', Math.round(t.reduce((s, x) => s + x[0][1], 0)), 'cost', Math.round(t.reduce((s, x) => s + x[0][1] * x[1], 0))); }
+const ex = N.purchases(D, { ...o, place: -1 }), S = a => a.length + ' = ' + Math.round(a.reduce((t, r) => t + r.c, 0)), g = {};
+console.log('purchases', S(ex)); for (const r of ex) (g[r.why || (r.extra ? 'EXTRA' : 'ok')] ||= []).push(r); for (const k in g) console.log('  ', k, S(g[k]));
+const E = (g.EXTRA || []).sort((a, b) => b.c - a.c); console.log('   extra and not selling', S(E.filter(r => r.cover === Infinity)), '| cover >6', S(E.filter(r => r.cover > 6)), '| >12', S(E.filter(r => r.cover > 12)));
+for (const r of E.slice(0, 12)) console.log('   ', r.d, r.it.c, r.it.n.slice(0, 32), 'q', r.q, 'val', Math.round(r.c), 'had', r.had, 'road', r.road, 'rate', r.rate.toFixed(1), 'cover', r.cover === Infinity ? 'inf' : r.cover.toFixed(1), 'now', r.now);
+// movements against the current balances, per store group (smallest units)
+const csv = f => { const t = fs.readFileSync(db + '/' + f, 'utf8').replace(/^﻿/, '').split(/\r?\n/).filter(Boolean).map(l => l.slice(1, -1).split('","')); const h = t.shift(); return t.map(r => Object.fromEntries(h.map((k, i) => [k, r[i]]))); };
+const net = new Map(), bal = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+for (const f of ['count/cnt_hist_moves.csv', 'count/cnt_moves.csv', 'stagnant/st_wh.csv']) for (const r of csv(f)) add(net, (r.BranchId || r.br) + '|' + (r.ItemId || r.item), +r.net);
+const inv = fs.readFileSync(db + '/stagnant/st_bal.csv', 'utf8').replace(/^﻿/, '').split(/\r?\n/); console.log('stock at', fs.readFileSync(db + '/stagnant/st_bal.json', 'utf8').match(/"to":\s*"([^"]+)/)[1], '| count at', fs.readFileSync(db + '/count/meta.json', 'utf8').match(/"to":\s*"([^"]+)/)[1]);
+const P = l => { const o = []; let s = '', q = false; for (let i = 0; i < l.length; i++) { const c = l[i]; if (q) { if (c === '"') { if (l[i + 1] === '"') { s += c; i++; } else q = false; } else s += c; } else if (c === '"') q = true; else if (c === ',') { o.push(s); s = ''; } else s += c; } o.push(s); return o; };
+const H = P(inv[0]), ix = n => H.indexOf(n); for (const l of inv.slice(1)) if (l) { const r = P(l); add(bal, r[ix('BranchId')] + '|' + r[ix('ItemId')], +r[ix('Balance')]); }
+for (const b of ['47', '48', '21', '22', '23', '49', '46', '42']) { let n = 0, bad = 0, dq = 0, tot = 0; for (const k of new Set([...net.keys(), ...bal.keys()])) if (k.startsWith(b + '|')) { const a = net.get(k) || 0, c = bal.get(k) || 0; if (Math.abs(a) < 1e-6 && Math.abs(c) < 1e-6) continue; n++; tot += Math.abs(c); if (Math.abs(a - c) > 1e-3) { bad++; dq += Math.abs(a - c); } } console.log('store', b, 'items', n, 'different', bad, 'units off', Math.round(dq), 'of', Math.round(tot)); }
