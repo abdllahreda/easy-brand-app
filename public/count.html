@@ -310,7 +310,7 @@ function lifeCard() {
     ${x.list.length ? `<details class="fr"><summary>السداد بالتاريخ (${fm(x.list.length)})</summary><div class="in"><table class="sm"><thead><tr><th>التاريخ</th><th class="n">المبلغ</th></tr></thead><tbody>${x.list.map(([d, v]) => `<tr><td class="num">${esc(d)}</td><td class="n num">${fm(v)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
     <div class="note" style="margin:0">طريقة الحساب: ${HOWS[METHOD]}. لكل الشركة، من أول يوم في بيانات ICP لحد آخر يوم في الجرد.${x.old > .5 ? " السداد بيقفل المديونية الأقدم الأول. بضاعة ما قبل النظام مالهاش فواتير فيه، فمش محسوبة في المباع." : ""}${x.deals && x.ded > .5 ? ` متسجل له في ICP خصومات بإجمالي ${fm(x.ded)} ريال، ومش مخصومة هنا عشان ماتتحسبش مرتين مع الديلات.` : ""}${DEALS ? "" : " تعذّر فتح ديلات المورد، فمش مخصومة هنا."}</div></div>`;
 }
-const linked = () => `<a class="lnk" href="suppliers.html${window.EB_DEMO ? "?demo=1" : ""}">الموردين والديلات</a>`;
+const linked = () => `<a class="lnk" href="suppliers.html${window.EB_DEMO ? "?demo=1" : ""}">الموردين وتعريفهم</a>`;
 function dealCard() {
   if (!RES.sum) return "";
   const x = RES.deal, fr = freeRows(), may = S.owner || S.can("payables"), adj = fr.reduce((t, r) => t + r.adj, 0), nf = tot(fr, "free"), over = tot(fr, "over");

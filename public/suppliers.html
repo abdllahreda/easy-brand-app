@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>الموردين والديلات</title>
+<title>الموردين وتعريفهم</title>
 <meta name="theme-color" content="#1d3c8f">
 <link rel="icon" href="icons/logo-v2.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -88,13 +88,15 @@ details.how summary,td details summary{cursor:pointer;color:var(--g);font-size:1
 .tbl>thead th{color:var(--ink);font-weight:700}.tx{display:block;font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap}
 @media(min-width:761px) and (max-width:1180px){.scroll{overflow:auto;max-height:calc(100dvh - var(--th,0px) - 130px)}.scroll thead th{top:0}}
 @media(max-width:760px){.gr{grid-template-columns:repeat(2,minmax(0,1fr))}.tbl{min-width:0}.stack td{padding-inline-start:8em}.stack td::before{width:7.5em;margin-inline-start:-8em}.stack tr{display:block}.stack td.nmc{padding-inline-start:0;position:sticky;top:var(--th,0px);z-index:5;background:var(--card);transition:top .22s cubic-bezier(.2,.8,.2,1)}.stack td.nmc::before{display:none}.goal{font-size:15px}.stack .bt tr{display:table-row}.stack .bt td{display:table-cell;padding:3px 6px}.stack .bt td::before{display:none}}
-.sup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto auto;gap:6px 14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.sup{display:grid;grid-template-columns:minmax(0,1.5fr) 170px minmax(0,1.5fr) auto auto;gap:6px 14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
 .sup:last-child{border:0}.sup b{font-size:16px}.st{font-size:12px;background:var(--g2);color:var(--g);border-radius:999px;padding:1px 9px;white-space:nowrap}
 .dl{display:flex;flex-wrap:wrap;gap:5px}.dl span{font-size:13px;background:var(--okbg);color:var(--ok);border-radius:8px;padding:2px 9px}.dl span.i{background:var(--bg);color:var(--mute)}.dl span.old{text-decoration:line-through;background:var(--bg);color:var(--mute)}
 .deal{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 dialog select{width:100%;min-height:44px}.ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;min-height:40px}dialog .ck input{width:20px;height:20px;min-height:0;flex:none}
 .err{color:var(--bad);font-weight:700;margin-top:10px}.err:empty{display:none}.del{color:var(--bad);background:none;border:0;font:inherit;font-size:14px;min-height:40px;cursor:pointer}
-@media(max-width:760px){.sup{grid-template-columns:minmax(0,1fr) auto}.sup .dl{grid-column:1/-1;order:3}.sup .buy{order:4}.sup .btn{order:5}}
+.sup select{width:100%;font-weight:700}.sup select.none{background:var(--warnbg);color:var(--warn);border-color:#e5c77a}.sup select.cons{color:#5b3aa6}.sup select.prob{color:var(--bad)}
+.days{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}dialog .days input{width:110px}dialog .days .chip,dialog .kinds .chip{min-height:40px;padding:4px 14px}.kinds{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}dialog h3{margin:18px 0 0;font-size:16px}
+@media(max-width:900px){.sup{grid-template-columns:minmax(0,1fr) auto}.sup .def{grid-column:1/-1;order:3}.sup .dl{grid-column:1/-1;order:4}.sup .buy{order:5}.sup .btn{order:6}.sup .dl:empty{display:none}}
 [hidden]{display:none!important}
 </style>
 <script src="demo.js"></script>
@@ -105,7 +107,7 @@ dialog select{width:100%;min-height:44px}.ck{display:flex;gap:8px;align-items:ce
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><div><small>ايزي براند · الإدارة</small><h1>الموردين والديلات</h1></div>
+ <div class="top"><div><small>ايزي براند · الإدارة</small><h1>الموردين وتعريفهم</h1></div>
   <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
 </div></header>
 <div class="subbar"><div class="wrap" id="meta"></div></div>
@@ -116,6 +118,7 @@ dialog select{width:100%;min-height:44px}.ck{display:flex;gap:8px;align-items:ce
 import { getSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { DAYS, MAXDAYS, isTerm, kindOf, defName, loadTerms, saveTerms } from "./supplier-def.js";
 import { HOW, ON, label, problem, settle, loadDeals, saveSupplier } from "./deals-calc.js";
 
 const $ = id => document.getElementById(id);
@@ -126,10 +129,10 @@ const nrm = t => String(t).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/
 let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
 const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
 
-// ---------- the purchases report's data (management password with cost only; never kept on the device) ----------
+// ---------- encrypted data: «po» = the purchasing data every payables account opens (all suppliers, balances); «pur» = the purchases report (management password with cost only) ----------
 async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
 async function unlock(keys, uid, index) {
-  const f = await getDoc(index), idx = JSON.parse(f.vault.stringValue);
+  const f = await getDoc(index), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "";
   for (const pw of keys) {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
     for (const e of idx.entries) {
@@ -139,42 +142,71 @@ async function unlock(keys, uid, index) {
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
       const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
-      return { pw, data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) };
+      return { pw, stamp, data: JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) };
     }
   }
   return null;
 }
 
+async function loadPo() {
+  const c = window.EB_FAST && S.uid ? await EB_FAST.getData(S.uid, "po") : null;
+  if (c && c.data) try {
+    const u = EB_URL(FS, "po_index", KEY), r = await fetch(window.EB_DEMO ? u : u + "&mask.fieldPaths=stamp", { cache: "no-store", headers: await EB_HDR() });
+    if (r.ok && ((await r.json()).fields?.stamp?.stringValue || "-") === c.stamp) return c.data;
+  } catch (e) {}
+  const x = await unlock(S.keys, S.uid, "po_index"); if (!x) return null;
+  if (window.EB_FAST && S.uid) EB_FAST.setData(S.uid, "po", { stamp: x.stamp, data: x.data }).catch(() => {});
+  return x.data;
+}
+
 // ---------- state ----------
-// L = suppliers: [{ id, name, buy: net invoices of the last 12 months with VAT, st: status in the payables screen }]; DL = the deals (deals-calc.js)
-let S = null, PUR = null, PW = null, L = [], DL = { s: {} }, CAN = false, LIM = 60, E = null;
-const U = { q: "", f: "all" }, today = new Date().toISOString().slice(0, 10);
-const stName = s => /^\d+$/.test(String(s)) ? s + " يوم" : s === "ت" ? "تحت التصريف" : s === "م" ? "مشاكل" : "";
+// L = suppliers: [{ id, name, st: definition now, hint: his older list of types, bal: ICP balance today, buy: net invoices of 12 months with VAT (cost accounts), live, twin: another ICP supplier has the same name }]
+// COST = the account opened the cost data, so it also sees contacts and deals (DL, deals-calc.js: encrypted with the cost password)
+let S = null, PUR = null, PW = null, L = [], DL = { s: {} }, CAN = false, COST = false, LIM = 60, E = null;
+const U = { q: "", f: "all", old: false }, today = new Date().toISOString().slice(0, 10);
 const dealsOf = id => DL.s[id]?.deals || [];
 const old = x => x.how === "once" ? false : !!x.to && x.to < today;
+const need = s => s.live && kindOf(s.st) === "none";
+const FILTERS = () => [["all", "الكل", () => true], ["need", "محتاج تعريف", need], ["term", "مدة سداد", s => kindOf(s.st) === "term"], ["cons", "تحت التصريف", s => s.st === "ت"], ["prob", "مشاكل", s => s.st === "م"], ...(COST ? [["with", "له ديلات", s => dealsOf(s.id).length > 0]] : [])];
 
+// suppliers without any business now (no balance, no purchase in a year, not defined) show only when asked for or searched
+const base = () => L.filter(s => U.old || s.live || kindOf(s.st) !== "none" || DL.s[s.id]);
 function shown() {
-  const w = nrm(U.q).split(" ").filter(Boolean);
-  return L.filter(s => w.every(x => nrm(s.name).includes(x)) && (U.f === "all" || (U.f === "with") === dealsOf(s.id).length > 0));
+  const w = nrm(U.q).split(" ").filter(Boolean), f = FILTERS().find(x => x[0] === U.f)[2];
+  return (w.length ? L : base()).filter(s => w.every(x => nrm(s.name).includes(x) || s.id === x) && f(s));
 }
-const line = s => `<div class="sup"><div><b>${esc(s.name)}</b>${stName(s.st) ? ` <span class="st">${esc(stName(s.st))}</span>` : ""}${DL.s[s.id]?.who ? `<div class="small mute">${esc(DL.s[s.id].who)}${DL.s[s.id].tel ? ` · <span class="num">${esc(DL.s[s.id].tel)}</span>` : ""}</div>` : ""}</div>
-  <div class="dl">${dealsOf(s.id).map(x => `<span class="${old(x) ? "old" : x.inv ? "i" : ""}">${esc(x.n)}: ${esc(label(x))}</span>`).join("") || '<i class="small mute">مفيش ديلات متسجلة</i>'}</div>
-  <div class="small mute buy">مشتريات 12 شهر <b class="num" style="font-size:14px">${fm(s.buy)}</b></div>
+const options = st => [...DAYS, ...(isTerm(st) && !DAYS.includes(String(st)) ? [String(st)] : []), "ت", "م", ""].map(v => `<option value="${v}" ${String(st) === v ? "selected" : ""}>${defName(v)}</option>`).join("");
+const line = s => `<div class="sup"><div><b>${esc(s.name)}</b>${s.twin ? ` <span class="st num">رقم ${esc(s.id)}</span>` : ""}${DL.s[s.id]?.who ? `<div class="small mute">${esc(DL.s[s.id].who)}${DL.s[s.id].tel ? ` · <span class="num">${esc(DL.s[s.id].tel)}</span>` : ""}</div>` : ""}</div>
+  <div class="def"><select data-st="${esc(s.id)}" class="${kindOf(s.st)}" aria-label="تعريف ${esc(s.name)}" ${CAN ? "" : "disabled"}>${options(s.st)}</select>${s.hint && kindOf(s.st) === "none" ? `<div class="small mute">في القايمة القديمة: ${esc(s.hint)}</div>` : ""}</div>
+  <div class="dl">${COST ? dealsOf(s.id).map(x => `<span class="${old(x) ? "old" : x.inv ? "i" : ""}">${esc(x.n)}: ${esc(label(x))}</span>`).join("") : ""}</div>
+  <div class="small mute buy">الرصيد <b class="num" style="font-size:14px">${fm(s.bal)}</b>${COST ? `<br>مشتريات 12 شهر <b class="num" style="font-size:14px">${fm(s.buy)}</b>` : ""}</div>
   <button type="button" class="btn sec" data-ed="${esc(s.id)}" aria-label="${CAN ? "تعديل" : "عرض"} ${esc(s.name)}">${CAN ? "تعديل" : "عرض"}</button></div>`;
 function list() {
   const a = shown();
   $("list").innerHTML = (a.slice(0, LIM).map(line).join("") || '<div class="empty">مفيش مورد مطابق.</div>') + (a.length > LIM ? `<button type="button" class="btn sec" id="more" style="display:block;margin:12px auto 0">عرض المزيد (${fm(a.length - LIM)} متبقٍ)</button>` : "");
   document.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => edit(b.dataset.ed));
+  document.querySelectorAll("[data-st]").forEach(x => x.onchange = async () => {
+    const s = L.find(y => y.id === x.dataset.st), was = s.st; x.disabled = true;
+    if (await define(s, x.value)) { render(); toast(`${s.name}: ${defName(s.st)}`); } else { x.value = was; x.disabled = false; toast("تعذّر الحفظ. تأكد من الإنترنت وحاول مرة أخرى."); }
+  });
   if ($("more")) $("more").onclick = () => { LIM += 100; list(); };
 }
+async function define(s, st) {
+  try { await saveTerms(fs, db, { [s.id]: st }, S.name); } catch (e) { return false; }
+  s.st = st; logAct("غيّر حالة المورد " + s.name + " إلى " + defName(st)); return true;
+}
 function render() {
-  const n = L.filter(s => dealsOf(s.id).length > 0).length;
+  const b = base(), n = b.filter(need).length;
   $("body").innerHTML = `<div class="card"><div class="row"><label class="fld" style="flex:1 1 240px">المورد<input type="search" id="q" value="${esc(U.q)}" placeholder="اكتب جزءًا من اسم المورد"></label>
-    <div class="row" role="group" aria-label="تصفية الموردين">${[["all", "الكل", L.length], ["with", "له ديلات", n], ["none", "من غير ديلات", L.length - n]].map(([v, l, c]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${U.f === v}">${l} (${fm(c)})</button>`).join("")}</div></div>
-    <div class="note" style="margin:10px 0 0">الديلات اللي بتسجلها هنا بتتخصم من المباع في «جرد المورد» علشان يظهر الصافي اللي المورد ياخده. البونص والبضاعة المجانية بيتحسبوا لوحدهم من الفواتير، مش محتاجين ديل. حالة المورد (مدة السداد أو تحت التصريف) بتتغير من شاشة المستحقات.</div></div>
+    <div class="row" role="group" aria-label="تصفية الموردين">${FILTERS().map(([v, l, f]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${U.f === v}">${l} (${fm(b.filter(f).length)})</button>`).join("")}</div></div>
+    ${n && U.f !== "need" ? `<div class="miss" style="margin:12px 0 0">فيه <b>${fm(n)}</b> مورد ليهم شغل معاك ولسه من غير تعريف. <button type="button" class="act" id="need">اعرضهم</button></div>` : ""}
+    <div class="note" style="margin:10px 0 0">التعريف اللي بتختاره هنا هو اللي بيمشي في المستحقات وجرد المورد وحصر الرواكد.${COST ? " والديلات بتتخصم من المباع في جرد المورد." : ""}</div>
+    <label class="ck"><input type="checkbox" id="old" ${U.old ? "checked" : ""} style="width:20px;height:20px"> اعرض كمان الموردين اللي مفيش معاهم رصيد ولا مشتريات في آخر سنة</label></div>
     <div class="card" id="list"></div>`;
   $("q").oninput = e => { U.q = e.target.value; LIM = 60; list(); };
-  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { U.f = b.dataset.f; LIM = 60; render(); });
+  $("old").onchange = e => { U.old = e.target.checked; LIM = 60; render(); };
+  if ($("need")) $("need").onclick = () => { U.f = "need"; LIM = 60; render(); };
+  document.querySelectorAll("[data-f]").forEach(x => x.onclick = () => { U.f = x.dataset.f; LIM = 60; render(); });
   list();
 }
 
@@ -200,19 +232,22 @@ function example() {
 }
 function edit(id) {
   const s = L.find(x => x.id === id), o = DL.s[id] || {};
-  E = { id, name: s.name, who: o.who || "", tel: o.tel || "", note: o.note || "", deals: (o.deals || []).map(x => ({ ...x })) };
-  if (!E.deals.length && CAN) E.deals.push(blank());
+  E = { id, name: s.name, kind: kindOf(s.st), days: isTerm(s.st) ? String(s.st) : "", who: o.who || "", tel: o.tel || "", note: o.note || "", deals: (o.deals || []).map(x => ({ ...x })) };
   form(); $("dlg").showModal();
 }
+const KINDS = [["term", "مدة سداد"], ["cons", "تحت التصريف"], ["prob", "مشاكل"], ["none", "من غير تعريف"]];
+const defForm = () => `<h3>طريقة التعامل</h3><fieldset style="border:0;padding:0;margin:0" ${CAN ? "" : "disabled"}><div class="kinds">${KINDS.map(([k, l]) => `<button type="button" class="chip" data-kind="${k}" aria-pressed="${E.kind === k}">${l}</button>`).join("")}</div>
+   ${E.kind === "term" ? `<div class="days">${DAYS.map(d => `<button type="button" class="chip num" data-day="${d}" aria-pressed="${E.days === d}">${d}</button>`).join("")}<label class="row small" style="align-items:center">أو <input id="dd" type="number" inputmode="numeric" min="1" max="${MAXDAYS}" value="${esc(E.days)}" aria-label="مدة السداد بالأيام"> يوم</label></div>` : ""}</fieldset>`;
 function form() {
-  const ded = (PUR.ded || []).filter(r => String(r[1]) === E.id).slice(0, 5);
-  $("dlg").innerHTML = `<h2>${esc(E.name)}</h2><datalist id="names">${NAMES.map(n => `<option value="${n}">`).join("")}</datalist>
-   <fieldset style="border:0;padding:0;margin:0" ${CAN ? "" : "disabled"}><div class="two"><label class="fld">المندوب أو المسؤول<input data-k="who" maxlength="80" value="${esc(E.who)}"></label><label class="fld">رقمه<input data-k="tel" type="tel" maxlength="30" value="${esc(E.tel)}"></label></div>
+  const ded = ((PUR || {}).ded || []).filter(r => String(r[1]) === E.id).slice(0, 5);
+  $("dlg").innerHTML = `<h2>${esc(E.name)}</h2><datalist id="names">${NAMES.map(n => `<option value="${n}">`).join("")}</datalist>${defForm()}
+   ${COST ? `<h3>بيانات المورد</h3><fieldset style="border:0;padding:0;margin:0" ${CAN ? "" : "disabled"}><div class="two"><label class="fld">المندوب أو المسؤول<input data-k="who" maxlength="80" value="${esc(E.who)}"></label><label class="fld">رقمه<input data-k="tel" type="tel" maxlength="30" value="${esc(E.tel)}"></label></div>
    <label class="fld">ملاحظات<input data-k="note" maxlength="300" value="${esc(E.note)}"></label></fieldset>
-   ${E.deals.map(dealForm).join("")}
+   <h3>الديلات</h3>${E.deals.map(dealForm).join("") || '<div class="small mute">مفيش ديلات متسجلة.</div>'}
    ${CAN ? '<button type="button" class="btn sec" id="add" style="margin-top:10px">+ إضافة ديل</button>' : ""}
    <div class="pv" id="ex">${example()}</div>
    ${ded.length ? `<div class="pv small"><b>خصومات متسجلة له في ICP (آخر ${ded.length}):</b>${ded.map(r => `<div><span class="num">${esc(r[0])}</span> · ${esc(r[4] || "إشعار مدين")} · <span class="num">${fm(r[3])}</span></div>`).join("")}</div>` : ""}
+` : ""}
    <div class="err" id="err" role="alert"></div>
    <div class="row" style="margin-top:14px">${CAN ? '<button type="button" class="btn pri" id="save">حفظ</button>' : ""}<button type="button" class="btn sec" id="x">إغلاق</button></div>`;
   $("dlg").querySelectorAll("[data-k]").forEach(el => el.addEventListener(el.matches("select,[type=checkbox]") ? "change" : "input", () => {
@@ -220,18 +255,28 @@ function form() {
     t[k] = el.type === "checkbox" ? +el.checked : k === "v" ? (el.value === "" ? "" : +el.value) : el.value;
     if (k === "how") { form(); $("dlg").querySelector(`[data-i="${el.dataset.i}"][data-k=how]`).focus(); } else $("ex").innerHTML = example();
   }));
+  $("dlg").querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { E.kind = b.dataset.kind; form(); $("dlg").querySelector(`[data-kind="${E.kind}"]`).focus(); });
+  $("dlg").querySelectorAll("[data-day]").forEach(b => b.onclick = () => { E.days = b.dataset.day; form(); $("dlg").querySelector(`[data-day="${E.days}"]`).focus(); });
+  if ($("dd")) $("dd").oninput = e => { E.days = e.target.value.trim(); $("dlg").querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", b.dataset.day === E.days)); };
   $("dlg").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { E.deals.splice(+b.dataset.rm, 1); form(); });
   if ($("add")) $("add").onclick = () => { E.deals.push(blank()); form(); $("dlg").querySelector(`[data-i="${E.deals.length - 1}"][data-k=n]`).focus(); };
   if ($("save")) $("save").onclick = save;
   $("x").onclick = () => $("dlg").close();
 }
 async function save() {
+  const s = L.find(x => x.id === E.id), st = E.kind === "term" ? String(+E.days) : E.kind === "cons" ? "ت" : E.kind === "prob" ? "م" : "";
+  if (E.kind === "term" && !(isTerm(st) && +st >= 1 && +st <= MAXDAYS)) { $("err").textContent = `اكتب مدة السداد بالأيام، من 1 لحد ${MAXDAYS}.`; return; }
   // an untouched empty deal is dropped, a half-filled one is reported
   const deals = E.deals.filter(x => String(x.n).trim() || x.v !== "").map((x, i) => ({ n: String(x.n).trim(), how: x.how, v: +x.v || 0, on: x.how === "pct" ? x.on : "sold", after: x.how === "pct" && i ? +!!x.after : 0, inv: +!!x.inv, from: x.from || "", to: x.how === "once" ? "" : x.to || "" }));
   const bad = deals.map(problem).find(Boolean); if (bad) { $("err").textContent = bad; return; }
   const who = E.who.trim(), tel = E.tel.trim(), note = E.note.trim(), entry = deals.length || who || tel || note ? { who, tel, note, deals, by: S.name || "", at: new Date().toISOString() } : null;
   $("save").disabled = true;
-  try { DL = await saveSupplier(fs, db, runTransaction, PW, E.id, entry, S.name); logAct("عدّل ديلات المورد " + E.name); $("dlg").close(); render(); toast("تم الحفظ."); }
+  try {
+    if (st !== s.st && !await define(s, st)) throw 0;
+    const o = DL.s[E.id] || {}, was = JSON.stringify([o.who || "", o.tel || "", o.note || "", o.deals || []]);
+    if (COST && was !== JSON.stringify([who, tel, note, deals])) { DL = await saveSupplier(fs, db, runTransaction, PW, E.id, entry, S.name); logAct("عدّل بيانات وديلات المورد " + E.name); }
+    $("dlg").close(); render(); toast("تم الحفظ.");
+  }
   catch (e) { $("save").disabled = false; $("err").textContent = "تعذّر الحفظ. تأكد من الإنترنت وحاول مرة أخرى."; }
 }
 
@@ -242,23 +287,36 @@ const stop = m => { $("body").innerHTML = `<div class="card empty">${m}</div>`; 
   S = await getSession();
   if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
-  if (S.kind === "blocked" || !(S.owner || S.can("payables"))) return stop("الموردين والديلات غير مفتوحة لحسابك. راجع الإدارة.");
-  let r = null; try { r = await unlock(S.keys, S.uid, "pur_index"); } catch (e) { return stop("تعذّر تحميل الموردين. تأكد من الإنترنت وحدّث الصفحة."); }
-  if (!r) return stop("الشاشة دي محتاجة حساب يرى التكلفة لكل الفروع. راجع الإدارة.");
-  PUR = r.data; PW = r.pw; CAN = S.owner || S.can("payables", "e");
-  try { DL = await loadDeals(fs, db, PW); } catch (e) { return stop("تعذّر فتح الديلات المسجلة. حدّث الصفحة وحاول مرة أخرى."); }
-  const from = new Date(Date.parse(PUR.data_time.slice(0, 10)) - 365 * 864e5).toISOString().slice(0, 10), m = new Map(Object.entries(PUR.sup).map(([id, name]) => [id, { id, name, buy: 0, st: "" }]));
-  for (const [rows, k] of [[PUR.inv, 1], [PUR.ret, -1]]) for (const x of rows) if (x[0] > from && m.has(String(x[2]))) m.get(String(x[2])).buy += k * x[7];
-  const sort = () => { L = [...m.values()].sort((a, b) => b.buy - a.buy || a.name.localeCompare(b.name, "ar")); };
-  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(PUR.data_time)}</span>`;
-  sort(); render(); logAct("فتح الموردين والديلات");
-  // the status of each supplier (the sheet, then what was changed in the payables screen), and suppliers the count knows and the report doesn't
+  if (S.kind === "blocked" || !(S.owner || S.can("payables"))) return stop("شاشة الموردين غير مفتوحة لحسابك. راجع الإدارة.");
+  CAN = S.owner || S.can("payables", "e");
+  let P, T; try { [P, T] = await Promise.all([loadPo(), loadTerms(fs, db)]); } catch (e) { return stop("تعذّر تحميل الموردين. تأكد من الإنترنت وحدّث الصفحة."); }
+  if (!P) return stop("لم تصل بيانات الموردين بعد، أو لم تُفعَّل لحسابك.");
+  const m = new Map(), own = n => /^\s*easy\s*brand/i.test(n);      // «EASY BRAND» in ICP = the opening stock, not a supplier
+  P.sups.forEach(([id, name, type]) => own(name) || m.set(String(id), { id: String(id), name, st: "", hint: type === "مستودع" ? "" : type, bal: 0, buy: 0, live: false }));
+  const at = j => m.get(String((P.sups[j] || [])[0]));
+  for (const [j, st] of P.terms || []) if (at(j)) at(j).st = String(st);
+  for (const [j, rows] of P.trs || []) if (at(j)) at(j).bal = rows.reduce((a, x) => a + (x[0] <= today ? x[1] : 0), 0);
+  for (const [j, spend] of P.supstat || []) if (at(j) && spend > 0) at(j).live = true;
+  const ready = () => {
+    for (const s of m.values()) { if (s.id in T) s.st = String(T[s.id]); s.live ||= Math.abs(s.bal) > 0.5 || s.buy > 0; }
+    const names = new Map(); for (const s of m.values()) names.set(nrm(s.name), (names.get(nrm(s.name)) || 0) + 1);
+    L = [...m.values()].sort((a, b) => b.live - a.live || b.buy - a.buy || b.bal - a.bal || a.name.localeCompare(b.name, "ar")); for (const s of L) s.twin = names.get(nrm(s.name)) > 1;
+    if (!$("dlg").open) { const q = document.activeElement === $("q"); render(); if (q) $("q").focus(); }
+  };
+  $("meta").innerHTML = `بيانات ICP حتى <span class="num">${esc(P.data_time)}</span>`;
+  ready(); logAct("فتح الموردين وتعريفهم");
+  // contacts, deals and purchases: accounts that see cost only
+  let bad = false;
   try {
-    const c = await unlock(S.keys, S.uid, "cns_index"); if (!c) return;
-    let T = {}; if (!window.EB_DEMO) { const t = await fs.getDoc(fs.doc(db, "po_pay", "cfg_terms")); if (t.exists()) T = t.data().map || {}; }
-    c.data.sid.forEach((id, i) => { id = String(id); if (!m.has(id)) m.set(id, { id, name: c.data.sups[i], buy: 0, st: "" }); m.get(id).st = id in T ? T[id] : c.data.st[i]; });
-    sort(); $("dlg").open ? list() : render();
-  } catch (e) {}
+    const r = await unlock(S.keys, S.uid, "pur_index"); if (!r) return;
+    bad = true; DL = await loadDeals(fs, db, r.pw); bad = false; PUR = r.data; PW = r.pw;
+    const from = new Date(Date.parse(PUR.data_time.slice(0, 10)) - 365 * 864e5).toISOString().slice(0, 10);
+    for (const [id, name] of Object.entries(PUR.sup)) if (!m.has(id) && !own(name)) m.set(id, { id, name, st: "", hint: "", bal: 0, buy: 0, live: false });
+    for (const [rows, k] of [[PUR.inv, 1], [PUR.ret, -1]]) for (const x of rows) if (x[0] > from && m.has(String(x[2]))) m.get(String(x[2])).buy += k * x[7];
+    // read what was defined on this page meanwhile, not the copy read at the start
+    for (const s of L) T[s.id] = s.st;
+    COST = true; $("dlg").open && $("dlg").close(); ready();
+  } catch (e) { toast(bad ? "تعذّر فتح الديلات المسجلة. حدّث الصفحة وحاول مرة أخرى." : "المشتريات والديلات غير متاحة الآن. التعريف شغال عادي."); }
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
