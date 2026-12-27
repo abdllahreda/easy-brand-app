@@ -87,7 +87,7 @@ td.pick{cursor:pointer}td.pick:hover{outline:2px solid var(--g);outline-offset:-
 <script type="module">
 import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
-import { saveTerms } from "./supplier-def.js";
+import { saveTerms, termList } from "./supplier-def.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -507,12 +507,15 @@ wire.compare = () => {
 // Ageing comes from ICP's own ageing function (P.ag, as of several dates); the due amount follows the
 // owner's sheet rule: the ageing buckets whose start (0/30/60/90/120 days) is >= the payment term.
 const BOUNDS = [0, 30, 60, 90, 120], BK = ["أقل من 30 يوم", "من 30 إلى 60", "من 60 إلى 90", "من 90 إلى 120", "أكثر من 120"];
-const PCATS = [["term", "شركات مدة السداد"], ["cons", "تحت التصريف"], ["prob", "شركات مشاكل"], ["other", "أخرى"]];
+const PCATS = [["term", "شركات مدة السداد والكاش"], ["cons", "تحت التصريف"], ["prob", "شركات مشاكل"], ["other", "أخرى"]];
 let PCAT = "term", PAYQ = "", OPENSUP = null, ASOF = null, PCFG = null, PST = {};
 const normName = s => AR(String(s || "")).replace(/[()\[\]{}\-_.,]/g, " ").replace(/\s+/g, " ").trim();
 const catOf = st => st == null || st === "" ? "other" : /^\d+$/.test(String(st)) ? "term" : st === "ت" ? "cons" : st === "م" ? "prob" : "other";
-const stLabel = st => /^\d+$/.test(String(st)) ? `${st} يوم` : st === "ت" ? "تحت التصريف" : st === "م" ? "مشاكل" : "أخرى";
+const stLabel = st => String(st) === "0" ? "كاش" : /^\d+$/.test(String(st)) ? `${st} يوم` : st === "ت" ? "تحت التصريف" : st === "م" ? "مشاكل" : "أخرى";
 const dueOf = (b, st) => { const t = +st; return /^\d+$/.test(String(st)) ? b.reduce((a, v, k) => a + (BOUNDS[k] >= t ? v : 0), 0) : 0; };
+// a term that is not a whole ageing bucket (7, 15, 45 ... days) is counted to the day, with the same rule as ageLedger: the unpaid credits of the last `st` days are
+// taken off the balance, the rest is due. For 30 / 60 / 90 / 120 this is the sum of the buckets, so those stay on the buckets.
+const dueDays = (rows, asof, st) => { const E = dn(asof); let bal = 0, late = 0; for (const [d, cd, q] of rows) { const t = dn(d); if (t > E) continue; bal += cd; if (t > E - st) late += q; } return Math.max(0, Math.round((bal - late) * 100) / 100); };
 const monthEnd = d => { const x = new Date(d + "T12:00:00"); const last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); return `${d.slice(0, 7)}-${String(Math.min(30, last)).padStart(2, "0")}`; };
 // ageing rows {supIx: [total, b0..b4]} for the chosen date; ICP's ageing if exported, else from the open invoices
 // ICP's GL.getSupplierDebits rule: balance = credit - debit up to the date; then the unpaid purchase credits of the
@@ -548,12 +551,13 @@ const statusOf = j => { const id = String(sp(j)[0]); const m = PCFG && PCFG.map 
 // «المسدد» is kept per month (the month of the chosen date); older entries were saved per date of that month
 const pMonth = () => ASOF.slice(0, 7);
 const paidOf = x => { const p = x.paid || {}; if (pMonth() in p) return +p[pMonth()] || 0; return Object.entries(p).filter(([k]) => k.startsWith(pMonth())).reduce((a, [, v]) => a + (+v || 0), 0); };
+const TRS = () => P._trs ||= new Map(P.trs || []);
 function payRows() {
   const A = ageing(ASOF), rows = [];
   const ids = new Set([...A.keys(), ...(P.terms || []).map(t => t[0])]);
   for (const j of ids) {
     const a = A.get(j) || [0, [0, 0, 0, 0, 0]]; if (a[0] <= 0.5 && Math.abs(a[0]) <= 0.5) continue;
-    const st = statusOf(j), cat = catOf(st), x = PST[String(sp(j)[0])] || {}, paid = paidOf(x), due = dueOf(a[1], st);
+    const st = statusOf(j), cat = catOf(st), x = PST[String(sp(j)[0])] || {}, paid = paidOf(x), rows0 = cat === "term" && !BOUNDS.includes(+st) && TRS().get(j), due = rows0 ? dueDays(rows0, ASOF, +st) : dueOf(a[1], st);
     rows.push({ j, name: sp(j)[1], st, cat, tot: a[0], b: a[1], due, paid, rest: Math.max(0, due - paid), note: x.note || "" });
   }
   return rows.sort((u, v) => v.tot - u.tot);
@@ -571,7 +575,8 @@ async function rPay() {
   const isTerm = PCAT === "term";
   const today = new Date().toISOString().slice(0, 10);
   const inv = j => P.open.filter(o => o[0] === j).sort((a, b) => String(a[3]).localeCompare(String(b[3])));
-  const stSel = r => ed ? `<select data-st="${r.j}" aria-label="حالة المورد" style="min-height:34px;padding:2px 6px;font-size:13px">${["15", "30", "45", "60", "90", "120", "ت", "م", ""].map(v => `<option value="${v}" ${String(r.st) === v ? "selected" : ""}>${v === "" ? "أخرى" : stLabel(v)}</option>`).join("")}${r.st && !["15", "30", "45", "60", "90", "120", "ت", "م"].includes(String(r.st)) ? `<option selected value="${esc(r.st)}">${esc(stLabel(r.st))}</option>` : ""}</select>` : `<span class="tag t-info">${esc(stLabel(r.st))}</span>`;
+  const terms = termList([...(P.terms || []).map(t => t[1]), ...Object.values(PCFG.map || {})]);
+  const stSel = r => ed ? `<select data-st="${r.j}" aria-label="حالة المورد" style="min-height:34px;padding:2px 6px;font-size:13px">${["0", ...terms, "ت", "م", ""].map(v => `<option value="${v}" ${String(r.st) === v ? "selected" : ""}>${v === "" ? "أخرى" : stLabel(v)}</option>`).join("")}</select>` : `<span class="tag t-info">${esc(stLabel(r.st))}</span>`;
   return `<div class="kp">
    <div class="k"><b class="num">${fm(sum(all, r => r.tot))}</b><span>إجمالي مديونية الموردين · ${fm(all.length)} مورد</span></div>
    <div class="k bad"><b class="num">${fm(sum(T("term"), r => r.rest))}</b><span>المتبقي المستحق حتى ${esc(ASOF)} (شركات مدة السداد)</span></div>
@@ -628,7 +633,7 @@ async function payUpload(file) {
   const map = { ...(PCFG.map || {}) }, set = {}, miss = []; let n = 0;
   for (const r of aoa.slice(1)) {
     const name = String(r[0] || "").trim(); if (!name || /الإجمالي/.test(name)) continue;
-    let st = String(r[7] ?? "").trim(); if (/^\d+(\.0+)?$/.test(st)) st = String(parseInt(st)); else if (/^ت/.test(st)) st = "ت"; else if (/^م/.test(st)) st = "م"; else st = "";
+    let st = String(r[7] ?? "").trim(); if (/^\d+(\.0+)?$/.test(st)) st = String(parseInt(st)); else if (/^(كاش|نقد)/.test(st)) st = "0"; else if (/^ت/.test(st)) st = "ت"; else if (/^م/.test(st)) st = "م"; else st = "";
     let j = byName.get(normName(name));
     if (j == null) { const nn = normName(name); for (const [k, v] of byName) if (k.length > 6 && (k.includes(nn) || nn.includes(k))) { j = v; break; } }
     if (j == null) { miss.push(name); continue; }

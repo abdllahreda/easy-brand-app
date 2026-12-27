@@ -166,7 +166,7 @@ const SORTS = { c: "الأعلى تكلفة", p: "الأعلى بسعر الجم
 const ROAD = 6, OLD = 30;                      // goods sent and not received yet; days after which a transfer needs a look
 const pl = j => j === ALL ? "المؤسسة" : j === ROAD ? "محوّلة وفي الطريق" : j === D.branches.length ? "المستودع" : D.branches[j] || "مستودع التوالف";
 const statusOf = s => s in TERMS ? TERMS[s] : D.sup[s]?.[1] ?? "", supN = s => s ? D.sup[s]?.[0] || "مورد " + s : "من غير فاتورة شراء";
-const stL = s => { const v = statusOf(s); return /^\d+$/.test(v) ? `سداد ${v} يوم` : GROUPS[groupOf(v)]; };
+const stL = s => { const v = statusOf(s); return v === "0" ? "كاش" : /^\d+$/.test(v) ? `سداد ${v} يوم` : GROUPS[groupOf(v)]; };
 const today = () => D.data_time.slice(0, 10), opt = place => ({ today: today(), from: U.from, to: U.to, over: U.over, need: U.need, place, vat: U.vat, statusOf });
 const mon = n => n === 1 ? "شهر" : n === 2 ? "شهرين" : n <= 10 ? n + " شهور" : n + " شهر";
 const dm = d => d ? d.split("-").reverse().join("-") : "—", dt = d => `<span class="num">${dm(d)}</span>`;
