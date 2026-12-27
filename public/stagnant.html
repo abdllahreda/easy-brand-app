@@ -43,7 +43,6 @@ select{max-width:100%}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
-@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
 td.n,th.n{text-align:end}
 tfoot td{font-weight:700;background:var(--bg)}
 .nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
@@ -97,7 +96,7 @@ details.how summary{cursor:pointer;color:var(--g);font-size:13px;min-height:28px
 dialog{border:0;border-radius:18px;padding:18px;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#10231e99}
 .bx{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}.bx h3{margin:0 0 4px;font-size:16px}
 .iv{font-size:13px}.iv td,.iv th{padding:5px 6px}.iv thead th{position:static}
-@media(min-width:761px) and (max-width:1180px){.scroll{overflow:auto;max-height:calc(100dvh - var(--th,0px) - 130px)}.scroll thead th{top:0}}
+.tbl thead th{background:#dbe6fc;color:var(--g);font-weight:700;font-size:13px;box-shadow:inset 0 -2px 0 #8ea6dc}
 @media(max-width:1099px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.barb{display:flex;width:100%;justify-content:space-between;align-items:center;font:inherit;font-size:13.5px;color:#fff;margin-top:8px;border:0;border-radius:10px;background:#ffffff22;padding:6px 12px;min-height:40px;cursor:pointer}.ctl{display:none}.ctl.on{display:grid;grid-template-columns:1fr 1fr}.ctl.on>*{min-width:0}.ctl select,.ctl input{width:100%}.cg{grid-column:1/-1}.cg .seg button{flex:1}
  .kpis{grid-template-columns:1fr 1fr}.kpi{border:0;border-bottom:1px solid var(--line);padding:11px 13px}.kpi b{font-size:21px}.fbar{display:grid;grid-template-columns:1fr auto}.fbar .fb{display:block;align-self:end}.fbar:not(.on)>.fld:not(.q){display:none}.fbar.on{grid-template-columns:1fr 1fr}.fbar.on .fb{grid-column:1/-1}.fbar>*{min-width:0}.fbar .seg,.fbar .wide,.fbar.on .q{grid-column:1/-1}.fbar select{max-width:100%}.fbar .seg button{flex:1}
