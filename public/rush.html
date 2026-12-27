@@ -22,7 +22,7 @@ header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font
 .subbar{background:var(--g);color:#dde5f5;font-size:12px;padding:0 18px 8px}.subbar:empty{display:none}
 main{padding:18px 14px 50px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
-.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .mute{color:var(--mute)}.small{font-size:13px}
@@ -53,13 +53,15 @@ tfoot td{font-weight:700;background:var(--bg)}
 .presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.presets .chip{font-size:13px;min-height:38px;padding:4px 12px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
 .kp .k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.k .pr{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;color:var(--ink,inherit)}.k .pr i{font-style:normal;white-space:nowrap}.k .pr strong{font-size:15px}@media(max-width:760px){.kp .k:last-child{grid-column:1/-1}}.neg{color:var(--bad)}
-.kp .k b{font-size:19px;line-height:1.35}.kp .k:last-child{grid-column:auto!important}
+.kp .k b .num{font-size:inherit;color:var(--ink)}.kp .k b{font-size:26px;line-height:1.35}.kp .k:last-child{grid-column:auto!important}
 .hr{direction:rtl;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
 .up{color:var(--ok)}.dn{color:var(--bad)}
-.shops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.sc{font:inherit;color:inherit;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;cursor:pointer;min-width:0;display:flex;flex-direction:column;justify-content:flex-start}.sc:hover{border-color:var(--g)}.sc[aria-pressed=true]{border:2px solid var(--g);padding:12px}
-.sc h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:6px}.sc h3 span{font-size:12.5px;font-weight:400;color:var(--mute)}.sc .pk{font-size:17px;font-weight:700;color:var(--g)}.sc p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
-.sp{display:flex;align-items:flex-end;gap:1px;height:40px;margin:8px 0 6px}.sp i{flex:1;background:#b9c9ee;border-radius:2px 2px 0 0;min-height:1px}.sp i.on{background:var(--g)}
+.st{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}.st button{font:inherit;color:var(--ink);border:2px solid transparent;border-radius:12px;padding:7px 2px;min-height:74px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.35;min-width:0}.st span{font-size:12.5px;white-space:nowrap}.st b{font-size:16px}.st small{font-size:12px}
+.strong{background:#bfe8d2!important}.mid{background:#fff0bd!important}.weak{background:#f9c9c1!important}.off{background:#e9eeec!important}.st .off{color:var(--mute)}.lg i.lv{width:16px;height:16px}
+.st button.in{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}.st button:focus-visible{outline:3px solid #1d3c8f88;outline-offset:1px}
+.pickc .row{margin-bottom:12px}.pickc .kp{margin-bottom:8px}.pickc .kp .k{background:var(--bg)}.say{margin:4px 0}.say.out{background:var(--warnbg);border-radius:12px;padding:9px 13px}
+.lk{font:inherit;font-weight:700;color:var(--g);background:none;border:0;padding:4px 0;min-height:32px;cursor:pointer;text-align:start;text-decoration:underline;text-underline-offset:3px}
+.cmp td.n,.cmp th.n{text-align:right}.more{border-radius:16px}.more>summary{cursor:pointer;color:var(--g);font-weight:700;padding:12px 4px;min-height:44px}
 .plot{position:relative;display:flex;align-items:flex-end;gap:3px;height:230px;border-bottom:1px solid #b9c7c2;margin-top:26px;background:repeating-linear-gradient(to top,transparent 0 56.5px,var(--line) 56.5px 57.5px)}
 .col{flex:1;height:100%;min-width:0;padding:0;border:0;background:none;position:relative;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font:inherit}.col:hover,.col[aria-pressed=true]{background:#1d3c8f12}
 .col>i{display:block;width:100%;max-width:26px;background:#8fa9e3;border-radius:4px 4px 0 0}.col.on>i{background:var(--g)}
@@ -80,9 +82,9 @@ tfoot td{font-weight:700;background:var(--bg)}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
 details.how summary{cursor:pointer;color:var(--g);font-size:14px;min-height:28px}.how li{margin-bottom:4px}
 .plots{display:grid;grid-template-columns:1fr 1fr;gap:26px}.ph{margin:4px 0 0;font-size:15px}.ph small{font-weight:400}.hm td small{display:block}.hm td .sec2{white-space:nowrap}.hm th:first-child{width:14%}
-@media(max-width:1000px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}.shops{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.plots{grid-template-columns:1fr;gap:16px}.shops{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.sc{flex:0 0 190px;scroll-snap-align:center}
- .plot{gap:2px;height:190px}.ax{gap:2px;font-size:11px}.card{padding:12px}.hm{border-spacing:1px}.hm th,.hm td{padding:4px 1px}.hm thead th,.hm tbody th{font-size:11px}.hm thead button{font-size:11px}.hm td b{font-size:12px}.hm td small,.hm tfoot td{font-size:10.5px;letter-spacing:-.2px}.hm tr.pt td,.hm tfoot td b,.hm tfoot td{font-size:11px;letter-spacing:-.3px}.hm tr.pt td{padding-inline:0}.hm th:first-child{width:15.5%}.hm tbody th .hr{white-space:normal}.hm.wk td small,.hm.wk tfoot td,.hm.wk tr.pt td{font-size:10px}.hm tr.pt th{padding-inline-start:3px}.hm.wk td b{font-size:11px}.seg{width:100%}.seg button{flex:1;padding:6px 4px;font-size:13px}.kp .k b{font-size:18px}}
+@media(max-width:1000px){.st{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:760px){.plots{grid-template-columns:1fr;gap:16px}
+ .plot{gap:2px;height:190px}.ax{gap:2px;font-size:11px}.card{padding:12px}.hm{border-spacing:1px}.hm th,.hm td{padding:4px 1px}.hm thead th,.hm tbody th{font-size:11px}.hm thead button{font-size:11px}.hm td b{font-size:12px}.hm td small,.hm tfoot td{font-size:10.5px;letter-spacing:-.2px}.hm tr.pt td,.hm tfoot td b,.hm tfoot td{font-size:11px;letter-spacing:-.3px}.hm tr.pt td{padding-inline:0}.hm th:first-child{width:15.5%}.hm tbody th .hr{white-space:normal}.hm.wk td small,.hm.wk tfoot td,.hm.wk tr.pt td{font-size:10px}.hm tr.pt th{padding-inline-start:3px}.hm.wk td b{font-size:11px}.seg{width:100%}.seg button{flex:1;padding:6px 4px;font-size:13px}.kp .k b{font-size:22px}.st{grid-template-columns:repeat(6,minmax(0,1fr))}.cmp{font-size:13px}.cmp th,.cmp td{padding:8px 4px}}
 @media print{.noprint{display:none!important}}
 </style>
 <script src="demo.js"></script>
@@ -103,7 +105,7 @@ details.how summary{cursor:pointer;color:var(--g);font-size:14px;min-height:28px
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { getSession, logoutAll, logAct } from "./auth.js";
-import { report, facts, total, share, change, avgInv, perDay, perDayInv, inWindow, windowOf, HOURS, PARTS, WD, dayNo, iso } from "./rush-calc.js";
+import { report, facts, total, share, change, avgInv, perDay, perDayInv, inWindow, levels, hoursOf, rangeOf, weakest, HOURS, PARTS, WD, dayNo, iso } from "./rush-calc.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -137,8 +139,8 @@ async function unlock(keys, uid, name = "rsh") {
 const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
 
 // ---------- state ----------
-let S = null, D = null, R = null, F = null;
-const U = { from: "", to: "", shop: -1, wd: -1, m: "s", avg: 0 }, METRIC = { s: "المبيعات", n: "الفواتير", a: "متوسط الفاتورة" };
+let PICK = -1, S = null, D = null, R = null, F = null;
+const U = { from: "", to: "", shop: -1, wd: -1, m: "s", avg: 0, a: 6, b: 10, own: false, more: false }, METRIC = { s: "المبيعات", n: "الفواتير", a: "متوسط الفاتورة" };
 const today = () => D.data_time.slice(0, 10), one = () => D.shops.length === 1;
 function presets() {
   const t = today(), n = dayNo(t), y = +t.slice(0, 4), m = +t.slice(5, 7) - 1, d = (a, b) => iso(Date.UTC(a, b, 1) / 864e5);
@@ -159,34 +161,45 @@ const who = () => one() ? "فرع " + D.shops[0].name : U.shop < 0 ? "كل ال�
 
 // ---------- choices ----------
 function choices() {
-  const p = presets(), chip = (a, on, t) => `<button class="chip" type="button" ${a} aria-pressed="${on}">${t}</button>`;
-  return `<div class="card sel noprint"><div class="row">
-   ${one() ? "" : `<label class="fld">الفرع<select id="shop"><option value="-1">كل الفروع</option>${D.shops.map((s, i) => `<option value="${i}" ${U.shop === i ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`}
-   <label class="fld">من تاريخ<input type="date" id="from" value="${U.from}" min="${D.from}" max="${today()}"></label>
+  const chip = (a, on, t) => `<button class="chip" type="button" ${a} aria-pressed="${on}">${t}</button>`;
+  return `<div class="card sel noprint">${one() ? "" : `<div class="presets" style="margin:0 0 12px">${chip('data-shop="-1"', U.shop < 0, "كل الفروع")}${D.shops.map((s, i) => chip(`data-shop="${i}"`, U.shop === i, esc(s.name))).join("")}</div>`}
+   <div class="row"><label class="fld">من تاريخ<input type="date" id="from" value="${U.from}" min="${D.from}" max="${today()}"></label>
    <label class="fld">إلى تاريخ<input type="date" id="to" value="${U.to}" min="${D.from}" max="${today()}"></label>
-   <label class="fld">يوم الأسبوع<select id="wd"><option value="-1">كل الأيام</option>${WD.map((w, i) => `<option value="${i}" ${U.wd === i ? "selected" : ""}>${w}</option>`).join("")}</select></label>
-   <button class="btn sec" id="xl" type="button">تنزيل Excel</button></div>
-   <div class="presets">${p.map(x => chip(`data-a="${x[1]}" data-b="${x[2]}"`, x[1] === U.from && x[2] === U.to, x[0])).join("")}</div>
-   <div class="row" style="margin-top:12px"><div class="seg" role="group" aria-label="القيمة">${Object.keys(METRIC).map(k => `<button type="button" data-m="${k}" aria-pressed="${U.m === k}">${METRIC[k]}</button>`).join("")}</div>
-   ${U.m === "a" ? "" : `<div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-avg="0" aria-pressed="${!U.avg}">إجمالي الفترة</button><button type="button" data-avg="1" aria-pressed="${!!U.avg}">متوسط اليوم</button></div>`}</div></div>`;
+   <label class="fld">يوم الأسبوع<select id="wd"><option value="-1">كل الأيام</option>${WD.map((w, i) => `<option value="${i}" ${U.wd === i ? "selected" : ""}>${w}</option>`).join("")}</select></label></div>
+   <div class="presets">${presets().map(x => chip(`data-a="${x[1]}" data-b="${x[2]}"`, x[1] === U.from && x[2] === U.to, x[0])).join("")}</div></div>`;
 }
-// ---------- headline ----------
-const inv = c => `<span class="num">${n0(c.n)}</span> ${c.n % 100 >= 3 && c.n % 100 <= 10 ? "فواتير" : "فاتورة"}`;
-function kpis() {
-  const t = F.t, c = R.cmp && change(total(R.cmp.now), total(R.cmp.old)), cn = R.cmp && change(total(R.cmp.now), total(R.cmp.old), "n"), k = (l, v, s) => `<div class="k"><span>${l}</span><b>${v}</b><small>${s}</small></div>`, vs = v => v == null ? "" : `<br>${delta(v)} عن الفترة اللي قبلها`;
-  return `<div class="kp">${k("صافي المبيعات بالضريبة", `<span class="num">${n0(t.s)}</span>`, `متوسط اليوم <span class="num">${n0(perDay(t))}</span>${vs(c)}`)}
-   ${k("عدد الفواتير", `<span class="num">${n0(t.n)}</span>`, `متوسط الفاتورة <span class="num">${n0(avgInv(t))}</span> ريال${vs(cn)}`)}
-   ${k("أعلى ساعة بيع", span(F.peak.h), `<span class="num">${pc(share(F.peak, t))}</span> من المبيعات · ${inv(F.peak)}`)}
-   ${k("أزحم ساعة فواتير", span(F.busy.h), `<span class="num">${pc(share(F.busy, t, "n"))}</span> من الفواتير · ${inv(F.busy)}`)}
-   ${k("أقوى 3 ساعات بيع", span(F.top.h, 3), `<span class="num">${pc(share(F.top, t))}</span> من المبيعات و<span class="num">${pc(share(F.top, t, "n"))}</span> من الفواتير`)}
-   ${k("أهدى 3 ساعات", span(F.quiet.h, 3), F.quiet.n ? `<span class="num">${pc(share(F.quiet, t))}</span> من المبيعات و<span class="num">${pc(share(F.quiet, t, "n"))}</span> من الفواتير` : "مفيش فواتير فيها")}</div>`;
+// ---------- the hours the user picked (the weakest four until he picks) ----------
+const hm = h => `${h12(h)} ${ap(h)}`, sp2 = (a, b) => span(a, (b - a + 24) % 24 || 24), few = v => v < 10 ? r1(v).toLocaleString("en-US") : n0(v);
+const inR = h => hoursOf(U.a, U.b).includes(h);
+function autoRange() { if (U.own) return; const w = weakest(R.sel); [U.a, U.b] = w ? [w.a, w.b] : [6, 10]; }
+const LV = { strong: ["قوية", "▲"], mid: ["عادية", ""], weak: ["ضعيفة", "▼"], off: ["مفيش بيع تقريبًا", ""] };
+function strip() {
+  const lv = levels(R.sel);
+  return `<div class="card"><div class="hd"><h2>ساعات اليوم: ${esc(who())}</h2><div class="lg">${["strong", "mid", "weak", "off"].map(k => `<span><i class="lv ${k}"></i>${LV[k][1]} ${LV[k][0]}</span>`).join("")}</div></div>
+   <div class="note">الرقم = متوسط مبيعات الساعة في اليوم بالريال، وتحته متوسط الفواتير (ف). اضغط على أول ساعة وبعدها آخر ساعة تحسبهم مع بعض.</div>
+   <div class="st">${HOURS.map(h => { const c = R.sel[h]; return `<button type="button" class="${lv[h]}${inR(h) ? " in" : ""}" data-pick="${h}" aria-pressed="${inR(h)}" aria-label="${spanT(h)}: ${LV[lv[h]][0]}، ${n0(perDay(c))} ريال و${few(perDayInv(c))} فاتورة في اليوم"><span>${hm(h)} ${LV[lv[h]][1]}</span><b class="num">${c.n ? n0(perDay(c)) : "—"}</b><small>${c.n ? `<span class="num">${few(perDayInv(c))}</span> ف` : "&nbsp;"}</small></button>`; }).join("")}</div></div>`;
 }
-// ---------- a card for every pharmacy ----------
-function shopCards() {
+function rangeCard() {
+  const x = rangeOf(R.sel, U.a, U.b), opt = v => HOURS.map(h => `<option value="${h}" ${h === v ? "selected" : ""}>${hm(h)}</option>`).join(""), k = (l, v, s) => `<div class="k"><span>${l}</span><b><span class="num">${v}</span></b><small>${s}</small></div>`;
+  const week = R.selWeek.map((w, i) => [WD[i], rangeOf(w, U.a, U.b)]).filter(w => w[1].days).sort((p, q) => q[1].ds - p[1].ds), top = week[0], low = week[week.length - 1];
+  return `<div class="card pickc"><div class="hd"><h2>${U.own ? "الساعات اللي اخترتها" : "أضعف 4 ساعات ورا بعض"}: ${sp2(U.a, U.b)}</h2>${U.own ? '<button class="btn sec noprint" type="button" id="auto">ارجع لأضعف 4 ساعات</button>' : ""}</div>
+   <div class="row noprint"><label class="fld">من الساعة<select id="ra">${opt(U.a)}</select></label><label class="fld">إلى الساعة<select id="rb">${opt(U.b)}</select></label></div>
+   <div class="kp">${k("إجمالي المبيعات", n0(x.s), `ريال في <span class="num">${x.days}</span> يوم شغل`)}${k("إجمالي الفواتير", n0(x.n), `فاتورة في <span class="num">${x.days}</span> يوم شغل`)}${k("متوسط المبيعات في اليوم", n0(x.ds), `ريال، يعني <span class="num">${n0(x.ds / x.len)}</span> في الساعة`)}${k("متوسط الفواتير في اليوم", few(x.dn), `فاتورة، يعني <span class="num">${r1(x.dn / x.len)}</span> في الساعة`)}</div>
+   <p class="say">الساعات دي = <b class="num">${pc(x.ps)}</b> من مبيعات ${U.shop < 0 && !one() ? "الفروع" : "الفرع"} و<b class="num">${pc(x.pn)}</b> من فواتير${U.shop < 0 && !one() ? "ها" : "ه"}.${week.length > 1 && x.n ? ` أقوى يوم فيها <b>${top[0]}</b> (<span class="num">${n0(top[1].ds)}</span> ريال)، وأضعف يوم <b>${low[0]}</b> (<span class="num">${n0(low[1].ds)}</span> ريال).` : ""}</p>
+   ${x.len < 24 && x.n && U.wd < 0 ? `<p class="say out">لو اتقفلت الساعات دي: أقصى خسارة حوالي <b class="num">${n0(x.ds * 30)}</b> ريال مبيعات و<b class="num">${n0(x.dn * 30)}</b> فاتورة في 30 يوم. ممكن تكون أقل، لأن جزء من الزباين هييجي في ساعة تانية.</p>` : ""}</div>`;
+}
+// ---------- the pharmacies: the picked hours, and the weakest hours of each ----------
+function shopsSimple() {
   if (one()) return "";
-  const all = total(R.all);
-  return `<div class="shops">${D.shops.map((s, i) => { const hs = R.shops[i], f = facts(hs), mx = Math.max(1, ...hs.map(c => c.s));
-    return `<button class="sc" type="button" data-shop="${i}" aria-pressed="${U.shop === i}"><h3>${esc(s.name)}</h3>${f.t.n ? `<p>وزنه من الكل: <b class="num">${pc(share(f.t, all))}</b> مبيعات، <b class="num">${pc(share(f.t, all, "n"))}</b> فواتير</p><div class="sp" aria-hidden="true">${HOURS.map(h => `<i class="${inWindow(f.top, h) ? "on" : ""}" style="height:${Math.max(0, hs[h].s) / mx * 100}%"></i>`).join("")}</div><p>أقوى 3 ساعات</p><div class="pk">${span(f.top.h, 3)}</div><p><b class="num">${pc(share(f.top, f.t))}</b> من مبيعاته، <b class="num">${pc(share(f.top, f.t, "n"))}</b> من فواتيره</p><p style="margin-top:6px">أعلى ساعة بيع: <b>${span(f.peak.h)}</b></p><p>أزحم ساعة فواتير: <b>${span(f.busy.h)}</b></p>` : "<p>مفيش مبيعات في الفترة دي</p>"}</button>`; }).join("")}</div>`;
+  const row = (name, hs, i) => { const x = rangeOf(hs, U.a, U.b), w = i < 0 ? null : weakest(hs);
+    return `<tr><td>${i < 0 ? `<b>${name}</b>` : `<button class="lk" type="button" data-shop="${i}">${esc(name)}</button>`}</td><td class="n">${N(n0(x.ds))}<br><small class="mute"><span class="num">${few(x.dn)}</span> ف</small></td><td class="n num">${pc(x.ps)}</td><td>${i < 0 ? "" : w ? `<button class="lk" type="button" data-wk="${i}">${sp2(w.a, w.b)}</button><br><small class="mute"><span class="num">${n0(w.ds)}</span> ريال و<span class="num">${few(w.dn)}</span> ف في اليوم</small>` : '<span class="mute">—</span>'}</td></tr>`; };
+  return `<div class="card"><h2>مقارنة الفروع</h2><table class="cmp"><thead><tr><th>الفرع</th><th class="n">${sp2(U.a, U.b)}<br>متوسط اليوم</th><th class="n">وزنها من الفرع</th><th>أضعف 4 ساعات فيه</th></tr></thead><tbody>${D.shops.map((s, i) => row(s.name, R.shops[i], i)).join("")}</tbody><tfoot>${row("الكل", R.all, -1)}</tfoot></table><div class="note" style="margin:8px 0 0">اضغط على أضعف ساعات أي فرع تتحسب فوق.</div></div>`;
+}
+// ---------- everything else, closed until asked for ----------
+function more() {
+  return `<details class="more" id="more" ${U.more ? "open" : ""}><summary>تفاصيل أكتر: الرسم، وكل فرع بالساعة، وأيام الأسبوع، وExcel</summary><div class="row noprint" style="margin:12px 0"><div class="seg" role="group" aria-label="القيمة">${Object.keys(METRIC).map(k => `<button type="button" data-m="${k}" aria-pressed="${U.m === k}">${METRIC[k]}</button>`).join("")}</div>
+   ${U.m === "a" ? "" : `<div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-avg="0" aria-pressed="${!U.avg}">إجمالي الفترة</button><button type="button" data-avg="1" aria-pressed="${!!U.avg}">متوسط اليوم</button></div>`}<button class="btn sec" id="xl" type="button">تنزيل Excel</button></div>
+   ${chart()}${shopsTable()}${ownTable()}${weekTable()}${how()}</details>`;
 }
 // ---------- the 24 hours: the value and the invoices, each on its own scale ----------
 function plot(k, title, win, u) {
@@ -228,7 +241,7 @@ function ownTable() {
   const mx = Math.max(1, ...R.sel.map(c => c.s));
   return `<div class="card"><h2>الساعات بالأرقام</h2><table class="one"><thead><tr><th>الساعة</th><th class="n">المبيعات</th><th class="n">الوزن</th><th class="n">الفواتير</th><th class="n">وزن الفواتير</th><th class="n">متوسط الفاتورة</th><th></th></tr></thead><tbody>${HOURS.filter(h => R.sel[h].n).map(h => { const c = R.sel[h]; return `<tr><td>${span(h)}</td><td class="n">${N(n0(c.s))}</td><td class="n num">${pc(share(c, F.t))}</td><td class="n num">${n0(c.n)}</td><td class="n num">${pc(share(c, F.t, "n"))}</td><td class="n num">${n0(avgInv(c))}</td><td style="width:22%"><i class="br" style="width:${Math.max(0, c.s) / mx * 100}%"></i></td></tr>`; }).join("")}</tbody></table></div>`;
 }
-const how = () => `<div class="card"><details class="how"><summary>الأرقام دي محسوبة إزاي؟</summary><ul><li>الساعة = وقت تسجيل الفاتورة على كاشير الفرع. القيم صافية بعد الخصم، شاملة الضريبة، والمرتجع بيتخصم من الساعة اللي اتعمل فيها.</li><li>وزن المبيعات = مبيعات الساعة ÷ مبيعات نفس الفرع في الفترة كلها، ووزن الفواتير = فواتير الساعة ÷ فواتير نفس الفرع. لو وزن الفواتير أعلى، فالساعة زحمة بفواتير صغيرة.</li><li>متوسط اليوم = مبيعات الساعة ÷ كل أيام الفترة، حتى الأيام اللي مفيهاش بيع في الساعة دي.</li><li>المقارنة دايمًا بنفس أيام الأسبوع (الجمعة قصاد الجمعة)، ويوم النهارده بيتقارن لحد آخر ساعة كاملة بس.</li><li>مفيش تكلفة ولا أرباح في الشاشة دي.</li></ul></details></div>`;
+const how = () => `<div class="card"><details class="how"><summary>الأرقام دي محسوبة إزاي؟</summary><ul><li>قوية / عادية / ضعيفة: الساعة قصاد متوسط ساعات العمل في نفس الاختيار، والمبيعات والفواتير ليهم نفس الوزن. أقل من النص = ضعيفة، و1.3 ضعف أو أكتر = قوية. الرمادي = فيه فواتير في أقل من يوم من كل 10 أيام، يعني غالبًا الفرع مقفول، ومش بيدخل في أضعف 4 ساعات.</li><li>الساعة = وقت تسجيل الفاتورة على كاشير الفرع. القيم صافية بعد الخصم، شاملة الضريبة، والمرتجع بيتخصم من الساعة اللي اتعمل فيها.</li><li>وزن المبيعات = مبيعات الساعة ÷ مبيعات نفس الفرع في الفترة كلها، ووزن الفواتير = فواتير الساعة ÷ فواتير نفس الفرع. لو وزن الفواتير أعلى، فالساعة زحمة بفواتير صغيرة.</li><li>متوسط اليوم = مبيعات الساعة ÷ أيام شغل الفرع في الفترة (اليوم اللي فيه 3 فواتير أو أكتر). أيام القفل الكامل مش بتتحسب، لكن يوم شغل مفيهوش بيع في الساعة دي بيتحسب.</li><li>المقارنة دايمًا بنفس أيام الأسبوع (الجمعة قصاد الجمعة)، ويوم النهارده بيتقارن لحد آخر ساعة كاملة بس.</li><li>مفيش تكلفة ولا أرباح في الشاشة دي.</li></ul></details></div>`;
 
 // ---------- one hour ----------
 function openHour(h) {
@@ -243,17 +256,22 @@ function openHour(h) {
 
 // ---------- drawing ----------
 function render() {
-  R = report(D, U); F = facts(R.sel);
-  $("body").innerHTML = choices() + (R.days < 1 || Math.abs(F.t.s) < .005 ? '<div class="card empty">مفيش مبيعات في الاختيار ده. جرّب فترة تانية.</div>' : kpis() + shopCards() + chart() + shopsTable() + ownTable() + weekTable()) + how();
+  R = report(D, U); F = facts(R.sel); autoRange();
+  $("body").innerHTML = choices() + (R.days < 1 || Math.abs(F.t.s) < .005 ? '<div class="card empty">مفيش مبيعات في الاختيار ده. جرّب فترة تانية.</div>' : strip() + rangeCard() + shopsSimple() + more());
   bind();
 }
 function bind() {
   const all = (s, f) => document.querySelectorAll(s).forEach(f), again = () => { const y = scrollY; render(); scrollTo(0, y); };
   $("from").onchange = e => { if (!e.target.value) return; U.from = e.target.value < D.from ? D.from : e.target.value > today() ? today() : e.target.value; if (U.to < U.from) U.to = U.from; again(); };
   $("to").onchange = e => { if (!e.target.value) return; U.to = e.target.value < D.from ? D.from : e.target.value > today() ? today() : e.target.value; if (U.from > U.to) U.from = U.to; again(); };
-  if ($("shop")) $("shop").onchange = e => { U.shop = +e.target.value; again(); };
   $("wd").onchange = e => { U.wd = +e.target.value; again(); };
-  all("button[data-shop]", b => b.onclick = () => { const i = +b.dataset.shop; U.shop = U.shop === i ? -1 : i; again(); });
+  all("button[data-shop]", b => b.onclick = () => { const i = +b.dataset.shop; U.shop = U.shop === i ? -1 : i; PICK = -1; again(); });
+  all("[data-wk]", b => b.onclick = () => { U.shop = +b.dataset.wk; U.own = false; PICK = -1; render(); document.querySelector(".pickc").scrollIntoView({ block: "center" }); });
+  // first press = the first hour, second press = the last one
+  all("[data-pick]", b => b.onclick = () => { const h = +b.dataset.pick, ix = x => HOURS.indexOf(x), [p, q] = PICK < 0 ? [h, h] : [PICK, h].sort((x, y) => ix(x) - ix(y)); U.own = true; U.a = p; U.b = (q + 1) % 24; PICK = PICK < 0 ? h : -1; again(); });
+  if ($("ra")) { $("ra").onchange = e => { U.own = true; PICK = -1; U.a = +e.target.value; again(); }; $("rb").onchange = e => { U.own = true; PICK = -1; U.b = +e.target.value; again(); }; }
+  if ($("auto")) $("auto").onclick = () => { U.own = false; PICK = -1; again(); };
+  if ($("more")) $("more").ontoggle = e => { U.more = e.target.open; };
   all("button[data-wd]", b => b.onclick = () => { U.wd = +b.dataset.wd; again(); });
   all("[data-a]", b => b.onclick = () => { U.from = b.dataset.a; U.to = b.dataset.b; again(); });
   all("[data-m]", b => b.onclick = () => { U.m = b.dataset.m; again(); });
@@ -261,7 +279,7 @@ function bind() {
   all("[data-h]", b => b.onclick = () => { $("tip").style.display = "none"; openHour(+b.dataset.h); });
   const tip = $("tip");
   all(".col", b => { b.onpointermove = e => { if (e.pointerType === "touch") return; const h = +b.dataset.h, c = R.sel[h]; tip.innerHTML = `<b>${span(h)}</b><br>المبيعات <span class="num">${n0(c.s)}</span> (<span class="num">${pc(share(c, F.t))}</span>)<br>الفواتير <span class="num">${n0(c.n)}</span> (<span class="num">${pc(share(c, F.t, "n"))}</span>)${c.n ? `، متوسطها <span class="num">${n0(avgInv(c))}</span>` : ""}<br>متوسط اليوم <span class="num">${n0(perDay(c))}</span>`; tip.style.display = "block"; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + "px"; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 12) + "px"; }; b.onpointerleave = () => { tip.style.display = "none"; }; });
-  $("xl").onclick = excel;
+  if ($("xl")) $("xl").onclick = excel;
 }
 
 // ---------- Excel ----------
