@@ -575,7 +575,7 @@ async function rPay() {
   const isTerm = PCAT === "term";
   const today = new Date().toISOString().slice(0, 10);
   const inv = j => P.open.filter(o => o[0] === j).sort((a, b) => String(a[3]).localeCompare(String(b[3])));
-  const terms = termList([...(P.terms || []).map(t => t[1]), ...Object.values(PCFG.map || {})]);
+  const terms = termList([...(P.terms || []).map(t => t[1]), ...Object.values(PCFG.map || {})], PCFG.terms);
   const stSel = r => ed ? `<select data-st="${r.j}" aria-label="حالة المورد" style="min-height:34px;padding:2px 6px;font-size:13px">${["0", ...terms, "ت", "م", ""].map(v => `<option value="${v}" ${String(r.st) === v ? "selected" : ""}>${v === "" ? "أخرى" : stLabel(v)}</option>`).join("")}</select>` : `<span class="tag t-info">${esc(stLabel(r.st))}</span>`;
   return `<div class="kp">
    <div class="k"><b class="num">${fm(sum(all, r => r.tot))}</b><span>إجمالي مديونية الموردين · ${fm(all.length)} مورد</span></div>
@@ -640,7 +640,7 @@ async function payUpload(file) {
     if (st) { map[String(sp(j)[0])] = set[String(sp(j)[0])] = st; n++; }   // an empty cell never removes a definition
   }
   await saveTerms(fs, db, set, who(), { file: file.name });
-  PCFG = { map }; logAct("رفع شيت حالات الموردين (" + n + " مورد)");
+  PCFG = { ...PCFG, map }; logAct("رفع شيت حالات الموردين (" + n + " مورد)");
   toast(`تم تحديث حالة ${n} مورد${miss.length ? ` · لم أجد في ICP: ${miss.slice(0, 3).join("، ")}${miss.length > 3 ? " …" : ""}` : ""}`);
   render();
 }
@@ -654,7 +654,7 @@ wire.pay = () => {
   document.querySelectorAll("[data-os]").forEach(b => b.onclick = () => { const s = +b.dataset.os; OPENSUP = OPENSUP === s ? null : s; render(); });
   document.querySelectorAll("[data-st]").forEach(s => s.onchange = async () => {
     const j = +s.dataset.st, map = { ...(PCFG.map || {}) }; map[String(sp(j)[0])] = s.value;
-    try { await saveTerms(fs, db, { [String(sp(j)[0])]: s.value }, who()); PCFG = { map }; logAct("غيّر حالة المورد " + sp(j)[1] + " إلى " + stLabel(s.value)); toast(`نُقل ${sp(j)[1]} إلى «${PCATS.find(c => c[0] === catOf(s.value))[1]}»`); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); }
+    try { await saveTerms(fs, db, { [String(sp(j)[0])]: s.value }, who()); PCFG = { ...PCFG, map }; logAct("غيّر حالة المورد " + sp(j)[1] + " إلى " + stLabel(s.value)); toast(`نُقل ${sp(j)[1]} إلى «${PCATS.find(c => c[0] === catOf(s.value))[1]}»`); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); }
   });
   document.querySelectorAll("[data-paid]").forEach(i => i.onchange = async () => { try { await savePS(+i.dataset.paid, { paid: Math.max(0, +i.value || 0) }); logAct("سجّل مسددًا لمورد"); render(); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); } });
   document.querySelectorAll("[data-note]").forEach(i => i.onchange = async () => { try { await savePS(+i.dataset.note, { note: i.value.slice(0, 300) }); toast("حُفظت الملاحظة"); } catch (e) { toast("تعذّر الحفظ: " + (e.code || e.message)); } });

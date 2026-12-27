@@ -122,9 +122,9 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(760px,calc(100vw - 20p
 <script type="module">
 import { getSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
-import { analyze, rebuy, purchases, verdict, prepare, soldMonth, money, groupOf, monthsBack, addDays, daysTo, ALL, GROUPS, ACTS } from "./stagnant-calc.js";
+import { analyze, rebuy, purchases, verdict, prepare, soldMonth, money, groupOf, monthsBack, addDays, daysTo, setGroups, ALL, GROUPS, ACTS } from "./stagnant-calc.js";
 import { moves, LEVELS } from "./stagnant-move.js";
-import { loadDefs } from "./supplier-def.js";
+import { loadDefs, typesOf } from "./supplier-def.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -160,7 +160,7 @@ async function unlock(keys, uid) {
 
 
 // ---------- state ----------
-let S = null, D = null, TERMS = {}, TYPE = null, LIM = 60, ROWS = [], OPEN = null, MEMO = new Map();
+let S = null, D = null, TERMS = {}, TYPE = null, KINDS = typesOf(), LIM = 60, ROWS = [], OPEN = null, MEMO = new Map();
 const PREF = "eb_stg_view";                    // the period and the limits only: no data
 const U = { place: ALL, months: 6, from: "", to: "", over: 6, need: 3, every: 6, fill: 3, dest: "", kind: "", lvl: "", vat: true, view: "home", watch: false, allBuy: false, cat: "", g: "", sup: "", act: "", q: "", sort: "c", bar: false, flt: false };
 const TABS = { home: "نظرة عامة", stag: "الرواكد", over: "الأوفر ستوك", rebuy: "راكد ولسه بنشتريه", move: "تحويل بين الفروع", extra: "مشتريات زيادة", sups: "الموردين" };
@@ -169,10 +169,10 @@ const SORTS = { c: "الأعلى تكلفة", p: "الأعلى بسعر الجم
 const ROAD = 6, OLD = 30;                      // goods sent and not received yet; days after which a transfer needs a look
 const pl = j => j === ALL ? "المؤسسة" : j === ROAD ? "محوّلة وفي الطريق" : j === D.branches.length ? "المستودع" : D.branches[j] || "مستودع التوالف";
 const statusOf = s => s in TERMS ? TERMS[s] : D.sup[s]?.[1] ?? "", supN = s => s ? D.sup[s]?.[0] || "مورد " + s : "من غير فاتورة شراء";
-const direct = s => TYPE && s in TYPE ? TYPE[s] === "d" : statusOf(s) === "س";      // «س» = a main company of the owner's older list
-const supG = s => groupOf(statusOf(s), direct(s));
-const stL = s => { const v = statusOf(s); const g = supG(s), t = v === "0" ? "كاش" : /^\d+$/.test(v) ? `سداد ${v} يوم` : ""; return g === "dir" ? "شركة مباشر" + (t && " · " + t) : g === "term" ? "مستودع" + (t && " · " + t) : GROUPS[g]; };
-const today = () => D.data_time.slice(0, 10), opt = place => ({ today: today(), from: U.from, to: U.to, over: U.over, need: U.need, place, vat: U.vat, statusOf, direct });
+const typeOf = s => { const t = TYPE && s in TYPE ? TYPE[s] : statusOf(s) === "س" ? "d" : "w"; return KINDS[t] ? t : "w"; };      // «س» = a main company of the owner's older list
+const retOf = s => KINDS[typeOf(s)].ret, supG = s => groupOf(statusOf(s), typeOf(s));
+const stL = s => { const v = statusOf(s); const g = supG(s), t = v === "0" ? "كاش" : /^\d+$/.test(v) ? `سداد ${v} يوم` : ""; return ["cons", "prob", "other"].includes(g) ? GROUPS[g] : KINDS[typeOf(s)].n + (t && " · " + t); };
+const today = () => D.data_time.slice(0, 10), opt = place => ({ today: today(), from: U.from, to: U.to, over: U.over, need: U.need, place, vat: U.vat, statusOf, typeOf, retOf });
 const mon = n => n === 1 ? "شهر" : n === 2 ? "شهرين" : n <= 10 ? n + " شهور" : n + " شهر";
 const dm = d => d ? d.split("-").reverse().join("-") : "—", dt = d => `<span class="num">${dm(d)}</span>`;
 const period = () => `من ${dt(U.from)} إلى ${dt(U.to)}`, isPast = () => U.to < today();
@@ -220,7 +220,7 @@ function home() {
   const vt = U.vat ? "شاملة الضريبة" : "قبل الضريبة", st = ofView("stag"), ex = extras(), exC = sumBy(ex, r => r.c), hasEx = get("extra").some(r => r.had != null);
   const k = (v, l, big, sub) => `<button class="kpi" type="button" data-v="${v}"${v === "new" ? ' data-w="1"' : ""}><span>${l}</span><b class="num">${big}</b><small>${sub}</small></button>`;
   const kt = (v, l, x) => { const t = tot(ofView(v), "", ""); return k(v, l, fm(t.c), `ريال تكلفة · <span class="num">${fm(t.n)}</span> صنف${x || ""}`); };
-  const acts = [["exp", "اسحب المنتهي من الرف"], ["ret", "رجّع للمورد: تحت التصريف"], ["dret", "رجّع للشركات المباشر"], ["swap", "تفاوض على مرتجع أو استبدال"], ["offer", "اعمل عرض تصريف"]].map(([a, l]) => { const t = tot(st.filter(r => r.act === a), "", ""); return t.n ? `<button class="todo" type="button" data-go="${a}"><span><b>${l}</b><small><span class="num">${fm(t.n)}</span> صنف راكد</small></span><b class="num">${fm(t.c)}</b></button>` : ""; }).join("");
+  const acts = [["exp", "اسحب المنتهي من الرف"], ["ret", "رجّع للمورد: تحت التصريف"], ["dret", "رجّع للي مرتجعه سهل"], ["swap", "تفاوض على مرتجع أو استبدال"], ["offer", "اعمل عرض تصريف"]].map(([a, l]) => { const t = tot(st.filter(r => r.act === a), "", ""); return t.n ? `<button class="todo" type="button" data-go="${a}"><span><b>${l}</b><small><span class="num">${fm(t.n)}</span> صنف راكد</small></span><b class="num">${fm(t.c)}</b></button>` : ""; }).join("");
   const mv = (U.place === ALL ? [0, 1, 2, 3, 4] : [U.place]).map(j => [j, { n: new Set(get("move", j).map(r => r.it)).size }]).filter(x => x[1].n);
   const cats = D.cats.filter(c => st.some(r => r.it.k === c)), gs = Object.keys(GROUPS).filter(g => tot(st, g, "").n);
   const cell = (c, g) => { const t = tot(c ? st.filter(r => r.it.k === c) : st, g, ""); return `<td class="n">${t.n ? `<button class="cell" type="button" data-c="${esc(c)}" data-g="${g}"><b class="num">${fm(t.c)}</b><small><span class="num">${fm(t.n)}</span> صنف</small></button>` : '<span class="mute">—</span>'}</td>`; };
@@ -456,7 +456,7 @@ async function excel(full) {
   prepare(D); preset(6);
   try { const p = JSON.parse(localStorage.getItem(PREF) || "[]"); if (p[0]) preset(+p[0]); else if (p[1] >= D.base && p[2] <= today() && p[1] <= p[2]) Object.assign(U, { months: 0, from: p[1], to: p[2] }); if (p[3] >= 1 && p[3] <= 12) U.over = p[3]; if (p[4] >= 1 && p[4] <= 12) U.need = p[4]; if ([1, 3, 6, 9, 12].includes(p[5])) U.every = p[5]; if (p[6] >= 1 && p[6] <= 12) U.fill = p[6]; } catch (e) {}
   // supplier status changed inside the payables screen wins over the sheet; an account without «المستحقات» uses the sheet as it is
-  if (S.owner || S.can("payables")) try { const x = await loadDefs(fs, db); TERMS = x.map; TYPE = x.type; if (!TYPE) toast("افتح شاشة «الموردين وتعريفهم» مرة علشان تقسيمة الشركات المباشر تتسجل."); } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المعروض من الشيت الأصلي."); }
+  if (S.owner || S.can("payables")) try { const x = await loadDefs(fs, db); TERMS = x.map; TYPE = x.type; KINDS = typesOf(x.defs); setGroups(KINDS); if (!TYPE) toast("افتح شاشة «الموردين وتعريفهم» مرة علشان تقسيمة الشركات المباشر تتسجل."); } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المعروض من الشيت الأصلي."); }
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
   logAct("فتح حصر الرواكد والأوفر ستوك");
   render();

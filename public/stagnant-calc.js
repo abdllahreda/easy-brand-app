@@ -13,10 +13,16 @@
 export const ALL = -1;
 export const monthsBack = (d, n) => { const [y, m, dd] = d.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 - n, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(dd, last)); return t.toISOString().slice(0, 10); };
 export const daysTo = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-// groups of suppliers (owner, 2026-12-27): consignment first, then direct companies (goods go back easily), then warehouses with a payment term (a return is negotiated)
+// groups of suppliers (owner, 2026-12-27): consignment and problem first, then the supplier's type: direct company, a type the owner added (its id is the key), warehouse with a payment term.
+// The page fills GROUPS with the owner's own types (setGroups): read it when drawing, never copy it
 export const GROUPS = { dir: "شركات مباشر", cons: "تحت التصريف", term: "مستودعات (فترة سداد)", prob: "شركات مشاكل", other: "غير مصنّف" };
-export const groupOf = (st, direct) => st === "ت" ? "cons" : st === "م" ? "prob" : direct ? "dir" : st === "س" || /^\d+$/.test(String(st ?? "")) ? "term" : "other";
-const grp = (o, s) => groupOf(o.statusOf(s), !!(o.direct && o.direct(s)));
+export function setGroups(types) {      // types = typesOf() of supplier-def.js
+  const g = { ...(types.d ? { dir: types.d.n === "شركة مباشر" ? "شركات مباشر" : types.d.n } : {}), cons: GROUPS.cons, term: `${types.w.n === "مستودع" ? "مستودعات" : types.w.n} (فترة سداد)` };
+  for (const [id, x] of Object.entries(types)) if (id !== "d" && id !== "w") g[id] = x.n;
+  Object.assign(g, { prob: GROUPS.prob, other: GROUPS.other }); for (const k of Object.keys(GROUPS)) delete GROUPS[k]; Object.assign(GROUPS, g);
+}
+export const groupOf = (st, type) => st === "ت" ? "cons" : st === "م" ? "prob" : type === "d" ? "dir" : type && type !== "w" ? type : st === "س" || /^\d+$/.test(String(st ?? "")) ? "term" : "other";
+const grp = (o, s) => groupOf(o.statusOf(s), o.typeOf ? o.typeOf(s) : "");
 const MON = 365.25 / 12, MIN_DAYS = 30;
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const max = (a, b) => (a > b ? a : b);
@@ -82,23 +88,23 @@ export function money(lots, v, vat) {
 export function bySupplier(lots, v, vat, o) {
   const t = new Map();
   for (const l of lots) for (const [s, w] of l.b[5].length ? l.b[5] : [["", 1]]) {
-    const m = money([{ ...l, q: l.q * w }], v, vat), a = t.get(s) || { sup: s, g: s ? grp(o, s) : "other", q: 0, c: 0, p: 0 }; a.q += m.q; a.c += m.c; a.p += m.p; t.set(s, a);
+    const m = money([{ ...l, q: l.q * w }], v, vat), a = t.get(s) || { sup: s, g: s ? grp(o, s) : "other", ret: s && o.retOf ? o.retOf(s) : "talk", q: 0, c: 0, p: 0 }; a.q += m.q; a.c += m.c; a.p += m.p; t.set(s, a);
   }
   return [...t.values()].sort((a, b) => b.c - a.c);
 }
 
 // what to do with it, most urgent first
-export const ACTS = { exp: "منتهي: اسحبه من الرف", move: "حوّله لفرع بيبيعه", ret: "رجّعه للمورد (تحت التصريف)", dret: "رجّعه للشركة المباشر", swap: "تفاوض مع المورد على مرتجع أو استبدال", offer: "اعمله عرض تصريف", stop: "وقّف شراءه لحد ما الزيادة تخلص" };
+export const ACTS = { exp: "منتهي: اسحبه من الرف", move: "حوّله لفرع بيبيعه", ret: "رجّعه للمورد (تحت التصريف)", dret: "رجّعه للمورد (مرتجعه سهل)", swap: "تفاوض مع المورد على مرتجع أو استبدال", offer: "اعمله عرض تصريف", stop: "وقّف شراءه لحد ما الزيادة تخلص" };
 function action(r, o) {
   const live = r.lots.filter(l => !l.exp || l.exp >= o.today);
   if (!live.length) return "exp";
   if (r.place !== ALL && r.to.length) return "move";
   const m = r.sup[0];
   if (r.state === "over") return m && m.g === "cons" ? "ret" : "stop";
-  return !m || !m.sup ? "offer" : m.g === "cons" ? "ret" : m.g === "dir" ? "dret" : live.some(l => l.exp && daysTo(o.today, l.exp) >= 180) ? "swap" : "offer";
+  return !m || !m.sup ? "offer" : m.g === "cons" ? "ret" : m.ret === "easy" && m.g !== "prob" ? "dret" : m.ret !== "no" && live.some(l => l.exp && daysTo(o.today, l.exp) >= 180) ? "swap" : "offer";
 }
 
-// o = { today, from, to (the period, both days included), over (months), place, vat, statusOf, direct (optional: is this supplier a direct company) }
+// o = { today, from, to (the period, both days included), over (months), place, vat, statusOf, typeOf / retOf (optional: the supplier's type, and how his goods go back: easy | talk | no) }
 export function analyze(D, o) {
   const rows = [];
   for (const it of D.items) {
