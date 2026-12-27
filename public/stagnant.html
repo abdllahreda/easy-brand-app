@@ -74,6 +74,11 @@ header .go{font:inherit;font-weight:700;border:0;border-radius:10px;background:#
 .fl{display:flex;gap:7px;flex-wrap:wrap}.fl .chip{font-size:13px;min-height:38px;padding:4px 11px}
 .lk{font:inherit;font-weight:700;color:var(--g);background:none;border:0;padding:6px 0;min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.fbar .q{flex:1 1 220px}.fb{display:none}.fbar select{max-width:210px}
+/* the search and filters box stands out from the results (owner, 2026-12-27); a filter in use is filled */
+.card.flt{background:#dbe6fc!important;border:2px solid #6d8bd2!important;box-shadow:0 8px 22px rgba(29,60,143,.18)!important}.flt .fld{color:var(--g);font-weight:700}
+.flt input,.flt select{background-color:#fff;border:1.5px solid #8ea6dc;color:var(--ink);font-weight:400}.flt input::placeholder{color:var(--mute)}.flt :is(input,select):hover{border-color:var(--g)}.flt :is(input,select):focus-visible{border-color:var(--g);outline:3px solid rgba(29,60,143,.3);outline-offset:1px}
+.flt .seg{border:1.5px solid #8ea6dc}.flt .seg button[aria-pressed=true]{background:var(--g)!important;color:#fff!important}
+.flt input:not(:placeholder-shown),.flt select:not(#sort):has(option:checked:not([value=""])){background-color:#fff3cf;border-color:#a87400;font-weight:700}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.lhead p{margin:0;color:var(--mute);font-size:14px;max-width:75ch}.lhead .btn{flex:none}
 .split.on{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:14px;align-items:start}.side{position:sticky;top:calc(var(--th,0px) + 10px);max-height:calc(100dvh - var(--th,0px) - 24px);overflow:auto}
 .nmb{font:inherit;font-weight:700;color:var(--g);background:none;border:0;padding:0;text-align:start;cursor:pointer;min-height:26px}.nmb:hover{text-decoration:underline}tr.cur>td{background:#e6edfc}
@@ -289,7 +294,7 @@ function list() {
     body += a.length ? `<div class="scroll"><table class="stack tbl">${thead(COLS[v])}<tbody>${a.slice(0, LIM).map(row).join("")}</tbody></table></div>${moreB(a.length)}` : '<div class="empty">لا توجد أصناف بهذا الاختيار.</div>';
   }
   return `${warn()}<div class="lhead"><p>${HINT[v]()} القيم ${U.vat ? "شاملة الضريبة" : "قبل الضريبة"}.</p><button class="btn sec" id="xl" type="button">Excel للمعروض</button></div>
-  <section class="card">${filters()}</section><div class="split${OPEN && wide() ? " on" : ""}"><section class="card main">${head}${body}</section>${OPEN && wide() ? `<aside class="card side" id="side" aria-label="تفاصيل الصنف">${details(OPEN.r)}</aside>` : ""}</div><section class="card">${how()}</section>`;
+  <section class="card flt">${filters()}</section><div class="split${OPEN && wide() ? " on" : ""}"><section class="card main">${head}${body}</section>${OPEN && wide() ? `<aside class="card side" id="side" aria-label="تفاصيل الصنف">${details(OPEN.r)}</aside>` : ""}</div><section class="card">${how()}</section>`;
 }
 const wide = () => innerWidth >= 1100, keyOf = r => r.it.c + (r.d || "") + (r.sup && typeof r.sup === "string" ? r.sup : "");
 function render() {
