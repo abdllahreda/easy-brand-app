@@ -156,7 +156,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .pp.inc b{color:light-dark(#0c5a3f,#7ee0b4);font-size:14px}
 .pl-cat{direction:ltr;unicode-bidi:isolate;text-align:start;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-subgrp{position:relative}
-.pl-sub{position:sticky;top:calc(var(--th,0px) + var(--gh,46px));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;height:36px;background:color-mix(in srgb,light-dark(#eef4ff,#172844) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--gt);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.pl-sub{position:sticky;top:calc(var(--th,0px) + var(--gh,46px));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;height:36px;background:light-dark(#eef4ff,#172844);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--gt);transition:top .22s cubic-bezier(.2,.8,.2,1)}
 .pl-sub .pl-sub-t{direction:ltr;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-pct{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:12px;background:var(--g2);color:var(--gt);white-space:nowrap}
 .pl-val{display:inline-block;padding:3px 10px;border-radius:9px;font-weight:700;font-size:14px;background:light-dark(#dcfce7,#133326);color:light-dark(#166534,#7ee0b4);white-space:nowrap}
@@ -288,7 +288,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-pill[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--pc,var(--br,var(--g)))}
 .tb-pill[aria-pressed=true] .tb-dot{background:#fff!important}
 .tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:clip}
-.tb-gh{position:sticky;top:var(--th,0px);z-index:12;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.tb-gh{position:sticky;top:var(--th,0px);z-index:12;height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 96%,var(--card));border-bottom:1px solid var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
 .tb-gh.tb-gh-b{height:54px;justify-content:space-between}
 .tb-gh-s{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .tb-gh-c{font-size:12px;font-weight:600;color:var(--mute);margin-top:1px}
@@ -444,7 +444,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .inc-vsel{flex:0 1 auto;max-width:56%;min-width:130px;height:32px;min-height:32px;padding:0 10px;border:1px solid light-dark(#cfd9d5,#334b44);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inc-vsel.on{border-color:var(--gc,var(--br));background:color-mix(in srgb,var(--gc,var(--br)) 10%,var(--card));color:var(--ink)}
 @media(max-width:640px){.inc-vsel{max-width:50%;min-width:110px;font-size:11.5px;padding:0 7px}}
-.inc-vh{position:sticky;top:calc(var(--th,0px) + var(--gh,54px));z-index:10;min-height:42px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 16px;background:color-mix(in srgb,var(--br,var(--g)) 8%,color-mix(in srgb,var(--card) 96%,transparent));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);font-size:13px;transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.inc-vh{position:sticky;top:calc(var(--th,0px) + var(--gh,54px));z-index:10;min-height:42px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:7px 16px;background:color-mix(in srgb,var(--br,var(--g)) 8%,var(--card));border-bottom:1px solid var(--line);font-size:13px;transition:top .22s cubic-bezier(.2,.8,.2,1)}
 .tb-grp .inc-v thead th{top:calc(var(--th,0px) + var(--gh,54px) + var(--vh,42px))}
 .inc-vh-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .inc-vno{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;color:var(--ink)}
@@ -538,8 +538,8 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .aud-v.gdone{border-color:light-dark(#86efac,#1f5c3e)}
 .aud-v.gdone>.aud-vh{background:light-dark(#ecfdf5,#102a1f)}
 .aud-vh{padding:10px 14px;background:color-mix(in srgb,var(--bg) 72%,var(--card));border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
-.aud-v:not(.aud-sum)>.aud-vh{position:sticky;top:var(--th,0px);z-index:10;background:color-mix(in srgb,var(--bg) 92%,var(--card));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:top .22s cubic-bezier(.2,.8,.2,1)}
-.aud-v.gdone:not(.aud-sum)>.aud-vh{background:color-mix(in srgb,light-dark(#ecfdf5,#102a1f) 94%,transparent)}
+.aud-v:not(.aud-sum)>.aud-vh{position:sticky;top:var(--th,0px);z-index:10;background:color-mix(in srgb,var(--bg) 92%,var(--card));transition:top .22s cubic-bezier(.2,.8,.2,1)}
+.aud-v.gdone:not(.aud-sum)>.aud-vh{background:light-dark(#ecfdf5,#102a1f)}
 .aud-v:not(.aud-sum) thead th{top:calc(var(--th,0px) + var(--avh,48px))}
 .aud-vh.fold-h{cursor:pointer;user-select:none}
 .aud-vh.fold-h:hover{filter:brightness(.98)}
@@ -759,8 +759,9 @@ function showDenied(msg) {
   D = null; $('app').style.display = 'none'; $('err').textContent = msg;
   $('lock').classList.remove('loading'); $('lock').classList.add('denied'); $('lock').style.display = 'grid';
 }
+let DATA_VER = 0, TR_VER = 0, INC_VER = 0;
 function openData(d, stamp, fromCache) {
-  D = d; if (stamp != null) { STAMP = stamp; $('stamp').textContent = STAMP; }
+  D = d; DATA_VER++; INC_VER++; if (stamp != null) { STAMP = stamp; $('stamp').textContent = STAMP; }
   $('pw').value = ''; $('lock').style.display = 'none'; $('lock').classList.remove('loading', 'denied'); $('app').style.display = 'block';
   if (!view || (view !== 'all' && !D.b[view])) view = D.scope === 'all' ? 'all' : Object.keys(D.b)[0];
   if (!fromCache && SESS && SESS.uid && window.EB_FAST) EB_FAST.setData(SESS.uid, 'inv', {stamp: STAMP, data: d}).catch(() => {});
@@ -908,13 +909,14 @@ async function openLive(v) {
 }
 function liveReset() {
   if (LIVE_D === D) for (const [i, o] of ORIG) { const r = stockRow(i), p = pxOf(i); if (r && o.st) r[1] = o.st; if (p && o.bat) p[3] = o.bat; }
-  ORIG.clear(); LIVE = ''; LIVE_T = ''; LIVE_D = D;
+  ORIG.clear(); LIVE = ''; LIVE_T = ''; LIVE_D = D; DATA_VER++; INC_VER++;
 }
 function liveApply(L) {
   liveReset();
   for (const [i, st] of L.s) { const r = stockRow(i); if (!r) continue; const o = ORIG.get(i) || {}; if (!o.st) o.st = r[1]; ORIG.set(i, o); r[1] = st; }
   for (const [i, b] of L.b) { const p = pxOf(i); if (!p) continue; const o = ORIG.get(i) || {}; if (!o.bat) o.bat = p[3]; ORIG.set(i, o); p[3] = b; }
   LIVE_T = L.data_time; LIVE_RS = L.rs || null; LIVE_INC = Array.isArray(L.inc) ? L.inc : null; LIVE_DAY = L.day || '';
+  DATA_VER++; INC_VER++;
 }
 // redraw only when it does not disturb the user (typing, an open «التشغيلات» list); otherwise at the next check
 function liveRender(now) {
@@ -970,12 +972,13 @@ function hideSug() { $('sug').classList.remove('on'); SUGI = -1; }
 function suggest() {
   const q = $(SUGT), box = $('sug'); if (!q || document.activeElement !== q || !D) return hideSug();
   const w = nrm(q.value).trim().split(' ').filter(Boolean); if (!w.length || w.join('').length < 2) return hideSug();
-  const tot = new Map(D.stock.map(r => [r[0], r[1].reduce((a, x) => a + x, 0)]));
-  const cand = [];
+  if (!D._nrm || D._nrm.d !== D) D._nrm = {d: D, a: D.items.map(x => nrm(x[1]))};
+  if (!D._tot || D._tot.v !== DATA_VER) D._tot = {v: DATA_VER, m: new Map(D.stock.map(r => [r[0], r[1].reduce((a, x) => a + x, 0)]))};
+  const nArr = D._nrm.a, tot = D._tot.m, cand = [];
   for (let i = 0; i < D.items.length; i++) {
     const x = D.items[i]; if (SUGT === 'q' && Q.cat && x[2] !== Q.cat) continue;
-    const h = nrm(x[1]) + ' ' + x[0]; if (!w.every(k => h.includes(k)) && !EB_SCAN.has(x[3], q.value)) continue;
-    cand.push([i, (nrm(x[1]).startsWith(w[0]) || String(x[0]).startsWith(w[0]) ? 0 : 1), -(tot.get(i) || 0)]);
+    const nm = nArr[i], h = nm + ' ' + x[0]; if (!w.every(k => h.includes(k)) && !EB_SCAN.has(x[3], q.value)) continue;
+    cand.push([i, (nm.startsWith(w[0]) || String(x[0]).startsWith(w[0]) ? 0 : 1), -(tot.get(i) || 0)]);
   }
   cand.sort((a, b) => a[1] - b[1] || a[2] - b[2]);
   const top = cand.slice(0, 10); if (!top.length) return hideSug();
@@ -999,6 +1002,7 @@ function pickSug(i) {
   Q.q = D.items[i][1]; LIMIT = {}; render();
 }
 function syncSticky() {
+  // Batch ALL layout reads first, then apply ALL writes (zero layout thrashing)
   const dm = window.EB_DEMO ? document.querySelector('body>div[style*="sticky"]') : null;
   const dh = dm ? dm.getBoundingClientRect().height : 0;
   const s = $('sbar'), n = document.querySelector('nav.sub'), md = document.querySelector('.tb-mode'), flt = document.querySelector('.flt-stick');
@@ -1008,6 +1012,15 @@ function syncSticky() {
   const fh = flt ? flt.getBoundingClientRect().height : 0;
   const ghEl = document.querySelector('.tb-gh');
   const gh = ghEl && getComputedStyle(ghEl).display !== 'none' ? ghEl.getBoundingClientRect().height : 46;
+  const incReads = [], audReads = [];
+  document.querySelectorAll('.inc-v').forEach(v => {
+    const vh = v.querySelector('.inc-vh');
+    if (vh) incReads.push([v, vh.getBoundingClientRect().height]);
+  });
+  document.querySelectorAll('.aud-v:not(.aud-sum)').forEach(v => {
+    const vh = v.querySelector('.aud-vh');
+    if (vh) audReads.push([v, vh.getBoundingClientRect().height]);
+  });
   const rt = document.documentElement.style;
   rt.setProperty('--dh', dh.toFixed(1) + 'px');
   rt.setProperty('--sh', (dh + sh).toFixed(1) + 'px');
@@ -1016,31 +1029,31 @@ function syncSticky() {
   rt.setProperty('--th', (dh + sh + nh + mh + fh).toFixed(1) + 'px');
   rt.setProperty('--gh', gh.toFixed(1) + 'px');
   rt.setProperty('--sh2', '36px');
-  document.querySelectorAll('.inc-v').forEach(v => {
-    const vh = v.querySelector('.inc-vh');
-    if (vh) v.style.setProperty('--vh', vh.getBoundingClientRect().height.toFixed(1) + 'px');
-  });
-  document.querySelectorAll('.aud-v:not(.aud-sum)').forEach(v => {
-    const vh = v.querySelector('.aud-vh');
-    if (vh) v.style.setProperty('--avh', vh.getBoundingClientRect().height.toFixed(1) + 'px');
-  });
+  for (const [v, h] of incReads) v.style.setProperty('--vh', h.toFixed(1) + 'px');
+  for (const [v, h] of audReads) v.style.setProperty('--avh', h.toFixed(1) + 'px');
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSticky);
-let _sy = 0, _sa = 0;
+let _sy = 0, _sa = 0, _scRaf = 0;
 addEventListener('scroll', () => {
-  if ($('sug').classList.contains('on')) suggest();
-  const y = window.scrollY || 0, dy = y - _sy; _sy = y;
-  if (y < 90) { _sa = 0; document.body.classList.remove('hdr-hide'); return; }
-  if (Math.abs(dy) < 2) return;
-  _sa = (dy > 0) === (_sa > 0) ? _sa + dy : dy;
-  if (_sa >= 28 && y > 140) { document.body.classList.add('hdr-hide'); _sa = 0; }
-  else if (_sa <= -14) { document.body.classList.remove('hdr-hide'); _sa = 0; }
+  if (_scRaf) return;
+  _scRaf = requestAnimationFrame(() => {
+    _scRaf = 0;
+    if (typeof _stBtn !== 'undefined' && _stBtn && typeof tbStHide === 'function') tbStHide(true);
+    if ($('sug') && $('sug').classList.contains('on')) suggest();
+    if (typeof tbFabSync === 'function') tbFabSync();
+    const y = window.scrollY || 0, dy = y - _sy; _sy = y;
+    if (y < 90) { _sa = 0; document.body.classList.remove('hdr-hide'); return; }
+    if (Math.abs(dy) < 2) return;
+    _sa = (dy > 0) === (_sa > 0) ? _sa + dy : dy;
+    if (_sa >= 28 && y > 140) { document.body.classList.add('hdr-hide'); _sa = 0; }
+    else if (_sa <= -14) { document.body.classList.remove('hdr-hide'); _sa = 0; }
+  });
 }, {passive: true});
 addEventListener('resize', () => { hideSug(); if (typeof tbStHide === 'function') tbStHide(true); syncSticky(); });
 
 // ---------- render ----------
+let _tabCntCache = {k: '', tc: 0, uc: null};
 function render() {
-  _icpMatchCache = null;
   if (typeof tbStHide === 'function') tbStHide(true);
   const names = Object.keys(D.b);
   $('meta').innerHTML = `بيانات <span class="num">${esc(D.data_time)}</span> · تحديث <span class="num">${esc(D.generated)}</span>${LIVE_T ? ` · الأرصدة حتى <span class="num">${esc(LIVE_T)}</span>` : ''}`;
@@ -1056,7 +1069,14 @@ function render() {
     ['alerts', 'التحليل الذكي', cnt(x => x.alerts.length)], ['stag', 'الرواكد والإرجاع', cnt(x => x.stag.length)]];
   if (hasCost() && D.order && view === 'all') secs.push(['order', 'طلبية المستودع', D.order.length]);
   // transfers have their own screen (?s=trans); the stock screen does not repeat them
-  if (ONLY) { secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', transLiveCount()], ['urgent', 'تحويلات عاجلة', LIVE_RS ? urgentRows().length : null]); if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req'; }
+  if (ONLY) {
+    const ck = `${DATA_VER}|${TR_VER}|${view}|${URG_DAYS}|${Q.q}|${Q.cat}`;
+    if (_tabCntCache.k !== ck) {
+      _tabCntCache = {k: ck, tc: transLiveCount(), uc: LIVE_RS ? urgentRows().length : null};
+    }
+    secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', _tabCntCache.tc], ['urgent', 'تحويلات عاجلة', _tabCntCache.uc]);
+    if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req';
+  }
   else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
   else if (LIST) { secs.splice(0, secs.length, ['list', 'أصناف الليستة']); sec = 'list'; }
   else { for (const k of ['trans', 'stock']) { const j = secs.findIndex(s => s[0] === k); if (j >= 0) secs.splice(j, 1); } }   // both have their own screens
@@ -1095,7 +1115,7 @@ function render() {
     };
   }
   for (const k of ['cat', 'st', 'ty', 'kind', 'ob', 'dir']) if ($(k)) $(k).onchange = e => { Q[k] = e.target.value; re(); };
-  $('body').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { LIMIT[b.dataset.more] = (LIMIT[b.dataset.more] || 100) + 200; render(); });
+  $('body').querySelectorAll('[data-more]').forEach(b => b.onclick = () => { const def = +b.dataset.def || 100, step = +b.dataset.step || 200; LIMIT[b.dataset.more] = (LIMIT[b.dataset.more] || def) + step; render(); });
   // camera scan: the search box (all sections) and the transfer request list
   if ($('scan_q')) $('scan_q').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) toast('لا يوجد صنف بهذا الباركود: ' + v); Q.q = h.length === 1 ? it(h[0])[1] : v; LIMIT = {}; render(); });
   if ($('scan_rq')) $('scan_rq').onclick = () => EB_SCAN.open(v => { const h = byBarcode(v); if (!h.length) return toast('لا يوجد صنف بهذا الباركود: ' + v); SUGT = 'rq_q'; pickSug(h[0]); toast('تم اختيار: ' + it(h[0])[1]); });
@@ -1889,9 +1909,11 @@ function incRaw() {
   if (window.EB_DEMO && D) return demoIncVouchers();
   return null;
 }
+let _incVCache = {raw: null, items: null, v: null};
 function incVouchers() {
   const raw = incRaw();
   if (!raw) return null;
+  if (_incVCache.raw === raw && _incVCache.items === (D && D.items) && _incVCache.v) return _incVCache.v;
   const now = Date.now(), maxAge = INC_DAYS * 86400000;
   const out = [];
   for (const v of raw) {
@@ -1932,20 +1954,39 @@ function incVouchers() {
     if (!items.length || !from || !to) continue;
     out.push({no, from, to, at, atTxt, by, items, received, recAt, recBy});
   }
-  return out.sort((a, b) => (b.at - a.at) || b.no.localeCompare(a.no));
+  out.sort((a, b) => (b.at - a.at) || b.no.localeCompare(a.no));
+  _incVCache = {raw, items: D && D.items, v: out};
+  return out;
 }
 // ---------- الربط التلقائي بين طلبات التطبيق وأذون سجل السيستم (ICP) ----------
 const ICP_SKEW_MS = 15 * 60000;
 const incLineKey = (v, cd) => `${v.no || ''}|${v.from}|${v.to}|${v.at || 0}|${String(cd)}`;
-let _icpMatchCache = null;
+let _icpMatchCache = null, _icpMatchSig = '';
 function trIcpMatchMap() {
   const vs = incVouchers();
-  if (!vs || !vs.length || !TR.length) return new Map();
-  // Build FIFO voucher lines sorted oldest -> newest
-  const lines = [];
+  const out = new Map();
+  const bySideCode = new Map(), byFromCode = new Map();
+  for (const r of TR) {
+    const cd = String(r.code);
+    const sk = `${r.from}|${r.to}|${cd}`;
+    let a = bySideCode.get(sk); if (!a) { a = []; bySideCode.set(sk, a); } a.push(r);
+    const fk = `${r.from}|${cd}`;
+    let b = byFromCode.get(fk); if (!b) { b = []; byFromCode.set(fk, b); } b.push(r);
+  }
+  out._bySideCode = bySideCode;
+  out._byFromCode = byFromCode;
+  out._effCache = new Map();
+  if (!vs || !vs.length || !TR.length) { out._byLine = new Map(); return out; }
+  // Build FIFO voucher lines sorted oldest -> newest, indexed by from|to|code for O(1) lookup
+  const lines = [], linesByKey = new Map();
   for (const v of vs.slice().sort((a, b) => (a.at - b.at) || a.no.localeCompare(b.no))) {
     for (const itm of v.items) {
-      lines.push({v, code: String(itm.code), total: itm.qty, rem: itm.qty, matchedReqs: [], matchedObjs: []});
+      const cd = String(itm.code);
+      const ln = {v, code: cd, total: itm.qty, rem: itm.qty, matchedReqs: [], matchedObjs: []};
+      lines.push(ln);
+      const lk = `${v.from}|${v.to}|${cd}`;
+      let arr = linesByKey.get(lk); if (!arr) { arr = []; linesByKey.set(lk, arr); }
+      arr.push(ln);
     }
   }
   const activeReqs = TR.filter(r => ['pending', 'approved', 'received'].includes(r.status)).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -1953,14 +1994,15 @@ function trIcpMatchMap() {
   const rejReqs = TR.filter(r => r.status === 'rejected').slice().sort((a, b) => (b.okAt || b.upd || b.at || 0) - (a.okAt || a.upd || a.at || 0));
   const reqs = [...activeReqs, ...rejReqs];
   const REJ_OVER_MS = 48 * 3600000;
-  const out = new Map();
   for (const r of reqs) {
-    const cd = String(r.code), isRej = r.status === 'rejected', rejTs = isRej ? (r.okAt || r.upd || r.at || 0) : 0;
+    const cd = String(r.code), cand = linesByKey.get(`${r.to}|${r.from}|${cd}`);
+    if (!cand) continue;
+    const isRej = r.status === 'rejected', rejTs = isRej ? (r.okAt || r.upd || r.at || 0) : 0;
     let need = r.qty, alloc = 0;
     const hitVs = [];
-    for (const ln of lines) {
+    for (const ln of cand) {
       if (!(need > 0)) break;
-      if (!(ln.rem > 0) || ln.v.from !== r.to || ln.v.to !== r.from || ln.code !== cd) continue;
+      if (!(ln.rem > 0)) continue;
       if (ln.v.at && r.at && ln.v.at < r.at - ICP_SKEW_MS) continue;
       if (isRej && (!ln.v.at || !rejTs || ln.v.at <= rejTs || (ln.v.at - rejTs) > REJ_OVER_MS)) continue;
       const take = Math.min(ln.rem, need);
@@ -2009,7 +2051,8 @@ function trIcpMatchMap() {
   return out;
 }
 function trEffMap() {
-  if (!_icpMatchCache) _icpMatchCache = trIcpMatchMap();
+  const sig = `${TR_VER}|${INC_VER}`;
+  if (!_icpMatchCache || _icpMatchSig !== sig) { _icpMatchCache = trIcpMatchMap(); _icpMatchSig = sig; }
   return _icpMatchCache;
 }
 const NEGO_TAG = '💬 إعادة طلب: ';
@@ -2047,8 +2090,10 @@ function trIsActiveOrDoneRaw(x) {
 }
 function trPartReaskHits(r, icp) {
   const partAt = (icp && icp.latestAt) || r.okAt || r.at || 0;
-  return TR.filter(x =>
-    x.id !== r.id && x.from === r.from && x.to !== r.to && String(x.code) === String(r.code)
+  const cand = trEffMap()._byFromCode.get(`${r.from}|${String(r.code)}`);
+  if (!cand || cand.length < 2) return [];
+  return cand.filter(x =>
+    x.id !== r.id && x.to !== r.to
     && (!partAt || !x.at || x.at >= partAt - 60000)
     && trIsActiveOrDoneRaw(x)
   );
@@ -2056,18 +2101,22 @@ function trPartReaskHits(r, icp) {
 function trEff(r) {
   if (!r) return {status: 'pending', okQty: null, icp: null, nego: false};
   if (r.status === 'cancelled' || r.status === 'dismissed') return {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
-  const m = trEffMap().get(r.id) || null;
+  const em = trEffMap(), ec = em._effCache;
+  if (ec && r.id && ec.has(r.id)) return ec.get(r.id);
+  const m = em.get(r.id) || null;
+  let res;
   if (r.status === 'received') {
-    return {status: 'received', okQty: (m && m.qty > 0) ? m.qty : (r.okQty ?? null), icp: m, nego: false};
-  }
-  if (m && m.qty > 0) {
+    res = {status: 'received', okQty: (m && m.qty > 0) ? m.qty : (r.okQty ?? null), icp: m, nego: false};
+  } else if (m && m.qty > 0) {
     const partDone = m.received && !m.full && trPartReaskHits(r, m).length > 0;
-    return {status: m.received && (m.full || partDone) ? 'received' : 'approved', okQty: m.qty, icp: m, nego: false};
+    res = {status: m.received && (m.full || partDone) ? 'received' : 'approved', okQty: m.qty, icp: m, nego: false};
+  } else if (trNegoActive(r)) {
+    res = {status: 'pending', okQty: null, icp: null, nego: true};
+  } else {
+    res = {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
   }
-  if (trNegoActive(r)) {
-    return {status: 'pending', okQty: null, icp: null, nego: true};
-  }
-  return {status: r.status, okQty: r.okQty ?? null, icp: null, nego: false};
+  if (ec && r.id) ec.set(r.id, res);
+  return res;
 }
 const _icpSyncing = new Set();
 async function trIcpSync() {
@@ -2113,12 +2162,15 @@ function trPrepFmt(ms) {
 }
 function incMatchItem(v, itm) {
   const cd = String(itm.code), win = INC_DAYS * 86400000, now = Date.now();
-  const byLine = trEffMap()._byLine;
+  const em = trEffMap(), byLine = em._byLine;
   const hitM = byLine ? byLine.get(incLineKey(v, cd)) : null;
   let pool = hitM && hitM.size ? [...hitM.values()] : [];
   if (!pool.length) {
-    const act = TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && ['pending', 'approved'].includes(r.status) && (!v.at || !r.at || r.at <= v.at + ICP_SKEW_MS));
-    pool = act.length ? act : TR.filter(r => r.from === v.to && r.to === v.from && String(r.code) === cd && r.status === 'received' && (!v.at || !r.at || (r.at <= v.at + ICP_SKEW_MS && (v.at - r.at) <= win)) && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= win);
+    const cand = em._bySideCode.get(`${v.to}|${v.from}|${cd}`);
+    if (cand && cand.length) {
+      const act = cand.filter(r => ['pending', 'approved'].includes(r.status) && (!v.at || !r.at || r.at <= v.at + ICP_SKEW_MS));
+      pool = act.length ? act : cand.filter(r => r.status === 'received' && (!v.at || !r.at || (r.at <= v.at + ICP_SKEW_MS && (v.at - r.at) <= win)) && (r.recAt || r.okAt || r.at) && (now - (r.recAt || r.okAt || r.at)) <= win);
+    }
   }
   if (!pool.length) return {kind: 'unreq', cls: 'none', lbl: 'بدون طلب مسبق', reqQty: null, sub: '', reqAt: null, prepMs: null};
   const reqQty = pool.reduce((a, r) => a + (r.qty || 0), 0);
@@ -2135,9 +2187,12 @@ function incMatchItem(v, itm) {
   }
   return {kind: 'diff', cls: 'more', lbl: `⬆ أكثر من المطلوب (${fq(itm.qty)} بدل ${fm(reqQty)})`, reqQty, sub: note, reqAt, prepMs};
 }
+let _prepCache = {sig: '', v: null};
 function incPrepStats() {
   const allV = incVouchers();
   if (!allV || !D || !D.branches) return [];
+  const sig = `${TR_VER}|${INC_VER}`;
+  if (_prepCache.sig === sig && _prepCache.v) return _prepCache.v;
   const byBr = new Map(D.branches.map(b => [b, []]));
   for (const v of allV) {
     if (!v.from || !v.at || !byBr.has(v.from)) continue;
@@ -2155,11 +2210,13 @@ function incPrepStats() {
     const med = s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     out.push({b, n: s.length, avg, med, grade: trPrepGrade(avg)});
   }
-  return out.sort((a, c) => {
+  out.sort((a, c) => {
     if ((a.n > 0) !== (c.n > 0)) return a.n > 0 ? -1 : 1;
     if (a.n > 0 && a.avg !== c.avg) return a.avg - c.avg;
     return brRank(a.b) - brRank(c.b);
   });
+  _prepCache = {sig, v: out};
+  return out;
 }
 function rPrepBar() {
   const stats = incPrepStats();
@@ -2443,7 +2500,9 @@ function rInc() {
     const vSelHtml = `<select class="inc-vsel${selV !== 'all' ? ' on' : ''}" style="--gc:${gCol}" data-ivsel="${esc(gb)}" aria-label="اختيار إذن ${esc(gLbl)}"><option value="all" ${selV === 'all' ? 'selected' : ''}>كل الأذون (${fm(vs.length)})</option>${vOpts}</select>`;
     h += `<section class="tb-grp" style="--br:${gCol}">
       <div class="tb-gh tb-gh-b"><div class="tb-gh-t"><i class="tb-dot" style="background:${gCol};width:12px;height:12px"></i><div class="tb-gh-s"><span style="color:${gCol}">${gPrefix}${esc(gLbl)}</span><span class="tb-gh-c">${gSub}</span></div></div>${vSelHtml}</div>`;
-    for (const v of shownVs) {
+    const incLimK = 'incv_' + st + '_' + gb, incLimN = LIMIT[incLimK] || 25;
+    const pageVs = shownVs.slice(0, incLimN);
+    for (const v of pageVs) {
       const vQty = v.items.reduce((a, x) => a + x.qty, 0);
       const isOld = !v.received && v.at && (now - v.at) >= 86400000;
       const ageTxt = !v.received && v.at ? 'منذ ' + trSince(v.at) : '';
@@ -2483,6 +2542,7 @@ function rInc() {
         </tbody></table></div>
       </div>`;
     }
+    if (shownVs.length > incLimN) h += `<button class="more" data-more="${esc(incLimK)}" data-def="25" data-step="25">عرض المزيد من الأذون (${fm(shownVs.length - incLimN)} متبقٍ)</button>`;
     h += `</section>`;
   }
   return h;
@@ -3242,7 +3302,7 @@ const trUrgLim = () => Math.max(1, Math.min(500, Math.floor(+(TR_BAN && TR_BAN.u
 const trClnLim = () => Math.max(1, Math.min(1000, Math.floor(+(TR_BAN && TR_BAN.clnLimit)) || 70));
 function trStart() {
   if (TR_OFF || !(ONLY || LIST_OUT) || !trMe() || !window.EB_TR) return;
-  TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_ERR = ''; if (D) keepFocus(); },
+  TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_VER++; TR_ERR = ''; if (D) keepFocus(); },
     () => { TR_ERR = 'تعذّر تحميل طلبات التحويل. تأكد من الاتصال بالإنترنت ثم اضغط «تحديث».'; if (D) keepFocus(); });
   if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (D) keepFocus(); });
   if (window.EB_AUDIT) {
@@ -3349,7 +3409,6 @@ document.addEventListener('click', e => {
   if (_stBtn) tbStHide(true);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && _stBtn) tbStHide(true); });
-addEventListener('scroll', () => { if (_stBtn) tbStHide(true); }, {passive: true});
 const trWaiting = () => TR.filter(r => trEff(r).status === 'pending' && (view === 'all' ? trCan(r.to) : r.to === view)).length;
 const trTrackOpen = () => TR.filter(r => ['pending', 'approved', 'rejected'].includes(trEff(r).status) && (view === 'all' ? true : r.from === view)).length;
 
@@ -3909,7 +3968,6 @@ function tbFabSync() {
   const r = card.getBoundingClientRect();
   fab.classList.toggle('on', r.bottom < 80);
 }
-addEventListener('scroll', tbFabSync, {passive: true});
 
 async function trSaveBanner(txt, urgV, clnV) {
   const urgLimit = Math.max(1, Math.min(500, Math.floor(+urgV) || trUrgLim()));
