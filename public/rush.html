@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ساعات الذروة</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px;box-shadow:0 2px 10px #0002;transition:transform .22s cubic-bezier(.2,.8,.2,1);will-change:transform}
+body.hdr-hide{--th:var(--dh,0px)}
+body.hdr-hide header{transform:translateY(calc(-100% - var(--dh,0px) - 8px));pointer-events:none}
+.wrap{max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px}h2{margin:0 0 8px;font-size:18px}
+header small{color:#dde5f5}header a,header button.l{color:#fff;font:inherit;font-size:14px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.subbar{background:var(--g);color:#dde5f5;font-size:12px;padding:0 18px 8px}.subbar:empty{display:none}
+main{padding:18px 14px 50px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;overflow:clip}
+.kp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.k b{display:block;font-size:22px}.k span{font-size:13px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.mute{color:var(--mute)}.small{font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:42px;cursor:pointer;color:inherit}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+.pri{background:var(--g);color:#fff}.sec{background:var(--g2);color:var(--g)}
+input[type=date],input[type=search],select,textarea{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink)}
+select{max-width:100%}
+.scroll{overflow-x:clip}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:var(--th,0px);z-index:6;box-shadow:inset 0 -1px 0 var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:761px) and (max-width:1040px){.scroll{overflow-x:auto}.scroll thead th{top:0}}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:700;background:var(--bg)}
+.nm{font-weight:500}.cd{display:block;font-size:12px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 10px}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:60;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:18px}header a,header button.l{padding:4px 10px;font-size:13px;min-height:32px}nav.tabs{margin-top:6px}nav.tabs button{padding:4px 11px;min-height:32px;font-size:13px}.subbar{padding:0 12px 6px}.scroll{max-height:none;overflow-y:visible}.row>.fld{flex:1 1 140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,.card.sel,.more,#toast{display:none!important}main{padding:0}.card{border:0;padding:0}.scroll{max-height:none;overflow:visible}thead th{position:static}}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.presets .chip{font-size:13px;min-height:38px;padding:4px 12px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
+.kp .k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.k .pr{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;color:var(--ink,inherit)}.k .pr i{font-style:normal;white-space:nowrap}.k .pr strong{font-size:15px}@media(max-width:760px){.kp .k:last-child{grid-column:1/-1}}.neg{color:var(--bad)}
+.kp .k b{font-size:19px;line-height:1.35}.kp .k:last-child{grid-column:auto!important}
+.hr{direction:rtl;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.shops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.sc{font:inherit;color:inherit;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;cursor:pointer;min-width:0;display:flex;flex-direction:column;justify-content:flex-start}.sc:hover{border-color:var(--g)}.sc[aria-pressed=true]{border:2px solid var(--g);padding:12px}
+.sc h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:6px}.sc h3 span{font-size:12.5px;font-weight:400;color:var(--mute)}.sc .pk{font-size:17px;font-weight:700;color:var(--g)}.sc p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.sp{display:flex;align-items:flex-end;gap:1px;height:40px;margin:8px 0 6px}.sp i{flex:1;background:#b9c9ee;border-radius:2px 2px 0 0;min-height:1px}.sp i.on{background:var(--g)}
+.plot{position:relative;display:flex;align-items:flex-end;gap:3px;height:230px;border-bottom:1px solid #b9c7c2;margin-top:26px;background:repeating-linear-gradient(to top,transparent 0 56.5px,var(--line) 56.5px 57.5px)}
+.col{flex:1;height:100%;min-width:0;padding:0;border:0;background:none;position:relative;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font:inherit}.col:hover,.col[aria-pressed=true]{background:#1d3c8f12}
+.col>i{display:block;width:100%;max-width:26px;background:#8fa9e3;border-radius:4px 4px 0 0}.col.on>i{background:var(--g)}
+.col>u{position:absolute;inset-inline:0;margin:auto;width:100%;max-width:32px;height:2px;background:#b06a00}
+.col>b{position:absolute;inset-inline:-30px;text-align:center;font-size:12.5px;color:var(--ink);pointer-events:none}
+.ax{display:flex;gap:3px;font-size:12px;color:var(--mute)}.ax span{flex:1 1 0;width:0;display:flex;justify-content:center;white-space:nowrap}
+.lg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.hm{table-layout:fixed;border-spacing:2px}.hm th,.hm td{border:0;padding:5px 3px;text-align:center;vertical-align:middle}.hm thead th{font-size:13px;font-weight:700;color:var(--ink)}.hm thead button{font:inherit;font-weight:700;color:var(--g);background:none;border:0;padding:4px 0;min-height:32px;cursor:pointer;width:100%}
+.hm tbody th{font-weight:500;font-size:13px;white-space:nowrap}.hm td{border-radius:6px;line-height:1.25}.hm td b{display:block;font-size:14px}.hm td small{font-size:12px}.hm td.w{color:#fff}.hm td.pk{box-shadow:inset 0 0 0 2.5px #b06a00}
+.hm tr.pt th,.hm tr.pt td{background:var(--bg);font-weight:700;border-radius:6px;padding:7px 3px}.hm tr.pt th{white-space:normal;text-align:start;padding-inline-start:8px}.hm tr.pt small{font-weight:400;color:var(--mute)}
+.hm tr.h{cursor:pointer}.hm tr.h:hover th{color:var(--g);text-decoration:underline}.hm tfoot td,.hm tfoot th{border-top:2px solid var(--line);font-size:14px}
+.hm.wk td{padding:7px 2px}.hm.wk td b{font-size:13px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}.hd h2{margin:0}
+.one th,.one td{vertical-align:middle}.one i.br{display:block;height:10px;border-radius:0 4px 4px 0;background:#8fa9e3}[dir=rtl] .one i.br{border-radius:4px 0 0 4px}
+#doc{width:min(720px,calc(100vw - 20px));max-height:88vh;border:0;border-radius:18px;padding:18px;color:inherit;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.3)}#doc::backdrop{background:rgba(15,23,42,.45)}#doc thead th{position:static}
+#tip{position:fixed;z-index:70;background:#10231e;color:#fff;border-radius:10px;padding:7px 11px;font-size:13px;line-height:1.6;pointer-events:none;display:none;max-width:240px}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.presets .chip{font-size:13px;min-height:38px;padding:4px 12px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:6px 12px;min-height:40px;cursor:pointer;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
+details.how summary{cursor:pointer;color:var(--g);font-size:14px;min-height:28px}.how li{margin-bottom:4px}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:26px}.ph{margin:4px 0 0;font-size:15px}.ph small{font-weight:400}.hm td small{display:block}.hm td .sec2{white-space:nowrap}.hm th:first-child{width:14%}
+@media(max-width:1000px){.kp{grid-template-columns:repeat(3,minmax(0,1fr))}.shops{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.plots{grid-template-columns:1fr;gap:16px}.shops{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.sc{flex:0 0 190px;scroll-snap-align:center}
+ .plot{gap:2px;height:190px}.ax{gap:2px;font-size:11px}.card{padding:12px}.hm{border-spacing:1px}.hm th,.hm td{padding:4px 1px}.hm thead th,.hm tbody th{font-size:11px}.hm thead button{font-size:11px}.hm td b{font-size:12px}.hm td small,.hm tfoot td{font-size:10.5px;letter-spacing:-.2px}.hm tr.pt td,.hm tfoot td b,.hm tfoot td{font-size:11px;letter-spacing:-.3px}.hm tr.pt td{padding-inline:0}.hm th:first-child{width:15.5%}.hm tbody th .hr{white-space:normal}.hm.wk td small,.hm.wk tfoot td,.hm.wk tr.pt td{font-size:10px}.hm tr.pt th{padding-inline-start:3px}.hm.wk td b{font-size:11px}.seg{width:100%}.seg button{flex:1;padding:6px 4px;font-size:13px}.kp .k b{font-size:18px}}
+@media print{.noprint{display:none!important}}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><small>ايزي براند · Rush Hour</small><h1>ساعات الذروة</h1></div>
+  <div class="row"><button class="l" type="button" data-back title="رجوع للشاشة السابقة"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg> رجوع</button><a href="./">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div></div>
+</div></header>
+<div class="subbar"><div class="wrap" id="meta"></div></div>
+<main><div class="wrap" id="body"><div class="card">جارٍ التحميل…</div></div></main>
+<dialog id="doc" aria-label="تفاصيل الساعة"></dialog>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { getSession, logoutAll, logAct } from "./auth.js";
+import { report, facts, total, share, change, avgInv, perDay, perDayInv, inWindow, windowOf, HOURS, PARTS, WD, dayNo, iso } from "./rush-calc.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = v => Math.round(v || 0).toLocaleString("en-US").replace(/^-0$/, "0");
+const n2 = v => r2(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pc = v => v == null || !isFinite(v) ? "—" : r1(v).toLocaleString("en-US") + "%";
+const N = (t, c = "") => `<b class="num ${c}">${t}</b>`;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 4200); };
+const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
+
+// ---------- the encrypted report data (sales by hour, no cost; never kept on the device) ----------
+async function getDoc(id) { const r = await fetch(EB_URL(FS, id, KEY), { cache: "no-store", headers: await EB_HDR() }); if (!r.ok) throw new Error("HTTP " + r.status); return (await r.json()).fields || {}; }
+async function unlock(keys, uid, name = "rsh") {
+  const f = await getDoc(name + "_index"), idx = JSON.parse(f.vault.stringValue);
+  for (const pw of keys) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+    for (const e of idx.entries) {
+      const key = window.EB_FAST
+        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+      const parts = await Promise.all(e.parts.map(id => getDoc(id).then(d => d.part.stringValue)));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+      return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    }
+  }
+  return null;
+}
+
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+
+// ---------- state ----------
+let S = null, D = null, R = null, F = null;
+const U = { from: "", to: "", shop: -1, wd: -1, m: "s", avg: 0 }, METRIC = { s: "المبيعات", n: "الفواتير", a: "متوسط الفاتورة" };
+const today = () => D.data_time.slice(0, 10), one = () => D.shops.length === 1;
+function presets() {
+  const t = today(), n = dayNo(t), y = +t.slice(0, 4), m = +t.slice(5, 7) - 1, d = (a, b) => iso(Date.UTC(a, b, 1) / 864e5);
+  return [["النهارده", t, t], ["امبارح", iso(n - 1), iso(n - 1)], ["آخر 7 أيام", iso(n - 7), iso(n - 1)], ["آخر 30 يوم", iso(n - 30), iso(n - 1)], ["الشهر ده", d(y, m), t], ["الشهر اللي فات", d(y, m - 1), iso(dayNo(d(y, m)) - 1)], ["آخر 90 يوم", iso(n - 90), iso(n - 1)]].filter(p => p[1] >= D.from);
+}
+// ---------- the hours in words ----------
+const h12 = h => (h % 12 || 12), ap = h => h < 12 ? "ص" : "م";
+const span = (h, len = 1) => { const e = (h + len) % 24; return `<span class="hr">${h12(h)}${ap(h) !== ap(e) ? " " + ap(h) : ""} – ${h12(e)} ${ap(e)}</span>`; };
+const spanT = (h, len = 1) => { const e = (h + len) % 24; return `${h12(h)} ${ap(h)} - ${h12(e)} ${ap(e)}`; };
+const val = c => U.m === "a" ? avgInv(c) : U.avg ? (U.m === "n" ? perDayInv(c) : perDay(c)) : U.m === "n" ? c.n : c.s;
+const pctOf = (c, t) => U.m === "n" ? (t.n ? c.n / t.n * 100 : null) : share(c, t);
+// the other measure under the main one: invoices under the value, value under the invoices
+const second = c => U.m === "a" ? `${n0(c.n)} ف` : U.m === "n" ? `${n0(U.avg ? perDay(c) : c.s)} ر` : `${U.avg ? r1(perDayInv(c)).toLocaleString("en-US") : n0(c.n)} ف`;
+const show = v => v == null ? "—" : U.m === "n" && U.avg ? r1(v).toLocaleString("en-US") : n0(v);
+const unit = () => U.m === "n" ? "فاتورة" : "ريال", what = () => METRIC[U.m] + (U.m === "a" ? "" : U.avg ? " · متوسط اليوم" : " · إجمالي الفترة");
+const delta = v => v == null ? "" : `<span class="${v >= 0 ? "up" : "dn"}"><span class="num">${v >= 0 ? "▲" : "▼"} ${pc(Math.abs(v))}</span></span>`;
+const who = () => one() ? "فرع " + D.shops[0].name : U.shop < 0 ? "كل الفروع" : "فرع " + D.shops[U.shop].name;
+
+// ---------- choices ----------
+function choices() {
+  const p = presets(), chip = (a, on, t) => `<button class="chip" type="button" ${a} aria-pressed="${on}">${t}</button>`;
+  return `<div class="card sel noprint"><div class="row">
+   ${one() ? "" : `<label class="fld">الفرع<select id="shop"><option value="-1">كل الفروع</option>${D.shops.map((s, i) => `<option value="${i}" ${U.shop === i ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>`}
+   <label class="fld">من تاريخ<input type="date" id="from" value="${U.from}" min="${D.from}" max="${today()}"></label>
+   <label class="fld">إلى تاريخ<input type="date" id="to" value="${U.to}" min="${D.from}" max="${today()}"></label>
+   <label class="fld">يوم الأسبوع<select id="wd"><option value="-1">كل الأيام</option>${WD.map((w, i) => `<option value="${i}" ${U.wd === i ? "selected" : ""}>${w}</option>`).join("")}</select></label>
+   <button class="btn sec" id="xl" type="button">تنزيل Excel</button></div>
+   <div class="presets">${p.map(x => chip(`data-a="${x[1]}" data-b="${x[2]}"`, x[1] === U.from && x[2] === U.to, x[0])).join("")}</div>
+   <div class="row" style="margin-top:12px"><div class="seg" role="group" aria-label="القيمة">${Object.keys(METRIC).map(k => `<button type="button" data-m="${k}" aria-pressed="${U.m === k}">${METRIC[k]}</button>`).join("")}</div>
+   ${U.m === "a" ? "" : `<div class="seg" role="group" aria-label="طريقة العرض"><button type="button" data-avg="0" aria-pressed="${!U.avg}">إجمالي الفترة</button><button type="button" data-avg="1" aria-pressed="${!!U.avg}">متوسط اليوم</button></div>`}</div></div>`;
+}
+// ---------- headline ----------
+const inv = c => `<span class="num">${n0(c.n)}</span> ${c.n % 100 >= 3 && c.n % 100 <= 10 ? "فواتير" : "فاتورة"}`;
+function kpis() {
+  const t = F.t, c = R.cmp && change(total(R.cmp.now), total(R.cmp.old)), cn = R.cmp && change(total(R.cmp.now), total(R.cmp.old), "n"), k = (l, v, s) => `<div class="k"><span>${l}</span><b>${v}</b><small>${s}</small></div>`, vs = v => v == null ? "" : `<br>${delta(v)} عن الفترة اللي قبلها`;
+  return `<div class="kp">${k("صافي المبيعات بالضريبة", `<span class="num">${n0(t.s)}</span>`, `متوسط اليوم <span class="num">${n0(perDay(t))}</span>${vs(c)}`)}
+   ${k("عدد الفواتير", `<span class="num">${n0(t.n)}</span>`, `متوسط الفاتورة <span class="num">${n0(avgInv(t))}</span> ريال${vs(cn)}`)}
+   ${k("أعلى ساعة بيع", span(F.peak.h), `<span class="num">${pc(share(F.peak, t))}</span> من المبيعات · ${inv(F.peak)}`)}
+   ${k("أزحم ساعة فواتير", span(F.busy.h), `<span class="num">${pc(share(F.busy, t, "n"))}</span> من الفواتير · ${inv(F.busy)}`)}
+   ${k("أقوى 3 ساعات بيع", span(F.top.h, 3), `<span class="num">${pc(share(F.top, t))}</span> من المبيعات و<span class="num">${pc(share(F.top, t, "n"))}</span> من الفواتير`)}
+   ${k("أهدى 3 ساعات", span(F.quiet.h, 3), F.quiet.n ? `<span class="num">${pc(share(F.quiet, t))}</span> من المبيعات و<span class="num">${pc(share(F.quiet, t, "n"))}</span> من الفواتير` : "مفيش فواتير فيها")}</div>`;
+}
+// ---------- a card for every pharmacy ----------
+function shopCards() {
+  if (one()) return "";
+  const all = total(R.all);
+  return `<div class="shops">${D.shops.map((s, i) => { const hs = R.shops[i], f = facts(hs), mx = Math.max(1, ...hs.map(c => c.s));
+    return `<button class="sc" type="button" data-shop="${i}" aria-pressed="${U.shop === i}"><h3>${esc(s.name)}</h3>${f.t.n ? `<p>وزنه من الكل: <b class="num">${pc(share(f.t, all))}</b> مبيعات، <b class="num">${pc(share(f.t, all, "n"))}</b> فواتير</p><div class="sp" aria-hidden="true">${HOURS.map(h => `<i class="${inWindow(f.top, h) ? "on" : ""}" style="height:${Math.max(0, hs[h].s) / mx * 100}%"></i>`).join("")}</div><p>أقوى 3 ساعات</p><div class="pk">${span(f.top.h, 3)}</div><p><b class="num">${pc(share(f.top, f.t))}</b> من مبيعاته، <b class="num">${pc(share(f.top, f.t, "n"))}</b> من فواتيره</p><p style="margin-top:6px">أعلى ساعة بيع: <b>${span(f.peak.h)}</b></p><p>أزحم ساعة فواتير: <b>${span(f.busy.h)}</b></p>` : "<p>مفيش مبيعات في الفترة دي</p>"}</button>`; }).join("")}</div>`;
+}
+// ---------- the 24 hours: the value and the invoices, each on its own scale ----------
+function plot(k, title, win, u) {
+  const v = c => U.avg ? (c.days ? c[k] / c.days : 0) : c[k], f = x => U.avg && k === "n" ? r1(x).toLocaleString("en-US") : n0(x), old = R.cmp && R.cmp.old, at = h => v(R.sel[h]);
+  const mx = Math.max(1e-9, ...HOURS.map(at), ...(old ? HOURS.map(h => v(old[h])) : [])), pk = HOURS.reduce((a, h) => at(h) > at(a) ? h : a), py = x => Math.max(0, x) / mx * 100;
+  return `<h3 class="ph">${title} <small class="mute">${U.avg ? "متوسط اليوم" : "إجمالي الفترة"}</small></h3><div class="plot">${HOURS.map(h => `<button type="button" class="col ${inWindow(win, h) ? "on" : ""}" data-h="${h}" aria-label="${spanT(h)}: ${f(at(h))} ${u}"><i style="height:${py(at(h))}%"></i>${old && old[h][k] > 0 ? `<u style="bottom:${py(v(old[h]))}%"></u>` : ""}${h === pk && at(h) > 0 ? `<b class="num" style="bottom:calc(${Math.max(py(at(h)), old ? py(v(old[h])) : 0)}% + 4px)">${f(at(h))}</b>` : ""}</button>`).join("")}</div>
+   <div class="ax" aria-hidden="true">${HOURS.map((h, i) => `<span>${i % 3 ? "" : h12(h) + " " + ap(h)}</span>`).join("")}</div>`;
+}
+function chart() {
+  const old = R.cmp;
+  return `<div class="card"><div class="hd"><h2>كل ساعة في اليوم: ${esc(who())}</h2><div class="lg"><span><i style="background:var(--g)"></i>أقوى 3 ساعات</span><span><i style="background:#8fa9e3"></i>باقي الساعات</span>${old ? '<span><i style="background:#b06a00;height:3px;vertical-align:3px"></i>الفترة اللي قبلها</span>' : ""}</div></div>
+   <div class="plots"><div>${plot("s", "المبيعات بالريال", F.top, "ريال")}</div><div>${plot("n", "عدد الفواتير", F.topN, "فاتورة")}</div></div>
+   <div class="note" style="margin:8px 0 0">اضغط على أي ساعة تشوف تفاصيلها في كل فرع وكل يوم. نص المبيعات بييجي في <span class="num">${F.half}</span> من الـ24 ساعة.${old ? ` المقارنة مع نفس أيام الأسبوع من <span class="num">${old.from}</span> إلى <span class="num">${old.to}</span>.` : ""}</div></div>`;
+}
+// ---------- hours x (pharmacies or week days) ----------
+const RAMP = ["#ffffff", "#eaf0fb", "#d3dff6", "#b3c7ee", "#8fa9e3", "#4a6cc4", "#3254ab", "#1d3c8f"];
+const shade = (v, mx) => { const i = v > 0 && mx > 0 ? Math.min(7, 1 + Math.floor(v / mx * 6.999)) : 0; return [RAMP[i], i >= 5 ? "w" : ""]; };
+function heat(cols, opt) {
+  const T = cols.map(c => total(c.hs)), own = i => Math.max(0, ...cols[i].hs.map(c => val(c) || 0)), mx = opt.same ? cols.map(() => Math.max(...cols.map((_, i) => own(i)))) : cols.map((_, i) => own(i)), sh = U.m !== "a" && opt.pct;
+  const td = (c, i) => { const v = val(c), [bg, w] = shade(v || 0, mx[i]); return `<td class="${w}${v > 0 && v === own(i) ? " pk" : ""}" style="background:${bg}">${c.n || Math.abs(c.s) > .005 ? `<b class="num">${show(v)}</b>${sh ? `<small class="num">${pc(pctOf(c, T[i]))}</small>` : ""}<small class="sec2">${second(c)}</small>` : '<span class="mute" aria-label="مفيش مبيعات">·</span>'}</td>`; };
+  const part = ([name, hs]) => { const cs = cols.map(c => { const x = total(hs.map(h => c.hs[h])); return x; }); return `<tr class="pt"><th scope="row">${name}</th>${cs.map((c, i) => `<td>${U.m === "a" ? `<span class="num">${show(avgInv(c))}</span>` : `<span class="num">${pc(pctOf(c, T[i]))}</span><small>${pc(U.m === "n" ? share(c, T[i]) : share(c, T[i], "n"))} ${U.m === "n" ? "بيع" : "ف"}</small>`}</td>`).join("")}</tr>${hs.map(h => `<tr class="h" data-h="${h}"><th scope="row">${span(h)}</th>${cols.map((c, i) => td(c.hs[h], i)).join("")}</tr>`).join("")}`; };
+  const foot = c => { if (U.m === "a" || !U.avg) return val(c); return U.m === "n" ? perDayInv(c) : perDay(c); };
+  return `<div class="scroll"><table class="hm ${opt.cls || ""}"><thead><tr><th>الساعة</th>${cols.map(c => `<th>${c.btn ? `<button type="button" ${c.btn}>${esc(c.name)}</button>` : esc(c.name)}</th>`).join("")}</tr></thead><tbody>${PARTS.map(part).join("")}</tbody><tfoot><tr><th scope="row">الإجمالي</th>${T.map(c => `<td><span class="num">${show(foot(c))}</span><small>${second(c)}</small></td>`).join("")}</tr></tfoot></table></div>`;
+}
+const legend = '<div class="lg"><span>أقل <i style="background:#d3dff6;margin:0 2px"></i><i style="background:#8fa9e3;margin:0 2px"></i><i style="background:#1d3c8f;margin:0 2px"></i> أعلى</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2.5px #b06a00"></i>أعلى ساعة</span></div>';
+function shopsTable() {
+  if (one()) return "";
+  const cols = [{ name: "الكل", hs: R.all }, ...D.shops.map((s, i) => ({ name: s.name, hs: R.shops[i], btn: `data-shop="${i}"` }))];
+  return `<div class="card"><div class="hd"><h2>كل فرع، كل ساعة</h2>${legend}</div><div class="note">${what()}.${U.m === "a" ? " وتحته عدد الفواتير (ف)." : ` والنسبة = وزن الساعة من فرعها نفسه، وتحتها ${U.m === "n" ? "قيمة البيع بالريال (ر)" : "عدد الفواتير (ف)"}.`} اللون بيقارن ساعات الفرع ببعضها.</div>${heat(cols, { pct: 1 })}</div>`;
+}
+function weekTable() {
+  if (U.wd >= 0 || R.days < 7) return "";
+  const keep = U.avg; U.avg = 1; const t = heat(WD.map((name, i) => ({ name, hs: R.selWeek[i], btn: `data-wd="${i}"` })), { cls: "wk", same: 1 }), w = what(); U.avg = keep;
+  return `<div class="card"><div class="hd"><h2>أيام الأسبوع والساعات: ${esc(who())}</h2>${legend}</div><div class="note">${w}، يعني متوسط كل سبت مع كل سبت وهكذا. من 12 بالليل لحد 6 الصبح محسوبة على ليلة اليوم اللي قبلها: 1 بالليل بعد الخميس مكتوبة تحت الخميس.</div>${t}</div>`;
+}
+// a single pharmacy session has no table of pharmacies: its hours one by one
+function ownTable() {
+  if (!one()) return "";
+  const mx = Math.max(1, ...R.sel.map(c => c.s));
+  return `<div class="card"><h2>الساعات بالأرقام</h2><table class="one"><thead><tr><th>الساعة</th><th class="n">المبيعات</th><th class="n">الوزن</th><th class="n">الفواتير</th><th class="n">وزن الفواتير</th><th class="n">متوسط الفاتورة</th><th></th></tr></thead><tbody>${HOURS.filter(h => R.sel[h].n).map(h => { const c = R.sel[h]; return `<tr><td>${span(h)}</td><td class="n">${N(n0(c.s))}</td><td class="n num">${pc(share(c, F.t))}</td><td class="n num">${n0(c.n)}</td><td class="n num">${pc(share(c, F.t, "n"))}</td><td class="n num">${n0(avgInv(c))}</td><td style="width:22%"><i class="br" style="width:${Math.max(0, c.s) / mx * 100}%"></i></td></tr>`; }).join("")}</tbody></table></div>`;
+}
+const how = () => `<div class="card"><details class="how"><summary>الأرقام دي محسوبة إزاي؟</summary><ul><li>الساعة = وقت تسجيل الفاتورة على كاشير الفرع. القيم صافية بعد الخصم، شاملة الضريبة، والمرتجع بيتخصم من الساعة اللي اتعمل فيها.</li><li>وزن المبيعات = مبيعات الساعة ÷ مبيعات نفس الفرع في الفترة كلها، ووزن الفواتير = فواتير الساعة ÷ فواتير نفس الفرع. لو وزن الفواتير أعلى، فالساعة زحمة بفواتير صغيرة.</li><li>متوسط اليوم = مبيعات الساعة ÷ كل أيام الفترة، حتى الأيام اللي مفيهاش بيع في الساعة دي.</li><li>المقارنة دايمًا بنفس أيام الأسبوع (الجمعة قصاد الجمعة)، ويوم النهارده بيتقارن لحد آخر ساعة كاملة بس.</li><li>مفيش تكلفة ولا أرباح في الشاشة دي.</li></ul></details></div>`;
+
+// ---------- one hour ----------
+function openHour(h) {
+  const row = (name, c, t, d, cls = "") => `<tr class="${cls}"><td>${esc(name)}</td><td class="n">${N(n0(c.s))}</td><td class="n num">${pc(share(c, t))}</td><td class="n num">${n0(c.n)}</td><td class="n num">${pc(share(c, t, "n"))}</td><td class="n num">${c.n ? n0(avgInv(c)) : "—"}</td><td class="n">${d}</td></tr>`;
+  const cd = i => R.cmp ? delta(change(i < 0 ? R.cmp.nowX.all[h] : R.cmp.nowX.shops[i][h], i < 0 ? R.cmp.oldX.all[h] : R.cmp.oldX.shops[i][h])) || "—" : "—";
+  const w = R.selWeek.map((x, i) => [WD[i], x[h]]).filter(x => x[1].days), mx = Math.max(1, ...w.map(x => perDay(x[1])));
+  $("doc").innerHTML = `<div class="hd"><h2>الساعة ${span(h)}</h2><button class="btn sec" type="button" id="x">إغلاق</button></div><div class="note">من <span class="num">${U.from}</span> إلى <span class="num">${U.to}</span>${U.wd >= 0 ? " · يوم " + WD[U.wd] : ""}</div>
+   <table><thead><tr><th>الفرع</th><th class="n">المبيعات</th><th class="n">وزنها</th><th class="n">الفواتير</th><th class="n">وزنها</th><th class="n">متوسط الفاتورة</th><th class="n">عن قبلها</th></tr></thead><tbody>${D.shops.map((s, i) => row(s.name, R.shops[i][h], total(R.shops[i]), cd(i))).join("")}</tbody>${one() ? "" : `<tfoot>${row("الكل", R.all[h], total(R.all), cd(-1))}</tfoot>`}</table>
+   ${w.length > 1 ? `<h2 style="margin-top:16px;font-size:16px">نفس الساعة في أيام الأسبوع: ${esc(who())}</h2><table class="one"><tbody>${w.map(([n, c]) => `<tr><td style="width:6em">${n}</td><td class="n" style="width:9em">${N(n0(perDay(c)))} <small class="mute"><span class="num">${r1(perDayInv(c))}</span> ف</small></td><td><i class="br" style="width:${Math.max(0, perDay(c)) / mx * 100}%"></i></td></tr>`).join("")}</tbody></table><div class="note">متوسط مبيعات وفواتير (ف) الساعة في اليوم الواحد.</div>` : ""}`;
+  $("x").onclick = () => $("doc").close(); $("doc").onclick = e => { if (e.target === $("doc")) $("doc").close(); }; $("doc").showModal();
+}
+
+// ---------- drawing ----------
+function render() {
+  R = report(D, U); F = facts(R.sel);
+  $("body").innerHTML = choices() + (R.days < 1 || Math.abs(F.t.s) < .005 ? '<div class="card empty">مفيش مبيعات في الاختيار ده. جرّب فترة تانية.</div>' : kpis() + shopCards() + chart() + shopsTable() + ownTable() + weekTable()) + how();
+  bind();
+}
+function bind() {
+  const all = (s, f) => document.querySelectorAll(s).forEach(f), again = () => { const y = scrollY; render(); scrollTo(0, y); };
+  $("from").onchange = e => { if (!e.target.value) return; U.from = e.target.value < D.from ? D.from : e.target.value > today() ? today() : e.target.value; if (U.to < U.from) U.to = U.from; again(); };
+  $("to").onchange = e => { if (!e.target.value) return; U.to = e.target.value < D.from ? D.from : e.target.value > today() ? today() : e.target.value; if (U.from > U.to) U.from = U.to; again(); };
+  if ($("shop")) $("shop").onchange = e => { U.shop = +e.target.value; again(); };
+  $("wd").onchange = e => { U.wd = +e.target.value; again(); };
+  all("button[data-shop]", b => b.onclick = () => { const i = +b.dataset.shop; U.shop = U.shop === i ? -1 : i; again(); });
+  all("button[data-wd]", b => b.onclick = () => { U.wd = +b.dataset.wd; again(); });
+  all("[data-a]", b => b.onclick = () => { U.from = b.dataset.a; U.to = b.dataset.b; again(); });
+  all("[data-m]", b => b.onclick = () => { U.m = b.dataset.m; again(); });
+  all("[data-avg]", b => b.onclick = () => { U.avg = +b.dataset.avg; again(); });
+  all("[data-h]", b => b.onclick = () => { $("tip").style.display = "none"; openHour(+b.dataset.h); });
+  const tip = $("tip");
+  all(".col", b => { b.onpointermove = e => { if (e.pointerType === "touch") return; const h = +b.dataset.h, c = R.sel[h]; tip.innerHTML = `<b>${span(h)}</b><br>المبيعات <span class="num">${n0(c.s)}</span> (<span class="num">${pc(share(c, F.t))}</span>)<br>الفواتير <span class="num">${n0(c.n)}</span> (<span class="num">${pc(share(c, F.t, "n"))}</span>)${c.n ? `، متوسطها <span class="num">${n0(avgInv(c))}</span>` : ""}<br>متوسط اليوم <span class="num">${n0(perDay(c))}</span>`; tip.style.display = "block"; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + "px"; tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 12) + "px"; }; b.onpointerleave = () => { tip.style.display = "none"; }; });
+  $("xl").onclick = excel;
+}
+
+// ---------- Excel ----------
+let XLSX_P = null;
+const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XLSX_P = null; no(new Error("load")); }; document.head.appendChild(sc); });
+async function excel() {
+  let X; try { X = await loadXlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. تأكد من الإنترنت."); }
+  const top = ["ساعات الذروة", `من ${U.from} إلى ${U.to}`, U.wd < 0 ? "كل الأيام" : WD[U.wd], "صافي المبيعات شامل الضريبة", "بيانات حتى " + D.data_time], sets = [...(one() ? [] : [["كل الفروع", R.all]]), ...D.shops.map((s, i) => [s.name, R.shops[i]])];
+  const A = [top, [], ["الفرع", "الساعة", "المبيعات", "وزن المبيعات %", "الفواتير", "وزن الفواتير %", "متوسط الفاتورة", "متوسط مبيعات اليوم"]];
+  for (const [n, hs] of sets) { const t = total(hs); for (const h of HOURS) { const c = hs[h]; A.push([n, spanT(h), r2(c.s), r2(share(c, t) || 0), c.n, r2(share(c, t, "n") || 0), c.n ? r2(avgInv(c)) : "", r2(perDay(c))]); } }
+  const B = [top, [], ["الساعة", ...sets.flatMap(([n]) => [n + " مبيعات", n + " وزن %", n + " فواتير"])], ...HOURS.map(h => [spanT(h), ...sets.flatMap(([, hs]) => [r2(hs[h].s), r2(share(hs[h], total(hs)) || 0), hs[h].n])])];
+  const C = [[...top, who(), "متوسط اليوم الواحد"], [], ["الساعة", ...WD], ...HOURS.map(h => [spanT(h), ...R.selWeek.map(w => w[h].days ? r2(perDay(w[h])) : "")])];
+  const wb = X.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  for (const [t, rows] of [["الفروع والساعات", B], ["التفاصيل", A], ["أيام الأسبوع", C]]) { const ws = X.utils.aoa_to_sheet(rows); ws["!cols"] = rows[2].map(() => ({ wch: 16 })); X.utils.book_append_sheet(wb, ws, t); }
+  X.writeFile(wb, `ساعات الذروة ${U.from} إلى ${U.to}.xlsx`);
+}
+
+// ---------- start ----------
+(async () => {
+  S = await getSession();
+  if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
+  if (S.kind === "blocked" || !S.can("rush")) { $("body").innerHTML = '<div class="card empty">ساعات الذروة غير مفتوحة لحسابك. راجع الإدارة.</div>'; return; }
+  try { D = await unlock(S.keys, S.uid); } catch (e) { D = null; }
+  if (!D) { $("body").innerHTML = `<div class="card empty">${S.owner ? "لم تصل بيانات الساعات بعد. تُحدَّث كل ساعة من جهاز الإدارة." : "ساعات الذروة تحتاج «كل الفروع» في صلاحيات حسابك. راجع الإدارة."}</div>`; return; }
+  [, U.from, U.to] = presets().find(p => p[0] === "آخر 30 يوم") || presets()[0];
+  if (one()) U.shop = 0;
+  $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
+  logAct("فتح ساعات الذروة");
+  render();
+})();
+$("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };
+</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>
