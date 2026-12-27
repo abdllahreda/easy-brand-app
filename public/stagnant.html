@@ -86,7 +86,7 @@ header .go{font:inherit;font-weight:700;border:0;border-radius:10px;background:#
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st3 div{background:var(--bg);border-radius:10px;padding:8px 10px}.st3 span{font-size:12.5px;color:var(--mute)}.st3 b{display:block;font-size:18px;text-align:right}
 .bars{display:flex;gap:4px;align-items:flex-end;height:106px}.bars div{flex:1;min-width:0;text-align:center}.bars i{display:block;background:#b9c6e6;border-radius:3px 3px 0 0;border-bottom:1px solid var(--mute)}.bars i.in{background:var(--g)}.bars small{display:block;font-size:11px;color:var(--mute);line-height:1.5}
 .tg{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:2px 0 0 4px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
-.card.way{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}.card.way small{display:block;color:var(--mute);font-size:12.5px}.card.way .btn{text-decoration:none}.tg.way{background:#e2f1f6;color:#155e75}.road{margin:-4px 0 6px}.tg.ok{background:var(--okbg);color:var(--ok)}.tg.cons{background:#efe8fb;color:#5b3aa6}.tg.term{background:var(--g2);color:var(--g)}.tg.prob,.tg.exp{background:var(--badbg);color:var(--bad)}.tg.other{background:#eceff1;color:#4a5a63}
+.card.way{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}.card.way small{display:block;color:var(--mute);font-size:12.5px}.card.way .btn{text-decoration:none}.tg.way{background:#e2f1f6;color:#155e75}.road{margin:-4px 0 6px}.tg.ok{background:var(--okbg);color:var(--ok)}.tg.cons{background:#efe8fb;color:#5b3aa6}.tg.dir{background:#e0f2e9;color:#0f6b47}.tg.term{background:var(--g2);color:var(--g)}.tg.prob,.tg.exp{background:var(--badbg);color:var(--bad)}.tg.other{background:#eceff1;color:#4a5a63}
 .mx td,.mx th{white-space:nowrap}.mx th[scope]{text-align:start;font-weight:700}.mx td b{font-size:15px}.mx small{display:block;color:var(--mute);font-size:12px}
 .cell small{display:block;color:var(--mute);font-size:12px}.cell{font:inherit;background:none;border:0;color:inherit;cursor:pointer;text-align:end;width:100%;min-height:44px;padding:2px 4px;border-radius:8px}.cell:hover,.cell[aria-pressed=true]{background:var(--g2)}
 .mxs{overflow-x:auto}.mxs thead th{position:static}
@@ -122,6 +122,7 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(760px,calc(100vw - 20p
 import { getSession, logoutAll, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { analyze, rebuy, purchases, verdict, prepare, soldMonth, money, groupOf, monthsBack, addDays, daysTo, ALL, GROUPS, ACTS } from "./stagnant-calc.js";
+import { loadDefs } from "./supplier-def.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -157,7 +158,7 @@ async function unlock(keys, uid) {
 
 
 // ---------- state ----------
-let S = null, D = null, TERMS = {}, LIM = 60, ROWS = [], OPEN = null, MEMO = new Map();
+let S = null, D = null, TERMS = {}, TYPE = null, LIM = 60, ROWS = [], OPEN = null, MEMO = new Map();
 const PREF = "eb_stg_view";                    // the period and the limits only: no data
 const U = { place: ALL, months: 6, from: "", to: "", over: 6, need: 3, vat: true, view: "home", watch: false, every: false, cat: "", g: "", sup: "", act: "", q: "", sort: "c", bar: false, flt: false };
 const TABS = { home: "نظرة عامة", stag: "الرواكد", over: "الأوفر ستوك", rebuy: "راكد ولسه بنشتريه", extra: "مشتريات زيادة", sups: "الموردين" };
@@ -166,8 +167,10 @@ const SORTS = { c: "الأعلى تكلفة", p: "الأعلى بسعر الجم
 const ROAD = 6, OLD = 30;                      // goods sent and not received yet; days after which a transfer needs a look
 const pl = j => j === ALL ? "المؤسسة" : j === ROAD ? "محوّلة وفي الطريق" : j === D.branches.length ? "المستودع" : D.branches[j] || "مستودع التوالف";
 const statusOf = s => s in TERMS ? TERMS[s] : D.sup[s]?.[1] ?? "", supN = s => s ? D.sup[s]?.[0] || "مورد " + s : "من غير فاتورة شراء";
-const stL = s => { const v = statusOf(s); return v === "0" ? "كاش" : /^\d+$/.test(v) ? `سداد ${v} يوم` : GROUPS[groupOf(v)]; };
-const today = () => D.data_time.slice(0, 10), opt = place => ({ today: today(), from: U.from, to: U.to, over: U.over, need: U.need, place, vat: U.vat, statusOf });
+const direct = s => TYPE && s in TYPE ? TYPE[s] === "d" : statusOf(s) === "س";      // «س» = a main company of the owner's older list
+const supG = s => groupOf(statusOf(s), direct(s));
+const stL = s => { const v = statusOf(s); const g = supG(s), t = v === "0" ? "كاش" : /^\d+$/.test(v) ? `سداد ${v} يوم` : ""; return g === "dir" ? "شركة مباشر" + (t && " · " + t) : g === "term" ? "مستودع" + (t && " · " + t) : GROUPS[g]; };
+const today = () => D.data_time.slice(0, 10), opt = place => ({ today: today(), from: U.from, to: U.to, over: U.over, need: U.need, place, vat: U.vat, statusOf, direct });
 const mon = n => n === 1 ? "شهر" : n === 2 ? "شهرين" : n <= 10 ? n + " شهور" : n + " شهر";
 const dm = d => d ? d.split("-").reverse().join("-") : "—", dt = d => `<span class="num">${dm(d)}</span>`;
 const period = () => `من ${dt(U.from)} إلى ${dt(U.to)}`, isPast = () => U.to < today();
@@ -215,7 +218,7 @@ function home() {
   const vt = U.vat ? "شاملة الضريبة" : "قبل الضريبة", st = ofView("stag"), ex = extras(), exC = sumBy(ex, r => r.c), hasEx = get("extra").some(r => r.had != null);
   const k = (v, l, big, sub) => `<button class="kpi" type="button" data-v="${v}"${v === "new" ? ' data-w="1"' : ""}><span>${l}</span><b class="num">${big}</b><small>${sub}</small></button>`;
   const kt = (v, l, x) => { const t = tot(ofView(v), "", ""); return k(v, l, fm(t.c), `ريال تكلفة · <span class="num">${fm(t.n)}</span> صنف${x || ""}`); };
-  const acts = [["exp", "اسحب المنتهي من الرف"], ["ret", "رجّع للمورد: تحت التصريف"], ["swap", "اطلب مرتجع أو استبدال"], ["offer", "اعمل عرض تصريف"]].map(([a, l]) => { const t = tot(st.filter(r => r.act === a), "", ""); return t.n ? `<button class="todo" type="button" data-go="${a}"><span><b>${l}</b><small><span class="num">${fm(t.n)}</span> صنف راكد</small></span><b class="num">${fm(t.c)}</b></button>` : ""; }).join("");
+  const acts = [["exp", "اسحب المنتهي من الرف"], ["ret", "رجّع للمورد: تحت التصريف"], ["dret", "رجّع للشركات المباشر"], ["swap", "تفاوض على مرتجع أو استبدال"], ["offer", "اعمل عرض تصريف"]].map(([a, l]) => { const t = tot(st.filter(r => r.act === a), "", ""); return t.n ? `<button class="todo" type="button" data-go="${a}"><span><b>${l}</b><small><span class="num">${fm(t.n)}</span> صنف راكد</small></span><b class="num">${fm(t.c)}</b></button>` : ""; }).join("");
   const mv = (U.place === ALL ? [0, 1, 2, 3, 4] : [U.place]).map(j => [j, tot(ofView("stag", j).filter(r => r.act === "move"), "", "")]).filter(x => x[1].n);
   const cats = D.cats.filter(c => st.some(r => r.it.k === c)), gs = Object.keys(GROUPS).filter(g => tot(st, g, "").n);
   const cell = (c, g) => { const t = tot(c ? st.filter(r => r.it.k === c) : st, g, ""); return `<td class="n">${t.n ? `<button class="cell" type="button" data-c="${esc(c)}" data-g="${g}"><b class="num">${fm(t.c)}</b><small><span class="num">${fm(t.n)}</span> صنف</small></button>` : '<span class="mute">—</span>'}</td>`; };
@@ -238,7 +241,7 @@ function roadCard() {
 
 // ---------- suppliers ----------
 function supRows() {
-  const m = new Map(), at = s => { let o = m.get(s); if (!o) m.set(s, o = { sup: s, g: s ? groupOf(statusOf(s)) : "other", stag: [0, 0], over: [0, 0], extra: [0, 0], all: 0 }); return o; };
+  const m = new Map(), at = s => { let o = m.get(s); if (!o) m.set(s, o = { sup: s, g: s ? supG(s) : "other", stag: [0, 0], over: [0, 0], extra: [0, 0], all: 0 }); return o; };
   for (const v of ["stag", "over"]) for (const r of ofView(v)) for (const s of r.sup) { const o = at(s.sup)[v]; o[0]++; o[1] += s.c; }
   for (const r of get("extra")) { const o = at(r.sup); o.all += r.c; if (r.extra) { o.extra[0]++; o.extra[1] += r.c; } }
   const w = words();
@@ -351,7 +354,7 @@ function details(r) {
    <h3>المشتريات وكان عندك كام يومها</h3>${pu.length ? `<div class="mxs"><table class="iv"><thead><tr><th>الفاتورة</th><th class="n">اشترينا</th><th class="n">كان عندك</th><th>يكفي</th><th>الحكم</th></tr></thead><tbody>${pu.slice(0, 12).map(x => `<tr${r.d === x.p[0] && r.sup === x.p[1] ? ' class="cur"' : ""}><td>${dt(x.p[0])}<br><small class="mute">${esc(supN(x.p[1]))}</small></td><td class="n"><b class="num">${fq(x.p[2])}</b><br><small class="mute num">${fm(x.p[3] * vt)}</small></td><td class="n"><span class="num">${x.had == null ? "—" : fq(x.had)}</span>${x.had != null && x.road > 0 ? `<br><small class="mute">منهم <span class="num">${fq(x.road)}</span> في الطريق</small>` : ""}</td><td>${x.why || x.cover == null ? "—" : x.cover === 0 ? "—" : months(x.cover)}</td><td>${judge(x)}</td></tr>`).join("")}</tbody></table></div>${pu.length > 12 ? `<div class="note">آخر 12 عملية شراء من <span class="num">${pu.length}</span>.</div>` : ""}` : '<div class="note">مفيش فاتورة شراء من مورد للصنف ده.</div>'}
    ${by.size ? "<h3>الباتشات وفواتيرها</h3>" : ""}${[...by].map(([i, ls]) => { const b = it.bt[i], m = money(ls, it.v, U.vat), n = new Set(b[5].map(s => s[0])).size;
     return `<div class="bx"><b>باتش <span class="num">${esc(b[0] || "بدون رقم")}</span></b> <span class="small mute">ينتهي ${dt(b[1])}</span>${b[1] && b[1] < today() ? ' <span class="tg exp">منتهي</span>' : ""}<div class="small">${ls.map(l => `${esc(pl(l.j))} <b class="num">${fq(l.q)}</b>${l.inn ? ` <span class="mute">(وصل ${dt(l.inn)})</span>` : ""}`).join(" · ")}</div><div class="small mute">التكلفة <b class="num">${fm(m.c)}</b> · الجمهور <b class="num">${fm(m.p)}</b>${b[4] ? " · تكلفة تقديرية" : ""}${extra(i) ? ` · محسوب منه زيادة <b class="num">${fq(extra(i))}</b>` : ""}</div>
-     ${b[5].length ? `<div class="small">${n > 1 ? `الموجود جاي من <b>${n}</b> موردين: ` : "المورد: "}${b[5].map(([s, w]) => `<b>${esc(supN(s))}</b> <span class="tg ${groupOf(statusOf(s))}">${esc(stL(s))}</span>${n > 1 ? ` <span class="num">${fm(w * 100)}%</span>` : ""}`).join("، ")}</div>` : ""}
+     ${b[5].length ? `<div class="small">${n > 1 ? `الموجود جاي من <b>${n}</b> موردين: ` : "المورد: "}${b[5].map(([s, w]) => `<b>${esc(supN(s))}</b> <span class="tg ${supG(s)}">${esc(stL(s))}</span>${n > 1 ? ` <span class="num">${fm(w * 100)}%</span>` : ""}`).join("، ")}</div>` : ""}
      ${b[2] ? `<div class="miss" style="margin:8px 0 0">${SRC[b[2]]}</div>` : ""}
      ${b[6].length ? `<div class="mxs"><table class="iv"><thead><tr><th>الفاتورة</th><th>الأرقام</th><th class="n">الكمية</th><th class="n">تكلفة العلبة</th></tr></thead><tbody>${b[6].map(v => `<tr><td>${dt(v[1])}<br><small class="mute">${v[0] ? esc(supN(v[0])) : "رصيد افتتاحي"}</small></td><td><span class="num">${esc(v[2])}</span>${v[3] ? `<br><small class="mute">المورد <span class="num">${esc(v[3])}</span></small>` : ""}</td><td class="n"><span class="num">${fq(v[4])}</span>${v[5] ? `<br><small class="mute">منها مجاني <span class="num">${fq(v[5])}</span></small>` : ""}</td><td class="n num">${v[6] == null ? "—" : f2(v[6] * vt)}</td></tr>`).join("")}</tbody></table></div>` : ""}
      ${b[7].length ? `<div class="small mute">رجع للمورد من الباتش ده: ${b[7].map(([s, q]) => `${esc(supN(s))} <span class="num">${fq(q)}</span>`).join("، ")}</div>` : ""}</div>`; }).join("")}`;
@@ -427,7 +430,7 @@ async function excel(full) {
   prepare(D); preset(6);
   try { const p = JSON.parse(localStorage.getItem(PREF) || "[]"); if (p[0]) preset(+p[0]); else if (p[1] >= D.base && p[2] <= today() && p[1] <= p[2]) Object.assign(U, { months: 0, from: p[1], to: p[2] }); if (p[3] >= 1 && p[3] <= 12) U.over = p[3]; if (p[4] >= 1 && p[4] <= 12) U.need = p[4]; } catch (e) {}
   // supplier status changed inside the payables screen wins over the sheet; an account without «المستحقات» uses the sheet as it is
-  if (!window.EB_DEMO && (S.owner || S.can("payables"))) try { const s = await fs.getDoc(fs.doc(db, "po_pay", "cfg_terms")); if (s.exists()) TERMS = s.data().map || {}; } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المعروض من الشيت الأصلي."); }
+  if (S.owner || S.can("payables")) try { const x = await loadDefs(fs, db); TERMS = x.map; TYPE = x.type; if (!TYPE) toast("افتح شاشة «الموردين وتعريفهم» مرة علشان تقسيمة الشركات المباشر تتسجل."); } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المعروض من الشيت الأصلي."); }
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
   logAct("فتح حصر الرواكد والأوفر ستوك");
   render();

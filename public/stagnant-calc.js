@@ -13,8 +13,10 @@
 export const ALL = -1;
 export const monthsBack = (d, n) => { const [y, m, dd] = d.split("-").map(Number), t = new Date(Date.UTC(y, m - 1 - n, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(dd, last)); return t.toISOString().slice(0, 10); };
 export const daysTo = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
-export const GROUPS = { cons: "تحت التصريف", term: "فترة سداد", prob: "شركات مشاكل", other: "غير مصنّف" };
-export const groupOf = st => st === "ت" ? "cons" : st === "م" ? "prob" : st === "س" || /^\d+$/.test(String(st ?? "")) ? "term" : "other";
+// groups of suppliers (owner, 2026-12-27): consignment first, then direct companies (goods go back easily), then warehouses with a payment term (a return is negotiated)
+export const GROUPS = { dir: "شركات مباشر", cons: "تحت التصريف", term: "مستودعات (فترة سداد)", prob: "شركات مشاكل", other: "غير مصنّف" };
+export const groupOf = (st, direct) => st === "ت" ? "cons" : st === "م" ? "prob" : direct ? "dir" : st === "س" || /^\d+$/.test(String(st ?? "")) ? "term" : "other";
+const grp = (o, s) => groupOf(o.statusOf(s), !!(o.direct && o.direct(s)));
 const MON = 365.25 / 12, MIN_DAYS = 30;
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
 const max = (a, b) => (a > b ? a : b);
@@ -77,26 +79,26 @@ export function money(lots, v, vat) {
   return { q: sum(lots, l => l.q), c: sum(lots, l => l.q * l.b[3]) * m, p: sum(lots, l => l.q * l.p) * m };
 }
 // the same money split by supplier: [{ sup, g, q, c, p }], biggest first. "" = no purchase invoice found
-export function bySupplier(lots, v, vat, statusOf) {
+export function bySupplier(lots, v, vat, o) {
   const t = new Map();
   for (const l of lots) for (const [s, w] of l.b[5].length ? l.b[5] : [["", 1]]) {
-    const m = money([{ ...l, q: l.q * w }], v, vat), a = t.get(s) || { sup: s, g: s ? groupOf(statusOf(s)) : "other", q: 0, c: 0, p: 0 }; a.q += m.q; a.c += m.c; a.p += m.p; t.set(s, a);
+    const m = money([{ ...l, q: l.q * w }], v, vat), a = t.get(s) || { sup: s, g: s ? grp(o, s) : "other", q: 0, c: 0, p: 0 }; a.q += m.q; a.c += m.c; a.p += m.p; t.set(s, a);
   }
   return [...t.values()].sort((a, b) => b.c - a.c);
 }
 
 // what to do with it, most urgent first
-export const ACTS = { exp: "منتهي: اسحبه من الرف", move: "حوّله لفرع بيبيعه", ret: "رجّعه للمورد (تحت التصريف)", swap: "اطلب مرتجع أو استبدال من المورد", offer: "اعمله عرض تصريف", stop: "وقّف شراءه لحد ما الزيادة تخلص" };
+export const ACTS = { exp: "منتهي: اسحبه من الرف", move: "حوّله لفرع بيبيعه", ret: "رجّعه للمورد (تحت التصريف)", dret: "رجّعه للشركة المباشر", swap: "تفاوض مع المورد على مرتجع أو استبدال", offer: "اعمله عرض تصريف", stop: "وقّف شراءه لحد ما الزيادة تخلص" };
 function action(r, o) {
   const live = r.lots.filter(l => !l.exp || l.exp >= o.today);
   if (!live.length) return "exp";
   if (r.place !== ALL && r.to.length) return "move";
   const m = r.sup[0];
   if (r.state === "over") return m && m.g === "cons" ? "ret" : "stop";
-  return !m || !m.sup ? "offer" : m.g === "cons" ? "ret" : live.some(l => l.exp && daysTo(o.today, l.exp) >= 180) ? "swap" : "offer";
+  return !m || !m.sup ? "offer" : m.g === "cons" ? "ret" : m.g === "dir" ? "dret" : live.some(l => l.exp && daysTo(o.today, l.exp) >= 180) ? "swap" : "offer";
 }
 
-// o = { today, from, to (the period, both days included), over (months), place, vat, statusOf }
+// o = { today, from, to (the period, both days included), over (months), place, vat, statusOf, direct (optional: is this supplier a direct company) }
 export function analyze(D, o) {
   const rows = [];
   for (const it of D.items) {
@@ -117,7 +119,7 @@ function finish(D, it, x, state, o) {
   }
   to.sort((a, b) => b.room - a.room);
   const r = { it, place: o.place, state, lots, full: x.lots, all: x.q, ...m, last: x.last, arr: x.arr, first: x.first, rate: x.rate, cover: x.rate > 0 ? x.q / x.rate : null, idle: since ? daysTo(since, o.today) : null,
-    never: !x.last, after: x.after, to, sup: bySupplier(lots, it.v, o.vat, o.statusOf), where: [0, 1, 2, 3, 4, 5, 6].map(j => sum(it.p.filter(p => p[0] === j), p => sum(p[5], l => l[1]))),
+    never: !x.last, after: x.after, to, sup: bySupplier(lots, it.v, o.vat, o), where: [0, 1, 2, 3, 4, 5, 6].map(j => sum(it.p.filter(p => p[0] === j), p => sum(p[5], l => l[1]))),
     exp: lots.map(l => l.exp).filter(Boolean).sort()[0] || "", expired: sum(lots.filter(l => l.exp && l.exp < o.today), l => l.q), est: lots.some(l => l.b[4]) };
   r.act = action(r, o);
   return r;
@@ -139,7 +141,7 @@ export function rebuy(D, o) {
     const lots = stuck.flatMap(r => r.lots), m = money(lots, it.v, o.vat), v = o.vat ? 1 + it.v / 100 : 1, bought = sum(pu, p => p[2]), spent = sum(pu, p => p[3]) * v;
     const save = Math.min(m.q, bought);
     const sells = D.branches.map((_, j) => { const p = it.p.find(p => p[0] === j); return p && !stuck.some(r => r.place === j) ? { j, rate: rate(sold(p, a, b), p[3], o) } : null; }).filter(s => s && s.rate > 0).sort((a, b) => b.rate - a.rate);
-    out.push({ it, place: o.place, state: "rebuy", stuck, lots, ...m, all: m.q, pu, bought, spent, save, saveC: bought ? spent / bought * save : 0, lastBuy: pu.reduce((a, p) => max(a, p[0]), ""), sells, sup: bySupplier(lots, it.v, o.vat, o.statusOf),
+    out.push({ it, place: o.place, state: "rebuy", stuck, lots, ...m, all: m.q, pu, bought, spent, save, saveC: bought ? spent / bought * save : 0, lastBuy: pu.reduce((a, p) => max(a, p[0]), ""), sells, sup: bySupplier(lots, it.v, o.vat, o),
       exp: lots.map(l => l.exp).filter(Boolean).sort()[0] || "", expired: 0, est: lots.some(l => l.b[4]), idle: Math.max(...stuck.map(r => r.idle ?? 0)), last: "", where: stuck.reduce((w, r) => (w[r.place] = r.q, w), [0, 0, 0, 0, 0, 0, 0]) });
   }
   return out;
@@ -165,6 +167,6 @@ export function verdict(D, it, pu, need, over) {
 // every purchase of the period with its verdict, one row per item, day and supplier: { it, d, sup, g, q, c, had, rate, cover, why, extra, now }
 export function purchases(D, o) {
   const out = [];
-  for (const it of D.items) { const now = sum(it.p, p => sum(p[5], l => l[1])), v = o.vat ? 1 + it.v / 100 : 1; for (const pu of it.pu) if (pu[0] >= o.from && pu[0] <= o.to) out.push({ it, d: pu[0], sup: pu[1], g: groupOf(o.statusOf(pu[1])), q: pu[2], c: pu[3] * v, now, ...verdict(D, it, pu, o.need, o.over) }); }
+  for (const it of D.items) { const now = sum(it.p, p => sum(p[5], l => l[1])), v = o.vat ? 1 + it.v / 100 : 1; for (const pu of it.pu) if (pu[0] >= o.from && pu[0] <= o.to) out.push({ it, d: pu[0], sup: pu[1], g: grp(o, pu[1]), q: pu[2], c: pu[3] * v, now, ...verdict(D, it, pu, o.need, o.over) }); }
   return out;
 }
