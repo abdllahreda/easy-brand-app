@@ -1,6 +1,6 @@
 // Rules of «عمل طلبيات مجمّعة» (bulkorder.html, owner's request 2026-12-28): one order for several pharmacies made by the management. No page and no network here.
-// The need of each pharmacy is measured as in «اعمل طلبية الفرع» (orders-calc.js) with the choices of THIS order. What a pharmacy can give follows the saved rates
-// («التحكم في المعدلات»), and here the same spare box is never offered twice, because all the pharmacies are planned together.
+// The need of each pharmacy is measured as in «اعمل طلبية الفرع» (orders-calc.js) with the choices of THIS order. What a pharmacy can give is only what is over its own need for the
+// coverage of THIS order (owner, 2026-12-28: «فائض أو راكد عن فترة التغطية اللي أنا أحددها»), not the saved rates of «التحكم في المعدلات», and here the same spare box is never offered twice, because all the pharmacies are planned together.
 import { sold, outDays, dayNo, catOf, gives } from "./orders-calc.js";
 
 const EPS = 1e-6, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), vals = o => sum(Object.values(o || {}), v => v);
@@ -15,7 +15,7 @@ export function limits(lim, it, j, rate, rules) {
   return { mn, mx: lim.mode === "both" && mx > 0 ? Math.max(mn, mx) : 0 };   // no maximum for an item without movement: it may only have been out of stock
 }
 
-// one item for all the pharmacies. Ds = the sales data, one per pharmacy; o = { sel: [indexes that are ordered for], from, to, per (optional: [{ from, to } per pharmacy], its own sales period), cov, cfg, lim, rules }; roads[j] = Map(code -> on its way); unw = { j: boxes sold as unwanted in the period }
+// one item for all the pharmacies. Ds = the sales data, one per pharmacy; o = { sel: [indexes that are ordered for], from, to, per (optional: [{ from, to } per pharmacy], its own sales period), cov, lim, giv ("one": a giver keeps at least a box, "zero": it may be emptied), rules }; roads[j] = Map(code -> on its way); unw = { j: boxes sold as unwanted in the period }
 // -> { c, n, k, b: [per pharmacy { j, on, s, u, rate, st, road, mn, mx, need, by, of: { giver: boxes }, give: { receiver: boxes }, g: what it can give, out }] }
 export function plan(Ds, it, o, roads, unw = {}) {
   const B = Ds[0].branches, on = new Set(o.sel);
@@ -26,12 +26,11 @@ export function plan(Ds, it, o, roads, unw = {}) {
     if (mn && want < mn - EPS) { want = mn; by = "min"; }
     if (mx && want > mx + EPS) { want = mx; by = "max"; }
     const need = on.has(j) ? Math.max(0, Math.ceil(want - Math.max(0, st) - road - EPS)) : 0;
-    const g = gives(x, j, st, o.cfg, br, it.k); g.why = g.keep ? "rate" : "";
-    // a pharmacy never gives what this order itself wants it to have, nor goes below its minimum
-    const own = on.has(j) ? Math.ceil(want - EPS) : 0;
-    // with the limits on it is never emptied either: at least one box stays (owner's rule for transfers, 2026-12-27)
-    const low = o.lim && o.lim.mode !== "none" ? Math.max(mn, 1) : 0;
-    if (low > g.keep) { g.keep = low; g.why = "min"; } if (own > g.keep) { g.keep = own; g.why = "own"; }
+    const g = gives(x, j, st, null, br, it.k);
+    // it gives only what is over its own need for the coverage of this order, by the same sales period, whether the order is for it or not
+    // his choice (owner, 2026-12-28): at least one box stays with the giver, even of an item it never sells, or it may be emptied. When it may be emptied, its minimum does not hold it back (the minimum still counts for what is bought)
+    const zero = o.giv === "zero", need1 = v => v > EPS ? Math.max(1, Math.ceil(v * o.cov - EPS)) : 0, own = need1(rate), last = need1(g.r1 / 30), low = zero ? 0 : Math.max(mn, 1);
+    g.keep = Math.max(own, low); g.why = own >= low ? own ? "own" : "" : low > 1 ? "min" : "one"; g.fast = last > own && g.r1 >= 2 && g.r1 / 30 >= rate * 1.25;
     g.free = need ? 0 : Math.max(0, Math.floor(st - g.bad - g.keep + EPS));
     return { j, on: on.has(j), s, u, rate, st, road, mn, mx, need, by, of: {}, give: {}, g, out: outDays(Ds[j], x, from, to) };
   });
