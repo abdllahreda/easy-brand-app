@@ -7,7 +7,7 @@ import "./transfers.js";
 import { prepare } from "./orders-calc.js";
 
 const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const fm = v => (Math.round(v * 10) / 10).toLocaleString("en-US");
 const p2 = n => String(n).padStart(2, "0");

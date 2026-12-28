@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- the sign-in files start together instead of one after the other (phones) -->
+<link rel="modulepreload" href="auth.js"><link rel="modulepreload" href="common.js"><link rel="modulepreload" href="firebase-config.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <title>مبيعات العملاء والنقاط</title>
 <meta name="theme-color" content="#1d3c8f">
 <link rel="icon" href="icons/logo-v2.png">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
 *{box-sizing:border-box}
@@ -94,7 +96,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const n0 = v => v == null ? "—" : Math.round(v).toLocaleString("en-US");
 const n2 = v => v == null ? "—" : (Math.round(v * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const N = (v, f = n0) => `<span class="num">${f(v)}</span>`;
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
 let tt; const toast = m => { $("toast").textContent = m; $("toast").classList.add("on"); clearTimeout(tt); tt = setTimeout(() => $("toast").classList.remove("on"), 3800); };
 const FS = "https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/cust/", KEY = "AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s";
 const DAY = 864e5, daysSince = d => d ? Math.round((Date.parse(TODAY) - Date.parse(d)) / DAY) : null;

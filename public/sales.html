@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/logo-v2.png"><link rel="apple-touch-icon" href="icons/icon-180.png?v=2"><meta name="theme-color" content="#1d3c8f">
+<!-- the sign-in files start together instead of one after the other (phones) -->
+<link rel="modulepreload" href="auth.js"><link rel="modulepreload" href="common.js"><link rel="modulepreload" href="firebase-config.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <title>داشبورد مبيعات الصيدليات</title>
 <meta name="claude:search" content="Password-protected pharmacy sales dashboard in Arabic. After entering a branch or management password, it shows month-to-date net sales against target, the daily rate needed to catch up, focus-list (الليستة) sales and incentives, and the sales mix by category for each branch and pharmacist. Green pharmacy styling with progress meters and ranked branch rows, like a retail KPI scorecard.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE: a pharmacy chain's daily scorecard — clear, calm, no decoration.
    IDEA: the target board in a pharmacy back office: each branch a row, a meter, a marker for "where we should be today".
@@ -272,7 +274,7 @@ const col = v => v == null || !isFinite(v) ? 'var(--mute)' : v >= 1 ? 'var(--ok)
 const word = v => v == null ? '' : v >= 1 ? 'متقدم' : v >= .9 ? 'على المسار' : 'متأخر';
 const lpct = k => k.list_target ? k.list_need_daily / (k.list_target / D.days_in_month) : null;
 const dd = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
 let D = null, SRC_D = null, PICK_DAY = '', view = null, CUR = null, ARCH = {};
 // «مبيعاتي في الليستة» (sales.html?v=list): the same data, only the preferred-list sales and incentives; open with the «list» permission
 const LV = new URLSearchParams(location.search).get('v') === 'list';

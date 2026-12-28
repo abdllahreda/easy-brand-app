@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- the sign-in files start together instead of one after the other (phones) -->
+<link rel="modulepreload" href="auth.js"><link rel="modulepreload" href="common.js"><link rel="modulepreload" href="firebase-config.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <title>أصناف الليستة ومبيعاتها</title>
 <meta name="theme-color" content="#1d3c8f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/logo-v2.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* «أصناف الليستة ومبيعاتها»: a two-door hub. Same header as the home page, two large tiles. */
 :root{--g:#1d3c8f;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5}
