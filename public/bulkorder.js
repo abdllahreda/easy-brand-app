@@ -10,7 +10,7 @@ import { esc, fm, when, nrm, dq, toast, loadAllSales, loadStock, loadUnwanted, r
 const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), PAGE = 60, MAX_TR = 400, KEY = "eb_bulk_draft", WHY = "زيادة من الإدارة";
 let S, K, D, CFG, B = [], IT = [], ROADS = [], OPEN = [], WAIT = new Map(), LAST = new Map(), UNWR = [], unwKey = "", ROWS = null, busy = false;
 let P = null, E = {}, SENT = [];   // E: his decisions, by item code and pharmacy { q typed, t: { giver: 1 } }; SENT: pharmacies already sent, when a later one failed
-const UI = { v: "items", f: "need", br: "", q: "", max: PAGE, open: "" };
+const UI = { v: "items", f: "need", br: "", q: "", max: PAGE, open: "", so: "" };
 const chip = (a, k, on, t) => `<button type="button" class="chip" data-a="${a}" data-k="${esc(k)}" aria-pressed="${on}">${t}</button>`;
 const msg = (t, d = "") => { $("foot").hidden = true; $("body").innerHTML = `<div class="card empty"><b>${t}</b>${d ? `<div class="mute">${d}</div>` : ""}</div>`; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ P, E, SENT, last: D[0].to, on: !!ROWS })); } catch (e) {} };
@@ -34,9 +34,17 @@ async function build() {
   }
   const left = r => Math.min(...r.b.filter(c => c.on).map(c => c.need ? (Math.max(0, c.st) + c.road) / Math.max(c.rate, 1e-4) : 1e6)), tot = r => sum(r.b, c => c.need);
   for (const r of rows) { r.l = left(r); r.nd = tot(r); }
-  rows.sort((a, b) => a.l - b.l || b.nd - a.nd || (a.n < b.n ? -1 : 1));
-  ROWS = rows; UI.max = PAGE; save();
+  ROWS = rows; resort(); UI.max = PAGE; save();
 }
+// the order of the table (owner, 2026-12-28): by name or by the quantity to buy. Worked out when he picks it, not while he types a quantity, so a row never jumps away from under his hand.
+const SORTS = { "": "الأقرب إنها تخلص", az: "أبجدي من A إلى Z", za: "أبجدي من Z إلى A", qd: "الكمية: الأعلى للأقل", qa: "الكمية: الأقل للأعلى" };
+const byName = (a, b) => a.n.localeCompare(b.n, "en", { numeric: true, sensitivity: "base" }) || (a.c < b.c ? -1 : 1), qOf = r => sum(cells(r), c => c.q);
+function sorted(L, so) { const s = so === "qa" ? 1 : -1; return so === "az" ? [...L].sort(byName) : so === "za" ? [...L].sort((a, b) => byName(b, a)) : so ? L.map(r => [qOf(r), r]).sort((a, b) => s * (a[0] - b[0]) || byName(a[1], b[1])).map(x => x[1]) : [...L].sort((a, b) => a.l - b.l || b.nd - a.nd || byName(a, b)); }
+const resort = () => { ROWS = sorted(ROWS, UI.so); };
+const sortH = (now, no) => `<label class="row small" style="flex-wrap:nowrap">رتّب حسب <select id="so">${Object.entries(SORTS).filter(([k]) => k || !no).map(([k, t]) => `<option value="${k}" ${k === now ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
+// a table head that sorts: first press = the first way, next press = the other
+const thS = (t, a, b, now, x = "") => `<th ${x} aria-sort="${now === "az" && a === "az" || now === "qa" && b === "qa" ? "ascending" : now === a || now === b ? "descending" : "none"}"><button type="button" class="ths" data-a="so" data-k="${now === a ? b : a}">${t} <i>${now === a ? "▼" : now === b ? "▲" : "⇅"}</i></button></th>`;
+const priceTd = (v, q, l, x = "") => `<td class="c n mo ${x}" data-l="${l}">${v ? `<b class="nd">${f2(v)}</b><span class="sb">الإجمالي ${f2(v * q)}</span>` : '<span class="mute small">مش معروف</span>'}</td>`;
 const cells = r => UI.br === "" ? r.b.filter(c => c.on) : [r.b[UI.br]];
 const F = {
   need: ["المحتاج طلب", r => cells(r).some(c => c.need || c.q)], tr: ["فيها تدوير", r => cells(r).some(c => c.can)], out: ["خلصان في فرع", r => cells(r).some(c => c.need && c.st <= 0 && !c.road)],
@@ -79,7 +87,7 @@ const wait = r => { const w = WAIT.get(r.c); return w ? Object.entries(w).filter
 function rowH(r) {
   const t = { need: sum(r.b, c => c.need), can: sum(r.b, c => c.can), q: sum(r.b, c => c.q) }, op = UI.open === r.c, w = wait(r), man = r.b.some(c => c.man);
   return `<tr class="it ${op ? "op" : ""}" data-a="open" data-k="${esc(r.c)}"><td class="w w0"><span class="nm">${esc(r.n)}</span><div class="small mute">${esc(r.c)} · ${esc(r.k)}</div>${w.length ? `<span class="tag t-warn">مطلوب قبل كده: ${w.map(([b, q]) => `${esc(b)} ${fm(q)}`).join("، ")}</span> ` : ""}${man ? '<span class="tag t-inf">عدّلت الكمية</span>' : ""}</td>${r.b.map(cellH).join("")}
-<td class="c tot n" data-l="الاحتياج"><b class="nd">${fm(t.need)}</b></td><td class="c tot n" data-l="تدوير"><b class="nd ${t.can ? "tr" : "zz"}">${t.can ? fm(t.can) : "-"}</b></td><td class="c tot n" data-l="هتشتري"><span class="buy">${fm(t.q)}</span></td><td class="c tot x w0"><button type="button" class="xb" data-a="open" data-k="${esc(r.c)}" aria-expanded="${op}">${op ? "اقفل" : "التفاصيل"}</button></td></tr>${op ? `<tr class="det"><td colspan="${B.length + 5}">${detH(r)}</td></tr>` : ""}`;
+<td class="c tot n" data-l="الاحتياج"><b class="nd">${fm(t.need)}</b></td><td class="c tot n" data-l="تدوير"><b class="nd ${t.can ? "tr" : "zz"}">${t.can ? fm(t.can) : "-"}</b></td><td class="c tot n" data-l="هتشتري"><span class="buy">${fm(t.q)}</span></td>${priceTd(r.p.pub, t.q, "سعر الجمهور", "tot")}<td class="c tot x w0"><button type="button" class="xb" data-a="open" data-k="${esc(r.c)}" aria-expanded="${op}">${op ? "اقفل" : "التفاصيل"}</button></td></tr>${op ? `<tr class="det"><td colspan="${B.length + 6}">${detH(r)}</td></tr>` : ""}`;
 }
 // why the giver can give it (same wording as the pharmacist's screen)
 const giveWhy = (g, q) => `رصيده ${fm(g.st)}${g.bad ? ` (منهم ${fm(g.bad)} منتهي أو قريب الانتهاء)` : ""}، ${g.why === "min" ? `بيسيب لنفسه ${fm(g.keep)} (الحد الأدنى)` : g.why === "own" ? `بيسيب لنفسه ${fm(g.keep)} (تغطية الطلبية دي)` : g.keep ? `بيسيب لنفسه ${fm(g.keep)} (تغطية ${fm(g.c)} يوم)` : g.sold ? "مش محجوز له حاجة" : `ما باعش منه في آخر ${fm(g.d)} يوم`}، ويتبقى عنده ${fm(g.st - q)}.`;
@@ -97,9 +105,9 @@ ${Object.entries(c.of).map(([j, q]) => { const g = r.b[j].g; return `<div class=
 }
 function tableH() {
   const L = shown();
-  return `${L.length ? `<table class="L B"><thead><tr><th style="width:23%">الصنف</th>${B.map(b => `<th class="c">${esc(b)}</th>`).join("")}<th class="c">الاحتياج</th><th class="c">ينفع يتدوّر</th><th class="c">هتشتري</th><th></th></tr></thead><tbody>${L.slice(0, UI.max).map(rowH).join("")}</tbody></table>` : '<p class="empty mute">مفيش أصناف بالاختيار ده.</p>'}${L.length > UI.max ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn s" data-a="more">اعرض كمان (باقي ${fm(L.length - UI.max)})</button></div>` : ""}`;
+  return `${L.length ? `<table class="L B"><thead><tr>${thS("الصنف", "az", "za", UI.so, 'style="width:22%"')}${B.map(b => `<th class="c">${esc(b)}</th>`).join("")}<th class="c">الاحتياج</th><th class="c">ينفع يتدوّر</th>${thS("هتشتري", "qd", "qa", UI.so, 'class="c"')}<th class="c">سعر الجمهور</th><th></th></tr></thead><tbody>${L.slice(0, UI.max).map(rowH).join("")}</tbody></table>` : '<p class="empty mute">مفيش أصناف بالاختيار ده.</p>'}${L.length > UI.max ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn s" data-a="more">اعرض كمان (باقي ${fm(L.length - UI.max)})</button></div>` : ""}`;
 }
-const itemsH = () => `${stripH()}<div class="card"><div class="bar"><h2>الأصناف${UI.br !== "" ? ` في ${esc(B[UI.br])}` : ""} <span class="mute small">الأقرب إنها تخلص فوق. دوس على الصنف تشوف تفاصيل كل فرع.</span></h2><input id="sq" type="search" value="${esc(UI.q)}" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث في الأصناف"></div><div class="row" style="margin-bottom:10px">${Object.entries(F).filter(([k]) => k !== "lim" || P.lim.mode !== "none").map(([k, [t]]) => chip("flt", k, UI.f === k, t)).join("")}</div><div id="tb">${tableH()}</div></div>`;
+const itemsH = () => `${stripH()}<div class="card"><div class="bar"><h2>الأصناف${UI.br !== "" ? ` في ${esc(B[UI.br])}` : ""} <span class="mute small">دوس على الصنف تشوف تفاصيل كل فرع.</span></h2><div class="row">${sortH(UI.so)}<input id="sq" type="search" value="${esc(UI.q)}" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث في الأصناف"></div></div><div class="row" style="margin-bottom:10px">${Object.entries(F).filter(([k]) => k !== "lim" || P.lim.mode !== "none").map(([k, [t]]) => chip("flt", k, UI.f === k, t)).join("")}</div><div id="tb">${tableH()}</div></div>`;
 
 // every possible transfer, grouped by its road from one pharmacy to another
 function routes() {
@@ -124,7 +132,7 @@ function notesOf(r) {
     return [B[c.j], a];
   }).filter(x => x[1].length);
 }
-const ordered = () => ROWS.filter(r => r.b.some(c => c.q || c.got)).map(r => ({ r, q: sum(r.b, c => c.q) })).sort((a, b) => b.q - a.q || (a.r.n < b.r.n ? -1 : 1));
+const ordered = () => sorted(ROWS.filter(r => r.b.some(c => c.q || c.got)), UI.so || "qd").map(r => ({ r, q: sum(r.b, c => c.q) }));
 // what the order is worth: public price, and (cost key only) what it is expected to cost by the last purchase invoice of each item
 function moneyH() {
   const w = worth(ROWS), n = [w.noPub ? `${fm(w.noPub)} صنف سعر الجمهور بتاعه مش معروف` : "", K.cost && w.noExp ? `${fm(w.noExp)} صنف مالوش فاتورة شراء سابقة` : ""].filter(Boolean);
@@ -134,7 +142,7 @@ function moneyH() {
 // one line per item (owner, 2026-12-28): the total, what is bought for each pharmacy, and the notes
 function linesH() {
   const L = ordered(), js = sel(); if (!L.length) return "";
-  return `<div class="card"><h2>ملخص الأصناف <span class="mute small">كل صنف على سطر: الإجمالي، وكمية كل فرع، والسعر، والملاحظات. الأسعار شاملة الضريبة.</span></h2><table class="L SM" style="--nb:${js.length};margin-top:10px"><thead><tr><th style="width:21%">الصنف</th><th class="c">إجمالي الطلب</th>${js.map(j => `<th class="c">${esc(B[j])}</th>`).join("")}<th class="c">بسعر الجمهور</th>${K.cost ? '<th class="c">المتوقع تدفعه</th>' : ""}<th style="width:26%">الملاحظات</th></tr></thead><tbody>${L.slice(0, UI.max).map(({ r, q }) => { const n = notesOf(r), p = r.p, m = (v, l) => `<td class="c n mo" data-l="${l}">${v ? `<b class="nd">${f2(v * q)}</b><span class="sb">العلبة ${f2(v)}</span>` : '<span class="mute small">مش معروف</span>'}</td>`; return `<tr><td class="w w0"><span class="nm">${esc(r.n)}</span> <span class="small mute">${esc(r.c)}</span></td><td class="c sum1" data-l="إجمالي الطلب"><span class="buy">${fm(q)}</span></td>${js.map(j => `<td class="c n" data-l="${esc(B[j])}"><b class="nd ${r.b[j].q ? "" : "zz"}">${r.b[j].q ? fm(r.b[j].q) : "-"}</b></td>`).join("")}${m(p.pub, "بسعر الجمهور")}${K.cost ? m(p.exp, "المتوقع تدفعه") : ""}<td class="w w0 nt">${n.map(([b, a]) => `<span><b>${esc(b)}:</b> ${esc(a.join("، "))}</span>`).join(" ") || '<span class="mute">-</span>'}</td></tr>`; }).join("")}</tbody></table>${L.length > UI.max ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn s" data-a="more">اعرض كمان (باقي ${fm(L.length - UI.max)})</button></div>` : ""}</div>`;
+  const now = UI.so || "qd"; return `<div class="card"><div class="bar"><h2>ملخص الأصناف <span class="mute small">كل صنف على سطر: الإجمالي، وكمية كل فرع، والسعر، والملاحظات. الأسعار شاملة الضريبة.</span></h2>${sortH(now, true)}</div><table class="L SM" style="--nb:${js.length};margin-top:10px"><thead><tr>${thS("الصنف", "az", "za", now, 'style="width:21%"')}${thS("إجمالي الطلب", "qd", "qa", now, 'class="c"')}${js.map(j => `<th class="c">${esc(B[j])}</th>`).join("")}<th class="c">سعر الجمهور</th>${K.cost ? '<th class="c">السعر المتوقع</th>' : ""}<th style="width:26%">الملاحظات</th></tr></thead><tbody>${L.slice(0, UI.max).map(({ r, q }) => { const n = notesOf(r), p = r.p; return `<tr><td class="w w0"><span class="nm">${esc(r.n)}</span> <span class="small mute">${esc(r.c)}</span></td><td class="c sum1" data-l="إجمالي الطلب"><span class="buy">${fm(q)}</span></td>${js.map(j => `<td class="c n" data-l="${esc(B[j])}"><b class="nd ${r.b[j].q ? "" : "zz"}">${r.b[j].q ? fm(r.b[j].q) : "-"}</b></td>`).join("")}${priceTd(p.pub, q, "سعر الجمهور")}${K.cost ? priceTd(p.exp, q, "السعر المتوقع") : ""}<td class="w w0 nt">${n.map(([b, a]) => `<span><b>${esc(b)}:</b> ${esc(a.join("، "))}</span>`).join(" ") || '<span class="mute">-</span>'}</td></tr>`; }).join("")}</tbody></table>${L.length > UI.max ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn s" data-a="more">اعرض كمان (باقي ${fm(L.length - UI.max)})</button></div>` : ""}</div>`;
 }
 const jobs = () => sel().map(j => { const L = linesOf(ROWS, j, WHY); return { j, b: B[j], L, n: L.filter(l => l.q > 0).length, q: sum(L, l => l.q), tr: L.flatMap(l => Object.entries(l.t).map(([g, q]) => ({ to: B[g], code: l.c, name: l.n, qty: q }))) }; }).filter(x => x.n || x.tr.length);
 function reviewH() {
@@ -161,7 +169,7 @@ async function send() {
 let XP; const xlsx = () => XP ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = () => ok(window.XLSX); s.onerror = () => { XP = null; no(new Error("load")); }; document.head.appendChild(s); });
 async function excel() {
   let X; try { X = await xlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. اتأكد من الإنترنت."); }
-  const wb = X.utils.book_new(), add = (n, a) => { const ws = X.utils.aoa_to_sheet(a); ws["!cols"] = a[0].map((h, i) => ({ wch: h === "الملاحظات" ? 90 : i === 1 ? 42 : 14 })); X.utils.book_append_sheet(wb, ws, n); }, js = sel(), L = ROWS.filter(r => r.b.some(c => c.need || c.q)).sort((a, b) => sum(b.b, c => c.q) - sum(a.b, c => c.q)), r1 = v => Math.round(v * 10) / 10;
+  const wb = X.utils.book_new(), add = (n, a) => { const ws = X.utils.aoa_to_sheet(a); ws["!cols"] = a[0].map((h, i) => ({ wch: h === "الملاحظات" ? 90 : i === 1 ? 42 : 14 })); X.utils.book_append_sheet(wb, ws, n); }, js = sel(), L = sorted(ROWS.filter(r => r.b.some(c => c.need || c.q)), UI.so || "qd"), r1 = v => Math.round(v * 10) / 10;
   wb.Workbook = { Views: [{ RTL: true }] };
   // the first sheet keeps its sums as formulas: a quantity he changes in Excel changes the totals
   const A = X.utils.encode_col, H = ["الكود", "الصنف", "الفئة", "إجمالي الطلب", ...js.map(j => B[j]), "سعر الجمهور للعلبة", "إجمالي الجمهور", ...(K.cost ? ["المتوقع للعلبة", "إجمالي المتوقع", "الخصم المتوقع %", "آخر مورد", "تاريخ آخر فاتورة"] : []), "الضريبة %", "الملاحظات", "إجمالي الاحتياج", "ينفع يتدوّر", "تدوير معتمد"];
@@ -185,6 +193,7 @@ function render() {
   $("body").innerHTML = ROWS && UI.v === "review" ? reviewH() : formH() + (ROWS ? `<div id="res">${heroH()}<div class="sw"><button type="button" data-a="v" data-k="items" aria-pressed="${UI.v === "items"}">الأصناف والفروع</button><button type="button" data-a="v" data-k="routes" aria-pressed="${UI.v === "routes"}">التدوير بين الفروع (${fm(nr)})</button></div>${UI.v === "routes" ? routesH() : itemsH()}</div>` : "");
   foot();
 }
+const setSort = k => { UI.so = k; UI.max = PAGE; resort(); if (UI.v === "review") render(); else { $("so").value = k; $("tb").innerHTML = tableH(); } };
 const accept = (r, c, j, on) => { const x = eOf(r, c, true).raw; if (on) (x.t ||= {})[B[j]] = 1; else if (x.t) delete x.t[B[j]]; redo(r); };
 const find = c => ROWS.find(r => r.c === c);
 async function again() { if (!ROWS) return save(), render(); await calc(); }   // a new choice recalculates at once; what he typed or accepted stays
@@ -203,8 +212,10 @@ document.addEventListener("click", async e => {
   else if (a === "eper") { if (!P.br.map(b => ownDays(b, +k)).every(Boolean)) SHORT(); again(); } else if (a === "cov") { P.cov = +k; again(); } else if (a === "cat") { P.cats = flip(P.cats, CATS, k); again(); }
   else if (a === "lim") { P.lim.mode = k; if (k === "none" && UI.f === "lim") UI.f = "need"; again(); } else if (a === "by") { P.lim.by = k; again(); }
   else if (a === "build") { await calc(); $("res").scrollIntoView({ behavior: "smooth" }); }
-  else if (a === "v") { UI.v = k; UI.open = ""; UI.max = PAGE; render(); if (k === "review") scrollTo(0, 0); }
-  else if (a === "only") { UI.br = UI.br === +k ? "" : +k; UI.max = PAGE; render(); } else if (a === "flt") { UI.f = k; UI.max = PAGE; render(); }
+  else if (a === "v") { if (k === "review") UI.br = ""; UI.v = k; resort(); UI.open = ""; UI.max = PAGE; render(); if (k === "review") scrollTo(0, 0); }
+  else if (a === "only") { UI.br = UI.br === +k ? "" : +k; UI.max = PAGE; resort(); render(); }
+  else if (a === "so") setSort(k);
+  else if (a === "flt") { UI.f = k; UI.max = PAGE; render(); }
   else if (a === "open") { UI.open = UI.open === k ? "" : k; $("tb").innerHTML = tableH(); } else if (a === "ropen") { UI.open = UI.open === k ? "" : k; render(); }
   else if (a === "more") { UI.max += PAGE * 2; if (UI.v === "review") render(); else $("tb").innerHTML = tableH(); }
   else if (a === "t") { const r = find(k), c = r.b[b]; accept(r, c, j, !c.t[j]); save(); render(); }
@@ -215,6 +226,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => {
   const t = e.target, d = t.dataset; if (busy) return;
+  if (t.id === "so") return setSort(t.value);
   if (d.q != null || d.t != null || d.e || ["dn", "cv", "mn", "mx", "f", "t"].includes(t.id)) if (SENT.length) { toast("جزء من الطلبية اتبعت. كمّل الإرسال الأول من «راجع وابعت»."); return render(); }
   if (d.e) { const b = B[d.j], x = perOf(b); if (d.e === "n") { if (!ownDays(b, Math.min(365, int(t.value) || 90))) SHORT(); } else if (t.value) setOwn(b, { ...x, [d.e]: t.value }); again(); }
   else if (d.t != null) { const r = find(d.t); accept(r, r.b[d.b], d.j, t.checked); save(); render(); }
