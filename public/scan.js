@@ -5,7 +5,7 @@
 // nothing leaves the device. A USB / Bluetooth barcode scanner also works everywhere, because it types into the search box.
 //   EB_SCAN.ok                 -> true when the camera scanner can be offered
 //   EB_SCAN.button(id)         -> HTML of a «مسح» button (empty string when not supported)
-//   EB_SCAN.open(cb)           -> opens the camera; cb(code) gets the item barcode (GTIN) or the raw text
+//   EB_SCAN.open(cb)           -> opens the camera; cb(code, raw) gets the item barcode (GTIN) and the full raw scanned text
 //   EB_SCAN.code(text)         -> the barcode inside a scanned text (GS1 / QR / Digital Link), else the text
 //   EB_SCAN.has(barcodes, q)   -> true when q (digits) is one of the item's barcodes ("a|b|c")
 (function () {
@@ -81,7 +81,7 @@
       if (done) return;
       try {
         const r = await det.detect(video);
-        if (r && r.length) { const v = code(r[0].rawValue); if (navigator.vibrate) navigator.vibrate(60); close(); cb(v); return; }
+        if (r && r.length) { const raw = r[0].rawValue, v = code(raw); if (navigator.vibrate) navigator.vibrate(60); close(); cb(v, raw); return; }
       } catch (e) {}
       setTimeout(tick, 180);
     };
