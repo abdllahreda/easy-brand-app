@@ -22,8 +22,8 @@ export const rateOf = (cfg, br, cat) => { const o = ((cfg && cfg.st || {})[br] |
 // fast = it sold clearly more in the last month than the manager's rate says: an alert; with the option `hi` the higher rate is also the one it keeps by
 export function gives(x, j, stock, cfg, br, cat) {
   const o = rateOf(cfg, br, cat), k = MONTHS.indexOf(o.m), m = x ? x.m[j] : [0, 0, 0, 0], r = Math.max(0, m[k]) / SPANS[k], r1 = Math.max(0, m[0]) / SPANS[0];
-  const need = v => o.c && v > EPS ? Math.max(1, Math.ceil(v * o.c - EPS)) : 0, low = need(r), high = need(r1), fast = high > low && m[0] >= 2 && r1 >= r * 1.25, keep = cfg && cfg.hi ? Math.max(low, high) : low;
-  return { free: Math.max(0, Math.floor(stock - Math.max(0, x ? x.bad[j] : 0) - keep + EPS)), keep, fast, r: r * 30, r1: r1 * 30 };
+  const need = v => o.c && v > EPS ? Math.max(1, Math.ceil(v * o.c - EPS)) : 0, low = need(r), high = need(r1), fast = high > low && m[0] >= 2 && r1 >= r * 1.25, keep = cfg && cfg.hi ? Math.max(low, high) : low, bad = Math.max(0, x ? x.bad[j] : 0);
+  return { free: Math.max(0, Math.floor(stock - bad - keep + EPS)), keep, fast, r: r * 30, r1: r1 * 30, st: stock, bad, c: o.c, m: keep > low ? 1 : o.m, sold: r > EPS };
 }
 // one line of the order. o = { me, from, to, cov, cfg }, st = stock per pharmacy, road = on its way to me
 export function line(D, x, it, st, road, o) {
