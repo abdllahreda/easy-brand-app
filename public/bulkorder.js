@@ -4,7 +4,7 @@
 // requests. Permission `ord_mgr`. Rules in bulkorder-calc.js, data and saving in orders-core.js.
 import { getSession, logAct } from "./auth.js";
 import { CATS, catOf, dayNo, dayStr, pack } from "./orders-calc.js";
-import { plan, settle, totals, linesOf } from "./bulkorder-calc.js";
+import { plan, settle, totals, linesOf, price, worth } from "./bulkorder-calc.js";
 import { esc, fm, when, nrm, dq, toast, loadAllSales, loadStock, loadUnwanted, roadTo, sendOrder, openOrders, loadRates } from "./orders-core.js";
 
 const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), PAGE = 60, MAX_TR = 400, KEY = "eb_bulk_draft", WHY = "زيادة من الإدارة";
@@ -17,6 +17,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ P, E, SENT
 const sel = () => B.map((b, j) => P.br.includes(b) ? j : -1).filter(j => j >= 0), len = x => dayNo(x.to) - dayNo(x.from) + 1, days = () => len(P);
 // the sales period of a pharmacy: its own (owner, 2026-12-28: «معدل الاستهلاك كل فرع غير التاني») or the one shared by all
 const perOf = b => P.each && P.own[b] || { from: P.from, to: P.to };
+const sar = v => Math.round(v).toLocaleString("en-US"), f2 = v => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pc = v => fm(v * 100) + "%";
 const int = v => Math.min(99999, Math.max(0, Math.round(+v || 0)));
 
 // ---------- the calculation ----------
@@ -29,7 +30,7 @@ async function build() {
   for (const it of IT) {
     if (!cats.has(it.k)) continue;
     const r = plan(D, it, o, ROADS, UNW.get(it.c));
-    if (r.b.some(c => c.on && (c.need || c.s > 0 || c.st)) || E[it.c]) { r.key = it.key; rows.push(redo(r)); }
+    if (r.b.some(c => c.on && (c.need || c.s > 0 || c.st)) || E[it.c]) { r.key = it.key; r.p = it.p; rows.push(redo(r)); }
   }
   const left = r => Math.min(...r.b.filter(c => c.on).map(c => c.need ? (Math.max(0, c.st) + c.road) / Math.max(c.rate, 1e-4) : 1e6)), tot = r => sum(r.b, c => c.need);
   for (const r of rows) { r.l = left(r); r.nd = tot(r); }
@@ -124,16 +125,22 @@ function notesOf(r) {
   }).filter(x => x[1].length);
 }
 const ordered = () => ROWS.filter(r => r.b.some(c => c.q || c.got)).map(r => ({ r, q: sum(r.b, c => c.q) })).sort((a, b) => b.q - a.q || (a.r.n < b.r.n ? -1 : 1));
+// what the order is worth: public price, and (cost key only) what it is expected to cost by the last purchase invoice of each item
+function moneyH() {
+  const w = worth(ROWS), n = [w.noPub ? `${fm(w.noPub)} صنف سعر الجمهور بتاعه مش معروف` : "", K.cost && w.noExp ? `${fm(w.noExp)} صنف مالوش فاتورة شراء سابقة` : ""].filter(Boolean);
+  return `<div class="card"><div class="hero${K.cost ? "" : " two2"}"><div><b>${sar(w.pub)}</b><span>ريال إجمالي الطلبية بسعر الجمهور</span></div>${K.cost ? `<div><b style="color:var(--g)">${sar(w.exp)}</b><span>ريال المتوقع تدفعه</span></div><div><b class="tr">${w.disc == null ? "-" : pc(w.disc)}</b><span>متوسط الخصم المتوقع</span></div>` : ""}<div><b>${fm(totals(ROWS).q)}</b><span>علبة هتشتريها</span></div></div>
+<div class="small mute" style="margin-top:12px">الأسعار شاملة الضريبة.${K.cost ? " المتوقع محسوب من آخر فاتورة شراء لكل صنف بعد الخصم والبونص." : ""}${n.length ? ` <b style="color:var(--warn)">مش داخل في الإجمالي: ${n.join("، و")}.</b>` : ""}</div></div>`;
+}
 // one line per item (owner, 2026-12-28): the total, what is bought for each pharmacy, and the notes
 function linesH() {
   const L = ordered(), js = sel(); if (!L.length) return "";
-  return `<div class="card"><h2>ملخص الأصناف <span class="mute small">كل صنف على سطر: الإجمالي، وكمية كل فرع، وملاحظاته</span></h2><table class="L SM" style="--nb:${js.length};margin-top:10px"><thead><tr><th style="width:21%">الصنف</th><th class="c">إجمالي الطلب</th>${js.map(j => `<th class="c">${esc(B[j])}</th>`).join("")}<th style="width:36%">الملاحظات</th></tr></thead><tbody>${L.slice(0, UI.max).map(({ r, q }) => { const n = notesOf(r); return `<tr><td class="w w0"><span class="nm">${esc(r.n)}</span> <span class="small mute">${esc(r.c)}</span></td><td class="c sum1" data-l="إجمالي الطلب"><span class="buy">${fm(q)}</span></td>${js.map(j => `<td class="c n" data-l="${esc(B[j])}"><b class="nd ${r.b[j].q ? "" : "zz"}">${r.b[j].q ? fm(r.b[j].q) : "-"}</b></td>`).join("")}<td class="w w0 nt">${n.map(([b, a]) => `<span><b>${esc(b)}:</b> ${esc(a.join("، "))}</span>`).join(" ") || '<span class="mute">-</span>'}</td></tr>`; }).join("")}</tbody></table>${L.length > UI.max ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn s" data-a="more">اعرض كمان (باقي ${fm(L.length - UI.max)})</button></div>` : ""}</div>`;
+  return `<div class="card"><h2>ملخص الأصناف <span class="mute small">كل صنف على سطر: الإجمالي، وكمية كل فرع، والسعر، والملاحظات. الأسعار شاملة الضريبة.</span></h2><table class="L SM" style="--nb:${js.length};margin-top:10px"><thead><tr><th style="width:21%">الصنف</th><th class="c">إجمالي الطلب</th>${js.map(j => `<th class="c">${esc(B[j])}</th>`).join("")}<th class="c">بسعر الجمهور</th>${K.cost ? '<th class="c">المتوقع تدفعه</th>' : ""}<th style="width:26%">الملاحظات</th></tr></thead><tbody>${L.slice(0, UI.max).map(({ r, q }) => { const n = notesOf(r), p = r.p, m = (v, l) => `<td class="c n mo" data-l="${l}">${v ? `<b class="nd">${f2(v * q)}</b><span class="sb">العلبة ${f2(v)}</span>` : '<span class="mute small">مش معروف</span>'}</td>`; return `<tr><td class="w w0"><span class="nm">${esc(r.n)}</span> <span class="small mute">${esc(r.c)}</span></td><td class="c sum1" data-l="إجمالي الطلب"><span class="buy">${fm(q)}</span></td>${js.map(j => `<td class="c n" data-l="${esc(B[j])}"><b class="nd ${r.b[j].q ? "" : "zz"}">${r.b[j].q ? fm(r.b[j].q) : "-"}</b></td>`).join("")}${m(p.pub, "بسعر الجمهور")}${K.cost ? m(p.exp, "المتوقع تدفعه") : ""}<td class="w w0 nt">${n.map(([b, a]) => `<span><b>${esc(b)}:</b> ${esc(a.join("، "))}</span>`).join(" ") || '<span class="mute">-</span>'}</td></tr>`; }).join("")}</tbody></table>${L.length > UI.max ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn s" data-a="more">اعرض كمان (باقي ${fm(L.length - UI.max)})</button></div>` : ""}</div>`;
 }
 const jobs = () => sel().map(j => { const L = linesOf(ROWS, j, WHY); return { j, b: B[j], L, n: L.filter(l => l.q > 0).length, q: sum(L, l => l.q), tr: L.flatMap(l => Object.entries(l.t).map(([g, q]) => ({ to: B[g], code: l.c, name: l.n, qty: q }))) }; }).filter(x => x.n || x.tr.length);
 function reviewH() {
   const J = jobs(), todo = J.filter(x => !SENT.includes(x.b)), t = totals(ROWS), can = S.owner || S.can("ord");
   const acts = `<div class="row" style="margin-bottom:14px">${can ? `<button type="button" class="btn" data-a="send" ${busy || !todo.length ? "disabled" : ""}>${busy ? "جارٍ الإرسال…" : "اعتمد وابعت"}</button>` : '<span class="mute">الإرسال محتاج صلاحية «اعمل طلبية الفرع». تقدر تنزّلها Excel.</span>'}<button type="button" class="btn s" data-a="xls">نزّل Excel</button><button type="button" class="btn s" data-a="v" data-k="items">ارجع عدّل</button></div>`;
-  return `<div class="card"><h2>راجع الطلبية المجمّعة</h2><p style="margin:4px 0 12px">معدل الاستهلاك ${P.each ? "لكل فرع بفترته" : `من ${P.from} إلى ${P.to}`}، وتغطية ${P.cov} يوم، ${P.cats.length === CATS.length ? "كل الفئات" : esc(P.cats.join("، "))}. الحدود: ${LIM[P.lim.mode][0]}.</p>${J.map(x => { const o = OPEN.filter(o => o.br === x.b); return `<div class="li"><span><b>${esc(x.b)}</b> ${SENT.includes(x.b) ? '<span class="tag t-ok">✓ اتبعتت</span>' : ""}<div class="small mute">${fm(x.n)} صنف هتشتريهم${x.tr.length ? `، و${fm(x.tr.length)} طلب تحويل (${fm(sum(x.tr, y => y.qty))} علبة)` : ""}${P.each ? `. معدله من ${perOf(x.b).from} إلى ${perOf(x.b).to} (${fm(len(perOf(x.b)))} يوم)` : ""}</div>${o.length && !SENT.includes(x.b) ? `<div class="wn" style="margin-top:4px">الفرع عنده طلبية مفتوحة من ${when(o.sort((a, b) => b.at - a.at)[0].at).slice(0, 10)}. الصنف المتكرر هيتحسب في «طلبيات الفروع» من الأحدث بس.</div>` : ""}</span><b class="n">${fm(x.q)} علبة</b></div>`; }).join("") || '<p class="mute">الطلبية فاضية.</p>'}
+  return `${t.q ? moneyH() : ""}<div class="card"><h2>راجع الطلبية المجمّعة</h2><p style="margin:4px 0 12px">معدل الاستهلاك ${P.each ? "لكل فرع بفترته" : `من ${P.from} إلى ${P.to}`}، وتغطية ${P.cov} يوم، ${P.cats.length === CATS.length ? "كل الفئات" : esc(P.cats.join("، "))}. الحدود: ${LIM[P.lim.mode][0]}.</p>${J.map(x => { const o = OPEN.filter(o => o.br === x.b); return `<div class="li"><span><b>${esc(x.b)}</b> ${SENT.includes(x.b) ? '<span class="tag t-ok">✓ اتبعتت</span>' : ""}<div class="small mute">${fm(x.n)} صنف هتشتريهم${x.tr.length ? `، و${fm(x.tr.length)} طلب تحويل (${fm(sum(x.tr, y => y.qty))} علبة)` : ""}${P.each ? `. معدله من ${perOf(x.b).from} إلى ${perOf(x.b).to} (${fm(len(perOf(x.b)))} يوم)` : ""}</div>${o.length && !SENT.includes(x.b) ? `<div class="wn" style="margin-top:4px">الفرع عنده طلبية مفتوحة من ${when(o.sort((a, b) => b.at - a.at)[0].at).slice(0, 10)}. الصنف المتكرر هيتحسب في «طلبيات الفروع» من الأحدث بس.</div>` : ""}</span><span style="text-align:end;flex:none"><b class="n">${fm(x.q)} علبة</b><div class="small n mute">${sar(worth(ROWS, x.j).pub)} ريال بسعر الجمهور${K.cost ? `<br>${sar(worth(ROWS, x.j).exp)} ريال متوقع` : ""}</div></span></div>`; }).join("") || '<p class="mute">الطلبية فاضية.</p>'}
 ${t.can > t.got ? `<div class="wn" style="margin-top:10px">لسه فيه ${fm(t.can - t.got)} علبة تنفع تتدوّر وانت ما اعتمدتهاش، فهتتشترى.</div>` : ""}</div>
 <div class="card"><b>لما تبعت:</b> كل فرع هتتسجل له طلبية باسمك في «طلبيات الفروع»، وطلبات التحويل المعتمدة هتوصل للفروع اللي هتدّي عشان توافق عليها.</div>
 ${acts}${linesH()}${ordered().length > 12 ? acts : ""}`;
@@ -156,7 +163,12 @@ async function excel() {
   let X; try { X = await xlsx(); } catch (e) { return toast("تعذّر تحميل أداة Excel. اتأكد من الإنترنت."); }
   const wb = X.utils.book_new(), add = (n, a) => { const ws = X.utils.aoa_to_sheet(a); ws["!cols"] = a[0].map((h, i) => ({ wch: h === "الملاحظات" ? 90 : i === 1 ? 42 : 14 })); X.utils.book_append_sheet(wb, ws, n); }, js = sel(), L = ROWS.filter(r => r.b.some(c => c.need || c.q)).sort((a, b) => sum(b.b, c => c.q) - sum(a.b, c => c.q)), r1 = v => Math.round(v * 10) / 10;
   wb.Workbook = { Views: [{ RTL: true }] };
-  add("الشراء المجمّع", [["الكود", "الصنف", "الفئة", "إجمالي الطلب", ...js.map(j => B[j]), "الملاحظات", "إجمالي الاحتياج", "ينفع يتدوّر", "تدوير معتمد"], ...L.map(r => [r.c, r.n, r.k, sum(r.b, c => c.q), ...js.map(j => r.b[j].q), notesOf(r).map(([b, a]) => `${b}: ${a.join("، ")}`).join(" | "), sum(r.b, c => c.need), sum(r.b, c => c.can), sum(r.b, c => c.got)])]);
+  // the first sheet keeps its sums as formulas: a quantity he changes in Excel changes the totals
+  const A = X.utils.encode_col, H = ["الكود", "الصنف", "الفئة", "إجمالي الطلب", ...js.map(j => B[j]), "سعر الجمهور للعلبة", "إجمالي الجمهور", ...(K.cost ? ["المتوقع للعلبة", "إجمالي المتوقع", "الخصم المتوقع %", "آخر مورد", "تاريخ آخر فاتورة"] : []), "الضريبة %", "الملاحظات", "إجمالي الاحتياج", "ينفع يتدوّر", "تدوير معتمد"];
+  const at = n => A(H.indexOf(n)), nq = js.length, fx = (v, f) => ({ t: "n", v: Math.round(v * 100) / 100, f }), Q = at("إجمالي الطلب"), w = worth(ROWS), end = L.length + 1, foot = n => `SUM(${at(n)}2:${at(n)}${end})`;
+  const body = L.map((r, i) => { const n = i + 2, q = sum(r.b, c => c.q), p = r.p; return [r.c, r.n, r.k, fx(q, `SUM(E${n}:${A(3 + nq)}${n})`), ...js.map(j => r.b[j].q), p.pub || "", p.pub ? fx(q * p.pub, `${Q}${n}*${at("سعر الجمهور للعلبة")}${n}`) : "", ...(K.cost ? [p.exp || "", p.exp ? fx(q * p.exp, `${Q}${n}*${at("المتوقع للعلبة")}${n}`) : "", p.exp && p.pub ? r1((1 - p.exp / p.pub) * 100) : "", p.sup, p.d] : []), p.vat || "", notesOf(r).map(([b, a]) => `${b}: ${a.join("، ")}`).join(" | "), sum(r.b, c => c.need), sum(r.b, c => c.can), sum(r.b, c => c.got)]; });
+  const total = H.map(h => h === "الصنف" ? "الإجمالي (الأسعار شاملة الضريبة)" : h === "إجمالي الطلب" ? fx(totals(ROWS).q, foot(h)) : h === "إجمالي الجمهور" ? fx(w.pub, foot(h)) : h === "إجمالي المتوقع" ? fx(w.exp, foot(h)) : B.includes(h) ? fx(sum(L, r => r.b[B.indexOf(h)].q), foot(h)) : "");
+  add("الشراء المجمّع", [H, ...body, ...(L.length ? [total] : [])]);
   add("تفاصيل كل فرع", [["الكود", "الصنف", "الفئة", "الفرع", "المعدل من", "المعدل إلى", "باع في الفترة", "معدل الشهر", "الرصيد", "في الطريق", "الحد الأدنى", "الحد الأقصى", "الاحتياج", "تدوير معتمد", "هتشتري"], ...L.flatMap(r => r.b.filter(c => c.on && (c.need || c.q)).map(c => [r.c, r.n, r.k, B[c.j], perOf(B[c.j]).from, perOf(B[c.j]).to, r1(c.s), r1(c.rate * 30), r1(c.st), r1(c.road) || "", c.mn || "", c.mx || "", c.need, c.got || "", c.q]))]);
   add("التدوير بين الفروع", [["الكود", "الصنف", "من فرع", "إلى فرع", "الكمية", "الحالة"], ...routes().flatMap(g => g.L.map(x => [x.r.c, x.r.n, B[g.from], B[g.to], x.q, x.on ? "معتمد" : "مقترح"]))]);
   X.writeFile(wb, `طلبية-مجمّعة-${when(Date.now()).slice(0, 10)}.xlsx`);
@@ -165,7 +177,7 @@ async function excel() {
 // ---------- the page ----------
 function foot() {
   const on = !!ROWS && UI.v !== "review"; $("foot").hidden = !on; document.body.classList.toggle("has-foot", on); if (!on) return; const t = totals(ROWS);
-  $("foot").innerHTML = `<div class="wrap"><span>هتشتري <b class="n">${fm(t.q)}</b> علبة من <b class="n">${fm(t.items)}</b> صنف${t.got ? `، وتدوير معتمد <b class="n tr">${fm(t.got)}</b> علبة` : ""}</span><div class="row"><button type="button" class="btn s" data-a="xls">نزّل Excel</button><button type="button" class="btn" data-a="v" data-k="review">راجع وابعت</button></div></div>`;
+  $("foot").innerHTML = `<div class="wrap"><span>هتشتري <b class="n">${fm(t.q)}</b> علبة من <b class="n">${fm(t.items)}</b> صنف، بسعر الجمهور <b class="n">${sar(worth(ROWS).pub)}</b> ريال${t.got ? `، وتدوير معتمد <b class="n tr">${fm(t.got)}</b> علبة` : ""}</span><div class="row"><button type="button" class="btn s" data-a="xls">نزّل Excel</button><button type="button" class="btn" data-a="v" data-k="review">راجع وابعت</button></div></div>`;
   document.documentElement.style.setProperty("--fh", $("foot").offsetHeight + "px");
 }
 function render() {
@@ -226,7 +238,8 @@ async function loadOpen() {
   if (!K || !D) return msg("بيانات كل الفروع مش متاحة لحسابك.", "راجع الإدارة.");
   B = D[0].branches; const at = B.map(b => K.branches.indexOf(b)), pick = (a, z) => at.map(i => a[i] ?? z);
   if (D.some((d, j) => d.branch !== B[j]) || at.includes(-1)) return msg("بيانات الفروع مش متطابقة دلوقتي.", "حاول كمان شوية، ولو استمرت بلّغ الإدارة.");
-  IT = K.items.map(x => ({ c: x.c, n: x.n, k: catOf(x.k), st: pick(x.st, 0), mo: pick(x.mo, 0), cl: pick(x.cl, ""), mn: pick(x.mn, 0), key: nrm([x.n, x.c, x.bc].join(" ")) })); ROADS = at.map(i => roadTo(K, i));
+  const px = new Map(K.px.map(r => [r[0], r]));
+  IT = K.items.map((x, i) => ({ p: price(px.get(i), K.cost), c: x.c, n: x.n, k: catOf(x.k), st: pick(x.st, 0), mo: pick(x.mo, 0), cl: pick(x.cl, ""), mn: pick(x.mn, 0), key: nrm([x.n, x.c, x.bc].join(" ")) })); ROADS = at.map(i => roadTo(K, i));
   P = { br: [...B], from: dayStr(dayNo(D[0].to) - 89), to: D[0].to, each: false, own: {}, cov: 30, cats: ["دواء"], lim: { mode: "min", by: "move", mn: 15, mx: 60 } };
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (d && d.P) { P = { ...P, ...d.P, lim: { ...P.lim, ...d.P.lim } }; P.br = P.br.filter(b => B.includes(b)); if (!P.br.length) P.br = [...B]; E = d.E || {}; SENT = d.SENT || []; if (d.last && P.to === d.last && !SENT.length) lastDays(days()); if (d.last && !SENT.length) for (const [b, x] of Object.entries(P.own)) if (x.to === d.last) { const n = len(x); x.to = D[0].to; ownDays(b, n); } }   // «آخر 90 يوم» keeps following the newest day

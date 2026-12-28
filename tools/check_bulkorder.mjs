@@ -52,4 +52,9 @@ for (let i = 0; i < 3000; i++) {
     for (const [j, q] of Object.entries(c.of)) assert.equal(r[j].give[c.j], q);
   }
 }
+// money: with VAT, the last invoice first, unknown prices left out and counted, nothing of the cost without the cost key
+const row = [0, 100, 60, [['A', 'b1', '2028-01-01', 1, 110, 1], ['B', 'b2', '2027-01-01', 1, 90, 1]], [], [], 15, 0, [['2026-12-01', 'S', '1', 10, 2, 50]]];
+assert.deepEqual(C.price(row, true), { pub: 103.5, vat: 15, exp: 57.5, net: 50, d: '2026-12-01', sup: 'S' }); assert.deepEqual([C.price(row, false).exp, C.price(row, false).sup], [0, '']);
+assert.deepEqual([C.price([0, 100, 60, [], [], [], null, 0], true).pub, C.price([0, 100, 60, [], [], [], null, 0], true).exp], [100, 60]); assert.equal(C.price(undefined, true).pub, 0);
+{ const b = (...q) => q.map(q => ({ q })), t = C.worth([{ b: b(2, 3), p: { pub: 100, exp: 60 } }, { b: b(1, 0), p: { pub: 50, exp: 0 } }, { b: b(0, 0), p: { pub: 0, exp: 0 } }]); assert.deepEqual([t.pub, t.exp, t.known, t.noExp, t.noPub], [550, 300, 500, 1, 0]); assert.ok(Math.abs(t.disc - .4) < 1e-9); }
 fs.rmSync(dir, { recursive: true }); console.log('bulk order rules: OK');

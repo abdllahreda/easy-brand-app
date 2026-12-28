@@ -58,7 +58,7 @@ export async function loadAllSales(s) {
   }
   return null;
 }
-// items + today's stock of every pharmacy, with the 5-minute update on top. -> { branches, rules, items: [{ c, n, k, bc, st, mo (sales a month), cl (movement), mn (minimum) }], time, inc: [open ICP transfers] }
+// items + today's stock of every pharmacy, with the 5-minute update on top. -> { branches, rules, cost (this user sees cost), px (prices as in «أرصدة وأسعار الأصناف», [item index, ...]), items: [{ c, n, k, bc, st, mo (sales a month), cl (movement), mn (minimum) }], time, inc: [open ICP transfers] }
 export async function loadStock(s) {
   const f = await getDoc("inv_index"), stamp = val(f, "stamp"), hit = await EB_FAST.getData(s.uid, "inv");
   let D = hit && hit.stamp === stamp ? hit.data : null;
@@ -67,7 +67,7 @@ export async function loadStock(s) {
   try { const g = await getDoc("inv_live"); if (val(g, "base") === stamp && g.vault) L = await openStd(JSON.parse(val(g, "vault")), s.keys, s.uid); } catch (e) {}
   if (L) for (const [i, a] of L.s) st.set(i, a);
   const zero = D.branches.map(() => 0);
-  return { branches: D.branches, rules: D.rules, items: D.items.map((x, i) => { const m = more.get(i) || []; return { c: String(x[0]), n: x[1], k: x[2], bc: x[3], st: st.get(i) || zero, mo: m[2] || zero, cl: m[3] || [], mn: m[4] || zero }; }), time: (L || D).data_time, inc: ((L && L.inc) || D.inc || []).filter(v => v && v.st === "open") };
+  return { branches: D.branches, rules: D.rules, cost: D.scope === "all" && D.cost !== false, px: D.px || [], items: D.items.map((x, i) => { const m = more.get(i) || []; return { c: String(x[0]), n: x[1], k: x[2], bc: x[3], st: st.get(i) || zero, mo: m[2] || zero, cl: m[3] || [], mn: m[4] || zero }; }), time: (L || D).data_time, inc: ((L && L.inc) || D.inc || []).filter(v => v && v.st === "open") };
 }
 export function roadTo(K, j) {   // boxes sent to pharmacy j in ICP and not received yet, by item code
   const m = new Map(), is = v => typeof v === "number" ? v === j : v === K.branches[j];

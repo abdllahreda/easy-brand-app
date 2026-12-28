@@ -57,3 +57,21 @@ export function totals(rows) {
 }
 // the lines of one pharmacy's order, in the shape pack() of orders-calc.js saves and «طلبيات الفروع» reads
 export const linesOf = (rows, j, why) => rows.filter(r => r.b[j].on && (r.b[j].need > 0 || r.b[j].q > 0)).map(r => { const c = r.b[j]; return { c: r.c, n: r.n, k: r.k, s: c.s, st: c.st, road: c.road, need: c.need, q: c.q, why: c.q > c.need ? why : "", of: c.of, t: c.t, ts: {}, g: r.b.map(x => x.g) }; });
+
+// ---------- money (owner, 2026-12-28) ----------
+const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+// r = a row of the inventory data's `px`. -> { pub: the public price of a box with VAT, before any offer (the batch sold first, else the item card: as in «أرصدة وأسعار الأصناف»),
+// vat, exp: what a box is expected to cost with VAT = the last purchase invoice after its discounts and free goods, else the last known cost (0 = never bought), net: the same before VAT, d, sup: that invoice }
+export function price(r, cost) {
+  if (!r) return { pub: 0, vat: 0, exp: 0, net: 0, d: "", sup: "" };
+  const [, card, c0, bat, , , vat0, , last] = r, vat = vat0 > 0 ? vat0 : 0, k = 1 + vat / 100;
+  const b = (bat || []).filter(b => b[4] > 0).sort((x, y) => String(x[2] || "9999").localeCompare(String(y[2] || "9999")))[0], l = cost && Array.isArray(last) && last[0] || null, net = cost ? (l ? l[5] : c0) || 0 : 0;
+  return { pub: r2((b ? b[4] : card || 0) * k), vat, exp: r2(net * k), net, d: l ? l[0] : "", sup: l ? l[1] : "" };
+}
+// the value of what is bought, for one pharmacy (j) or all. known = the public value of the items whose cost is known, so the expected discount compares like with like
+export function worth(rows, j) {
+  const t = { pub: 0, exp: 0, known: 0, noPub: 0, noExp: 0 };
+  for (const r of rows) { const q = j == null ? sum(r.b, c => c.q) : r.b[j].q; if (!q) continue; const p = r.p; t.pub += q * p.pub; t.exp += q * p.exp; if (!p.pub) t.noPub++; if (!p.exp) t.noExp++; else if (p.pub) t.known += q * p.pub; }
+  t.disc = t.known ? 1 - sum(rows, r => r.p.pub && r.p.exp ? r.p.exp * (j == null ? sum(r.b, c => c.q) : r.b[j].q) : 0) / t.known : null;
+  return t;
+}
