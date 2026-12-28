@@ -126,6 +126,18 @@ body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 14px)
 .seg-s button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;min-height:24px}
 .seg-s button[aria-pressed=true]{background:var(--br,var(--g));color:#fff}
 
+/* Top mode switch (جرد فرعي / فرص التصريف) — exact Transfers .tb-seg aesthetic */
+.tb-mode{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tb-seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tb-seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px;font:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.tb-seg button[aria-pressed=true]{background:var(--br,var(--g));color:#fff;border-color:transparent}
+.tb-seg button i{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.opp-act{display:inline-flex;align-items:center;gap:5px;justify-content:center;flex-wrap:nowrap}
+.opp-qi{width:54px;height:30px;text-align:center;font:inherit;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
+.opp-qi:focus{outline:2px solid color-mix(in srgb,var(--br,var(--g)) 35%,transparent);border-color:var(--br,var(--g))}
+.opp-done{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7);white-space:nowrap}
+.opp-oth{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d);white-space:nowrap}
+
 /* Group cards & tables (Layer 1 sticky headers — NO backdrop-filter on repeating cards for 60 FPS) */
 .tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:13px;overflow:clip}
 .tb-gh{position:sticky;top:var(--th,0px);z-index:12;height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;background:color-mix(in srgb,var(--bg) 96%,var(--card));border-bottom:1px solid var(--line);transition:top .22s cubic-bezier(.2,.8,.2,1)}
@@ -238,7 +250,7 @@ td.tb-it-td .cat-b{margin-inline-end:auto}
   .tbf-br,.tbf-it,.tbf-nt,.tbf-go{flex:1 1 100%}
   .tbf-exp{flex:1 1 160px}
   .tbf-qt{flex:0 0 96px}
-  .tbf-f input,.tbf-f select,.tb-sbox input,.qstep input.qi,.nt-ed input{font-size:16px}
+  .tbf-f input,.tbf-f select,.tb-sbox input,.qstep input.qi,.nt-ed input,.opp-qi{font-size:16px}
   .tb-pills{flex:1 1 100%;width:100%}
   .tb-bar-e{width:100%;margin-inline-start:0;justify-content:space-between;flex-wrap:wrap}
   .tb-sbox input{width:130px}
@@ -261,7 +273,7 @@ td.tb-it-td .cat-b{margin-inline-end:auto}
   @page{size:A4;margin:12mm}
   :root{color-scheme:light}
   body{background:#fff;font-size:11px}
-  .sbar,header.band,.rqf,.tb-bar,.tb-fab,.tb-stb,#tb_stpop,.xbar,#toast,.del-b,.qstep button{display:none!important}
+  .sbar,header.band,.tb-mode,.rqf,.tb-bar,.tb-fab,.tb-stb,#tb_stpop,.xbar,#toast,.del-b,.qstep button,.opp-act{display:none!important}
   #phead{display:block;border-bottom:2px solid #1d3c8f;padding-bottom:6px;margin-bottom:10px}
   #phead h1{font-size:17px;color:#1d3c8f}
   .tb-gh,thead th{position:static}
@@ -302,6 +314,7 @@ td.tb-it-td .cat-b{margin-inline-end:auto}
 <script type="module">
 import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
 import { EB_NE, neKey } from "./nearexpiry.js";
+import "./transfers.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -514,11 +527,12 @@ async function loadInvData(keys, uid, forceFresh = false) {
 
 // ---------- App state ----------
 let SESS = null, D = null, ITEMS = [], NRM_ITEMS = [], CODE_MAP = new Map(), STOCK_MAP = new Map(), TOT_STOCK = new Map(), BRS = BR_ORD.slice();
-let ROWS = [], OFF_WATCH = null, ERR = "", view = "all";
+let ROWS = [], TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
 const ALLOWED_YMS = upcomingMonths(12); // 12 months starting from current month
 const defExp = ALLOWED_YMS[1] || ALLOWED_YMS[0];
 const FORM = { forBr: "", txt: "", pick: null, exp: defExp, expAuto: "", qty: "1", note: "", dup: null };
-const UI = { cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
+const UI = { tab: "mine", oppMode: "fit", oppBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
+const OPP_QTY = {};
 
 const isAllSess = () => !!(SESS && (SESS.owner || SESS.scope === "all"));
 const canEditBr = br => !!(SESS && (SESS.owner || SESS.scope === "all" || SESS.scope === br));
@@ -915,6 +929,96 @@ function filteredRows() {
   return list.slice().sort(cmp);
 }
 
+function oppStats(r, myBr) {
+  const days = daysUntilExp(r.exp);
+  const st = stockOf(r.code, myBr);
+  const mySt = st ? st.st : 0, myMo = st ? st.mo : 0;
+  const myPSell = days > 0 ? rq((myMo / 30) * days) : 0;
+  const myCap = rq(Math.max(0, myPSell - mySt));
+  const canAbsorb = days > 0 && myCap >= 1;
+  const maxInt = Math.max(1, Math.floor(r.qty) || 1);
+  const sugQty = canAbsorb ? Math.max(1, Math.min(maxInt, Math.floor(myCap))) : 1;
+  return { days, mySt, myMo, myPSell, myCap, canAbsorb, sugQty };
+}
+function activeTrFor(myBr, srcBr, code) {
+  const cd = String(code);
+  let mine = null, other = null;
+  for (const x of TR) {
+    if (!x || x.to !== srcBr || String(x.code) !== cd) continue;
+    if (x.status !== "pending" && x.status !== "approved") continue;
+    if (x.from === myBr) { if (!mine || (x.at || 0) > (mine.at || 0)) mine = x; }
+    else { if (!other || (x.at || 0) > (other.at || 0)) other = x; }
+  }
+  return { mine, other };
+}
+function allOppRows(myBr) {
+  if (!myBr || myBr === "all") return [];
+  const out = [];
+  for (const r of ROWS) {
+    if (r.br === myBr || daysUntilExp(r.exp) <= 0) continue;
+    out.push({ r, st: oppStats(r, myBr) });
+  }
+  return out;
+}
+function filteredOppRows(myBr) {
+  const w = nrm(UI.q).trim().split(/\s+/).filter(Boolean);
+  let list = allOppRows(myBr).filter(({ r, st }) => {
+    if (UI.oppMode === "fit" && !st.canAbsorb) return false;
+    if (UI.oppBr !== "all" && r.br !== UI.oppBr) return false;
+    const c = r.cat || "أخرى";
+    if (UI.cat !== "all" && c !== UI.cat) return false;
+    if (!matchesYm(r.exp)) return false;
+    if (w.length) {
+      const hay = nrm(r.name) + " " + r.code + " " + r.bc + " " + nrm(r.note) + " " + nrm(r.br) + " " + fmtYm(r.exp);
+      if (!w.every(k => hay.includes(k)) && !(window.EB_SCAN && EB_SCAN.has(r.bc, UI.q))) return false;
+    }
+    return true;
+  });
+  const cmp = {
+    exp: (a, b) => a.r.exp.localeCompare(b.r.exp) || (b.st.myCap - a.st.myCap) || brRank(a.r.br) - brRank(b.r.br),
+    cap: (a, b) => (b.st.myCap - a.st.myCap) || a.r.exp.localeCompare(b.r.exp) || brRank(a.r.br) - brRank(b.r.br),
+    az: (a, b) => a.r.name.localeCompare(b.r.name, "en", { sensitivity: "base" }) || a.r.exp.localeCompare(b.r.exp),
+    qty: (a, b) => b.r.qty - a.r.qty || a.r.exp.localeCompare(b.r.exp),
+  }[UI.sort] || ((a, b) => a.r.exp.localeCompare(b.r.exp) || (b.st.myCap - a.st.myCap));
+  return list.slice().sort(cmp);
+}
+async function oppRequest(srcBr, id, btn) {
+  const myBr = view !== "all" ? view : "";
+  if (!myBr || !canEditBr(myBr) || !window.EB_TR) return toast("تعذّر إرسال الطلب الآن.");
+  const r = ROWS.find(x => x.br === srcBr && x.id === id);
+  if (!r || r.br === myBr) return;
+  const rk = r.br + "|" + r.id;
+  const st = oppStats(r, myBr);
+  const rawQ = OPP_QTY[rk] != null ? OPP_QTY[rk] : st.sugQty;
+  const qVal = Math.floor(Number(rawQ));
+  if (!(qVal >= 1 && qVal <= 100000)) return toast("اكتب كمية صحيحة (1 فأكثر).");
+  const { mine } = activeTrFor(myBr, r.br, r.code);
+  if (mine) return toast(`هذا الصنف مطلوب بالفعل من ${r.br} (${fm(mine.qty)} علبة).`);
+  const byName = String((SESS && SESS.name) || "").slice(0, 80);
+  const note = `♻️ سحب قريب صلاحية (انتهاء ${fmtYm(r.exp)})`;
+  if (btn) { btn.disabled = true; btn.textContent = "جارٍ الطلب…"; }
+  try {
+    const newId = await window.EB_TR.create({
+      from: myBr,
+      to: r.br,
+      code: String(r.code).slice(0, 40),
+      name: String(r.name).slice(0, 200),
+      qty: qVal,
+      note,
+      byName,
+    });
+    delete OPP_QTY[rk];
+    logAct("سحب قريب صلاحية: " + r.code);
+    toast(
+      `تم إرسال طلب سحب «${r.name}» (${fm(qVal)} علبة · ${fmtYm(r.exp)}) من ${r.br} — ظهر في «تحويلات الفروع» ✓`,
+      newId ? () => window.EB_TR.update(newId, { status: "cancelled" }) : null
+    );
+  } catch (e) {
+    toast("تعذّر إرسال الطلب. تأكد من الاتصال أو الصلاحية وحاول مرة أخرى.");
+  }
+  render();
+}
+
 // ---------- Render ----------
 const IC_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 const IC_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -932,27 +1036,170 @@ function render() {
   $("btabs").querySelectorAll(".tab").forEach(b => b.onclick = () => {
     view = b.dataset.v;
     if (view !== "all") FORM.forBr = view;
-    FORM.dup = null; UI.edQty = null; UI.edNt = null;
+    if (view === "all") UI.tab = "mine";
+    FORM.dup = null; UI.edQty = null; UI.edNt = null; UI.oppBr = "all";
     render();
   });
 
-  $("title").textContent = all ? "جرد قريب الصلاحية: كل الفروع" : `جرد قريب الصلاحية: صيدلية ${view}`;
+  const isOpps = !all && UI.tab === "opps";
+  $("title").textContent = all ? "جرد قريب الصلاحية: كل الفروع" : (isOpps ? `فرص تصريف قريب الصلاحية: صيدلية ${view}` : `جرد قريب الصلاحية: صيدلية ${view}`);
   $("meta").innerHTML = D ? `بيانات الأصناف <span class="num">${esc(D._liveTime || D.data_time || "")}</span> · <span class="num">${fm(ITEMS.length)}</span> صنف` : "";
 
   const scoped = scopedRows(), rows = filteredRows();
+  const oppAll = !all ? allOppRows(view) : [];
+  const oppFitCnt = oppAll.filter(x => x.st.canAbsorb).length;
   const br = activeBr();
 
   // Multi-date count per (branch, code) so rows with >1 date get a helpful badge
   const dtCnt = new Map();
-  for (const r of scoped) { const k = r.br + "|" + r.code; dtCnt.set(k, (dtCnt.get(k) || 0) + 1); }
+  for (const r of (isOpps ? ROWS : scoped)) { const k = r.br + "|" + r.code; dtCnt.set(k, (dtCnt.get(k) || 0) + 1); }
 
   let h = `<div class="xbar" aria-label="تصدير وطباعة">
     <button type="button" class="xl" id="xl" title="تنزيل Excel" aria-label="تنزيل Excel">${IC_XL}<span class="xb-lbl">تنزيل Excel</span></button>
     <button type="button" class="pd" id="pd" title="PDF / طباعة" aria-label="PDF / طباعة">${IC_PD}<span class="xb-lbl">PDF / طباعة</span></button>
   </div>`;
-  if (canEditBr(br)) h += `<button type="button" class="tb-fab" id="ne_fab">+ تسجيل صنف</button>`;
+  if (!isOpps && canEditBr(br)) h += `<button type="button" class="tb-fab" id="ne_fab">+ تسجيل صنف</button>`;
+
+  if (!all) {
+    h += `<div class="tb-mode"><div class="tb-seg" role="tablist" aria-label="وضع الشاشة">
+      <button type="button" data-netab="mine" aria-pressed="${!isOpps}">جرد ${esc(view)}<i>${fm(scoped.length)}</i></button>
+      <button type="button" data-netab="opps" aria-pressed="${isOpps}">♻️ فرص التصريف (باقي الفروع)<i>${fm(oppFitCnt)}</i></button>
+    </div></div>`;
+  }
 
   if (ERR) h += `<div class="card empty" style="color:var(--badt)">${esc(ERR)}</div>`;
+
+  if (isOpps) {
+    const oppRows = filteredOppRows(view);
+    const baseForCounts = oppAll.filter(x => (UI.oppMode === "fit" ? x.st.canAbsorb : true) && (UI.oppBr === "all" || x.r.br === UI.oppBr));
+    const catMap = new Map(), ymMap = new Map();
+    let catAllCnt = 0, ymAllCnt = 0;
+    for (const { r } of baseForCounts) {
+      const c = r.cat || "أخرى";
+      if (matchesYm(r.exp)) { catMap.set(c, (catMap.get(c) || 0) + 1); catAllCnt++; }
+      if (UI.cat === "all" || c === UI.cat) { ymMap.set(r.exp, (ymMap.get(r.exp) || 0) + 1); ymAllCnt++; }
+    }
+    const catList = [...catMap.entries()].sort((a, b) => catRank(a[0]) - catRank(b[0]) || b[1] - a[1]);
+    const ymList = [...ymMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    if (UI.cat !== "all" && !catMap.has(UI.cat)) UI.cat = "all";
+    if (UI.ym !== "all" && UI.ym !== "range" && !ymMap.has(UI.ym)) UI.ym = "all";
+    const otherBrs = BRS.filter(b => b !== view);
+    const rngChoices = [...new Set([...ALLOWED_YMS, ...oppAll.map(x => x.r.exp)])].sort();
+    const fromChoices = UI.ymTo ? rngChoices.filter(ym => ym <= UI.ymTo) : rngChoices;
+    const toChoices = UI.ymFrom ? rngChoices.filter(ym => ym >= UI.ymFrom) : rngChoices;
+    const srchEl = (UI.srch || UI.q)
+      ? `<div class="tb-sbox"><input type="search" id="ne_fq" placeholder="بحث في الفرص..." value="${esc(UI.q)}" aria-label="بحث في الفرص"><button type="button" class="tb-scls" id="ne_fq_x" title="مسح البحث">×</button></div>`
+      : `<button type="button" class="tb-sbtn" id="ne_fq_open" title="بحث في فرص التصريف" aria-label="بحث">🔍</button>`;
+    if (!READ_ALL_OK) {
+      h += `<div class="card empty">عرض أصناف الفروع الأخرى يحتاج نشر تحديث صلاحية القراءة (<code>ne_stock</code>) من جهاز الإدارة أولًا.</div>`;
+    } else {
+      h += `<div class="tb-bar flt-stick">
+        <div class="tb-bar-row">
+          <div class="tb-pills" role="tablist" aria-label="نطاق الفرص والأقسام">
+            <button type="button" class="tb-pill" data-oppm="fit" aria-pressed="${UI.oppMode === "fit"}" style="--pc:var(--ok)">★ أقدر أصرّفها (${fm(oppFitCnt)})</button>
+            <button type="button" class="tb-pill" data-oppm="all" aria-pressed="${UI.oppMode === "all"}">كل أصناف الفروع (${fm(oppAll.length)})</button>
+            <span class="cd-sep" style="flex:none">|</span>
+            <button type="button" class="tb-pill" data-cat="all" aria-pressed="${UI.cat === "all"}">الكل (${fm(catAllCnt)})</button>
+            ${catList.map(([c, n]) => `<button type="button" class="tb-pill" data-cat="${esc(c)}" aria-pressed="${UI.cat === c}" style="--pc:${CAT_COL[c] || "#5b6f69"}"><i class="tb-dot" style="background:${CAT_COL[c] || "#5b6f69"}"></i>${esc(c)} (${fm(n)})</button>`).join("")}
+          </div>
+          <div class="tb-bar-e">
+            <select id="ne_opp_br" class="tb-sel${UI.oppBr !== "all" ? " on" : ""}" aria-label="فلترة حسب الفرع المصدر">
+              <option value="all" ${UI.oppBr === "all" ? "selected" : ""}>كل الفروع الأخرى</option>
+              ${otherBrs.map(b => `<option value="${esc(b)}" ${UI.oppBr === b ? "selected" : ""}>${esc(b)}</option>`).join("")}
+            </select>
+            <select id="ne_ym" class="tb-sel${UI.ym !== "all" ? " on" : ""}" aria-label="فلترة حسب الشهر أو الفترة">
+              <option value="all" ${UI.ym === "all" ? "selected" : ""}>كل الشهور (${fm(ymAllCnt)})</option>
+              <option value="range" ${UI.ym === "range" ? "selected" : ""}>📅 فترة (من – إلى)…</option>
+              ${ymList.map(([ym, n]) => `<option value="${esc(ym)}" ${UI.ym === ym ? "selected" : ""}>${fmtYm(ym)} — ${MO_AR[parseInt(ym.slice(5), 10)] || ""} (${fm(n)})</option>`).join("")}
+            </select>
+            <select id="ne_sort" class="tb-sel" aria-label="ترتيب الفرص">
+              <option value="exp" ${UI.sort === "exp" ? "selected" : ""}>الأقرب انتهاءً</option>
+              <option value="cap" ${UI.sort === "cap" ? "selected" : ""}>الأعلى استيعابًا</option>
+              <option value="az" ${UI.sort === "az" ? "selected" : ""}>الأبجدية (A–Z)</option>
+              <option value="qty" ${UI.sort === "qty" ? "selected" : ""}>الأكبر كمية</option>
+            </select>
+            ${srchEl}
+          </div>
+        </div>
+        ${UI.ym === "range" ? `<div class="ne-rng" aria-label="نطاق الأشهر">
+          <label>من:<select id="ne_ym_f" class="tb-sel" aria-label="من شهر"><option value="">الآن / البداية</option>${fromChoices.map(ym => `<option value="${ym}" ${UI.ymFrom === ym ? "selected" : ""}>${fmtYmLong(ym)}</option>`).join("")}</select></label>
+          <label>إلى:<select id="ne_ym_t" class="tb-sel" aria-label="إلى شهر"><option value="">النهاية</option>${toChoices.map(ym => `<option value="${ym}" ${UI.ymTo === ym ? "selected" : ""}>${fmtYmLong(ym)}</option>`).join("")}</select></label>
+          <button type="button" class="tb-scls" id="ne_rng_x" title="إلغاء الفترة">×</button>
+        </div>` : ""}
+      </div>`;
+      if (!oppRows.length) {
+        h += `<div class="card empty">${UI.oppMode === "fit" && oppAll.length ? "لا توجد أصناف قريب صلاحية في باقي الفروع يستوعبها فرعك حاليًا فوق رصيده — يمكنك التبديل إلى «كل أصناف الفروع» للاستعراض." : "لا توجد أصناف مطابقة للفلاتر الحالية."}</div>`;
+      } else {
+        const flatSort = UI.sort !== "exp";
+        let groups;
+        if (flatSort) {
+          groups = [["__all__", oppRows]];
+        } else {
+          const gMap = new Map();
+          for (const x of oppRows) {
+            if (!gMap.has(x.r.exp)) gMap.set(x.r.exp, []);
+            gMap.get(x.r.exp).push(x);
+          }
+          groups = [...gMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+        }
+        const sortLbls = { cap: "الأعلى استيعابًا لفرع " + view, az: "ترتيب أبجدي (A–Z)", qty: "الأكبر كمية" };
+        for (const [gk, list] of groups) {
+          const gQty = rq(list.reduce((a, x) => a + x.r.qty, 0));
+          const gCol = flatSort ? accent : expUrgency(gk).col;
+          const gTitle = flatSort ? (sortLbls[UI.sort] || "فرص التصريف") : `انتهاء ${fmtYmLong(gk)}`;
+          const gSub = flatSort ? `${fm(list.length)} فرصة · ${fq(gQty)} علبة` : `${expUrgency(gk).lbl} · ${fm(list.length)} فرصة · ${fq(gQty)} علبة`;
+          h += `<section class="tb-grp">
+            <div class="tb-gh">
+              <div class="tb-gh-t">
+                <i class="tb-dot" style="background:${gCol};width:11px;height:11px"></i>
+                <div class="tb-gh-s"><span style="color:${gCol}">${esc(gTitle)}</span><span class="tb-gh-c">${esc(gSub)}</span></div>
+              </div>
+            </div>
+            <div class="scroll"><table class="stack"><thead><tr>
+              <th style="width:175px;text-align:center">سحب للتصريف</th>
+              <th style="width:94px">الفرع المصدر</th>
+              <th style="width:168px">قدرة ${esc(view)}</th>
+              <th style="text-align:center;width:96px">الكمية لديه</th>
+              <th style="text-align:center;width:112px">تاريخ الانتهاء</th>
+              <th class="tb-it-th">الصنف</th>
+            </tr></thead><tbody>
+            ${list.map(({ r, st }) => {
+              const u = expUrgency(r.exp), rk = r.br + "|" + r.id;
+              const { mine, other } = activeTrFor(view, r.br, r.code);
+              const qVal = OPP_QTY[rk] != null ? OPP_QTY[rk] : st.sugQty;
+              const capCls = st.myCap >= r.qty ? "ok" : st.canAbsorb ? "warn" : "mute";
+              const capTxt = st.myCap >= r.qty
+                ? `✓ تستوعب الكل (+${fq(st.myCap)})`
+                : st.canAbsorb
+                  ? `تستوعب ${fq(st.myCap)} من ${fq(r.qty)}`
+                  : "مكتفي حاليًا";
+              const capTip = `رصيد ${view}: ${fq(st.mySt)} · معدل بيعك: ${fq(st.myMo)}/شهر · متوقع بيعك قبل ${fmtYm(r.exp)}: ${fq(st.myPSell)} علبة`;
+              let actHtml = "—";
+              if (mine) {
+                actHtml = `<span class="opp-done" title="طلب نشط في شاشة تحويلات الفروع">✓ تم طلبه (${fm(mine.qty)})${mine.status === "approved" ? " · قيد الاستلام" : ""}</span>`;
+              } else if (other) {
+                actHtml = `<span class="opp-oth" title="مطلوب حاليًا من فرع آخر">⏳ مطلوب لـ ${esc(other.from)} (${fm(other.qty)})</span>`;
+              } else if (canEditBr(view)) {
+                actHtml = `<div class="opp-act"><input type="number" class="opp-qi" min="1" max="100000" step="1" inputmode="numeric" value="${esc(qVal)}" data-oppq="${esc(rk)}" aria-label="كمية السحب"><button type="button" class="b2 ok sm" data-oppreq="${esc(r.id)}" data-oppbr="${esc(r.br)}" title="إنشاء طلب تحويل فوري في شاشة التحويلات">♻️ اطلبه للتصريف</button></div>`;
+              }
+              return `<tr>
+                <td data-l="سحب للتصريف" style="text-align:center">${actHtml}</td>
+                <td data-l="الفرع المصدر"><span class="br-b" style="--bc:${brCol(r.br)}"><i class="tb-dot" style="background:${brCol(r.br)}"></i>${esc(r.br)}</span></td>
+                <td data-l="قدرة فرعك"><div class="cl-box" title="${esc(capTip)}"><div class="cl-meta"><span>رصيدك <b class="num">${fq(st.mySt)}</b></span><span class="cd-sep">·</span><span>بيع الفترة <b class="num">${fq(st.myPSell)}</b></span></div><span class="cl-b ${capCls}">${esc(capTxt)}</span></div></td>
+                <td data-l="الكمية لديه" style="text-align:center"><b class="num" style="font-size:15px">${fq(r.qty)}</b>${r.note ? `<div class="small mute" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.note)}">${esc(r.note)}</div>` : ""}</td>
+                <td data-l="تاريخ الانتهاء" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)}</b><small>${esc(u.lbl)}</small></span></td>
+                <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}</span></div></div></td>
+              </tr>`;
+            }).join("")}</tbody></table></div>
+          </section>`;
+        }
+      }
+    }
+    $("body").innerHTML = h;
+    syncSticky();
+    wire();
+    return;
+  }
 
   // Entry form card
   if (canEditBr(br)) {
@@ -1215,6 +1462,20 @@ function wire() {
   if ($("ne_dup_add")) $("ne_dup_add").onclick = () => neSubmit(true);
   if ($("ne_dup_chg")) $("ne_dup_chg").onclick = () => { FORM.dup = null; render(); if ($("ne_exp")) $("ne_exp").focus(); };
 
+  $("body").querySelectorAll("[data-netab]").forEach(b => b.onclick = () => {
+    UI.tab = b.dataset.netab;
+    UI.cat = "all"; UI.ym = "all"; UI.ymFrom = ""; UI.ymTo = ""; UI.q = ""; UI.srch = false;
+    if (UI.tab === "mine" && UI.sort === "cap") UI.sort = "exp";
+    if (UI.tab === "opps" && UI.sort === "new") UI.sort = "exp";
+    render();
+  });
+  $("body").querySelectorAll("[data-oppm]").forEach(b => b.onclick = () => { UI.oppMode = b.dataset.oppm; render(); });
+  if ($("ne_opp_br")) $("ne_opp_br").onchange = e => { UI.oppBr = e.target.value; render(); };
+  $("body").querySelectorAll("[data-oppq]").forEach(el => {
+    el.oninput = () => { OPP_QTY[el.dataset.oppq] = el.value; };
+    el.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); const b = el.parentElement && el.parentElement.querySelector("[data-oppreq]"); if (b) b.click(); } };
+  });
+  $("body").querySelectorAll("[data-oppreq]").forEach(b => b.onclick = () => oppRequest(b.dataset.oppbr, b.dataset.oppreq, b));
   $("body").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { UI.cat = b.dataset.cat; render(); });
   if ($("ne_ym")) $("ne_ym").onchange = e => {
     UI.ym = e.target.value;
@@ -1281,23 +1542,32 @@ const loadXlsx = () => XLSX_P ||= new Promise((ok, no) => {
   document.head.appendChild(sc);
 });
 async function exportXlsx() {
-  const rows = filteredRows();
+  const isOpps = view !== "all" && UI.tab === "opps";
+  const rows = isOpps ? filteredOppRows(view) : filteredRows();
   if (!rows.length) return toast("لا توجد بيانات مطابقة للتصدير.");
   const btn = $("xl"); if (btn) btn.disabled = true;
   try {
     const X = await loadXlsx(), wb = X.utils.book_new();
     wb.Workbook = { Views: [{ RTL: true }] };
-    const head = ["الفرع", "كود الصنف", "اسم الصنف", "الباركود", "القسم", "تاريخ الانتهاء", "الكمية", "رصيد السيستم", "معدل البيع/شهر", "حالة التصريف", "ملاحظة", "وقت التسجيل", "سجّله"];
-    const data = rows.map(r => {
-      const st = stockOf(r.code, r.br), cl = clearanceInfo(r, st);
-      return [r.br, r.code, r.name, r.bc, r.cat || "أخرى", fmtYm(r.exp), r.qty, st ? st.st : "", st ? st.mo : "", cl.badge, r.note, dt(r.upd || r.at), r.byName];
-    });
+    let head, data, sheetNm;
+    if (isOpps) {
+      sheetNm = "فرص التصريف";
+      head = ["الفرع المصدر", "كود الصنف", "اسم الصنف", "الباركود", "القسم", "تاريخ الانتهاء", "الكمية لديه", `رصيد ${view}`, `بيع ${view}/شهر`, "متوقع بيع الفترة", "قدرة الاستيعاب", "ملاحظة المصدر"];
+      data = rows.map(({ r, st }) => [r.br, r.code, r.name, r.bc, r.cat || "أخرى", fmtYm(r.exp), r.qty, st.mySt, st.myMo, st.myPSell, st.myCap, r.note]);
+    } else {
+      sheetNm = "جرد قريب الصلاحية";
+      head = ["الفرع", "كود الصنف", "اسم الصنف", "الباركود", "القسم", "تاريخ الانتهاء", "الكمية", "رصيد السيستم", "معدل البيع/شهر", "حالة التصريف", "ملاحظة", "وقت التسجيل", "سجّله"];
+      data = rows.map(r => {
+        const st = stockOf(r.code, r.br), cl = clearanceInfo(r, st);
+        return [r.br, r.code, r.name, r.bc, r.cat || "أخرى", fmtYm(r.exp), r.qty, st ? st.st : "", st ? st.mo : "", cl.badge, r.note, dt(r.upd || r.at), r.byName];
+      });
+    }
     const ws = X.utils.aoa_to_sheet([head, ...data]);
     ws["!cols"] = head.map((h, j) => ({ wch: Math.min(48, Math.max(String(h).length + 3, ...data.slice(0, 300).map(r => String(r[j] ?? "").length + 2))) }));
     ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: data.length, c: head.length - 1 } }) };
     ws["!views"] = [{ RTL: true }];
-    X.utils.book_append_sheet(wb, ws, "جرد قريب الصلاحية");
-    if (view === "all") {
+    X.utils.book_append_sheet(wb, ws, sheetNm);
+    if (!isOpps && view === "all") {
       const m = new Map();
       for (const r of rows) { const k = r.br + "|" + r.exp; const e = m.get(k) || { br: r.br, exp: r.exp, n: 0, q: 0 }; e.n++; e.q += r.qty; m.set(k, e); }
       const sumRows = [...m.values()].sort((a, b) => a.exp.localeCompare(b.exp) || brRank(a.br) - brRank(b.br)).map(x => [x.br, fmtYm(x.exp), x.n, rq(x.q)]);
@@ -1306,7 +1576,7 @@ async function exportXlsx() {
       X.utils.book_append_sheet(wb, ws2, "ملخص حسب الفرع والشهر");
     }
     const scopeLbl = view === "all" ? "كل الفروع" : view;
-    X.writeFile(wb, `جرد قريب الصلاحية - ${scopeLbl} - ${new Date().toISOString().slice(0, 10)}.xlsx`);
+    X.writeFile(wb, `${isOpps ? "فرص تصريف قريب الصلاحية" : "جرد قريب الصلاحية"} - ${scopeLbl} - ${new Date().toISOString().slice(0, 10)}.xlsx`);
   } catch (e) { toast("تعذّر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت."); }
   finally { if (btn) btn.disabled = false; }
 }
@@ -1338,17 +1608,37 @@ $("rf").onclick = async () => {
 
 function startWatch() {
   if (OFF_WATCH || !SESS) return;
-  const sc = isAllSess() ? "all" : SESS.scope;
-  OFF_WATCH = EB_NE.watch(sc, list => {
+  const onList = list => {
     ROWS = list;
     ERR = "";
     const a = document.activeElement;
-    if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni")) return;
+    if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq"))) return;
     render();
-  }, () => {
-    ERR = "تعذّر تحميل جرد قريب الصلاحية. تأكد من الاتصال أو تفعيل صلاحية ne_stock.";
-    render();
+  };
+  // Watch all 5 branch docs (only 5 reads total!) so branches can see Clearance Opportunities;
+  // gracefully fall back to own branch if updated read rule is not yet deployed.
+  OFF_WATCH = EB_NE.watch("all", list => { READ_ALL_OK = true; onList(list); }, () => {
+    if (!isAllSess() && SESS.scope) {
+      READ_ALL_OK = false;
+      try { OFF_WATCH(); } catch (e) {}
+      OFF_WATCH = EB_NE.watch(SESS.scope, onList, () => {
+        ERR = "تعذّر تحميل جرد قريب الصلاحية. تأكد من الاتصال أو تفعيل صلاحية ne_stock.";
+        render();
+      });
+    } else {
+      ERR = "تعذّر تحميل جرد قريب الصلاحية. تأكد من الاتصال أو تفعيل صلاحية ne_stock.";
+      render();
+    }
   });
+  if (!OFF_TR && window.EB_TR) {
+    const trSc = isAllSess() ? "all" : SESS.scope;
+    OFF_TR = window.EB_TR.watch(trSc, list => {
+      TR = list;
+      const a = document.activeElement;
+      if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq"))) return;
+      render();
+    }, () => {});
+  }
 }
 
 (async () => {

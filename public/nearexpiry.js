@@ -123,6 +123,11 @@ const DEMO = {
     setTimeout(go);
     return () => { removeEventListener("eb_ne_stock", go); removeEventListener("storage", go); };
   },
+  async getAllOnce() {
+    const m = dLoad(), out = [];
+    for (const [br, doc] of Object.entries(m)) out.push(...unpackBranchDoc(br, doc));
+    return out;
+  },
   async upsert(br, d) {
     const m = dLoad();
     const entry = cleanEntry(d, demoUid());
@@ -157,6 +162,16 @@ const LIVE = {
     return onSnapshot(fs.doc(db, "ne_stock", scope), snap => {
       cb(snap.exists() ? unpackBranchDoc(snap.id, snap.data()) : []);
     }, e => onErr && onErr(e));
+  },
+  async getAllOnce() {
+    try {
+      const snap = await fs.getDocs(fs.collection(db, "ne_stock"));
+      const out = [];
+      snap.forEach(d => out.push(...unpackBranchDoc(d.id, d.data())));
+      return out;
+    } catch (e) {
+      return [];
+    }
   },
   async upsert(br, d) {
     const u = auth.currentUser;

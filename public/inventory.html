@@ -260,6 +260,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tb-usub{margin-top:3px;font-size:11px;line-height:1.35;color:var(--mute)}
 .tb-usub.sur{color:var(--okt)}
 .tb-usub .nosur{color:var(--warnt);font-weight:700}
+.tb-ne-b{display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:light-dark(#fff7ed,#3c220c);color:light-dark(#c2410c,#fdba74);border:1px solid light-dark(#fdba74,#9a3412);white-space:nowrap;vertical-align:middle}
 .tb-ant{position:relative;min-width:140px;max-width:205px}
 .tb-an{width:100%;min-height:36px;height:36px;padding:4px 9px;font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .tb-ant .tbf-nt-pop{position:fixed;inset-inline:auto;top:auto;padding-top:4px;z-index:60}
@@ -625,6 +626,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 <script src="scan.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="transfers.js"></script>
+<script type="module" src="nearexpiry.js"></script>
 <script type="module" src="audit.js"></script>
 <script type="module" src="list.js"></script>
 <link rel="stylesheet" href="glass.css">
@@ -1707,10 +1709,11 @@ function rTrans(S) {
       const otherMine = !ex ? TR.find(x => x.from === view && x.to !== d.to && String(x.code) === cd && ['pending', 'approved'].includes(x.status)) : null;
       const {otherByTo, rejByTo} = trBranchSignals(cd, view), selO = r.from.find(o => o.b === d.to) || top;
       const selStag = r.stagLive.includes(selO.b), od = otherByTo.get(selO.b) || 0, rj = rejByTo.get(selO.b);
+      const selNe = neInfo(selO.b, cd);
       const zWarn = !ex && !selStag && (+d.qty || 0) >= Math.floor(selO.st);
       const subHead = selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : selStag ? '♻ تصريف راكد/مهدد · ' : '<span class="nosur">بدون فائض</span> · ';
       return `<tr${r.my.zero ? ' style="background:light-dark(#fff6f5,#2c1616)"' : ''}><td data-l="الصنف">${itemCellSt(r.i, view, selO.b)}</td>${myStatCell(r.my, 'رصيدك / بيعك')}${srcCell}
-        <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${transSafeQ(r.needNow, o, r.stagLive.includes(o.b))}" ${o.b === selO.b ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${subHead}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}${otherMine ? ` · <span style="color:var(--warnt)">ℹ مطلوب من ${esc(otherMine.to)} (${fm(otherMine.qty)})</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
+        <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${transSafeQ(r.needNow, o, r.stagLive.includes(o.b))}" ${o.b === selO.b ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${subHead}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${selNe ? ` · ${neBadge(selNe)}` : ''}${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}${otherMine ? ` · <span style="color:var(--warnt)">ℹ مطلوب من ${esc(otherMine.to)} (${fm(otherMine.qty)})</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
         <td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(ex.qty)}</b>` : `<input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(dk)}" ${selStag ? '' : `data-ast="${Math.floor(selO.st)}" data-ab="${esc(selO.b)}"`} aria-label="الكمية">`}</td>
         <td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(dk, d.note)}</td>
         <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(view)}" data-dt="${esc(selO.b)}" data-dq="${esc(d.qty)}">طلب من ${esc(selO.b)}</button>`}</td></tr>`;
@@ -1773,11 +1776,12 @@ function rUrgent() {
      const cd = String(it(r.i)[0]), ex = trActiveMatch(r.b, d.to, cd);
      const {otherByTo, rejByTo} = trBranchSignals(cd, r.b), selO = r.from.find(o => o.b === d.to) || top;
      const od = otherByTo.get(selO.b) || 0, rj = rejByTo.get(selO.b);
+     const selNe = neInfo(selO.b, cd);
      const zWarn = !ex && (+d.qty || 0) >= Math.floor(selO.st);
      return `<tr${r.zero ? ' style="background:light-dark(#fdecea,#3a1a16)"' : ''}><td data-l="الصنف">${itemCellSt(r.i, r.b, d.to)}</td><td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
        <td class="n" data-l="الرصيد الآن">${r.zero ? '<span class="tag" style="background:#b3402c;color:#fff">نفد · 0</span>' : `<b>${fq(r.st)}</b> <span class="tag t-مهدد">أقل من الحد</span>`}</td>
        <td class="n" data-l="الحد الأدنى">${r.mn ? fm(r.mn) : '—'}</td>
-       <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${safeQ(r.ask, o.st)}" ${o.b === d.to ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : '<span class="nosur">بدون فائض</span> · '}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
+       <td data-l="متوفر عند"><select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${safeQ(r.ask, o.st)}" ${o.b === d.to ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : '<span class="nosur">بدون فائض</span> · '}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${selNe ? ` · ${neBadge(selNe)}` : ''}${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div></td>
        <td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(ex.qty)}</b>` : `<input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(dk)}" data-ast="${Math.floor(selO.st)}" data-ab="${esc(selO.b)}" aria-label="الكمية">`}</td>
        <td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(dk, d.note)}</td>
        <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(r.b)}" data-dt="${esc(d.to)}" data-dq="${esc(d.qty)}">طلب من ${esc(d.to)}</button>`}</td></tr>`;
@@ -3272,6 +3276,18 @@ const trSince = ms => {
 const trWarnModal = () => {
   if (!TR_UI.warn) return '';
   const w = TR_UI.warn;
+  if (w.nearExp) {
+    const ne = w.ne;
+    return `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>⏳ تنبيه: الصنف مسجّل «قريب الصلاحية»</h3>
+      <p style="margin:0 0 10px">الصنف <b>${esc(w.name)}</b> مسجّل ضمن جرد قريب الصلاحية عند <b><i class="tb-dot" style="background:${brCol(w.to)};margin-inline-end:5px"></i>${esc(brLbl(w.to))}</b>:</p>
+      <div class="tb-inst" style="margin:8px 0 12px">
+        <div><b>التواريخ والكميات المسجّلة:</b> ${ne.list.map(x => `<b class="num" style="color:var(--warnt)">${neFmtYm(x.exp)}</b> (${fq(x.qty)} علبة${x.note ? ' · ' + esc(x.note) : ''})`).join(' · ')}</div>
+        <div><b>إجمالي قريب الصلاحية لديه:</b> <b class="num">${fq(ne.totQty)}</b> علبة${w.st != null ? ` من أصل رصيد إجمالي <b class="num">${fq(w.st)}</b> علبة` : ''}</div>
+        ${w.altClean ? `<div style="color:var(--okt)"><b>💡 بديل متاح:</b> فرع <b>${esc(brLbl(w.altClean.b))}</b> لديه فائض (+<span class="num">${fq(w.altClean.extra)}</span>) وغير مسجّل قريب صلاحية.</div>` : ''}
+      </div>
+      <p class="small" style="margin:0 0 10px;font-weight:700;color:var(--ink)">هل تريد المتابعة وإرسال طلب (${fm(w.newQty || 1)} علبة) من ${esc(brLbl(w.to))}؟</p>
+      <div class="act"><button type="button" class="b2" id="tb_warn_go">نعم، متابعة وإرسال الطلب</button><button type="button" class="b2 gh" id="tb_warn_x">إلغاء</button></div></div></div>`;
+  }
   const isTr = !!w.inTransit;
   return `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>${isTr ? '⚠ تنبيه: الصنف محوّل بالفعل (قيد الاستلام)' : '⚠ تنبيه تكرار تحويل حديث'}</h3>
     <p style="margin:0 0 10px">${isTr
@@ -3305,11 +3321,44 @@ const trBanDismiss = () => {
 };
 const trUrgLim = () => Math.max(1, Math.min(500, Math.floor(+(TR_BAN && TR_BAN.urgLimit)) || 20));
 const trClnLim = () => Math.max(1, Math.min(1000, Math.floor(+(TR_BAN && TR_BAN.clnLimit)) || 70));
+let NE_MAP = new Map(), NE_LOADED = false;
+const neFmtYm = ym => { const [y, m] = String(ym || '').split('-'); return (y && m) ? `${m}/${y}` : String(ym || ''); };
+function neIndex(rows) {
+  const m = new Map();
+  for (const r of rows || []) {
+    if (!r || !r.br || !r.code || !r.exp || !(r.qty > 0)) continue;
+    const k = r.br + '|' + String(r.code);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push({exp: r.exp, qty: r.qty, note: r.note || ''});
+  }
+  for (const arr of m.values()) arr.sort((a, b) => a.exp.localeCompare(b.exp));
+  NE_MAP = m;
+}
+function neInfo(br, code) {
+  if (!br || !code) return null;
+  const list = NE_MAP.get(br + '|' + String(code));
+  if (!list || !list.length) return null;
+  const totQty = Math.round(list.reduce((a, x) => a + x.qty, 0) * 100) / 100;
+  const minExp = list[0].exp;
+  const summary = list.map(x => `${neFmtYm(x.exp)} (${fq(x.qty)})`).join('، ');
+  return {list, totQty, minExp, summary};
+}
+const neBadge = ne => ne ? `<span class="tb-ne-b" title="${esc('مسجّل قريب صلاحية: ' + ne.summary)}">⏳ قريب ${neFmtYm(ne.minExp)} (${fq(ne.totQty)})</span>` : '';
+let NE_TRIES = 0;
+function neLoadOnce() {
+  if (NE_LOADED) return;
+  if (!window.EB_NE || !EB_NE.getAllOnce) { if (NE_TRIES++ < 30) setTimeout(neLoadOnce, 150); return; }
+  NE_LOADED = true;
+  const load = () => EB_NE.getAllOnce().then(rows => { neIndex(rows); if (D) keepFocus(); }).catch(() => {});
+  load();
+  if (window.EB_DEMO) { addEventListener('eb_ne_stock', load); addEventListener('storage', load); }
+}
 function trStart() {
   if (TR_OFF || !(ONLY || LIST_OUT) || !trMe() || !window.EB_TR) return;
   TR_OFF = EB_TR.watch(trMe(), list => { TR = list.sort((a, b) => (b.at || 0) - (a.at || 0)); TR_VER++; TR_ERR = ''; if (D) keepFocus(); },
     () => { TR_ERR = 'تعذّر تحميل طلبات التحويل. تأكد من الاتصال بالإنترنت ثم اضغط «تحديث».'; if (D) keepFocus(); });
   if (!TR_BOFF && EB_TR.watchBanner) TR_BOFF = EB_TR.watchBanner(b => { TR_BAN = b; if (D) keepFocus(); });
+  neLoadOnce();
   if (window.EB_AUDIT) {
     if (!AUD_OFF_A) AUD_OFF_A = EB_AUDIT.watchAudits(canAuditMgr(), list => { AUDITS = list; if (D) keepFocus(); }, () => {});
     if (!AUD_OFF_T) AUD_OFF_T = EB_AUDIT.watchTasks(trMe(), canAuditMgr(), list => { AUDIT_TASKS = list; if (D) keepFocus(); }, () => {});
@@ -3612,6 +3661,13 @@ function rqForm(forB) {
    </div>
    ${pi != null ? `<div class="small ${pSel && pSel.surplus ? 'oktx' : 'mute'}" style="margin-top:8px">${esc(it(pi)[0])} · ${esc(it(pi)[2])}${me >= 0 ? ` · عندك ${pRow ? fq(pRow[1][me]) : '0'}، تبيع ${pRow ? fq(pRow[2][me]) : '0'}/شهر` : ''}${pSel ? (pSel.surplus ? ` · ★ عند ${esc(brLbl(pSel.b))} فائض ${fq(pSel.extra)} علبة` : ` · ${esc(brLbl(pSel.b))} ليس عنده فائض`) : ''}</div>` : ''}
    ${pi != null && pSel ? `<div id="rq_zwarn" class="small" style="color:var(--badt);margin-top:4px;font-weight:700" data-zst="${Math.floor(pSel.st)}" data-zb="${esc(brLbl(pSel.b))}">${pSel.st <= 0 ? `⚠ رصيد ${esc(brLbl(pSel.b))} حاليًا 0.` : (+RQ.defQty || 1) >= Math.floor(pSel.st) ? `⚠ تنبيه تصفير رصيد: طلب ${fm(+RQ.defQty || 1)} سيُصفّر رصيد ${esc(brLbl(pSel.b))} (رصيده الحالي ${fq(pSel.st)}).` : ''}</div>` : ''}
+   ${(() => {
+     if (pi == null || !effTo) return '';
+     const ne = neInfo(effTo, it(pi)[0]);
+     if (!ne) return '';
+     const altClean = pOpts.find(o => o.b !== effTo && o.surplus && !neInfo(o.b, it(pi)[0]));
+     return `<div class="small" style="color:light-dark(#c2410c,#fdba74);margin-top:4px;font-weight:700">⏳ تنبيه قريب صلاحية: مسجّل عند ${esc(brLbl(effTo))} (${esc(ne.summary)} · الإجمالي ${fq(ne.totQty)} علبة${pSel ? ` من أصل رصيد ${fq(pSel.st)}` : ''})${altClean ? ` — <span style="color:var(--okt)">فرع ${esc(brLbl(altClean.b))} لديه فائض بدون قريب صلاحية</span>` : ''}</div>`;
+   })()}
    ${pSame ? (pSameEff.status === 'approved'
      ? `<div class="small" style="color:var(--warnt);margin-top:4px;font-weight:700">⚠ تنبيه: هذا الصنف محوّل بالفعل من ${esc(brLbl(effTo))} على ICP (كمية ${fm(pSameEff.okQty ?? pSame.qty)} · قيد الاستلام) — يمكنك المتابعة إذا كنت تحتاج كمية إضافية.</div>`
      : `<div class="small" style="color:var(--badt);margin-top:4px;font-weight:700">⛔ تكرار: هذا الصنف موجود بالفعل في طلباتك من ${esc(brLbl(effTo))} (${RS[pSameEff.status]} · المطلوب: ${fm(pSame.qty)})${pSameEff.status === 'rejected' && pSame.reply ? ` — الرد: «${esc(pSame.reply)}»` : ''}</div>`)
@@ -3755,6 +3811,7 @@ function rReqRow(r, mode, mdMap) {
       </div>
       <div class="tb-qchips" style="margin-top:0">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${ra.note === qn ? ' on' : ''}" data-ra-qn="${esc(qn)}">${esc(qn)}</button>`).join('')}</div>
       ${raSel && (raSel.st <= 0 || (+ra.qty || 1) >= Math.floor(raSel.st)) ? `<div class="small" style="color:var(--badt);font-weight:700">${raSel.st <= 0 ? `⚠ رصيد ${esc(brLbl(raSel.b))} حاليًا 0.` : `⚠ تنبيه تصفير رصيد: طلب ${fm(+ra.qty || 1)} سيُصفّر رصيد ${esc(brLbl(raSel.b))} (رصيده الحالي ${fq(raSel.st)}).`}</div>` : ''}
+      ${(() => { const ne = selTo ? neInfo(selTo, cd) : null; return ne ? `<div class="small" style="color:light-dark(#c2410c,#fdba74);font-weight:700">⏳ تنبيه قريب صلاحية عند ${esc(brLbl(selTo))}: ${esc(ne.summary)} (إجمالي ${fq(ne.totQty)} علبة${raSel ? ` من أصل رصيد ${fq(raSel.st)}` : ''})</div>` : ''; })()}
       ${raDup ? (trEff(raDup).status === 'approved'
         ? `<div class="small" style="color:var(--warnt);font-weight:700">⚠ تنبيه: الصنف محوّل بالفعل من ${esc(brLbl(selTo))} على ICP (كمية ${fm(trEff(raDup).okQty ?? raDup.qty)} · قيد الاستلام) — يمكنك المتابعة لطلب كمية إضافية.</div>`
         : `<div class="small" style="color:var(--badt);font-weight:700">⛔ تكرار: الصنف موجود بالفعل في طلباتك من ${esc(brLbl(selTo))} (${RS[trEff(raDup).status]} · المطلوب: ${fm(raDup.qty)})</div>`) : ''}
@@ -4024,6 +4081,15 @@ async function trSendOne(p, skipRecent, btn) {
     if (rec) {
       const refMs = rec.okAt || rec.at;
       TR_UI.warn = {inTransit: trEff(rec).status === 'approved', name: item[1], to, qty: trEff(rec).okQty || rec.qty, newQty: qVal, reqAt: rec.at || null, okAt: rec.okAt || null, dur: trSince(refMs), payload: p};
+      render(); return;
+    }
+  }
+  if (!p._neOk) {
+    const ne = neInfo(to, cd);
+    if (ne) {
+      const opts = branchOpts(i, from), toO = opts.find(o => o.b === to);
+      const altClean = opts.find(o => o.b !== to && o.surplus && !neInfo(o.b, cd));
+      TR_UI.warn = {nearExp: true, name: item[1], to, ne, st: toO ? toO.st : null, newQty: qVal, altClean, payload: {...p, _neOk: true}};
       render(); return;
     }
   }

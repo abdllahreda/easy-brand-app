@@ -199,14 +199,16 @@ service cloud.firestore {
             && trText(request.resource.data, 'submittedByName', 80));
     }
     // جرد قريب الصلاحية (Near Expiry Stock Taking — nearexpiry.html):
-    // مستند واحد لكل فرع (ne_stock/{branch}) يضم خريطة الأصناف بمفتاح code__YYYY-MM (قراءة واحدة فقط للفرع لتوفير حصة القراءات).
-    // الفرع يقرأ ويكتب مستند فرعه فقط؛ المالك ومستخدمو نطاق «كل الفروع» يقرؤون ويديرون كل الفروع.
+    // مستند واحد لكل فرع (ne_stock/{branch}) يضم خريطة الأصناف بمفتاح code__YYYY-MM (5 مستندات فقط لكل الشركة).
+    // القراءة متاحة لكل المستخدمين النشطين (لتنبيهات قريب الصلاحية في التحويلات وتبويب فرص التصريف بين الفروع — لا تحتوي أي تكلفة أو ربح).
+    // الكتابة محصورة بفرع المستخدم فقط (أو المالك / نطاق «كل الفروع»)، والحذف الكلي للمستند للمالك فقط.
     match /ne_stock/{branch} {
-      allow read: if isAdmin() || (activeUser() && (trScope() == 'all' || trScope() == branch));
+      allow read: if isAdmin() || activeUser();
       allow create, update: if isAdmin()
         || (activeUser() && (trScope() == 'all' || trScope() == branch)
             && request.resource.data.keys().hasOnly(['items', 'upd'])
             && request.resource.data.items is map
+            && request.resource.data.items.size() <= 1500
             && request.resource.data.upd == request.time);
       allow delete: if isAdmin();
     }
