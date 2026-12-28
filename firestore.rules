@@ -272,7 +272,8 @@ service cloud.firestore {
     }
     // المعدلات: كل فرع يسيب لنفسه تغطية كام يوم قبل ما يحوّل. يقرأها كل مستخدم نشط، ويحفظها المالك ومن له ord_rep e
     match /br_ord_cfg/{id} {
-      allow read: if isAdmin() || activeUser();
+      allow read: if isAdmin() || activeUser()
+        || (request.auth != null && request.auth.token.email == 'uploader@easy-brand-pharmacy.app');   // جهاز الإدارة يحسب بيع الفترات المكتوبة هنا
       allow create, update: if boRev() && id == 'rates'
         && request.resource.data.keys().hasOnly(['st','hi','by','byName','at'])
         && request.resource.data.st is map && request.resource.data.hi is bool

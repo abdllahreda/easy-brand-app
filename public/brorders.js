@@ -1,7 +1,7 @@
 // «طلبيات الفروع» (brorders.html, owner's request 2026-12-27), opened from «المشتريات وتقاريرها»: ?v=rates «التحكم في المعدلات» (what each branch keeps for itself,
 // per branch and category, before it may give to another) and ?v=all the orders the branches sent, each branch alone or all together. Permission `ord_rep` (v = see, e = rates and «تم التعامل»).
 import { getSession, logAct } from "./auth.js";
-import { CATS, MONTHS, rateOf, transfer, FLAGS, combine } from "./orders-calc.js";
+import { CATS, READY, rateOf, transfer, FLAGS, combine } from "./orders-calc.js";
 import { esc, fm, when, nrm, dq, toast, BRS, openOrders, doneOrders, setStatus, loadRates, saveRates } from "./orders-core.js";
 
 const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), V = new URLSearchParams(location.search).get("v") || "", PAGE = 80;
@@ -13,13 +13,14 @@ const msg = (t, d = "") => { $("body").innerHTML = `<div class="card empty"><b>$
 // ---------- the two doors ----------
 const ICON = { set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6.2"/>' };
 const door = (v, ic, t, d) => `<a class="door" href="${dq("brorders.html?v=" + v)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg></span><b>${t}</b><span>${d}</span><i>افتح ←</i></a>`;
-const hubH = () => `<div class="doors">${door("rates", "set", "التحكم في المعدلات", "لكل فرع ولكل فئة: يتحسب على بيع كام شهر، ويسيب لنفسه تغطية كام يوم قبل ما يحوّل لفرع تاني.")}${door("all", "cart", "طلبيات الفروع", "كل فرع لوحده أو الفروع مجمعة، ومين زوّد عن المعدل وليه، ومين كان يقدر يطلب تحويل.")}</div>`;
+const hubH = () => `<div class="doors">${door("rates", "set", "التحكم في المعدلات", "لكل فرع ولكل فئة: يتحسب على بيع آخر كام يوم، ويسيب لنفسه تغطية كام يوم قبل ما يحوّل لفرع تاني.")}${door("all", "cart", "طلبيات الفروع", "كل فرع لوحده أو الفروع مجمعة، ومين زوّد عن المعدل وليه، ومين كان يقدر يطلب تحويل.")}</div>`;
 
 // ---------- «التحكم في المعدلات» ----------
 function ratesH() {
   const same = (f, bs, cs) => { const v = new Set(bs.flatMap(b => cs.map(c => rateOf(CFG, b, c)[f]))); return v.size === 1 ? [...v][0] : ""; }, off = EDIT ? "" : "disabled";
-  const cell = (a, b, bs, cs, l) => { const m = same("m", bs, cs), c = same("c", bs, cs); return `<td data-l="${b === "*" ? "كل الفئات" : b}"><div class="rc"><select data-b="${a}" data-c="${b}" data-f="m" ${off} aria-label="${l}: بيع آخر كام شهر">${m === "" ? '<option value="" selected disabled>مختلف</option>' : ""}${MONTHS.map(n => `<option value="${n}" ${n === m ? "selected" : ""}>${n === 1 ? "شهر" : n === 12 ? "12 شهر" : n + " شهور"}</option>`).join("")}</select><span class="dy"><input type="number" inputmode="numeric" min="0" max="365" value="${c}" placeholder="مختلف" data-b="${a}" data-c="${b}" data-f="c" ${off} aria-label="${l}: أيام التغطية"> يوم</span></div></td>`; };
-  return `<div class="card"><p style="margin:0 0 12px">الأرقام دي بتحدد كل فرع يقدر يدّي لباقي الفروع قد إيه. في كل خانة: <b>فوق</b> بيع آخر كام شهر نحسب عليه، و<b>تحت</b> تغطية كام يوم الفرع يسيبها لنفسه. الزيادة عنها هي اللي بتظهر للصيدلي «اطلب تحويل من فرع كذا».</p>
+  const inp = (a, b, f, v, l) => `<input type="number" inputmode="numeric" min="${f === "d" ? 1 : 0}" max="365" value="${v}" placeholder="مختلف" data-b="${a}" data-c="${b}" data-f="${f}" ${off} aria-label="${l}">`;
+  const cell = (a, b, bs, cs, l) => `<td data-l="${b === "*" ? "كل الفئات" : b}"><div class="rc"><span class="dy"><i>بيع آخر</i>${inp(a, b, "d", same("d", bs, cs), l + ": بيع آخر كام يوم")} يوم</span><span class="dy"><i>يسيب</i>${inp(a, b, "c", same("c", bs, cs), l + ": أيام التغطية")} يوم</span></div></td>`;
+  return `<div class="card"><p style="margin:0 0 12px">الأرقام دي بتحدد كل فرع يقدر يدّي لباقي الفروع قد إيه. في كل خانة: <b>بيع آخر كام يوم</b> نحسب عليه معدل الفرع، و<b>يسيب</b> لنفسه تغطية كام يوم. اكتب أي عدد أيام لحد 365. الزيادة عنها هي اللي بتظهر للصيدلي «اطلب تحويل من فرع كذا».</p>
 <table class="L RT"><thead><tr><th>الفرع اللي هيتاخد منه</th><th>كل الفئات</th>${CATS.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody><tr class="allr"><td class="w w0"><b>كل الفروع مرة واحدة</b></td>${cell("*", "*", BRS, CATS, "كل الفروع، كل الفئات")}${CATS.map(c => cell("*", c, BRS, [c], "كل الفروع، " + c)).join("")}</tr>${BRS.map(b => `<tr><td class="w w0"><b class="big">${b}</b></td>${cell(b, "*", [b], CATS, b + "، كل الفئات")}${CATS.map(c => cell(b, c, [b], [c], b + "، " + c)).join("")}</tr>`).join("")}</tbody></table>
 <label class="row" style="margin-top:16px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="hi" ${CFG.hi ? "checked" : ""} ${off} style="min-height:22px;width:22px;flex:none"><span><b>لو بيع الصنف زاد في آخر شهر، احسب على آخر شهر</b><br><span class="small mute">مقفولة: نمشي على أرقامك، والتنبيه «بيعه زاد في آخر شهر» يظهر بس. مفتوحة: الفرع يسيب لنفسه أكتر من الصنف ده.</span></span></label>
 ${EDIT ? `<div class="row" style="margin-top:16px"><button type="button" class="btn" data-a="save" ${dirty && !busy ? "" : "disabled"}>${busy ? "جارٍ الحفظ…" : dirty ? "احفظ المعدلات" : "محفوظة"}</button></div>` : ""}</div>`;
@@ -72,13 +73,13 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-a]"); if (!b || busy) return; const { a, k } = b.dataset;
   if (a === "br") { UI.br = k; UI.max = PAGE; render(); } else if (a === "flt") { UI.f = k; UI.max = PAGE; render(); } else if (a === "st") { UI.st = k; UI.br = ""; load(); }
   else if (a === "more") { UI.max += PAGE * 2; $("tb").innerHTML = tableH(); } else if (a === "xls") excel();
-  else if (a === "save") { busy = true; render(); try { await saveRates(CFG, String(S.name || "").slice(0, 80)); dirty = false; toast("المعدلات اتحفظت، وهتتطبق على أي طلبية تتفتح من دلوقتي."); } catch (x) { toast("ما اتحفظتش. اتأكد من الإنترنت وحاول تاني."); } busy = false; render(); }
+  else if (a === "save") { busy = true; render(); try { await saveRates(CFG, String(S.name || "").slice(0, 80)); dirty = false; const odd = BRS.some(x => CATS.some(y => !READY.includes(rateOf(CFG, x, y).d))); toast("المعدلات اتحفظت، وهتتطبق على أي طلبية تتفتح من دلوقتي." + (odd ? " فترة البيع اللي كتبتها حسبتها تقريبية لحد أول تحديث من جهاز الإدارة، حوالي نص ساعة، وبعدها مضبوطة." : "")); } catch (x) { toast("ما اتحفظتش. اتأكد من الإنترنت وحاول تاني."); } busy = false; render(); }
   else if (a === "done" || a === "reopen") { busy = true; try { await setStatus([k], a === "done" ? "done" : "open", String(S.name || "").slice(0, 80)); toast(a === "done" ? "اتنقلت للي اتعاملت معاها." : "رجعت مفتوحة."); } catch (x) { toast("ما اتحفظتش. افتح الشاشة من جديد وحاول تاني."); } busy = false; load(); }
 });
 document.addEventListener("change", e => {
   const t = e.target, d = t.dataset;
   if (t.id === "hi") { CFG.hi = t.checked; dirty = true; render(); } else if (t.id === "oc") { UI.cat = t.value; UI.max = PAGE; render(); }
-  else if (d.f && !busy) { if (t.value !== "") setRate(d.b, d.c, d.f, d.f === "c" ? Math.min(365, Math.max(0, Math.round(+t.value || 0))) : +t.value); render(); }
+  else if (d.f && !busy) { if (t.value !== "") setRate(d.b, d.c, d.f, Math.min(365, Math.max(d.f === "d" ? 1 : 0, Math.round(+t.value || 0)))); render(); }
 });
 document.addEventListener("input", e => { if (e.target.id === "sq") { UI.q = e.target.value; UI.max = PAGE; $("tb").innerHTML = tableH(); } });
 addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });

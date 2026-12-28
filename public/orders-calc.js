@@ -1,29 +1,38 @@
 // Rules of «اعمل طلبية الفرع» and «طلبيات الفروع» (owner, 2026-12-27). No page and no network here.
 // Two separate rates (owner): the pharmacist chooses the sales period and the coverage for HIS OWN branch's need; what another pharmacy can give is
-// measured with the manager's settings only («التحكم في المعدلات»: per pharmacy and category, the months of sales and the days it keeps for itself).
-export const CATS = ["دواء", "تجميل", "مستلزمات", "حليب", "حفايض", "أخرى"], MONTHS = [1, 3, 6, 12];
-const SPANS = [30, 91, 182, 365], EPS = 1e-6, DAY = 864e5;
-export const DEF = { m: 6, c: 60 };
+// measured with the manager's settings only («التحكم في المعدلات»: per pharmacy and category, the days of sales and the days it keeps for itself).
+export const CATS = ["دواء", "تجميل", "مستلزمات", "حليب", "حفايض", "أخرى"];
+const OLD = [30, 91, 182, 365], EPS = 1e-6, DAY = 864e5;
+export const DEF = { d: 180, c: 60 };   // the giving pharmacy: its sales of the last d days, and it keeps c days for itself
+// periods always in the data (tools/orders_build.mjs SPANS); any other one is added by the management PC at its next run
+export const READY = [7, 14, 15, 30, 45, 60, 75, 90, 91, 100, 120, 150, 180, 182, 210, 240, 270, 300, 330, 365];
+const MON = { 1: 30, 3: 90, 6: 180, 12: 365 };   // rates saved before 2026-12-28 were in months
 export const catOf = c => CATS.includes(c) ? c : "أخرى";
 export const dayNo = s => Math.round(Date.parse(s + "T00:00:00Z") / DAY), dayStr = n => new Date(n * DAY).toISOString().slice(0, 10);
 const sum = (a, f) => a.reduce((s, x) => s + f(x), 0), vals = o => sum(Object.values(o || {}), v => v);
 
 export function prepare(d) {
   const by = new Map();
-  for (const [c, n, k, s, m, bad, out] of d.items) { const day = [], cum = [0]; let p = 0; for (let i = 0; i < s.length; i += 2) { p += s[i]; day.push(p); cum.push(cum.at(-1) + s[i + 1]); } by.set(String(c), { c: String(c), n, k: catOf(k), day, cum, m, bad, out }); }
+  for (const [c, n, k, s, m, bad, out] of d.items) { const day = [], cum = [0]; let p = 0; for (let i = 0; i < s.length; i += 2) { p += s[i]; day.push(p); cum.push(cum.at(-1) + s[i + 1]); } by.set(String(c), { c: String(c), n, k: catOf(k), day, cum, m, bad, out, sp: d.spans || OLD }); }
   return { ...d, by, d0: dayNo(d.from) };
 }
 const upTo = (x, n) => { let lo = 0, hi = x.day.length; while (lo < hi) { const m = (lo + hi) >> 1; if (x.day[m] <= n) lo = m + 1; else hi = m; } return x.cum[lo]; };
 export const sold = (D, x, from, to) => x ? upTo(x, dayNo(to) - D.d0) - upTo(x, dayNo(from) - D.d0 - 1) : 0;
 export function outDays(D, x, from, to) { if (!x) return 0; const a = dayNo(from) - D.d0, b = dayNo(to) - D.d0; let n = 0; for (let i = 0; i < x.out.length; i += 2) n += Math.max(0, Math.min(b, x.out[i] + x.out[i + 1] - 1) - Math.max(a, x.out[i]) + 1); return n; }
 
-export const rateOf = (cfg, br, cat) => { const o = ((cfg && cfg.st || {})[br] || {})[catOf(cat)] || {}; return { m: MONTHS.includes(o.m) ? o.m : DEF.m, c: o.c >= 0 && o.c <= 365 ? o.c : DEF.c }; };
+export const rateOf = (cfg, br, cat) => { const o = ((cfg && cfg.st || {})[br] || {})[catOf(cat)] || {}; return { d: o.d >= 1 && o.d <= 365 ? Math.round(o.d) : MON[o.m] || DEF.d, c: o.c >= 0 && o.c <= 365 ? o.c : DEF.c }; };
+// boxes sold in the last d days; a period that is not in the data yet is estimated between the two nearest ones
+export function total(m, sp, d) {
+  const i = sp.indexOf(d); if (i >= 0) return m[i];
+  let a = 0, A = 0, b = 0, Z = 0; sp.forEach((s, k) => { if (s < d && s > a) { a = s; A = m[k]; } if (s > d && (!b || s < b)) { b = s; Z = m[k]; } });
+  return b ? A + (Z - A) * (d - a) / (b - a) : A;
+}
 // what pharmacy j can give of an item: { free, keep, fast, r, r1 (boxes a month: by the manager's setting, last month) }
 // fast = it sold clearly more in the last month than the manager's rate says: an alert; with the option `hi` the higher rate is also the one it keeps by
 export function gives(x, j, stock, cfg, br, cat) {
-  const o = rateOf(cfg, br, cat), k = MONTHS.indexOf(o.m), m = x ? x.m[j] : [0, 0, 0, 0], r = Math.max(0, m[k]) / SPANS[k], r1 = Math.max(0, m[0]) / SPANS[0];
+  const o = rateOf(cfg, br, cat), m = x ? x.m[j] : [0, 0, 0, 0], r = Math.max(0, total(m, x && x.sp || OLD, o.d)) / o.d, r1 = Math.max(0, m[0]) / 30;
   const need = v => o.c && v > EPS ? Math.max(1, Math.ceil(v * o.c - EPS)) : 0, low = need(r), high = need(r1), fast = high > low && m[0] >= 2 && r1 >= r * 1.25, keep = cfg && cfg.hi ? Math.max(low, high) : low, bad = Math.max(0, x ? x.bad[j] : 0);
-  return { free: Math.max(0, Math.floor(stock - bad - keep + EPS)), keep, fast, r: r * 30, r1: r1 * 30, st: stock, bad, c: o.c, m: keep > low ? 1 : o.m, sold: r > EPS };
+  return { free: Math.max(0, Math.floor(stock - bad - keep + EPS)), keep, fast, r: r * 30, r1: r1 * 30, st: stock, bad, c: o.c, d: keep > low ? 30 : o.d, sold: r > EPS };
 }
 // one line of the order. o = { me, from, to, cov, cfg }, st = stock per pharmacy, road = on its way to me
 export function line(D, x, it, st, road, o) {

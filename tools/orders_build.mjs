@@ -1,19 +1,20 @@
 // Data of «اعمل طلبية الفرع» (order.html): one set per pharmacy, no cost and no price in it.
 // Its own net sales day by day for the last 365 full days (so any from / to period can be measured), and for every pharmacy only the total
-// of its last 1 / 3 / 6 / 12 months: that is all the transfer alert needs, so a branch never gets the daily sales of another branch.
+// of its last days, for a list of periods (`spans`): that is all the transfer alert needs, so a branch never gets the daily sales of another branch.
 // Shared by the management PC (orders_app.mjs, from the count export) and the demo (make_demo_orders.mjs).
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 
-export const SPANS = [30, 91, 182, 365];   // days of 1 / 3 / 6 / 12 months, same order as MONTHS in public/orders-calc.js
+// periods (days) whose totals are always in the data; the first four stay first and in this order. The periods the owner typed in «التحكم في المعدلات» are added to them.
+export const SPANS = [30, 91, 182, 365, 7, 14, 15, 45, 60, 75, 90, 100, 120, 150, 180, 210, 240, 270, 300, 330];
 const DAY = 864e5, NEAR = 60;              // boxes that expire within 60 days are not offered to another pharmacy
 const f = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; }, r2 = v => Math.round(v * 1e4) / 1e4;   // 4 decimals: single tablets are 1/8 of a box
 const dn = s => Math.round(Date.parse(String(s).slice(0, 10) + 'T00:00:00Z') / DAY), ds = n => new Date(n * DAY).toISOString().slice(0, 10);
 
 // src: { pharm: [branch ids], branches: [names, same order], items: Map(id -> { code, name, cat, ratio }), open, moves, sales, returns, batches (rows of the
 // count export and of the live stock, smallest unit) }; day = the day of the export: not finished yet, so the data ends the day before
-export function buildOrders(src, day) {
-  const last = dn(day) - 1, from = last - SPANS.at(-1) + 1, N = SPANS.at(-1), J = new Map(src.pharm.map((b, j) => [String(b), j])), n = src.pharm.length;
+export function buildOrders(src, day, more = []) {
+  const N = 365, spans = [...new Set([...SPANS, ...more.filter(k => Number.isInteger(k) && k >= 1 && k <= N)])], last = dn(day) - 1, from = last - N + 1, J = new Map(src.pharm.map((b, j) => [String(b), j])), n = src.pharm.length;
   const M = new Map();   // item -> per pharmacy { s: Map(day -> net sold), v: Map(day -> stock movement), o: opening balance, bad }
   const cell = (b, i) => { const j = J.get(String(b)); if (j == null || !src.items.has(i)) return null; let a = M.get(i); if (!a) M.set(i, a = Array.from({ length: n }, () => ({ s: new Map(), v: new Map(), o: 0, bad: 0 }))); return a[j]; };
   const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
@@ -24,7 +25,7 @@ export function buildOrders(src, day) {
   const sets = src.branches.map(() => []);
   for (const [id, a] of M) {
     const it = src.items.get(id), q = it.ratio || 1;
-    const m = a.map(c => SPANS.map(k => { let t = 0; for (const [d, v] of c.s) if (d >= N - k) t += v; return r2(t / q); }));
+    const m = a.map(c => spans.map(k => { let t = 0; for (const [d, v] of c.s) if (d >= N - k) t += v; return r2(t / q); }));
     if (!m.some(x => x.some(v => v > 0)) && !a.some(c => c.bad > 0)) continue;
     const bad = a.map(c => r2(c.bad / q));
     a.forEach((c, j) => {
@@ -35,7 +36,7 @@ export function buildOrders(src, day) {
       sets[j].push([it.code, it.name, it.cat, s, m, bad, out]);
     });
   }
-  return src.branches.map((branch, j) => ({ from: ds(from), to: ds(last), branch, branches: src.branches, items: sets[j] }));
+  return src.branches.map((branch, j) => ({ from: ds(from), to: ds(last), branch, branches: src.branches, spans, items: sets[j] }));
 }
 
 // Encryption: every pharmacy's set has its own random key; each password opens only the keys it is given (its own branch, or all of them for the management)
