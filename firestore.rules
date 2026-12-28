@@ -242,6 +242,44 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- طلبيات الفروع (order.html / brorders.html، طلب المالك 2026-12-27) ----------
+    // الصيدلي (صلاحية ord، مفتوحة للجميع حتى يقفلها المالك) يرسل طلبية فرعه فقط، ويقرأ طلبيات فرعه فقط، ويلغيها وهي مفتوحة. مستخدم «كل الفروع» يرسل عن أي فرع.
+    // «ord_rep»: يقرأ طلبيات كل الفروع، و e يعلّم «تم التعامل» أو يرجّعها ويحفظ المعدلات. محتوى الطلبية لا يتغير بعد الإرسال. لا حذف إلا للمالك.
+    function boCan() { return activeUser() && profile().get('perm', {}).get('ord', {}).get('v', true) == true; }
+    function boRev() { return isAdmin() || perm('ord_rep', 'e'); }
+    match /br_ord/{id} {
+      allow read: if isAdmin() || canSc('ord_rep') || (boCan() && (trScope() == 'all' || resource.data.br == trScope()));
+      allow create: if (isAdmin() || boCan()) && trSide(request.resource.data.br)
+        && request.resource.data.keys().hasAll(['br','cov','from','to','cats','n','boxes','rows','by','byName','at','upd','status'])
+        && request.resource.data.keys().hasOnly(['br','cov','from','to','cats','n','boxes','rows','by','byName','at','upd','status'])
+        && request.resource.data.br is string && request.resource.data.br.size() > 0 && request.resource.data.br.size() <= 40
+        && request.resource.data.cov is int && request.resource.data.cov > 0 && request.resource.data.cov <= 365
+        && request.resource.data.from is string && request.resource.data.from.size() == 10 && request.resource.data.to is string && request.resource.data.to.size() == 10
+        && request.resource.data.cats is list && request.resource.data.cats.size() > 0 && request.resource.data.cats.size() <= 10
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.boxes is int && request.resource.data.boxes >= 0
+        && request.resource.data.rows is string && request.resource.data.rows.size() <= 900000
+        && trText(request.resource.data, 'byName', 80)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time && request.resource.data.upd == request.time
+        && request.resource.data.status == 'open';
+      allow update: if request.resource.data.upd == request.time && (
+        (boRev() && resource.data.status in ['open', 'done'] && request.resource.data.status in ['open', 'done']
+          && trChanged().hasOnly(['status','revBy','revByName','revAt','upd'])
+          && request.resource.data.revBy == request.auth.uid && request.resource.data.revAt == request.time && trText(request.resource.data, 'revByName', 80))
+        || (boCan() && trSide(resource.data.br) && trChanged().hasOnly(['status','upd']) && resource.data.status == 'open' && request.resource.data.status == 'cancelled')
+      );
+      allow delete: if isAdmin();
+    }
+    // المعدلات: كل فرع يسيب لنفسه تغطية كام يوم قبل ما يحوّل. يقرأها كل مستخدم نشط، ويحفظها المالك ومن له ord_rep e
+    match /br_ord_cfg/{id} {
+      allow read: if isAdmin() || activeUser();
+      allow create, update: if boRev() && id == 'rates'
+        && request.resource.data.keys().hasOnly(['st','hi','by','byName','at'])
+        && request.resource.data.st is map && request.resource.data.hi is bool
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time && trText(request.resource.data, 'byName', 80);
+      allow delete: if isAdmin();
+    }
+
     // ---------- أصناف غير مرغوب فيها (unwanted.html، طلب المالك 2026-12-21) ----------
     // الصيدلي (صلاحية unw، مفتوحة للجميع حتى يقفلها المالك) يسجّل صنفًا باعه ولا يريده أن يعود لفرعه (لفرعه فقط)، ويقرأ تسجيلات فرعه،
     // ويلغي تسجيله أو يتراجع عن الإلغاء. المشتريات (po_rfq/po_match/po_award) تقرأ الكل لتخصمه من الطلبية المقترحة.

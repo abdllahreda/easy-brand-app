@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اعمل طلبية الفرع</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo-v2.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="orders.css">
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div><small id="hsub">ايزي براند · الصيدليات</small><h1 id="ttl">اعمل طلبية الفرع</h1></div>
+  <div class="hb"><button type="button" data-back>رجوع</button><a href="./" id="home">الرئيسية</a></div>
+ </div>
+ <div class="tabs" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="body"><div class="card empty">جارٍ فتح الشاشة…</div></div></main>
+<div class="foot" id="foot" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+// The home tile «اعمل طلبية الفرع» (owner, 2026-12-27): two doors, the branch order and the item request screen as it was. Each door keeps its own permission.
+import { getSession, getFastSession } from "./auth.js";
+const dq = h => window.EB_DEMO ? h + "?demo=1" : h, $ = id => document.getElementById(id);
+$("home").href = dq("./");
+const door = (href, svg, t, d) => `<a class="door" href="${dq(href)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></span><b>${t}</b><span>${d}</span><i>افتح ←</i></a>`;
+function show(s) {
+  const a = s.kind === "blocked" ? [] : [
+    s.can("ord") && door("order.html", '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6.2"/>', "اعمل طلبية الفرع", "حدد فترة الاستهلاك ومدة التغطية والفئة، والبرنامج يطلّع لك الأصناف والكميات، وانت تعدّل وتضيف وتكتب السبب."),
+    (s.can("ireq") || s.can("ireq_rep")) && door("itemreq.html", '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M12 10v6M9 13h6"/>', "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب، وتابع طلباتك القديمة."),
+  ].filter(Boolean);
+  $("body").innerHTML = a.length ? `<div class="doors">${a.join("")}</div>` : '<div class="card empty"><b>ليس لديك صلاحية على هذه الشاشة.</b><div class="mute">راجع الإدارة.</div></div>';
+}
+const fast = getFastSession(); if (fast) show(fast);
+const s = await getSession();
+if (!s) { window.EB_FAST ? EB_FAST.redirectToLogin() : location.replace(dq("./")); } else show(s);
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>

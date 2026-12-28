@@ -412,3 +412,6 @@ await import('./make_demo_rush.mjs');
 
 // «المبيعات والربح» in the item count (its own generator too, from the demo count above)
 await import('./make_demo_itemprofit.mjs');
+
+// «اعمل طلبية الفرع» (its own generator too, from the demo count above)
+await import('./make_demo_orders.mjs');
