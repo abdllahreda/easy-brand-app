@@ -137,6 +137,13 @@ body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 14px)
 .opp-qi:focus{outline:2px solid color-mix(in srgb,var(--br,var(--g)) 35%,transparent);border-color:var(--br,var(--g))}
 .opp-done{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:light-dark(#dcfce7,#123526);color:light-dark(#156d42,#6ee7b7);white-space:nowrap}
 .opp-oth{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:light-dark(#fef3c7,#3a2d0f);color:light-dark(#92400e,#ffd97d);white-space:nowrap}
+.tb-seg button i.warn-c{background:#c2410c;color:#fff}
+.srev-act{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+.srev-qi{width:54px;height:30px;text-align:center;font:inherit;font-weight:700;font-size:13.5px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
+.srev-qi:focus{outline:2px solid color-mix(in srgb,var(--br,var(--g)) 35%,transparent);border-color:var(--br,var(--g))}
+.srev-bat{height:30px;padding:0 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;max-width:130px}
+.b2.warn{background:light-dark(#c2410c,#ea580c);color:#fff}
+.srev-note{background:color-mix(in srgb,var(--br,var(--g)) 6%,var(--card));border:1px solid var(--line);border-inline-start:3px solid var(--br,var(--g));border-radius:12px;padding:9px 13px;margin-bottom:10px;font-size:12.5px;color:var(--ink);line-height:1.5}
 
 /* Group cards & tables (Layer 1 sticky headers — NO backdrop-filter on repeating cards for 60 FPS) */
 .tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:13px;overflow:clip}
@@ -250,7 +257,7 @@ td.tb-it-td .cat-b{margin-inline-end:auto}
   .tbf-br,.tbf-it,.tbf-nt,.tbf-go{flex:1 1 100%}
   .tbf-exp{flex:1 1 160px}
   .tbf-qt{flex:0 0 96px}
-  .tbf-f input,.tbf-f select,.tb-sbox input,.qstep input.qi,.nt-ed input,.opp-qi{font-size:16px}
+  .tbf-f input,.tbf-f select,.tb-sbox input,.qstep input.qi,.nt-ed input,.opp-qi,.srev-qi{font-size:16px}
   .tb-pills{flex:1 1 100%;width:100%}
   .tb-bar-e{width:100%;margin-inline-start:0;justify-content:space-between;flex-wrap:wrap}
   .tb-sbox input{width:130px}
@@ -273,7 +280,7 @@ td.tb-it-td .cat-b{margin-inline-end:auto}
   @page{size:A4;margin:12mm}
   :root{color-scheme:light}
   body{background:#fff;font-size:11px}
-  .sbar,header.band,.tb-mode,.rqf,.tb-bar,.tb-fab,.tb-stb,#tb_stpop,.xbar,#toast,.del-b,.qstep button,.opp-act{display:none!important}
+  .sbar,header.band,.tb-mode,.rqf,.tb-bar,.tb-fab,.tb-stb,#tb_stpop,.xbar,#toast,.del-b,.qstep button,.opp-act,.srev-act{display:none!important}
   #phead{display:block;border-bottom:2px solid #1d3c8f;padding-bottom:6px;margin-bottom:10px}
   #phead h1{font-size:17px;color:#1d3c8f}
   .tb-gh,thead th{position:static}
@@ -313,7 +320,7 @@ td.tb-it-td .cat-b{margin-inline-end:auto}
 
 <script type="module">
 import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
-import { EB_NE, neKey } from "./nearexpiry.js";
+import { EB_NE, neKey, srevKey } from "./nearexpiry.js";
 import "./transfers.js";
 
 const $ = id => document.getElementById(id);
@@ -493,46 +500,95 @@ async function getDashDoc(id) {
   return (await r.json()).fields || {};
 }
 async function loadInvData(keys, uid, forceFresh = false) {
+  let invStamp = "", data = null;
   if (!forceFresh && window.EB_FAST && uid) {
     try {
-      const [cInv, cLive] = await Promise.all([EB_FAST.getData(uid, "inv"), EB_FAST.getData(uid, "inv_live")]);
+      const cInv = await EB_FAST.getData(uid, "inv");
       if (cInv && cInv.data && cInv.data.items) {
-        const d = cInv.data;
-        if (cLive && cLive.data && cLive.base === cInv.stamp && Array.isArray(cLive.data.s)) {
-          const sm = new Map(d.stock.map(r => [r[0], r]));
-          for (const [idx, st] of cLive.data.s) { const r = sm.get(idx); if (r) r[1] = st; }
-          d._liveTime = cLive.data.data_time || "";
-        }
-        return d;
+        data = cInv.data;
+        invStamp = cInv.stamp || "";
       }
     } catch (e) {}
   }
-  const f = await getDashDoc("inv_index"), idx = JSON.parse(f.vault.stringValue), stamp = f.stamp ? f.stamp.stringValue : "";
-  for (const pw of keys || []) {
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
-    for (const e of idx.entries) {
-      const key = window.EB_FAST
-        ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
-        : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-      try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
-      const parts = await Promise.all(e.parts.map(id => getDashDoc(id).then(x => x.part.stringValue)));
-      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
-      const data = JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
-      if (window.EB_FAST && uid) EB_FAST.setData(uid, "inv", { stamp, data }).catch(() => {});
-      return data;
+  if (!data) {
+    const f = await getDashDoc("inv_index"), idx = JSON.parse(f.vault.stringValue);
+    invStamp = f.stamp ? f.stamp.stringValue : "";
+    for (const pw of keys || []) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+      for (const e of idx.entries) {
+        const key = window.EB_FAST
+          ? await EB_FAST.deriveKey(uid, pw, e.s, idx.iter, base)
+          : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: idx.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+        const parts = await Promise.all(e.parts.map(id => getDashDoc(id).then(x => x.part.stringValue)));
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(parts.join("")));
+        data = JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+        if (window.EB_FAST && uid) EB_FAST.setData(uid, "inv", { stamp: invStamp, data }).catch(() => {});
+        break;
+      }
+      if (data) break;
     }
   }
+  if (data) data._invStamp = invStamp;
+  return data;
+}
+async function loadLiveOverlay(keys, uid, invStamp) {
+  try {
+    const f = await getDashDoc("inv_live");
+    if (!f || !f.vault || !f.vault.stringValue) return null;
+    const baseSt = f.base ? f.base.stringValue : "";
+    if (invStamp && baseSt && baseSt !== invStamp) return null;
+    const v = JSON.parse(f.vault.stringValue);
+    for (const pw of keys || []) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+      for (const e of v.entries) {
+        const key = window.EB_FAST
+          ? await EB_FAST.deriveKey(uid, pw, e.s, v.iter, base)
+          : await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(e.s), iterations: v.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(e.c));
+        const live = JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+        if (window.EB_FAST && uid && f.stamp) EB_FAST.setData(uid, "inv_live", { stamp: f.stamp.stringValue, base: baseSt, data: live }).catch(() => {});
+        return live;
+      }
+    }
+  } catch (e) {}
   return null;
+}
+function applyLiveOverlay(live) {
+  if (!live || !D) return;
+  if (Array.isArray(live.s)) {
+    for (const [idx, st] of live.s) { const r = STOCK_MAP.get(idx); if (r) r[1] = st; }
+  }
+  LIVE_T = live.data_time || "";
+  LIVE_DAY = live.day || "";
+  LIVE_RS = Array.isArray(live.rs) ? live.rs.slice() : null;
+  if (D) D._liveTime = LIVE_T || D._liveTime || "";
+  // In DEMO mode, ensure seeded الزاهر items have realistic daily sales so Sales Review is immediately testable
+  if (window.EB_DEMO && D.branches) {
+    if (!LIVE_DAY) {
+      const n = new Date();
+      LIVE_DAY = `${n.getFullYear()}-${p2(n.getMonth() + 1)}-${p2(n.getDate())}`;
+    }
+    const zIdx = D.branches.indexOf("الزاهر");
+    const i1 = CODE_MAP.get("9999999"), i2 = CODE_MAP.get("9000098");
+    const rs = LIVE_RS ? LIVE_RS.slice() : [];
+    const hasSale = (itIdx, brIdx) => rs.some(([ii, arr]) => ii === itIdx && arr.some(([, k, q]) => k === brIdx && q > 0));
+    if (zIdx >= 0 && i1 != null && !hasSale(i1, zIdx)) rs.push([i1, [[0, zIdx, 2]]]);
+    if (zIdx >= 0 && i2 != null && !hasSale(i2, zIdx)) rs.push([i2, [[1, zIdx, 1]]]);
+    LIVE_RS = rs;
+  }
 }
 
 // ---------- App state ----------
 let SESS = null, D = null, ITEMS = [], NRM_ITEMS = [], CODE_MAP = new Map(), STOCK_MAP = new Map(), TOT_STOCK = new Map(), BRS = BR_ORD.slice();
-let ROWS = [], TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
+let ROWS = [], SREV = {}, TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
+let LIVE_RS = null, LIVE_DAY = "", LIVE_T = "";
 const ALLOWED_YMS = upcomingMonths(12); // 12 months starting from current month
 const defExp = ALLOWED_YMS[1] || ALLOWED_YMS[0];
 const FORM = { forBr: "", txt: "", pick: null, exp: defExp, expAuto: "", qty: "1", note: "", dup: null };
-const UI = { tab: "mine", oppMode: "fit", oppBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
-const OPP_QTY = {};
+const UI = { tab: "mine", oppMode: "fit", oppBr: "all", srevWin: 7, srevBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
+const OPP_QTY = {}, SREV_QTY = {}, SREV_BAT = {};
 
 const isAllSess = () => !!(SESS && (SESS.owner || SESS.scope === "all"));
 const canEditBr = br => !!(SESS && (SESS.owner || SESS.scope === "all" || SESS.scope === br));
@@ -1019,6 +1075,167 @@ async function oppRequest(srcBr, id, btn) {
   render();
 }
 
+// ---------- Daily Sales Review (matches inv_live.rs against recorded near-expiry batches) ----------
+function isoDayOffset(baseDay, offset) {
+  let y, m, d;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(baseDay || "")) {
+    [y, m, d] = baseDay.split("-").map(Number);
+  } else {
+    const n = new Date();
+    y = n.getFullYear(); m = n.getMonth() + 1; d = n.getDate();
+  }
+  const dt0 = new Date(y, m - 1, d - offset);
+  return `${dt0.getFullYear()}-${p2(dt0.getMonth() + 1)}-${p2(dt0.getDate())}`;
+}
+function msToIsoDay(ms) {
+  if (!ms) return "";
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+}
+function fmtDayLbl(iso, offset) {
+  if (offset === 0) return "اليوم";
+  if (offset === 1) return "أمس";
+  const [y, m, d] = String(iso || "").split("-");
+  return (d && m) ? `${d}/${m}` : String(iso || "—");
+}
+function salesReviewData(scopeView) {
+  const branches = scopeView === "all" ? BRS : [scopeView];
+  const brSet = new Set(branches);
+  const byBrCode = new Map();
+  for (const r of ROWS) {
+    if (!brSet.has(r.br)) continue;
+    const k = r.br + "|" + String(r.code);
+    let e = byBrCode.get(k);
+    if (!e) { e = { batches: [], totQty: 0, minAtDay: "" }; byBrCode.set(k, e); }
+    e.batches.push(r);
+    e.totQty = rq(e.totQty + r.qty);
+    const ad = msToIsoDay(r.at);
+    if (ad && (!e.minAtDay || ad < e.minAtDay)) e.minAtDay = ad;
+  }
+  for (const e of byBrCode.values()) e.batches.sort((a, b) => a.exp.localeCompare(b.exp));
+
+  const pending = [];
+  if (LIVE_RS && D && Array.isArray(D.branches)) {
+    const BN = D.branches;
+    const baseDay = LIVE_DAY || isoDayOffset("", 0);
+    for (const [itIdx, arr] of LIVE_RS) {
+      const it = ITEMS[itIdx];
+      if (!it || !Array.isArray(arr)) continue;
+      const code = String(it[0]);
+      // Sum sales per (br, dayOffset) in case inv_live splits rows
+      const daySums = new Map();
+      for (const [dOff, bIdx, q] of arr) {
+        if (!(q > 0) || dOff < 0 || dOff >= 7) continue;
+        const b = BN[bIdx];
+        if (!b || !brSet.has(b)) continue;
+        const info = byBrCode.get(b + "|" + code);
+        if (!info) continue;
+        const dk = b + "|" + dOff;
+        daySums.set(dk, rq((daySums.get(dk) || 0) + Number(q)));
+      }
+      for (const [dk, sold] of daySums.entries()) {
+        const [br, dStr] = dk.split("|"), dOff = Number(dStr);
+        const info = byBrCode.get(br + "|" + code);
+        if (!info) continue;
+        const saleDay = isoDayOffset(baseDay, dOff);
+        // Never nag about sales from days strictly before the item was recorded in near-expiry
+        if (!window.EB_DEMO && info.minAtDay && saleDay < info.minAtDay) continue;
+        const sk = srevKey(saleDay, code);
+        const rev = SREV[br] && SREV[br][sk];
+        const reviewed = rev ? rq(rev.reviewed || 0) : 0;
+        const unrev = rq(sold - reviewed);
+        if (!(unrev > 0.005)) continue;
+        const st = stockOf(code, br);
+        pending.push({
+          key: br + "|" + saleDay + "|" + code,
+          br,
+          code,
+          name: String(it[1] || info.batches[0].name),
+          bc: String(it[3] || "").split("|")[0] || info.batches[0].bc || "",
+          cat: String(it[2] || info.batches[0].cat || "أخرى"),
+          saleDay,
+          dayOffset: dOff,
+          sold,
+          reviewed,
+          unrev,
+          batches: info.batches,
+          totNeQty: info.totQty,
+          sysSt: st ? st.st : null,
+        });
+      }
+    }
+  }
+  pending.sort((a, b) => a.dayOffset - b.dayOffset || brRank(a.br) - brRank(b.br) || a.batches[0].exp.localeCompare(b.batches[0].exp));
+
+  // Recent "sold from far batch" (FEFO alert log — last 7 days)
+  const cut7 = isoDayOffset(LIVE_DAY || isoDayOffset("", 0), 6);
+  const farLog = [];
+  for (const br of branches) {
+    const map = SREV[br] || {};
+    for (const v of Object.values(map)) {
+      if (!v || !(v.far > 0) || (v.day && v.day < cut7)) continue;
+      const info = byBrCode.get(br + "|" + String(v.code));
+      farLog.push({
+        br,
+        day: v.day,
+        code: v.code,
+        name: v.name,
+        far: v.far,
+        ded: v.ded || 0,
+        byName: v.byName || "",
+        at: v.at,
+        remBatches: info ? info.batches : [],
+        remQty: info ? info.totQty : 0,
+      });
+    }
+  }
+  farLog.sort((a, b) => b.day.localeCompare(a.day) || (b.at || 0) - (a.at || 0) || brRank(a.br) - brRank(b.br));
+  return { pending, farLog };
+}
+
+async function srevCommit(row, mode, btn) {
+  if (!row || !canEditBr(row.br)) return toast("لا توجد صلاحية للتعديل على هذا الفرع.");
+  const k = row.key;
+  let dedQty = 0, farQty = 0;
+  if (mode === "near") {
+    const rawIn = SREV_QTY[k] != null ? SREV_QTY[k] : Math.min(row.unrev, row.totNeQty);
+    const val = rq(rawIn);
+    if (!(isFinite(val) && val > 0)) return toast("اكتب كمية صحيحة أكبر من صفر.");
+    dedQty = rq(Math.min(val, row.totNeQty));
+    farQty = rq(Math.max(0, row.unrev - dedQty));
+  } else {
+    dedQty = 0;
+    farQty = row.unrev;
+  }
+  const batchId = mode === "near" ? (SREV_BAT[k] || "") : "";
+  const byName = String((SESS && SESS.name) || "").slice(0, 80);
+  if (btn) { btn.disabled = true; btn.textContent = "جارٍ الحفظ…"; }
+  try {
+    const snap = await EB_NE.reviewSale(row.br, {
+      day: row.saleDay,
+      code: row.code,
+      name: row.name,
+      sold: row.sold,
+      dedQty,
+      farQty,
+      batchId,
+      byName,
+    });
+    delete SREV_QTY[k];
+    delete SREV_BAT[k];
+    logAct((mode === "near" ? "خصم مبيعات قريب صلاحية: " : "تأكيد بيع من تاريخ بعيد: ") + row.code);
+    const msg = mode === "near"
+      ? (farQty > 0
+          ? `تم خصم ${fq(snap.actualDed)} من قريب الصلاحية لـ «${row.name}» (و${fq(farQty)} من البعيد) ✓`
+          : `تم خصم ${fq(snap.actualDed)} من قريب الصلاحية لـ «${row.name}» تلقائيًا ✓`)
+      : `تم تسجيل بيع «${row.name}» (${fq(row.unrev)}) من التاريخ البعيد — لن يظهر مجددًا إلا عند بيع كمية جديدة.`;
+    toast(msg, () => EB_NE.restoreReview(row.br, snap));
+  } catch (e) {
+    toast("تعذّر حفظ المراجعة. تأكد من الاتصال أو تحديث صلاحية ne_stock.");
+  }
+  render();
+}
+
 // ---------- Render ----------
 const IC_DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 const IC_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -1036,38 +1253,140 @@ function render() {
   $("btabs").querySelectorAll(".tab").forEach(b => b.onclick = () => {
     view = b.dataset.v;
     if (view !== "all") FORM.forBr = view;
-    if (view === "all") UI.tab = "mine";
-    FORM.dup = null; UI.edQty = null; UI.edNt = null; UI.oppBr = "all";
+    if (view === "all" && UI.tab === "opps") UI.tab = "mine";
+    FORM.dup = null; UI.edQty = null; UI.edNt = null; UI.oppBr = "all"; UI.srevBr = "all";
     render();
   });
 
   const isOpps = !all && UI.tab === "opps";
-  $("title").textContent = all ? "جرد قريب الصلاحية: كل الفروع" : (isOpps ? `فرص تصريف قريب الصلاحية: صيدلية ${view}` : `جرد قريب الصلاحية: صيدلية ${view}`);
+  const isSrev = UI.tab === "srev";
+  $("title").textContent = all
+    ? (isSrev ? "مراجعة مبيعات قريب الصلاحية: كل الفروع" : "جرد قريب الصلاحية: كل الفروع")
+    : (isOpps ? `فرص تصريف قريب الصلاحية: صيدلية ${view}` : isSrev ? `مراجعة مبيعات قريب الصلاحية: صيدلية ${view}` : `جرد قريب الصلاحية: صيدلية ${view}`);
   $("meta").innerHTML = D ? `بيانات الأصناف <span class="num">${esc(D._liveTime || D.data_time || "")}</span> · <span class="num">${fm(ITEMS.length)}</span> صنف` : "";
 
   const scoped = scopedRows(), rows = filteredRows();
   const oppAll = !all ? allOppRows(view) : [];
   const oppFitCnt = oppAll.filter(x => x.st.canAbsorb).length;
+  const srevData = salesReviewData(view);
+  const srevPendingCnt = srevData.pending.length;
   const br = activeBr();
 
   // Multi-date count per (branch, code) so rows with >1 date get a helpful badge
   const dtCnt = new Map();
-  for (const r of (isOpps ? ROWS : scoped)) { const k = r.br + "|" + r.code; dtCnt.set(k, (dtCnt.get(k) || 0) + 1); }
+  for (const r of (isOpps || isSrev ? ROWS : scoped)) { const k = r.br + "|" + r.code; dtCnt.set(k, (dtCnt.get(k) || 0) + 1); }
 
   let h = `<div class="xbar" aria-label="تصدير وطباعة">
     <button type="button" class="xl" id="xl" title="تنزيل Excel" aria-label="تنزيل Excel">${IC_XL}<span class="xb-lbl">تنزيل Excel</span></button>
     <button type="button" class="pd" id="pd" title="PDF / طباعة" aria-label="PDF / طباعة">${IC_PD}<span class="xb-lbl">PDF / طباعة</span></button>
   </div>`;
-  if (!isOpps && canEditBr(br)) h += `<button type="button" class="tb-fab" id="ne_fab">+ تسجيل صنف</button>`;
+  if (!isOpps && !isSrev && canEditBr(br)) h += `<button type="button" class="tb-fab" id="ne_fab">+ تسجيل صنف</button>`;
 
-  if (!all) {
-    h += `<div class="tb-mode"><div class="tb-seg" role="tablist" aria-label="وضع الشاشة">
-      <button type="button" data-netab="mine" aria-pressed="${!isOpps}">جرد ${esc(view)}<i>${fm(scoped.length)}</i></button>
-      <button type="button" data-netab="opps" aria-pressed="${isOpps}">♻️ فرص التصريف (باقي الفروع)<i>${fm(oppFitCnt)}</i></button>
-    </div></div>`;
-  }
+  h += `<div class="tb-mode"><div class="tb-seg" role="tablist" aria-label="وضع الشاشة">
+    <button type="button" data-netab="mine" aria-pressed="${!isOpps && !isSrev}">${all ? "جرد كل الفروع" : `جرد ${esc(view)}`}<i>${fm(scoped.length)}</i></button>
+    <button type="button" data-netab="srev" aria-pressed="${isSrev}">🔔 مراجعة المبيعات<i${srevPendingCnt > 0 ? ' class="warn-c"' : ""}>${fm(srevPendingCnt)}</i></button>
+    ${!all ? `<button type="button" data-netab="opps" aria-pressed="${isOpps}">♻️ فرص التصريف (باقي الفروع)<i>${fm(oppFitCnt)}</i></button>` : ""}
+  </div></div>`;
 
   if (ERR) h += `<div class="card empty" style="color:var(--badt)">${esc(ERR)}</div>`;
+
+  if (isSrev) {
+    const wq = nrm(UI.q).trim().split(/\s+/).filter(Boolean);
+    const matchQ = (name, code, bc, b) => !wq.length || wq.every(k => (nrm(name) + " " + code + " " + bc + " " + nrm(b)).includes(k));
+    const pend = srevData.pending.filter(p =>
+      p.dayOffset < UI.srevWin
+      && (!all || UI.srevBr === "all" || p.br === UI.srevBr)
+      && matchQ(p.name, p.code, p.bc, p.br)
+    );
+    const far = srevData.farLog.filter(f =>
+      (!all || UI.srevBr === "all" || f.br === UI.srevBr)
+      && matchQ(f.name, f.code, "", f.br)
+    );
+    const todayCnt = srevData.pending.filter(p => p.dayOffset === 0).length;
+    const srchEl = (UI.srch || UI.q)
+      ? `<div class="tb-sbox"><input type="search" id="ne_fq" placeholder="بحث في المبيعات..." value="${esc(UI.q)}" aria-label="بحث في المبيعات"><button type="button" class="tb-scls" id="ne_fq_x" title="مسح البحث">×</button></div>`
+      : `<button type="button" class="tb-sbtn" id="ne_fq_open" title="بحث في المبيعات" aria-label="بحث">🔍</button>`;
+
+    h += `<div class="srev-note">مبيعات الأصناف المسجّلة قريب صلاحية خلال آخر 7 أيام${LIVE_T ? ` (تحديث حي حتى <b class="num">${esc(LIVE_T)}</b> — كل 5 دقائق)` : ""}. اختر <b>«✓ من القريب»</b> لخصم الكمية تلقائيًا من أقرب تاريخ (FEFO)، أو <b>«✗ من البعيد»</b> لإغلاق التنبيه وعدم إظهاره مجددًا إلا عند بيع كمية جديدة.</div>`;
+    h += `<div class="tb-bar flt-stick"><div class="tb-bar-row">
+      <div class="tb-pills" role="tablist" aria-label="فترة مراجعة المبيعات">
+        <button type="button" class="tb-pill" data-srwin="7" aria-pressed="${UI.srevWin === 7}">آخر 7 أيام (${fm(srevData.pending.length)})</button>
+        <button type="button" class="tb-pill" data-srwin="1" aria-pressed="${UI.srevWin === 1}">اليوم فقط (${fm(todayCnt)})</button>
+      </div>
+      <div class="tb-bar-e">
+        ${all ? `<select id="ne_sr_br" class="tb-sel${UI.srevBr !== "all" ? " on" : ""}" aria-label="فلترة حسب الفرع"><option value="all" ${UI.srevBr === "all" ? "selected" : ""}>كل الفروع</option>${BRS.map(b => `<option value="${esc(b)}" ${UI.srevBr === b ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>` : ""}
+        ${srchEl}
+      </div>
+    </div></div>`;
+
+    if (!LIVE_RS) {
+      h += `<div class="card empty">جارٍ انتظار بيانات المبيعات الحية (<code>inv_live</code>)… اضغط «تحديث» بعد قليل إذا لم تظهر.</div>`;
+    } else if (!pend.length) {
+      h += `<div class="card empty" style="color:var(--okt);font-weight:700">✓ كل مبيعات أصناف قريب الصلاحية مُراجَعة — لا توجد مبيعات جديدة بانتظار المراجعة.</div>`;
+    } else {
+      h += `<section class="tb-grp">
+        <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:#c2410c;width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:#c2410c">مبيعات بانتظار التأكيد (${fm(pend.length)})</span><span class="tb-gh-c">هل بعتها من علب قريب الصلاحية أم من التاريخ البعيد؟</span></div></div></div>
+        <div class="scroll"><table class="stack"><thead><tr>
+          <th style="width:245px;text-align:center">القرار (من القريب أم البعيد؟)</th>
+          ${all ? '<th style="width:92px">الفرع</th>' : ""}
+          <th style="text-align:center;width:128px">المباع للمراجعة</th>
+          <th style="text-align:center;width:146px">أقرب باتش قريب صلاحية</th>
+          <th class="tb-it-th">الصنف</th>
+        </tr></thead><tbody>
+        ${pend.map((p, idx) => {
+          const b0 = p.batches[0], u = expUrgency(b0.exp);
+          const defQ = rq(Math.min(p.unrev, p.totNeQty));
+          const qVal = SREV_QTY[p.key] != null ? SREV_QTY[p.key] : defQ;
+          const selBat = SREV_BAT[p.key] || "";
+          const canE = canEditBr(p.br);
+          const actCell = canE ? `<div class="srev-act">
+            <input type="number" class="srev-qi" min="0.01" max="${p.totNeQty}" step="any" inputmode="decimal" value="${esc(qVal)}" data-srq="${esc(p.key)}" title="الكمية التي ستُخصم من قريب الصلاحية" aria-label="كمية الخصم">
+            ${p.batches.length > 1 ? `<select class="srev-bat" data-srbat="${esc(p.key)}" aria-label="اختيار الباتش"><option value="">الأقرب (FEFO)</option>${p.batches.map(b => `<option value="${esc(b.id)}" ${selBat === b.id ? "selected" : ""}>${fmtYm(b.exp)} (${fq(b.qty)})</option>`).join("")}</select>` : ""}
+            <button type="button" class="b2 ok sm" data-srok="${idx}" title="خصم الكمية تلقائيًا من أقرب باتش قريب صلاحية">✓ من القريب</button>
+            <button type="button" class="b2 gh sm" data-srfar="${idx}" title="البيع كان من تاريخ بعيد — إغلاق التنبيه حتى البيع القادم">✗ من البعيد</button>
+          </div>` : '<span class="small mute">—</span>';
+          return `<tr>
+            <td data-l="القرار" style="text-align:center">${actCell}</td>
+            ${all ? `<td data-l="الفرع"><span class="br-b" style="--bc:${brCol(p.br)}"><i class="tb-dot" style="background:${brCol(p.br)}"></i>${esc(p.br)}</span></td>` : ""}
+            <td data-l="المباع للمراجعة" style="text-align:center"><b class="num" style="font-size:15px">${fq(p.unrev)}</b> <span class="small mute">علبة</span><div class="small mute">${esc(fmtDayLbl(p.saleDay, p.dayOffset))}${p.reviewed > 0 ? ` · <span style="color:var(--warnt)">+جديدة (مُراجَع ${fq(p.reviewed)})</span>` : ""}</div></td>
+            <td data-l="أقرب باتش"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(b0.exp)} · ${fq(b0.qty)}</b><small>${p.batches.length > 1 ? `+${fm(p.batches.length - 1)} تواريخ (إجمالي ${fq(p.totNeQty)})` : esc(u.lbl)}</small></span>${p.sysSt != null ? `<div class="small mute" style="margin-top:2px">رصيد السيستم: <b class="num">${fq(p.sysSt)}</b></div>` : ""}</td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(p.name)}</span><span class="cd"><span class="num">${esc(p.code)}</span>${p.bc ? `<span class="cd-sep">|</span><span class="num">${esc(p.bc)}</span>` : ""}${tbStBtn(p.code, p.br, b0.exp, b0.qty)}</span></div></div></td>
+          </tr>`;
+        }).join("")}</tbody></table></div>
+      </section>`;
+    }
+
+    if (far.length) {
+      h += `<section class="tb-grp" style="margin-top:14px">
+        <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:var(--warn);width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:var(--warnt)">⚠ مبيعات من تاريخ بعيد رغم وجود قريب صلاحية (آخر 7 أيام)</span><span class="tb-gh-c">${fm(far.length)} حالة — للتنبيه بترتيب الرف وإخراج الأقرب أولًا (FEFO)</span></div></div></div>
+        <div class="scroll"><table class="stack"><thead><tr>
+          <th style="width:92px">التاريخ</th>
+          ${all ? '<th style="width:92px">الفرع</th>' : ""}
+          <th style="text-align:center;width:115px">الكمية من البعيد</th>
+          <th style="text-align:center;width:140px">المتبقي قريب صلاحية</th>
+          <th style="width:120px">راجعه</th>
+          <th class="tb-it-th">الصنف</th>
+        </tr></thead><tbody>
+        ${far.map(f => {
+          const b0 = f.remBatches[0];
+          const [yy, mm, dd] = String(f.day || "").split("-");
+          return `<tr>
+            <td data-l="التاريخ" class="small"><b class="num">${dd && mm ? `${dd}/${mm}/${yy}` : esc(f.day)}</b></td>
+            ${all ? `<td data-l="الفرع"><span class="br-b" style="--bc:${brCol(f.br)}"><i class="tb-dot" style="background:${brCol(f.br)}"></i>${esc(f.br)}</span></td>` : ""}
+            <td data-l="من البعيد" style="text-align:center"><b class="num" style="color:var(--warnt)">${fq(f.far)}</b>${f.ded > 0 ? `<div class="small mute">(+ ${fq(f.ded)} من القريب)</div>` : ""}</td>
+            <td data-l="المتبقي قريب" style="text-align:center">${b0 ? `<span class="exp-p ${expUrgency(b0.exp).cls}"><b class="num">${fmtYm(b0.exp)}</b><small>${fq(f.remQty)} علبة</small></span>` : '<span class="small oktx">تم تصريفه ✓</span>'}</td>
+            <td data-l="راجعه" class="small mute">${esc(f.byName || "—")}</td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(f.name)}</span><span class="cd"><span class="num">${esc(f.code)}</span></span></div></div></td>
+          </tr>`;
+        }).join("")}</tbody></table></div>
+      </section>`;
+    }
+
+    $("body").innerHTML = h;
+    syncSticky();
+    wire(pend);
+    return;
+  }
 
   if (isOpps) {
     const oppRows = filteredOppRows(view);
@@ -1186,7 +1505,7 @@ function render() {
                 <td data-l="سحب للتصريف" style="text-align:center">${actHtml}</td>
                 <td data-l="الفرع المصدر"><span class="br-b" style="--bc:${brCol(r.br)}"><i class="tb-dot" style="background:${brCol(r.br)}"></i>${esc(r.br)}</span></td>
                 <td data-l="قدرة فرعك"><div class="cl-box" title="${esc(capTip)}"><div class="cl-meta"><span>رصيدك <b class="num">${fq(st.mySt)}</b></span><span class="cd-sep">·</span><span>بيع الفترة <b class="num">${fq(st.myPSell)}</b></span></div><span class="cl-b ${capCls}">${esc(capTxt)}</span></div></td>
-                <td data-l="الكمية لديه" style="text-align:center"><b class="num" style="font-size:15px">${fq(r.qty)}</b>${r.note ? `<div class="small mute" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.note)}">${esc(r.note)}</div>` : ""}</td>
+                <td data-l="الكمية لديه" style="text-align:center"><b class="num" style="font-size:15px">${fq(r.qty)}</b></td>
                 <td data-l="تاريخ الانتهاء" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)}</b><small>${esc(u.lbl)}</small></span></td>
                 <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}</span></div></div></td>
               </tr>`;
@@ -1385,7 +1704,7 @@ function render() {
   wire();
 }
 
-function wire() {
+function wire(srevPend) {
   if ($("ne_for")) $("ne_for").onchange = e => { FORM.forBr = e.target.value; FORM.dup = null; render(); };
   if ($("ne_q")) {
     const q = $("ne_q");
@@ -1470,6 +1789,12 @@ function wire() {
     render();
   });
   $("body").querySelectorAll("[data-oppm]").forEach(b => b.onclick = () => { UI.oppMode = b.dataset.oppm; render(); });
+  $("body").querySelectorAll("[data-srwin]").forEach(b => b.onclick = () => { UI.srevWin = Number(b.dataset.srwin) || 7; render(); });
+  if ($("ne_sr_br")) $("ne_sr_br").onchange = e => { UI.srevBr = e.target.value; render(); };
+  $("body").querySelectorAll("[data-srq]").forEach(el => { el.oninput = () => { SREV_QTY[el.dataset.srq] = el.value; }; });
+  $("body").querySelectorAll("[data-srbat]").forEach(el => { el.onchange = () => { SREV_BAT[el.dataset.srbat] = el.value; }; });
+  $("body").querySelectorAll("[data-srok]").forEach(b => b.onclick = () => srevPend && srevCommit(srevPend[+b.dataset.srok], "near", b));
+  $("body").querySelectorAll("[data-srfar]").forEach(b => b.onclick = () => srevPend && srevCommit(srevPend[+b.dataset.srfar], "far", b));
   if ($("ne_opp_br")) $("ne_opp_br").onchange = e => { UI.oppBr = e.target.value; render(); };
   $("body").querySelectorAll("[data-oppq]").forEach(el => {
     el.oninput = () => { OPP_QTY[el.dataset.oppq] = el.value; };
@@ -1601,23 +1926,30 @@ $("rf").onclick = async () => {
   $("rf").disabled = true;
   try {
     const d = await loadInvData(SESS.keys, SESS.uid, true);
-    if (d) { buildItemIndex(d); toast("تم تحديث قائمة الأصناف والأرصدة ✓"); render(); }
+    if (d) {
+      buildItemIndex(d);
+      const live = await loadLiveOverlay(SESS.keys, SESS.uid, d._invStamp || "");
+      applyLiveOverlay(live || {});
+      toast("تم تحديث قائمة الأصناف والأرصدة والمبيعات ✓");
+      render();
+    }
   } catch (e) { toast("تعذّر التحديث. تأكد من الاتصال بالإنترنت."); }
   finally { $("rf").disabled = false; }
 };
 
 function startWatch() {
   if (OFF_WATCH || !SESS) return;
-  const onList = list => {
+  const onList = (list, srevMap) => {
     ROWS = list;
+    if (srevMap && typeof srevMap === "object") SREV = srevMap;
     ERR = "";
     const a = document.activeElement;
-    if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq"))) return;
+    if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq") || a.hasAttribute("data-srq"))) return;
     render();
   };
   // Watch all 5 branch docs (only 5 reads total!) so branches can see Clearance Opportunities;
   // gracefully fall back to own branch if updated read rule is not yet deployed.
-  OFF_WATCH = EB_NE.watch("all", list => { READ_ALL_OK = true; onList(list); }, () => {
+  OFF_WATCH = EB_NE.watch("all", (list, srevMap) => { READ_ALL_OK = true; onList(list, srevMap); }, () => {
     if (!isAllSess() && SESS.scope) {
       READ_ALL_OK = false;
       try { OFF_WATCH(); } catch (e) {}
@@ -1635,7 +1967,7 @@ function startWatch() {
     OFF_TR = window.EB_TR.watch(trSc, list => {
       TR = list;
       const a = document.activeElement;
-      if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq"))) return;
+      if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq") || a.hasAttribute("data-srq"))) return;
       render();
     }, () => {});
   }
@@ -1662,7 +1994,22 @@ function startWatch() {
   render();
   try {
     const d = await loadInvData(SESS.keys, SESS.uid, false);
-    if (d) { buildItemIndex(d); render(); }
+    if (d) {
+      buildItemIndex(d);
+      const live = await loadLiveOverlay(SESS.keys, SESS.uid, d._invStamp || "");
+      applyLiveOverlay(live || {});
+      render();
+      // Refresh live sales & stock every 5 minutes while page stays open
+      setInterval(async () => {
+        if (document.hidden || !SESS || !D) return;
+        const lv = await loadLiveOverlay(SESS.keys, SESS.uid, D._invStamp || "");
+        if (lv && lv.data_time !== LIVE_T) {
+          applyLiveOverlay(lv);
+          const a = document.activeElement;
+          if (!a || !/INPUT|SELECT|TEXTAREA/.test(a.tagName)) render();
+        }
+      }, 300000);
+    }
   } catch (e) { toast("تعذّر تحميل قائمة الأصناف من السيرفر."); }
 })();
 </script>

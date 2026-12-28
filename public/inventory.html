@@ -3281,7 +3281,7 @@ const trWarnModal = () => {
     return `<div class="tb-mod" data-tb-bg><div class="tb-mp"><h3>⏳ تنبيه: الصنف مسجّل «قريب الصلاحية»</h3>
       <p style="margin:0 0 10px">الصنف <b>${esc(w.name)}</b> مسجّل ضمن جرد قريب الصلاحية عند <b><i class="tb-dot" style="background:${brCol(w.to)};margin-inline-end:5px"></i>${esc(brLbl(w.to))}</b>:</p>
       <div class="tb-inst" style="margin:8px 0 12px">
-        <div><b>التواريخ والكميات المسجّلة:</b> ${ne.list.map(x => `<b class="num" style="color:var(--warnt)">${neFmtYm(x.exp)}</b> (${fq(x.qty)} علبة${x.note ? ' · ' + esc(x.note) : ''})`).join(' · ')}</div>
+        <div><b>التواريخ والكميات المسجّلة:</b> ${ne.list.map(x => `<b class="num" style="color:var(--warnt)">${neFmtYm(x.exp)}</b> (${fq(x.qty)} علبة)`).join(' · ')}</div>
         <div><b>إجمالي قريب الصلاحية لديه:</b> <b class="num">${fq(ne.totQty)}</b> علبة${w.st != null ? ` من أصل رصيد إجمالي <b class="num">${fq(w.st)}</b> علبة` : ''}</div>
         ${w.altClean ? `<div style="color:var(--okt)"><b>💡 بديل متاح:</b> فرع <b>${esc(brLbl(w.altClean.b))}</b> لديه فائض (+<span class="num">${fq(w.altClean.extra)}</span>) وغير مسجّل قريب صلاحية.</div>` : ''}
       </div>
