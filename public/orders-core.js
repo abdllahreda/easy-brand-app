@@ -31,6 +31,8 @@ async function openStd(v, keys, uid) {   // the usual format of the dash documen
   for await (const [e, key] of keysOf(v, keys, uid)) { try { await openAes(key, e.ci, e.cc); } catch (x) { continue; } return unzip(await openAes(key, e.i, e.c || await partsOf(e.parts))); }
   return null;
 }
+// any other document set of `dash` in the usual format (never kept on the device). -> { data, time } or null when none of this user's passwords opens it
+export async function openDash(s, name) { const f = await getDoc(name + "_index"), data = await openStd(JSON.parse(val(f, "vault")), s.keys, s.uid); return data && { data, time: val(f, "data_time") }; }
 export async function loadSales(s, j) {
   const f = await getDoc("ord_index"), stamp = val(f, "stamp") + "|" + j, hit = await EB_FAST.getData(s.uid, "ord");
   if (hit && hit.stamp === stamp) return prepare(hit.data);

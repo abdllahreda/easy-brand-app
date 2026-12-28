@@ -415,3 +415,6 @@ await import('./make_demo_itemprofit.mjs');
 
 // «اعمل طلبية الفرع» (its own generator too, from the demo count above)
 await import('./make_demo_orders.mjs');
+
+// «الترسية» (its own generator too, from the demo count above)
+await import('./make_demo_award.mjs');

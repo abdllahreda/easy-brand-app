@@ -175,11 +175,12 @@ function showHome(s) {
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));
   t.push(tile("me.html", "me", "ملفي", "قسيمة راتب الصيدلي بحسابه وكلمة مروره الخاصة"));
   // purchasing + its report share one tile (owner, 2026-12-23) that opens purchases.html; a user with only one of them goes straight to it
-  const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), pr = s.can("pur_rep"), bo = s.can("ord_rep"), bulk = s.can("ord_mgr");
-  if (po + pr + bo + bulk > 1) t.push(tile("purchases.html", "cart", "المشتريات وتقاريرها", "الطلبية وعروض الأسعار والترسية، وتقرير المشتريات، وطلبيات الفروع والطلبيات المجمّعة، حسب صلاحياتك"));
+  const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), pr = s.can("pur_rep"), bo = s.can("ord_rep"), bulk = s.can("ord_mgr"), awd = s.can("ord_awd");
+  if (po + pr + bo + bulk + awd > 1) t.push(tile("purchases.html", "cart", "المشتريات وتقاريرها", "الطلبية وعروض الأسعار والترسية، وتقرير المشتريات، وطلبيات الفروع والطلبيات المجمّعة، حسب صلاحياتك"));
   else if (po) t.push(tile("purchasing.html", "cart", "المشتريات", "الطلبية وعروض الأسعار والمقارنة والترسية"));
   else if (bo) t.push(tile("brorders.html", "cart", "طلبيات الفروع", "طلبيات كل الفروع مجمعة، والتحكم في معدلات التحويل"));
   else if (bulk) t.push(tile("bulkorder.html", "cart", "عمل طلبيات مجمّعة", "طلبية لأكتر من فرع مرة واحدة، واحتياج كل فرع والتدوير بين الفروع"));
+  else if (awd) t.push(tile("award.html", "cart", "الترسية", "أفضل موردين لكل صنف في الطلبية المجمّعة، وأوامر الشراء"));
   else if (pr) t.push(tile("purreport.html", "bill", "تقرير المشتريات", "مشتريات ومرتجعات كل مورد وفئة ومتوسط الخصم في أي فترة، ونسبتها من المبيعات"));
   if (s.can("payables")) t.push(tile("suppliers.html", "sup", "الموردين وتعريفهم", "كل موردين ICP: مدة السداد أو تحت التصريف، وبيانات المورد وديلاته"));   // its own tile (owner, 2026-12-27)
   if (s.can("payables")) t.push(tile("purchasing.html?v=pay", "pay", "المستحقات", "مديونية الموردين وأعمارها والمستحق والمتبقي"));
