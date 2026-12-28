@@ -2118,7 +2118,10 @@ function trEff(r) {
   if (ec && r.id) ec.set(r.id, res);
   return res;
 }
-const _icpSyncing = new Set();
+// Each result is written once per page: a write comes back through the listener and draws again, so a value that never
+// settles (ICP fractions such as 1.5 against a whole okQty, or two devices that disagree) would write without end and
+// use up the 20,000 free writes a day (2026-12-27).
+const _icpSyncing = new Set(), _icpSent = new Set();
 async function trIcpSync() {
   if (!window.EB_TR || !TR.length || !trMe()) return;
   const map = trEffMap();
@@ -2127,16 +2130,18 @@ async function trIcpSync() {
     const m = map.get(r.id);
     if (!m || !(m.qty > 0) || _icpSyncing.has(r.id)) continue;
     const vNos = m.vouchers.map(x => x.no).filter(Boolean).join('، ');
+    const okQty = Math.max(1, Math.min(Math.floor(m.okQty), r.qty)), sent = `${r.id}|${r.status}|${m.received ? 1 : 0}|${okQty}`;
+    if (_icpSent.has(sent)) continue;
     const icpTag = ('ICP' + (vNos ? ' · ' + vNos : '')).slice(0, 80);
     // 1. Sender / Admin: persist ICP approval (pending, rejected-then-transferred, or qty updated)
-    if (trCan(r.to) && (r.status === 'pending' || r.status === 'rejected' || (r.status === 'approved' && r.okQty !== m.okQty && String(r.okByName || '').startsWith('ICP')))) {
-      _icpSyncing.add(r.id);
-      EB_TR.update(r.id, {status: 'approved', okQty: Math.max(1, Math.min(Math.floor(m.okQty), r.qty)), reply: r.status === 'rejected' ? '' : (r.reply || ''), okBy: '@uid', okByName: icpTag, okAt: '@now'})
+    if (trCan(r.to) && (r.status === 'pending' || r.status === 'rejected' || (r.status === 'approved' && r.okQty !== okQty && String(r.okByName || '').startsWith('ICP')))) {
+      _icpSyncing.add(r.id); _icpSent.add(sent);
+      EB_TR.update(r.id, {status: 'approved', okQty, reply: r.status === 'rejected' ? '' : (r.reply || ''), okBy: '@uid', okByName: icpTag, okAt: '@now'})
         .catch(() => {}).finally(() => _icpSyncing.delete(r.id));
     }
     // 2. Requester / Admin: persist ICP receipt when fully received, OR partial received + remainder already requested from another branch
     else if (trCan(r.from) && r.status === 'approved' && m.received && (m.full || trPartReaskHits(r, m).length > 0)) {
-      _icpSyncing.add(r.id);
+      _icpSyncing.add(r.id); _icpSent.add(sent);
       EB_TR.update(r.id, {status: 'received', recBy: '@uid', recAt: '@now'})
         .catch(() => {}).finally(() => _icpSyncing.delete(r.id));
     }
