@@ -73,18 +73,24 @@ main{padding:20px 16px 32px}
    <span>طلبية كل فرع أو الفروع مجمعة، والزيادات وأسبابها، والتحكم في معدلات التحويل.</span>
    <i class="go">افتح ←</i>
   </a>
+  <a class="door" id="d_bulk" href="bulkorder.html" style="--c1:#9b7bf0;--c2:#5a35b8" hidden>
+   <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></svg></div>
+   <b>عمل طلبيات مجمّعة</b>
+   <span>اعمل طلبية لأي مجموعة فروع مرة واحدة: احتياج كل فرع من الصنف، واللي ينفع يتدوّر بين الفروع قبل ما تشتري.</span>
+   <i class="go">افتح ←</i>
+  </a>
  </div>
 </div></main>
 <script type="module">
 import { getSession, getFastSession } from "./auth.js";
 const $ = id => document.getElementById(id);
 const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
-for (const id of ["d_po", "d_rep", "d_bo", "home"]) $(id).href = dq($(id).getAttribute("href"));
+for (const id of ["d_po", "d_rep", "d_bo", "d_bulk", "home"]) $(id).href = dq($(id).getAttribute("href"));
 // the same permission checks as the two screens themselves; a door the user may not open is not shown
 function show(s) {
-  const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), rep = s.can("pur_rep"), bo = s.can("ord_rep"), ok = s.kind !== "blocked" && (po || rep || bo);
+  const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), rep = s.can("pur_rep"), bo = s.can("ord_rep"), bulk = s.can("ord_mgr"), ok = s.kind !== "blocked" && (po || rep || bo || bulk);
   $("wait").hidden = true; $("denied").hidden = ok; $("doors").hidden = !ok;
-  $("d_po").hidden = !po; $("d_rep").hidden = !rep; $("d_bo").hidden = !bo;
+  $("d_po").hidden = !po; $("d_rep").hidden = !rep; $("d_bo").hidden = !bo; $("d_bulk").hidden = !bulk;
 }
 const fast = getFastSession();
 if (fast) show(fast);

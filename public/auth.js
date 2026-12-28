@@ -41,6 +41,7 @@ export const MODS = [
   { id: "cust_pts", name: "تحليلات النقاط: كل صيدلي صرف كم نقطة ولمين، والنقاط حسب الفرع والتصنيف (يحتاج بيانات الإدارة)", acts: ["v"], page: "customers.html" },
   { id: "ireq_rep", name: "تقرير الأصناف المطلوبة من كل الفروع وتصديره Excel (تعديل = تغيير الحالة: تم الطلب / وصل / غير متوفر والرد على الفرع)", acts: ["v", "e"], page: "itemreq.html" },
   { id: "ord_rep", name: "طلبيات الفروع: طلبيات كل الفروع مجمعة وأسباب الزيادة والتحويلات وتصديرها Excel (تعديل = التحكم في المعدلات + «تم التعامل مع الطلبية»)", acts: ["v", "e"], page: "brorders.html" },
+  { id: "ord_mgr", name: "عمل طلبيات مجمّعة: الإدارة تعمل طلبية لأكتر من فرع مرة واحدة وتشوف احتياج كل فرع والتدوير بين الفروع (للمديرين فقط، يحتاج «كل الفروع»)", acts: ["v"], page: "bulkorder.html", only: true },
   { id: "unw_rep", name: "شيت الأصناف غير المرغوب فيها من كل الفروع وتصديره Excel (تعديل = «يُسمح بطلبه» لإيقاف خصم صنف من الطلبية)", acts: ["v", "e"], page: "unwanted.html" },
   { id: "rush", name: "ساعات الذروة: مبيعات وعدد فواتير كل ساعة ووزنها في كل فرع وأي فترة، بدون تكلفة (للمديرين، يحتاج «كل الفروع»)", acts: ["v"], page: "rush.html" },
   { id: "pricing", name: "مراجعة التسعير: تكلفة وسعر وربحية أصناف التجميل (يحتاج «كل الفروع» + «يرى التكلفة والأرباح»)؛ تعديل = تسجيل قرار المراجعة والربحية المقبولة", acts: ["v", "e"], page: "pricing.html" },
@@ -53,7 +54,9 @@ export const MODS = [
 export const MGR_DEFAULT = MODS.filter(m => m.mgr).map(m => m.id);
 // shown to every user until the owner turns them off for that user
 export const ALL_DEFAULT = MODS.filter(m => m.all).map(m => m.id);
-export const allowed = (perm, kind, m, a = "v") => { const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && (ALL_DEFAULT.includes(m) || (kind !== "branch" && MGR_DEFAULT.includes(m))); };
+// managers only (owner, 2026-12-28): turning it on for a branch account opens nothing
+export const MGR_ONLY = MODS.filter(m => m.only).map(m => m.id);
+export const allowed = (perm, kind, m, a = "v") => { if (kind === "branch" && MGR_ONLY.includes(m)) return false; const x = (perm || {})[m]; if (x && a in x) return !!x[a]; return a === "v" && (ALL_DEFAULT.includes(m) || (kind !== "branch" && MGR_DEFAULT.includes(m))); };
 export const ACT_NAME = { v: "عرض", e: "تعديل", a: "اعتماد" };
 export const KEY_ALL = "الإدارة (كل الفروع)", KEY_NOCOST = "الإدارة بدون تكلفة", KEY_PO = "المشتريات";
 export const PO_MODS = ["po_rfq", "po_match", "po_award", "payables"];

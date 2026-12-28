@@ -44,16 +44,30 @@ export async function loadSales(s, j) {
   }
   return null;
 }
-// items + today's stock of every pharmacy, with the 5-minute update on top. -> { branches, items: [{ c, n, k, bc, st }], time, inc: [open ICP transfers] }
+// the daily sales of EVERY pharmacy («عمل طلبيات مجمّعة»): only a management data password opens them all. -> [prepared set per pharmacy] or null
+export async function loadAllSales(s) {
+  const f = await getDoc("ord_index"), stamp = val(f, "stamp") + "|all", hit = await EB_FAST.getData(s.uid, "ord_all");
+  if (hit && hit.stamp === stamp) return hit.data.map(prepare);
+  const v = JSON.parse(val(f, "vault"));
+  for await (const [e, key] of keysOf(v, s.keys, s.uid)) {
+    let ks; try { ks = JSON.parse(new TextDecoder().decode(await openAes(key, e.i, e.c))); } catch (x) { continue; }
+    if (!v.sets.every((_, j) => ks[j])) continue;
+    const data = await Promise.all(v.sets.map(async (t, j) => unzip(await openAes(await crypto.subtle.importKey("raw", b64(ks[j]), "AES-GCM", false, ["decrypt"]), t.i, await partsOf(t.parts)))));
+    EB_FAST.setData(s.uid, "ord_all", { stamp, data }).catch(() => {});
+    return data.map(prepare);
+  }
+  return null;
+}
+// items + today's stock of every pharmacy, with the 5-minute update on top. -> { branches, rules, items: [{ c, n, k, bc, st, mo (sales a month), cl (movement), mn (minimum) }], time, inc: [open ICP transfers] }
 export async function loadStock(s) {
   const f = await getDoc("inv_index"), stamp = val(f, "stamp"), hit = await EB_FAST.getData(s.uid, "inv");
   let D = hit && hit.stamp === stamp ? hit.data : null;
   if (!D) { D = await openStd(JSON.parse(val(f, "vault")), s.keys, s.uid); if (!D) return null; EB_FAST.setData(s.uid, "inv", { stamp, data: D }).catch(() => {}); }
-  const st = new Map(D.stock.map(r => [r[0], r[1]])); let L = null;
+  const st = new Map(D.stock.map(r => [r[0], r[1]])), more = new Map(D.stock.map(r => [r[0], r])); let L = null;
   try { const g = await getDoc("inv_live"); if (val(g, "base") === stamp && g.vault) L = await openStd(JSON.parse(val(g, "vault")), s.keys, s.uid); } catch (e) {}
   if (L) for (const [i, a] of L.s) st.set(i, a);
   const zero = D.branches.map(() => 0);
-  return { branches: D.branches, items: D.items.map((x, i) => ({ c: String(x[0]), n: x[1], k: x[2], bc: x[3], st: st.get(i) || zero })), time: (L || D).data_time, inc: ((L && L.inc) || D.inc || []).filter(v => v && v.st === "open") };
+  return { branches: D.branches, rules: D.rules, items: D.items.map((x, i) => { const m = more.get(i) || []; return { c: String(x[0]), n: x[1], k: x[2], bc: x[3], st: st.get(i) || zero, mo: m[2] || zero, cl: m[3] || [], mn: m[4] || zero }; }), time: (L || D).data_time, inc: ((L && L.inc) || D.inc || []).filter(v => v && v.st === "open") };
 }
 export function roadTo(K, j) {   // boxes sent to pharmacy j in ICP and not received yet, by item code
   const m = new Map(), is = v => typeof v === "number" ? v === j : v === K.branches[j];
@@ -94,3 +108,9 @@ export async function setStatus(ids, status, byName) {
 }
 export async function loadRates() { if (window.EB_DEMO) return ls(DC, { st: {}, hi: false }); const d = await fs.getDoc(cfgDoc()), x = d.exists() ? d.data() : {}; return { st: x.st || {}, hi: !!x.hi }; }
 export async function saveRates(c, byName) { if (window.EB_DEMO) return put(DC, c); await fs.setDoc(cfgDoc(), { st: c.st, hi: !!c.hi, by: me(), byName, at: fs.serverTimestamp() }); }
+// sales registered only to get rid of the item («أصناف غير مرغوب فيها») between two days: [{ c code, br, q, d day }], or null when they cannot be read
+export async function loadUnwanted(from, to) {
+  const a = Date.parse(from + "T00:00:00+03:00"), b = Date.parse(to + "T00:00:00+03:00") + 864e5; let rows;
+  try { rows = window.EB_DEMO ? ls("eb_demo_unw", []).filter(r => r.at >= a && r.at < b) : (await fs.getDocs(fs.query(fs.collection(db, "unw"), fs.where("at", ">=", fs.Timestamp.fromMillis(a)), fs.where("at", "<", fs.Timestamp.fromMillis(b))))).docs.map(d => d.data()); } catch (e) { return null; }
+  return rows.filter(r => r.status === "active" && r.code && r.qty > 0).map(r => ({ c: String(r.code), br: r.br, q: r.qty, d: new Date(toMs(r.at) + 108e5).toISOString().slice(0, 10) }));   // the day in Riyadh
+}

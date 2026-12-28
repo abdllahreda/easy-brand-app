@@ -1,0 +1,59 @@
+// Rules of «عمل طلبيات مجمّعة» (bulkorder.html, owner's request 2026-12-28): one order for several pharmacies made by the management. No page and no network here.
+// The need of each pharmacy is measured as in «اعمل طلبية الفرع» (orders-calc.js) with the choices of THIS order. What a pharmacy can give follows the saved rates
+// («التحكم في المعدلات»), and here the same spare box is never offered twice, because all the pharmacies are planned together.
+import { sold, outDays, dayNo, catOf, gives } from "./orders-calc.js";
+
+const EPS = 1e-6, sum = (a, f) => a.reduce((s, x) => s + f(x), 0), vals = o => sum(Object.values(o || {}), v => v);
+export const COVER_MAX = { "سريع": 60, "متوسط": 45, "بطيء": 30 };   // inv_app.mjs, when the data does not carry its rules
+
+// lim = { mode: "none" | "min" | "both", by: "move" (the minimum and maximum of «المخزون والنواقص») | "days" (typed), mn, mx (days) }
+export function limits(lim, it, j, rate, rules) {
+  if (!lim || lim.mode === "none") return { mn: 0, mx: 0 };
+  let mn, mx;
+  if (lim.by === "days") { const need = d => rate > EPS && d > 0 ? Math.max(1, Math.ceil(rate * d - EPS)) : 0; mn = need(lim.mn); mx = need(lim.mx); }
+  else { mn = Math.max(0, (it.mn || [])[j] || 0); const d = (rules && rules.COVER_MAX || COVER_MAX)[(it.cl || [])[j]]; mx = d ? Math.ceil(((it.mo || [])[j] || 0) / 30 * d - EPS) : 0; }
+  return { mn, mx: lim.mode === "both" && mx > 0 ? Math.max(mn, mx) : 0 };   // no maximum for an item without movement: it may only have been out of stock
+}
+
+// one item for all the pharmacies. Ds = the sales data, one per pharmacy; o = { sel: [indexes that are ordered for], from, to, per (optional: [{ from, to } per pharmacy], its own sales period), cov, cfg, lim, rules }; roads[j] = Map(code -> on its way); unw = { j: boxes sold as unwanted in the period }
+// -> { c, n, k, b: [per pharmacy { j, on, s, u, rate, st, road, mn, mx, need, by, of: { giver: boxes }, give: { receiver: boxes }, g: what it can give, out }] }
+export function plan(Ds, it, o, roads, unw = {}) {
+  const B = Ds[0].branches, on = new Set(o.sel);
+  const b = B.map((br, j) => {
+    const { from, to } = o.per && o.per[j] || o, days = Math.max(1, dayNo(to) - dayNo(from) + 1), x = Ds[j].by.get(it.c), st = it.st[j] || 0, road = roads[j].get(it.c) || 0, u = unw[j] || 0;
+    const s = Math.max(0, sold(Ds[j], x, from, to) - u), rate = s / days, { mn, mx } = limits(o.lim, it, j, rate, o.rules);
+    let want = rate * o.cov, by = "";
+    if (mn && want < mn - EPS) { want = mn; by = "min"; }
+    if (mx && want > mx + EPS) { want = mx; by = "max"; }
+    const need = on.has(j) ? Math.max(0, Math.ceil(want - Math.max(0, st) - road - EPS)) : 0;
+    const g = gives(x, j, st, o.cfg, br, it.k); g.why = g.keep ? "rate" : "";
+    // a pharmacy never gives what this order itself wants it to have, nor goes below its minimum
+    const own = on.has(j) ? Math.ceil(want - EPS) : 0;
+    // with the limits on it is never emptied either: at least one box stays (owner's rule for transfers, 2026-12-27)
+    const low = o.lim && o.lim.mode !== "none" ? Math.max(mn, 1) : 0;
+    if (low > g.keep) { g.keep = low; g.why = "min"; } if (own > g.keep) { g.keep = own; g.why = "own"; }
+    g.free = need ? 0 : Math.max(0, Math.floor(st - g.bad - g.keep + EPS));
+    return { j, on: on.has(j), s, u, rate, st, road, mn, mx, need, by, of: {}, give: {}, g, out: outDays(Ds[j], x, from, to) };
+  });
+  // whoever runs out first is served first; from the pharmacy with the most to spare
+  const left = b.map(c => c.g.free), cover = c => (Math.max(0, c.st) + c.road) / Math.max(c.rate, 1e-4);
+  for (const c of b.filter(c => c.need).sort((x, y) => cover(x) - cover(y) || y.rate - x.rate || x.j - y.j)) {
+    let n = c.need;
+    while (n > 0) { let d = -1; left.forEach((v, j) => { if (v > 0 && j !== c.j && (d < 0 || v > left[d])) d = j; }); if (d < 0) break; const q = Math.min(n, left[d]); c.of[d] = q; b[d].give[c.j] = q; left[d] -= q; n -= q; }
+  }
+  return { c: it.c, n: it.n, k: catOf(it.k), b };
+}
+
+// what the manager decided: e = { q: typed quantity, t: { giver: 1 } accepted transfers }. A transfer lowers the purchase only after he accepts it; a typed quantity stays as typed.
+export function settle(c, e = {}) {
+  c.t = {}; for (const j of Object.keys(c.of)) if (e.t && e.t[j]) c.t[j] = c.of[j];
+  c.got = vals(c.t); c.can = vals(c.of); c.net = Math.max(0, c.need - c.got); c.man = e.q != null && e.q !== c.net; c.q = e.q != null ? e.q : c.net;
+  return c;
+}
+export function totals(rows) {
+  const t = { items: 0, need: 0, can: 0, got: 0, q: 0, swap: 0 };
+  for (const r of rows) { let any = 0, sw = 0; for (const c of r.b) { t.need += c.need; t.can += c.can; t.got += c.got; t.q += c.q; any += c.q; sw += c.can; } if (any) t.items++; if (sw) t.swap++; }
+  return t;
+}
+// the lines of one pharmacy's order, in the shape pack() of orders-calc.js saves and «طلبيات الفروع» reads
+export const linesOf = (rows, j, why) => rows.filter(r => r.b[j].on && (r.b[j].need > 0 || r.b[j].q > 0)).map(r => { const c = r.b[j]; return { c: r.c, n: r.n, k: r.k, s: c.s, st: c.st, road: c.road, need: c.need, q: c.q, why: c.q > c.need ? why : "", of: c.of, t: c.t, ts: {}, g: r.b.map(x => x.g) }; });
