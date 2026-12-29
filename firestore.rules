@@ -302,6 +302,62 @@ service cloud.firestore {
         && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time;
     }
 
+    // ---------- أوراق وتراخيص (licences.html، طلب المالك 2026-12-29) ----------
+    // الفرع (صلاحية lic، مفتوحة للجميع حتى يقفلها المالك) يسجّل أوراق فرعه فقط ويقرأ تواريخها. صور أوراق الصيادلة وبياناتهم الشخصية يكتبها الفرع
+    // ولا يفتحها بعد الحفظ: يقرؤها المالك ومن فتح له «lic_mgr» من المديرين فقط (حساب الفرع مشترك). كل حفظ سجل جديد لا يتغير ولا يُحذف.
+    function licM(a) { return isAdmin() || (perm('lic_mgr', a) && profile().kind != 'branch'); }
+    function licBr(b) { return activeUser() && trScope() != 'all' && trScope() == b && profile().get('perm', {}).get('lic', {}).get('v', true) == true; }
+    function licW(b) { return licM('e') || licBr(b); }
+    function licKeys(k) { return k == 'br' ? ['health','mun','civil','ext'] : ['lic','prac','iqama']; }
+    function licDate(v) { return v is string && v.matches('^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$'); }
+    function licDoc(d) {
+      return d.keys().hasOnly(['k','br','name','d','p','l','off','by','upd']) && d.keys().hasAll(['k','br','name','d','p','l','by','upd'])
+        && d.k in ['br','ph'] && d.br is string && d.br.size() > 0 && d.br.size() <= 40 && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.d is map && d.p is map && d.l is string && d.by == request.auth.uid && d.upd == request.time;
+    }
+    // a date changes only together with its own new entry in lic_log, one paper at a time
+    function licPaper(id, d, od, op) {
+      let g = getAfter(/databases/$(database)/documents/lic_log/$(d.l)).data;
+      return !exists(/databases/$(database)/documents/lic_log/$(d.l)) && g.own == id && g.at == request.time
+        && d.d.diff(od).affectedKeys().hasOnly([g.doc]) && d.d[g.doc] == g.date
+        && d.p.diff(op).affectedKeys().hasOnly('img' in g ? [g.doc] : []) && (!('img' in g) || d.p[g.doc] == d.l);
+    }
+    match /lic/{id} {
+      allow read: if licM('v') || licBr(resource.data.br);
+      allow create: if licDoc(request.resource.data) && licW(request.resource.data.br) && !('off' in request.resource.data)
+        && (request.resource.data.k == 'br'
+          ? id == request.resource.data.br && request.resource.data.name == id && licPaper(id, request.resource.data, {}, {})
+          : id.matches('^[A-Za-z0-9]{20}$') && request.resource.data.d.size() == 0 && request.resource.data.p.size() == 0 && request.resource.data.l == '');
+      allow update: if licDoc(request.resource.data) && (
+        (licW(resource.data.br) && trChanged().hasOnly(['d','p','l','by','upd']) && licPaper(id, request.resource.data, resource.data.d, resource.data.p))
+        || (licM('e') && resource.data.k == 'ph' && trChanged().hasOnly(['name','br','off','by','upd']) && request.resource.data.get('off', false) is bool));
+      allow delete: if false;
+    }
+    match /lic_log/{id} {
+      allow get: if licM('v') || (resource.data.k == 'br' && licBr(resource.data.br));
+      allow list: if licM('v');
+      allow create: if licW(request.resource.data.br)
+        && request.resource.data.keys().hasOnly(['own','br','k','doc','date','img','type','by','who','at']) && request.resource.data.keys().hasAll(['own','br','k','doc','date','by','who','at'])
+        && request.resource.data.doc in licKeys(request.resource.data.k) && licDate(request.resource.data.date) && trText(request.resource.data, 'who', 80)
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+        && (!('img' in request.resource.data) || (request.resource.data.img is bytes && request.resource.data.img.size() > 0 && request.resource.data.img.size() <= 700000 && request.resource.data.type == 'image/jpeg'))
+        && getAfter(/databases/$(database)/documents/lic/$(request.resource.data.own)).data.l == id
+        && getAfter(/databases/$(database)/documents/lic/$(request.resource.data.own)).data.br == request.resource.data.br
+        && getAfter(/databases/$(database)/documents/lic/$(request.resource.data.own)).data.k == request.resource.data.k;
+      allow update, delete: if false;
+    }
+    match /lic_pd/{id} {
+      allow read: if licM('v');
+      allow create: if licW(request.resource.data.br)
+        && request.resource.data.keys().hasOnly(['own','br','mob','abs','dob','mail','iban','by','who','at']) && request.resource.data.keys().hasAll(['own','br','by','who','at'])
+        && trText(request.resource.data, 'mob', 10) && trText(request.resource.data, 'abs', 10) && trText(request.resource.data, 'dob', 10)
+        && trText(request.resource.data, 'mail', 120) && trText(request.resource.data, 'iban', 24) && trText(request.resource.data, 'who', 80)
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/lic/$(request.resource.data.own)).data.br == request.resource.data.br
+        && getAfter(/databases/$(database)/documents/lic/$(request.resource.data.own)).data.k == 'ph';
+      allow update, delete: if false;
+    }
+
     // ---------- طلبيات الفروع (order.html / brorders.html، طلب المالك 2026-12-27) ----------
     // الصيدلي (صلاحية ord، مفتوحة للجميع حتى يقفلها المالك) يرسل طلبية فرعه فقط، ويقرأ طلبيات فرعه فقط، ويلغيها وهي مفتوحة. مستخدم «كل الفروع» يرسل عن أي فرع.
     // «ord_rep»: يقرأ طلبيات كل الفروع، و e يعلّم «تم التعامل» أو يرجّعها ويحفظ المعدلات. محتوى الطلبية لا يتغير بعد الإرسال. لا حذف إلا للمالك.
