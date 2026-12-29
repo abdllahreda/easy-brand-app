@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- the sign-in files start together instead of one after the other (phones) -->
+<link rel="modulepreload" href="auth.js"><link rel="modulepreload" href="common.js"><link rel="modulepreload" href="firebase-config.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
+<title>صوّر الأصناف</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="icon" href="icons/logo-v2.png">
+<style>
+:root{--g:#1d3c8f;--g2:#dde5f5;--bg:#f4f7f6;--card:#fff;--ink:#10231e;--mute:#5b6f69;--line:#dfe8e5;--ok:#13865f;--okbg:#e3f5ec;--bad:#b3402c;--badbg:#fdecea;--warn:#8a5d00;--warnbg:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:var(--dh,0px);z-index:22;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 8px}
+.wrap{max-width:1100px;margin:auto}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:21px;line-height:1.25}
+header small{color:#dde5f5;font-size:12px;display:block}
+header a,header button.l{color:#fff;font:inherit;font-size:13.5px;background:#ffffff22;border:0;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:4px}
+.tabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.tabs:empty{display:none}
+.tabs button{font:inherit;font-size:13.5px;border:0;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;background:#ffffff1f;color:#fff}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:700}
+main{padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.small{font-size:12.5px;color:var(--mute)}
+.bar{height:9px;border-radius:9px;background:var(--g2);overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--ok)}
+.btn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background-color:var(--g);color:#fff}.btn.sec{background-color:var(--g2);color:var(--g)}.btn.ok{background-color:var(--ok);color:#fff}.btn.bad{background-color:var(--badbg);color:var(--bad)}
+.btn.wide{width:100%;min-height:50px;margin-bottom:10px}.btn:disabled{opacity:.5;cursor:default}
+.flt{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.flt input,.flt select{font:inherit;font-size:14px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;min-height:42px;background:#fff;color:var(--ink);min-width:0;flex:1 1 140px}
+.it{display:flex;align-items:center;gap:11px}.it>.m{flex:1;min-width:0}
+.nm{font-weight:700;font-size:14px;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.th{width:48px;height:48px;border-radius:11px;border:1.5px dashed #a9b8d8;background:#f1f5fc;flex:none;display:grid;place-items:center;color:#6d82b3}
+.th svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--g2);color:var(--g)}
+.tag.w{background:var(--warnbg);color:var(--warn)}.tag.o{background:var(--okbg);color:var(--ok)}.tag.r{background:var(--badbg);color:var(--bad)}
+.empty{padding:26px 16px;text-align:center;color:var(--mute)}
+.warn{background:var(--warnbg);border:1px solid #f0d58a;color:var(--warn);border-radius:10px;padding:8px 11px;font-size:13px;margin-bottom:10px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px}.k b{font-size:22px;display:block}
+.seg{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;background:#fff;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;font-weight:700}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.g3 .card{margin:0;display:grid;gap:8px;align-content:start}
+.pic{aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.pic img{width:100%;height:100%;object-fit:contain}
+.two{display:flex;gap:8px;flex-wrap:wrap}.two>*{flex:1 1 90px}
+/* taking the photo: covers the screen */
+#shoot{position:fixed;inset:var(--dh,0px) 0 0;z-index:70;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+.sh{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh .nm{font-size:16px}.sh small{color:#dde5f5}.sh button{font:inherit;color:#fff;background:#ffffff22;border:0;border-radius:999px;min-height:38px;padding:5px 14px;cursor:pointer;flex:none}
+.sb{padding:14px;width:100%;max-width:520px;margin:auto;flex:1}
+.cam{position:relative;flex:1;min-height:420px;background:#111;overflow:hidden}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fr{position:absolute;top:44%;left:50%;width:min(84vw,56vh,460px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 2000px #0007}
+.cam .hint{position:absolute;inset-inline:14px;text-align:center;color:#fff;font-size:14px;z-index:2}
+.shut{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;border:6px solid #ffffff88;background:#fff;background-clip:padding-box;cursor:pointer;z-index:2}
+.shut:disabled{opacity:.4}
+.chk{display:grid;gap:7px;font-size:14px}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:90;display:none}
+#toast.on{display:block}
+[hidden]{display:none!important}
+@media(max-width:760px){header{padding:calc(8px + env(safe-area-inset-top)) 12px 6px}header small{display:none}h1{font-size:17.5px}header a,header button.l{padding:4px 10px;font-size:12.5px;min-height:34px}main{padding:10px 10px 60px}.kp{grid-template-columns:1fr 1fr}}
+</style>
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="scan.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="htop">
+  <div><small>ايزي براند · الصيدليات</small><h1>صوّر الأصناف</h1></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="l" type="button" data-back>رجوع</button><a href="./" id="home">الرئيسية</a><button class="l" id="out" type="button">خروج</button></div>
+ </div>
+ <div class="tabs" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="body"><div class="card empty">جارٍ التحميل…</div></div></main>
+<div id="shoot" role="dialog" aria-modal="true" aria-label="تصوير الصنف" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="itemphoto.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>

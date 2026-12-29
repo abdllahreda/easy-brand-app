@@ -129,9 +129,10 @@ const IC = {
   req: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 3v3h6V3M12 10v6M9 13h6"/>',
   order: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6.2M13 8v5M10.5 10.5h5"/>',
   unw: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/><path d="M15.5 14.5l5 5M20.5 14.5l-5 5"/>',
+  cam: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 };
-const T_GRP = {sales: 0, cust: 0, req: 0, order: 0, unw: 0, box: 0, star: 0, trans: 0, ne: 0, att: 0, me: 0, rush: 1, inv: 1, stag: 1, count: 1, target: 1, rep: 1, price: 1, cart: 1, bill: 1, pay: 1, sup: 1};
+const T_GRP = {sales: 0, cust: 0, req: 0, order: 0, unw: 0, cam: 0, box: 0, star: 0, trans: 0, ne: 0, att: 0, me: 0, rush: 1, inv: 1, stag: 1, count: 1, target: 1, rep: 1, price: 1, cart: 1, bill: 1, pay: 1, sup: 1};
 const T_SEC = ['العمل اليومي', 'المخزون والمشتريات والتقارير', 'الإدارة والنظام'];
 const tile = (href, ic, title, sub, cls = "", tag = "") => ({
   g: cls === "own" ? 2 : (T_GRP[ic] ?? 1),
@@ -174,6 +175,7 @@ function showHome(s) {
   if (s.can("ord")) t.push(tile("orders.html", "order", "اعمل طلبية الفرع", "احسب احتياج فرعك وعدّله وابعته للإدارة، أو اطلب صنفًا جديدًا أو ناقصًا"));
   else if (s.can("ireq") || s.can("ireq_rep")) t.push(tile("itemreq.html", "req", "طلب صنف / تسجيل صنف جديد", "اطلب صنفًا ناقصًا أو زاد بيعه، أو سجّل صنفًا جديدًا غير موجود، بالكمية والسبب"));
   if (s.can("unw") || s.can("unw_rep")) t.push(tile("unwanted.html", "unw", "أصناف غير مرغوب فيها", "سجّل صنفًا بعته ومش عايزه يرجع للفرع (قريب الانتهاء أو توفير قديم) علشان يتخصم من الطلبية"));
+  if (s.can("ph") || s.can("ph_rev", "e")) t.push(tile("itemphoto.html", "cam", "صوّر الأصناف", "صوّر علبة الصنف اللي مالوش صورة، والصورة تظهر بعد موافقة الإدارة"));   // on the home page itself (owner, 2026-12-29)
   if (s.can("attendance")) t.push(tile("attendance.html", "att", "تسجيل الدوام", "الحضور والانصراف بالموقع"));
   t.push(tile("me.html", "me", "ملفي", "قسيمة راتب الصيدلي بحسابه وكلمة مروره الخاصة"));
   // purchasing + its report share one tile (owner, 2026-12-23) that opens purchases.html; a user with only one of them goes straight to it
