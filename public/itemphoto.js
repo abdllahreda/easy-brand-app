@@ -4,6 +4,9 @@
 // Firestore: item_ph/{ItemCode} = who, when, status (no picture, so the lists are cheap to read);
 //            item_ph_img/{ItemCode} = the picture itself (Bytes), read only by its reviewer, one by one;
 //            item_ph_cfg/have = the codes that already have a photo from elsewhere (never in the repository, which is public).
+// The management PC (tools/phshot.mjs) cuts the background out of each new photo: dash/phc_<HMAC>, encrypted with the key of the item photos
+// (D.ph.k). It also suggests the best of the three
+// shots. The reviewer approves ONE picture: `note` of an approved photo is "cut" or "orig", and ".1" / ".2" after it for the second / third shot. The PC then publishes it (see photo.js).
 // The picture is drawn again on a canvas before sending, so no location or phone data goes with it.
 import { getSession, logoutAll, logAct } from "./auth.js";
 import { auth, db } from "./common.js";
@@ -33,6 +36,7 @@ const STORE = DEMO ? {
   watch(cb) { const go = () => cb(new Map(Object.entries(dLoad()).map(([k, v]) => [k, v]))); addEventListener("eb_ph", go); addEventListener("storage", go); go(); },
   async send(code, m, blob) { const a = dLoad(), c = a[code]; if (c && c.status !== "redo" && !(c.status === "new" && c.by === S.uid)) throw { code: "permission-denied" }; const now = Date.now(); a[code] = { ...m, by: S.uid, at: now, upd: now, status: "new", img: await toUrl(blob) }; dSave(a); },
   async image(code) { return (dLoad()[code] || {}).img || null; },
+  async cut(code) { return (dLoad()[code] || {}).cut || null; },
   async review(code, status, note) { const a = dLoad(); Object.assign(a[code], { status, note, upd: Date.now() }); dSave(a); },
   async have() { try { return JSON.parse(localStorage.getItem(DK + "_have")); } catch (e) { return null; } },
   async setHave(codes) { localStorage.setItem(DK + "_have", JSON.stringify(codes)); },
@@ -58,6 +62,7 @@ const STORE = DEMO ? {
     await b.commit();
   },
   async image(code) { const d = await getDoc(doc(db, "item_ph_img", code)); return d.exists() ? URL.createObjectURL(new Blob([d.data().img.toUint8Array()], { type: d.data().type })) : null; },
+  cut: (code, at) => EB_PHOTO.cutOf(code, at),
   async review(code, status, note) { const u = auth.currentUser, b = writeBatch(db); b.update(doc(db, "item_ph", code), { status, note, revBy: u.uid, revAt: serverTimestamp(), upd: serverTimestamp() }); await b.commit(); },
   async have() { const d = await getDoc(doc(db, "item_ph_cfg", "have")); return d.exists() ? d.data().codes : null; },
   async setHave(codes) { await setDoc(doc(db, "item_ph_cfg", "have"), { codes, by: auth.currentUser.uid, at: serverTimestamp() }); },
@@ -85,8 +90,10 @@ async function loadItems(keys, uid) {
 }
 
 // ---------- state ----------
-let S = null, D = null, META = new Map(), HAVE = null, LISTED = null, REV = false, SHOOT = false, ERR = "", IX = new Map();
+let D = null; window.EB_PHOTO_DATA = () => D && D.ph;   // for photo.js
+let S = null, META = new Map(), HAVE = null, LISTED = null, REV = false, SHOOT = false, ERR = "", IX = new Map();
 const UI = { tab: "shoot", br: "", cat: MED, q: "", n: 40, rv: "new", rn: 12 };
+const PICK = new Map();  // what he chose for a waiting photo: code|at -> { v: cut / orig, n: shot }
 const PIC = new Map();   // pictures already read in this visit: code|upd -> url
 const mine = () => S.scope && S.scope !== "all" ? S.scope : UI.br;
 const catOk = c => !UI.cat || c === UI.cat;
@@ -139,9 +146,9 @@ function bindShoot() {
 const byBarcode = c => D.items.findIndex(x => EB_SCAN.has(x[3], c));
 
 // ---------- barcode, camera, check, send ----------
-let stream = null, shotUrl = "", QUEUE = false;   // QUEUE: opened from the list, so sending opens its next item (a box scanned by hand goes back to the list)
+let stream = null, QUEUE = false;   // QUEUE: opened from the list, so sending opens its next item (a box scanned by hand goes back to the list)
 const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
-function close() { stop(); if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = ""; $("shoot").hidden = true; $("shoot").innerHTML = ""; document.body.style.overflow = ""; render(); }
+function close() { stop(); CVS = []; $("shoot").hidden = true; $("shoot").innerHTML = ""; document.body.style.overflow = ""; render(); }
 function frame(i, html) {
   const x = D.items[i]; stop();
   $("shoot").innerHTML = `<div class="sh"><div><small>كود <span class="num">${esc(x[0])}</span></small><div class="nm">${esc(x[1])}</div></div><button type="button" id="s_x">رجوع</button></div>${html}`;
@@ -159,58 +166,83 @@ function start(i, bad = "") {
     start(i, j >= 0 ? `دي علبة صنف تاني: <b class="num">${esc(D.items[j][1])}</b>` : "الباركود ده مش مسجّل على الصنف. اتأكد إنها نفس العلبة.");
   });
 }
-async function camera(i, bc) {
+// three pictures of every box to choose the best one from (owner, 2026-12-29): the front, then turned a little to each side. They are sent as ONE picture, 600 px wide with the
+// three under each other in this order, so the storage rules stay as they are; a picture as high as it is wide is an older single one.
+const SHOTS = [
+  ["من قدام", "العلبة قدامك بالظبط ووشها كامل جوه المربع", '<rect x="12" y="8" width="24" height="32" rx="1.5"/>'],
+  ["زاوية يمين", "لِفّ العلبة شوية لحد ما جنبها اليمين يبان مع الوش", '<path d="M8 8l22 4v28L8 36zM30 12l10-4v28l-10 4"/>'],
+  ["زاوية شمال", "لِفّ العلبة الناحية التانية لحد ما جنبها الشمال يبان مع الوش", '<path d="M40 8L18 12v28l22-4zM18 12L8 8v28l10 4"/>'],
+];
+const guide = n => `<svg viewBox="0 0 48 48" aria-hidden="true">${SHOTS[n][2]}</svg>`;
+let CVS = [];   // the canvases taken for this item so far, by the order above
+const missing = () => SHOTS.findIndex((_, n) => !CVS[n]);
+function take(n, draw) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = SIZE;
+  const g = cv.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#fff"; g.fillRect(0, 0, SIZE, SIZE); draw(g); CVS[n] = cv;
+}
+async function camera(i, bc, fresh = true) {
+  if (fresh) CVS = [];
   const file = '<input type="file" id="s_f" accept="image/*" capture="environment" hidden>';
   const byFile = msg => {
-    frame(i, `<div class="sb">${msg ? `<div class="warn">${msg}</div>` : ""}<div class="card">وش العلبة كامل، في إضاءة كويسة، ومن غير روشتة أو اسم عميل في الصورة.</div><button class="btn pri wide" type="button" id="s_b">افتح الكاميرا أو اختار صورة</button>${file}</div>`);
+    const n = missing(); if (n < 0) return check(i, bc);
+    frame(i, `<div class="sb">${msg ? `<div class="warn">${msg}</div>` : ""}<div class="card step">${guide(n)}<div><b>صورة <span class="num">${n + 1}</span> من <span class="num">3</span>: ${SHOTS[n][0]}</b><div class="small">${SHOTS[n][1]}، في إضاءة كويسة، ومن غير روشتة أو اسم عميل في الصورة.</div></div></div><button class="btn pri wide" type="button" id="s_b">افتح الكاميرا أو اختار صورة</button>${file}</div>`);
     $("s_b").onclick = () => $("s_f").click();
     $("s_f").onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { const im = await createImageBitmap(f, { imageOrientation: "from-image" }), k = SIZE / Math.max(im.width, im.height), w = im.width * k, h = im.height * k; check(i, bc, g => g.drawImage(im, (SIZE - w) / 2, (SIZE - h) / 2, w, h)); }
+      try { const im = await createImageBitmap(f, { imageOrientation: "from-image" }), k = SIZE / Math.max(im.width, im.height), w = im.width * k, h = im.height * k; take(n, g => g.drawImage(im, (SIZE - w) / 2, (SIZE - h) / 2, w, h)); byFile(""); }
       catch (x) { toast("تعذّر فتح الصورة. جرّب صورة تانية."); }
     };
   };
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return byFile("");
   frame(i, `<div class="cam"><video playsinline muted></video><div class="fr" id="s_fr"></div>
-    <div class="hint" style="top:14px"><span class="tag ${bc ? "o" : "w"}">${bc ? "✓ الباركود مطابق للصنف" : "من غير باركود، اتأكد من الحجم والتركيز"}</span></div>
-    <div class="hint" style="bottom:calc(104px + env(safe-area-inset-bottom))">وش العلبة كامل جوه المربع، في إضاءة كويسة<br>ومن غير روشتة أو اسم عميل في الصورة</div>
-    <button class="shut" type="button" id="s_go" aria-label="التقط الصورة" disabled></button></div>`);
+    <div class="hint" style="top:12px"><div class="step" id="s_st" aria-live="polite"></div></div>
+    <div class="hint" style="bottom:calc(104px + env(safe-area-inset-bottom))">على خلفية سادة، ومن غير روشتة أو اسم عميل<br>${bc ? "✓ الباركود مطابق للصنف" : "من غير باركود، اتأكد من الحجم والتركيز"}</div>
+    <div class="got" id="s_got"></div><button class="shut" type="button" id="s_go" aria-label="التقط الصورة" disabled></button></div>`);
   const v = $("shoot").querySelector("video");
+  const step = () => { const n = missing(); $("s_st").innerHTML = `${guide(n)}<div><b>صورة <span class="num">${n + 1}</span> من <span class="num">3</span>: ${SHOTS[n][0]}</b><div>${SHOTS[n][1]}</div></div>`;
+    $("s_got").replaceChildren(...SHOTS.map((_, k) => { const c = document.createElement("canvas"); c.width = c.height = 80; if (CVS[k]) c.getContext("2d").drawImage(CVS[k], 0, 0, 80, 80); c.className = k === n ? "on" : ""; return c; })); };
+  step();
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
     if (!v.isConnected) return st.getTracks().forEach(t => t.stop());   // closed while the phone was asking
     stream = st; v.srcObject = st; await v.play();
   } catch (e) { if (v.isConnected) byFile(e && e.name === "NotAllowedError" ? "الكاميرا مقفولة على البرنامج. اسمح بيها من المتصفح، أو اختار صورة من هنا." : "الكاميرا ما اشتغلتش. اختار صورة من هنا."); return; }
   $("s_go").disabled = false;
-  $("s_go").onclick = () => { const c = cropOf(v.videoWidth, v.videoHeight, v.getBoundingClientRect(), $("s_fr").getBoundingClientRect()); check(i, bc, g => g.drawImage(v, c.x, c.y, c.s, c.s, 0, 0, SIZE, SIZE)); };
+  $("s_go").onclick = () => {
+    const c = cropOf(v.videoWidth, v.videoHeight, v.getBoundingClientRect(), $("s_fr").getBoundingClientRect()); take(missing(), g => g.drawImage(v, c.x, c.y, c.s, c.s, 0, 0, SIZE, SIZE));
+    if (missing() < 0) return check(i, bc);
+    step(); $("s_go").disabled = true; setTimeout(() => { if ($("s_go")) $("s_go").disabled = false; }, 600);   // a double press must not take the next one too
+  };
 }
 const blobOf = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
-async function pack(cv) {   // WebP where the browser can write it (Safari cannot: it gives PNG), JPEG elsewhere
-  for (const q of [.82, .7, .55, .4]) { let b = await blobOf(cv, "image/webp", q); if (!b || b.type !== "image/webp") b = await blobOf(cv, "image/jpeg", q); if (b && b.size <= MAX) return b; }
+async function pack(list) {   // WebP where the browser can write it (Safari cannot: it gives PNG), JPEG elsewhere
+  for (const size of [SIZE, 480, 360]) {
+    const cv = document.createElement("canvas"); cv.width = size; cv.height = size * list.length; const g = cv.getContext("2d"); list.forEach((c, n) => g.drawImage(c, 0, n * size, size, size));
+    for (const q of [.82, .7, .55, .4]) { let b = await blobOf(cv, "image/webp", q); if (!b || b.type !== "image/webp") b = await blobOf(cv, "image/jpeg", q); if (b && b.size <= MAX) return b; }
+  }
   throw new Error("size");
 }
-async function check(i, bc, draw) {
-  const cv = document.createElement("canvas"); cv.width = cv.height = SIZE;
-  const g = cv.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#fff"; g.fillRect(0, 0, SIZE, SIZE); draw(g);
-  const q = quality(g.getImageData(0, 0, SIZE, SIZE).data, SIZE, SIZE);
-  let blob; try { blob = await pack(cv); } catch (e) { return toast("تعذّر تجهيز الصورة. صوّر تاني."); }
-  if (shotUrl) URL.revokeObjectURL(shotUrl); shotUrl = URL.createObjectURL(blob);
+function check(i, bc) {
+  const q = CVS.map(cv => quality(cv.getContext("2d").getImageData(0, 0, SIZE, SIZE).data, SIZE, SIZE)), bad = k => q.map((x, n) => x[k] ? "" : SHOTS[n][0]).filter(Boolean).join("، ");
   const line = (ok, a, b) => `<div><span class="tag ${ok ? "o" : "w"}">${ok ? "✓" : "!"}</span> ${ok ? a : b}</div>`;
-  frame(i, `<div class="sb"><div class="pic" style="margin-bottom:10px"><img src="${shotUrl}" alt="الصورة اللي اتصورت"></div>
-    <div class="card"><div class="nm">${esc(D.items[i][1])}</div><div class="small">الاسم والتركيز والحجم على العلبة لازم يكونوا زي السطر ده.</div></div>
-    <div class="card chk">${line(bc, "الباركود مطابق", "من غير باركود، الإدارة هتراجع الحجم والتركيز")}${line(q.sharp, "الصورة واضحة", "الصورة ممكن تكون مهزوزة، كبّرها واتأكد")}${line(q.light, "الإضاءة كويسة", "الإضاءة ضعيفة")}</div>
-    <button class="btn pri wide" type="button" id="s_ok">${QUEUE ? "ابعت وافتح الصنف اللي بعده" : "ابعت الصورة"}</button><button class="btn sec wide" type="button" id="s_re">صوّر تاني</button><div class="small" style="text-align:center">الصورة بتظهر في التطبيق بعد موافقة الإدارة.</div></div>`);
-  $("shoot").scrollTop = 0;
-  $("s_re").onclick = () => camera(i, bc);
+  frame(i, `<div class="sb"><div class="tri">${SHOTS.map(([l], n) => `<div><div class="pic" data-shot="${n}"></div><b>${l}</b><button class="btn sec" type="button" data-turn="${n}" aria-label="لِفّ صورة ${l}">↺ لِفّ</button><button class="btn sec" type="button" data-re="${n}" aria-label="صوّر ${l} تاني">صوّر تاني</button></div>`).join("")}</div>
+    <div class="card"><div class="nm">${esc(D.items[i][1])}</div><div class="small">الاسم والتركيز والحجم على العلبة لازم يكونوا زي السطر ده. لو الكلام نايم، لِفّ الصورة.</div></div>
+    <div class="card chk">${line(bc, "الباركود مطابق", "من غير باركود، الإدارة هتراجع الحجم والتركيز")}${line(!bad("sharp"), "الصور واضحة", `ممكن تكون مهزوزة: ${bad("sharp")}`)}${line(!bad("light"), "الإضاءة كويسة", `الإضاءة ضعيفة: ${bad("light")}`)}</div>
+    <button class="btn pri wide" type="button" id="s_ok">${QUEUE ? "ابعت وافتح الصنف اللي بعده" : "ابعت التلات صور"}</button><div class="small" style="text-align:center">أحسن صورة فيهم بس هي اللي هتظهر في التطبيق، بعد موافقة الإدارة.</div></div>`);
+  document.querySelectorAll("[data-shot]").forEach(el => el.append(CVS[el.dataset.shot]));
+  document.querySelectorAll("[data-re]").forEach(b => b.onclick = () => { delete CVS[b.dataset.re]; camera(i, bc, false); });
+  document.querySelectorAll("[data-turn]").forEach(b => b.onclick = () => { const n = b.dataset.turn, old = CVS[n]; take(n, t => { t.translate(0, SIZE); t.rotate(-Math.PI / 2); t.drawImage(old, 0, 0); }); old.replaceWith(CVS[n]); });
+  const lock = on => $("shoot").querySelectorAll(".sb button").forEach(b => { b.disabled = on; });
   $("s_ok").onclick = async () => {
-    $("s_ok").disabled = $("s_re").disabled = true; $("s_ok").textContent = "جارٍ الإرسال…";
+    lock(true); $("s_ok").textContent = "جارٍ الإرسال…";
     const x = D.items[i], list = listed(), at = list.findIndex(r => r.i === i), next = QUEUE ? list.slice(at + 1).find(r => r.status !== "new") : null;
+    let blob; try { blob = await pack(CVS); } catch (e) { lock(false); $("s_ok").textContent = "ابعت تاني"; return toast("تعذّر تجهيز الصور. صوّر تاني."); }
     try {
       await STORE.send(String(x[0]), { name: String(x[1]).slice(0, 200), br: mine() || "الإدارة", byName: String(S.name || "").slice(0, 80), bc, note: "" }, blob);
-      close(); toast(next ? "اتبعتت الصورة ✓ ده الصنف اللي بعده" : "اتبعتت الصورة ✓"); if (next) start(next.i);
+      close(); toast(next ? "اتبعتت الصور ✓ ده الصنف اللي بعده" : "اتبعتت الصور ✓"); if (next) start(next.i);
     } catch (e) {
-      if (e && e.code === "permission-denied") { close(); return toast("الصورة ما اتبعتتش: الصنف ده اتصوّر من فرع تاني، أو الحساب مالوش صلاحية."); }
-      $("s_ok").disabled = $("s_re").disabled = false; $("s_ok").textContent = "ابعت تاني"; toast("ما اتبعتتش. اتأكد من الإنترنت وحاول تاني.");
+      if (e && e.code === "permission-denied") { close(); return toast("الصور ما اتبعتتش: الصنف ده اتصوّر من فرع تاني، أو الحساب مالوش صلاحية."); }
+      lock(false); $("s_ok").textContent = "ابعت تاني"; toast("ما اتبعتتش. اتأكد من الإنترنت وحاول تاني.");
     }
   };
 }
@@ -222,7 +254,7 @@ function revHtml() {
   const k = { new: by("new"), ok: by("ok"), redo: by("redo") }, todo = need.filter(r => !r.status);
   const seg = [["new", `مستنية الموافقة (${fm(k.new.length)})`], ["ok", "اتوافق عليها"], ["redo", "مطلوب تصويرها تاني"], ["todo", "لسه ما اتصورتش"], ["br", "كل فرع صوّر كام"]];
   let h = "";
-  if (k[UI.rv]) h = k[UI.rv].length ? `<div class="g3">${k[UI.rv].slice(0, UI.rn).map(r => `<div class="card"><div class="pic" data-pic="${esc(r.code)}">جارٍ التحميل…</div><div class="nm">${esc(nameOf(r.code, r))}</div>
+  if (k[UI.rv]) h = k[UI.rv].length ? `<div class="g3">${k[UI.rv].slice(0, UI.rn).map(r => `<div class="card">${r.status === "redo" ? `<div class="pic" data-pic="${esc(r.code)}">جارٍ التحميل…</div>` : `<div class="shots" data-shots hidden></div><div class="duo" data-duo="${esc(r.code)}">${[["cut", "من غير خلفية"], ["orig", "الأصلية"]].map(([v, l]) => `<label><input type="radio" name="u_${esc(r.code)}" value="${v}"${v === "orig" ? " checked" : ""}><div class="pic" ${v === "cut" ? "data-cut" : "data-pic"}="${esc(r.code)}">جارٍ التحميل…</div><span>${l}</span></label>`).join("")}</div><div class="small" data-doubt hidden><span class="tag w">!</span> القص مش أكيد، بُص على حدود العلبة</div>`}<div class="nm">${esc(nameOf(r.code, r))}</div>
       <div class="small"><span class="num">${esc(r.code)}</span> · ${esc(r.br)} · <span class="num">${day(r.at)}</span></div><div>${r.bc ? '<span class="tag o">✓ الباركود مطابق</span>' : '<span class="tag r">من غير باركود، راجع الحجم</span>'}</div>
       ${r.status === "redo" ? `<div class="small">السبب: ${esc(r.note || "—")}</div>` : ""}
       <div class="two">${r.status === "ok" ? "" : `<button class="btn ok" type="button" data-ok="${esc(r.code)}">موافق</button>`}${r.status === "redo" ? "" : `<button class="btn bad" type="button" data-redo="${esc(r.code)}">صوّر تاني</button>`}</div>
@@ -248,12 +280,39 @@ function bindRev() {
   if ($("f_cat")) $("f_cat").onchange = e => { UI.cat = e.target.value; render(); };
   if ($("r_more")) $("r_more").onclick = () => { UI.rn += 12; render(); };
   if ($("r_have")) $("r_have").onclick = () => $("r_file").click(); if ($("r_file")) $("r_file").onchange = e => e.target.files[0] && setHave(e.target.files[0]);
+  // what is chosen on a card: { v: cut / orig, n: which shot }. An approved one says it in its note; a waiting one starts from the suggestion.
+  const keyOf = c => c + "|" + META.get(c).at, noteOf = p => p.v + (p.n ? "." + p.n : "");
+  const chosen = c => { const m = META.get(c); if (m.status === "ok") { const [v, n] = (m.note || "orig").split("."); return { v: v === "cut" ? v : "orig", n: +n || 0 }; } return PICK.get(keyOf(c)) || { v: "orig", n: 0 }; };
+  const choose = async (card, c, p) => {
+    PICK.set(keyOf(c), p); if (META.get(c).status !== "ok") return show(card, c);
+    try { await STORE.review(c, "ok", noteOf(p)); toast("اتغيرت الصورة المعتمدة ✓"); } catch (e) { toast("ما اتحفظش. حاول تاني."); render(); }
+  };
+  function show(card, c) {
+    const o = card.pics || {}, u = o.orig, p = chosen(c), box = card.querySelector("[data-shots]"); if (!box) return;
+    const many = o.n || 1; card.style.setProperty("--f", (many > 1 ? p.n * 100 / (many - 1) : 0) + "%");
+    card.querySelector(`[data-duo] [value=${p.v}]`).checked = true;
+    card.querySelector("[data-doubt]").hidden = !(o.cut && o.cut.ok[p.n] === false);
+    box.hidden = many < 2 || !u; if (box.hidden) return;
+    box.innerHTML = SHOTS.slice(0, many).map(([l], k) => `<button type="button" aria-pressed="${k === p.n}"><img src="${o.cut ? o.cut.u : u}" alt="" style="object-position:0 ${k * 100 / (many - 1)}%"><span>${l}</span>${o.cut && o.cut.best === k ? '<i>★ الأنسب</i>' : ""}</button>`).join("");
+    [...box.children].forEach((b, k) => b.onclick = () => { const q = chosen(c); if (q.n !== k) choose(card, c, { v: q.v, n: k }); });
+  }
+  const loaded = (el, u, f) => { const card = el.closest(".card"), im = new Image(); im.alt = ""; im.onload = () => { card.pics = { ...card.pics, n: Math.round(im.naturalHeight / im.naturalWidth), ...f }; el.replaceChildren(im); show(card, el.dataset.pic || el.dataset.cut); }; im.onerror = () => { el.textContent = "تعذّر تحميل الصورة"; }; im.src = u; };
   document.querySelectorAll("[data-pic]").forEach(async el => {
-    const c = el.dataset.pic, k = c + "|" + META.get(c).at;
-    try { if (!PIC.has(k)) PIC.set(k, STORE.image(c)); const u = await PIC.get(k); el.innerHTML = u ? `<img src="${u}" alt="">` : "الصورة مش موجودة"; } catch (e) { PIC.delete(k); el.textContent = "تعذّر تحميل الصورة"; }
+    const c = el.dataset.pic, k = keyOf(c);
+    try { if (!PIC.has(k)) PIC.set(k, STORE.image(c)); const u = await PIC.get(k); if (u) loaded(el, u, { orig: u }); else el.textContent = "الصورة مش موجودة"; } catch (e) { PIC.delete(k); el.textContent = "تعذّر تحميل الصورة"; }
   });
+  document.querySelectorAll("[data-cut]").forEach(async el => {
+    const c = el.dataset.cut, m = META.get(c), k = "cut|" + keyOf(c), inp = el.closest("[data-duo]").querySelector("[value=cut]"); inp.disabled = true;
+    try {
+      if (!PIC.has(k)) PIC.set(k, STORE.cut(c, m.at)); const u = await PIC.get(k);
+      if (!u) { PIC.delete(k); el.textContent = "لسه بتتجهز على جهاز الإدارة"; return; }
+      inp.disabled = false; if (m.status === "new" && !PICK.has(keyOf(c))) PICK.set(keyOf(c), { v: u.ok[u.best] ? "cut" : "orig", n: u.best });   // the suggestion, unless he chose already
+      loaded(el, u.u, { cut: u });
+    } catch (e) { PIC.delete(k); el.textContent = "تعذّر تحميل الصورة"; }
+  });
+  document.querySelectorAll("[data-duo] input").forEach(i => i.onchange = () => { const c = i.closest("[data-duo]").dataset.duo; choose(i.closest(".card"), c, { v: i.value, n: chosen(c).n }); });
   const act = async (b, code, st, note) => { b.disabled = true; try { await STORE.review(code, st, note); toast(st === "ok" ? "اتوافق على الصورة ✓" : "اتطلب تصويرها تاني"); } catch (e) { b.disabled = false; toast("ما اتحفظش. حاول تاني."); } };
-  document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => act(b, b.dataset.ok, "ok", ""));
+  document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { const c = b.dataset.ok; act(b, c, "ok", META.get(c).status === "redo" ? "orig" : noteOf(chosen(c))); });
   document.querySelectorAll("[data-redo]").forEach(b => b.onclick = () => { const w = b.closest(".card").querySelector("[data-why]"); w.hidden = !w.hidden; });
   document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => act(b, b.parentElement.dataset.why, "redo", b.dataset.w));
 }

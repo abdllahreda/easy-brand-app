@@ -8,6 +8,7 @@ assert.deepEqual(codes({ br: "أ" }), ["2", "4", "1"]);                       //
 assert.deepEqual(codes({ br: "ب" }), ["5", "2"]);
 assert.deepEqual(codes({ br: "أ", have: new Set(["2"]) }), ["4", "1"]);      // has a photo already
 assert.deepEqual(codes({ br: "أ", meta: new Map([["1", { status: "redo" }]]) }), ["1", "2", "4"]);
+assert.deepEqual(codes({ br: "أ", have: new Set(["1", "2"]), meta: new Map([["1", { status: "redo" }]]) }), ["1", "4"]);   // asked again although it has one
 assert.deepEqual(codes({ br: "غير موجود" }), []);
 assert.equal(rowsFor(D, {}).length, 5);
 assert.deepEqual(summary(rowsFor(D, { br: "أ", cat: med, meta: new Map([["1", { status: "ok" }], ["2", { status: "new" }], ["4", { status: "redo" }]]) })), { all: 3, done: 2 });

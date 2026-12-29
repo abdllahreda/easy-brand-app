@@ -7,10 +7,9 @@ export function rowsFor(D, { br = "", have = null, meta = new Map(), cat = () =>
   const B = D.branches || [], j = B.indexOf(br), out = [];
   for (const [i, st, mo] of D.stock || []) {
     const x = D.items[i]; if (!x || !x[0] || !/^[\w-]{1,40}$/.test(x[0]) || !cat(x[2])) continue;
-    const code = String(x[0]); if (have && have.has(code)) continue;
+    const code = String(x[0]); const m = meta.get(code); if (have && have.has(code) && !(m && m.status === "redo")) continue;
     if (br && j < 0) continue;
     const at = B.filter((_, k) => (br ? k === j : true) && (st[k] || 0) > 0); if (!at.length) continue;
-    const m = meta.get(code);
     out.push({ i, code, name: x[1], at, st: br ? st[j] : st.reduce((a, v) => a + Math.max(0, v || 0), 0), mo: br ? mo[j] || 0 : mo.reduce((a, v) => a + (v || 0), 0), status: m ? m.status : "", note: m ? m.note : "" });
   }
   return out.sort((a, b) => (b.status === "redo") - (a.status === "redo") || b.mo - a.mo || (a.name < b.name ? -1 : 1));
