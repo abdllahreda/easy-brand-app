@@ -67,3 +67,4 @@ body.hdr-hide .B>thead th,body.hdr-hide .SM>thead th{top:var(--dh,0px)}
  .L.B .sb{white-space:normal}.pill{padding:1px 6px}.rt{grid-template-columns:1fr}
 }
 #res{scroll-margin-top:calc(var(--dh,0px) + 84px)}
+.rd{color:var(--bad)!important}

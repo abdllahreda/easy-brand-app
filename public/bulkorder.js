@@ -5,10 +5,13 @@
 import { getSession, logAct } from "./auth.js";
 import { CATS, catOf, dayNo, dayStr, pack } from "./orders-calc.js";
 import { plan, settle, totals, linesOf, price, worth } from "./bulkorder-calc.js";
-import { esc, fm, when, nrm, dq, toast, loadAllSales, loadStock, loadUnwanted, roadTo, sendOrder, openOrders } from "./orders-core.js";
+import { groupOrders } from "./award-calc.js";
+import { cancelDlg, mayCancel } from "./bulk-cancel.js";
+import { esc, fm, when, nrm, dq, toast, loadAllSales, loadStock, loadUnwanted, roadTo, sendOrder, openOrders, doneOrders } from "./orders-core.js";
 
 const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), PAGE = 60, MAX_TR = 400, KEY = "eb_bulk_draft", WHY = "زيادة من الإدارة";
 let S, K, D, B = [], IT = [], ROADS = [], OPEN = [], WAIT = new Map(), LAST = new Map(), UNWR = [], unwKey = "", ROWS = null, busy = false;
+let OLD = null, OLDO = [];   // the combined orders sent in the last 60 days, read only when he opens the list, and their branch orders
 let P = null, E = {}, SENT = [];   // E: his decisions, by item code and pharmacy { q typed, t: { giver: 1 } }; SENT: pharmacies already sent, when a later one failed
 const UI = { v: "items", f: "need", br: "", q: "", max: PAGE, open: "", so: "" };
 const chip = (a, k, on, t) => `<button type="button" class="chip" data-a="${a}" data-k="${esc(k)}" aria-pressed="${on}">${t}</button>`;
@@ -167,9 +170,9 @@ async function send() {
     catch (e) { bad = x.b; break; }
   }
   busy = false; if (bad) { render(); return toast(`طلبية ${bad} ما اتبعتتش. اتأكد من الإنترنت ودوس تاني، واللي اتبعت مش هيتكرر.`); }
-  logAct("إرسال طلبيات مجمّعة"); const n = SENT.length; E = {}; SENT = []; ROWS = null; UI.v = "items"; try { localStorage.removeItem(KEY); } catch (e) {}
+  logAct("إرسال طلبيات مجمّعة"); const n = SENT.length; E = {}; SENT = []; OLD = null; ROWS = null; UI.v = "items"; try { localStorage.removeItem(KEY); } catch (e) {}
   await loadOpen(); render(); scrollTo(0, 0);
-  $("body").insertAdjacentHTML("afterbegin", `<div class="card okc"><div class="ck">✓</div><h2>${n === 1 ? "الطلبية اتبعتت" : `اتبعتت طلبيات ${n} فروع`}</h2><p class="mute">موجودة دلوقتي في «طلبيات الفروع»، وطلبات التحويل وصلت للفروع.</p>${S.can("ord_rep") ? `<a class="btn" style="text-decoration:none;display:inline-block" href="${dq("brorders.html?v=all")}">افتح طلبيات الفروع</a>` : ""}</div>`);
+  $("body").insertAdjacentHTML("afterbegin", `<div class="card okc"><div class="ck">✓</div><h2>${n === 1 ? "الطلبية اتبعتت" : `اتبعتت طلبيات ${n} فروع`}</h2><p class="mute">موجودة دلوقتي في «طلبيات الفروع»، وطلبات التحويل وصلت للفروع. لو غيّرت رأيك، تقدر تلغيها من «الطلبيات اللي بعتها» تحت.</p>${S.can("ord_rep") ? `<a class="btn" style="text-decoration:none;display:inline-block" href="${dq("brorders.html?v=all")}">افتح طلبيات الفروع</a>` : ""}</div>`);
 }
 let XP; const xlsx = () => XP ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; s.onload = () => ok(window.XLSX); s.onerror = () => { XP = null; no(new Error("load")); }; document.head.appendChild(s); });
 // the accepted transfers alone (owner, 2026-12-28): all of them, then a sheet per giving pharmacy to prepare from. No prices.
@@ -198,6 +201,10 @@ async function excel() {
   X.writeFile(wb, `طلبية-مجمّعة-${when(Date.now()).slice(0, 10)}.xlsx`);
 }
 
+// ---------- the orders already sent (owner, 2026-12-29: he may cancel one) ----------
+const oldH = () => `<div class="card" id="old"><div class="bar"><h2>الطلبيات اللي بعتها <span class="mute small">تراجعها أو تلغيها</span></h2><button type="button" class="btn s" data-a="old">${OLD ? "اقفل" : "اعرضها"}</button></div>${!OLD ? "" : OLD.length ? OLD.map((g, i) => `<div class="li"><span><b>طلبية ${when(g.at)}</b><div class="small mute">${esc(g.brs.join("، "))}. ${fm(g.items.length)} صنف، ${fm(sum(g.items, x => x.q))} علبة، تغطية ${fm(g.cov)} يوم. ${esc(g.name)}</div></span>${mayCancel(S) ? `<button type="button" class="btn s rd" style="flex:none" data-a="cancel" data-k="${i}">الغي الطلبية</button>` : ""}</div>`).join("") : '<p class="mute">مفيش طلبيات مجمّعة في آخر 60 يوم.</p>'}</div>`;
+async function loadOld() { const cut = Date.now() - 60 * 864e5; try { OLDO = (await Promise.all([openOrders(), doneOrders(60)])).flat().filter(o => o.at >= cut); OLD = groupOrders(OLDO); } catch (e) { toast("تعذّر تحميل الطلبيات. اتأكد من الإنترنت."); } }
+
 // ---------- the page ----------
 function foot() {
   const on = !!ROWS && UI.v !== "review"; $("foot").hidden = !on; document.body.classList.toggle("has-foot", on); if (!on) return; const t = totals(ROWS);
@@ -206,7 +213,7 @@ function foot() {
 }
 function render() {
   const nr = ROWS ? sum(routes(), g => g.L.length) : 0;
-  $("body").innerHTML = ROWS && UI.v === "review" ? reviewH() : formH() + (ROWS ? `<div id="res">${heroH()}<div class="sw"><button type="button" data-a="v" data-k="items" aria-pressed="${UI.v === "items"}">الأصناف والفروع</button><button type="button" data-a="v" data-k="routes" aria-pressed="${UI.v === "routes"}">التدوير بين الفروع (${fm(nr)})</button></div>${UI.v === "routes" ? routesH() : itemsH()}</div>` : "");
+  $("body").innerHTML = ROWS && UI.v === "review" ? reviewH() : oldH() + formH() + (ROWS ? `<div id="res">${heroH()}<div class="sw"><button type="button" data-a="v" data-k="items" aria-pressed="${UI.v === "items"}">الأصناف والفروع</button><button type="button" data-a="v" data-k="routes" aria-pressed="${UI.v === "routes"}">التدوير بين الفروع (${fm(nr)})</button></div>${UI.v === "routes" ? routesH() : itemsH()}</div>` : "");
   foot();
 }
 const setSort = k => { UI.so = k; UI.max = PAGE; resort(); if (UI.v === "review") render(); else { $("so").value = k; $("tb").innerHTML = tableH(); } };
@@ -223,6 +230,8 @@ const flip = (a, all, k) => k === "*" ? (a.length === all.length ? a : [...all])
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-a]"); if (!el || busy) return; const { a, k, b, j } = el.dataset;
   if (SENT.length && ["br", "per", "each", "eper", "cov", "cat", "lim", "by", "giv", "t", "allt", "rall", "rst"].includes(a)) return toast("جزء من الطلبية اتبعت. كمّل الإرسال الأول من «راجع وابعت».");
+  if (a === "old") { if (OLD) OLD = null; else await loadOld(); return render(); }
+  if (a === "cancel") { const g = OLD[+k]; return cancelDlg(S, g, OLDO.filter(o => g.ids.includes(o.id)), async () => { if (g === OLD[0] && SENT.length) { SENT = SENT.filter(b => !g.brs.includes(b)); save(); } await Promise.all([loadOld(), loadOpen()]); render(); }); }
   if (a === "br") { if (k !== "*" && P.br.length === 1 && P.br[0] === k) return toast("لازم فرع واحد على الأقل."); P.br = flip(P.br, B, k); UI.br = ""; again(); }
   else if (a === "per") { lastDays(+k); again(); } else if (a === "each") { P.each = !!k; if (k) for (const b of B) if (!P.own[b]) setOwn(b, { from: P.from, to: P.to }); again(); }
   else if (a === "eper") { if (!P.br.map(b => ownDays(b, +k)).every(Boolean)) SHORT(); again(); } else if (a === "cov") { P.cov = +k; again(); } else if (a === "cat") { P.cats = flip(P.cats, CATS, k); again(); }

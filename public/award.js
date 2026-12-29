@@ -7,11 +7,12 @@ import { documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-
 import { dayNo, dayStr } from "./orders-calc.js";
 import { esc, fm, when, nrm, dq, toast, loadAllSales, openOrders, doneOrders, openDash } from "./orders-core.js";
 import { groupOrders, buysOf, ratios, award, totals, costOf } from "./award-calc.js";
+import { cancelDlg, mayCancel } from "./bulk-cancel.js";
 import { loadDefs, defName, isTerm } from "./supplier-def.js";
 
 const $ = id => document.getElementById(id), PAGE = 40, LS = "eb_awd", ls = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
 const m2 = v => (v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), m0 = v => Math.round(v || 0).toLocaleString("en-US");
-let S, G = [], X = null, D = null, TERMS = {}, SAVED = [], g = null, A = null, BUY, U, ROWS = [], T = null, dirty = false, busy = false, SHARED = false;
+let S, G = [], ORD = [], X = null, D = null, TERMS = {}, SAVED = [], g = null, A = null, BUY, U, ROWS = [], T = null, dirty = false, busy = false, SHARED = false;
 const UI = { v: "items", f: "all", q: "", max: PAGE, open: "" };
 const chip = (a, k, on, t, dis) => `<button type="button" class="chip" data-a="${a}" data-k="${esc(k)}" aria-pressed="${on}" ${dis ? "disabled" : ""}>${t}</button>`;
 const msg = (t, d = "") => { $("body").innerHTML = `<div class="card empty"><b>${t}</b>${d ? `<div class="mute">${d}</div>` : ""}</div>`; };
@@ -40,7 +41,7 @@ async function save(status) {
 // ---------- the list of approved orders ----------
 function listH() {
   if (!G.length) return `<div class="card empty"><b>مفيش طلبيات مجمّعة معتمدة في آخر 60 يوم.</b><div class="mute">اعمل الطلبية من «عمل طلبيات مجمّعة» ودوس «اعتمد وابعت»، وهتلاقيها هنا على طول.</div>${S.can("ord_mgr") ? `<p><a class="btn" style="text-decoration:none;display:inline-block" href="${dq("bulkorder.html")}">افتح عمل طلبيات مجمّعة</a></p>` : ""}</div>`;
-  return `<div class="card"><h2>اختار الطلبية اللي عايز ترسّيها</h2><div class="mute small">الطلبيات المجمّعة اللي اعتمدتها، الأحدث الأول.</div></div><div class="gs">${G.map((x, i) => { const s = savedOf(x), q = x.items.reduce((a, y) => a + y.q, 0); return `<button type="button" class="gc" data-a="go" data-k="${i}"><b>طلبية ${when(x.at)}</b><span>${esc(x.brs.join("، "))}</span><span class="mute small">${fm(x.items.length)} صنف، ${fm(q)} علبة. تغطية ${fm(x.cov)} يوم، ${esc(x.cats.join("، "))}</span><span>${s ? s.status === "done" ? '<span class="tag t-ok">✓ الترسية معتمدة</span>' : '<span class="tag t-warn">ترسية محفوظة لسه ما اعتمدتش</span>' : '<span class="tag t-inf">لسه ما اترستش</span>'}</span><i>افتح ←</i></button>`; }).join("")}</div>`;
+  return `<div class="card"><h2>اختار الطلبية اللي عايز ترسّيها</h2><div class="mute small">الطلبيات المجمّعة اللي اعتمدتها، الأحدث الأول.</div></div><div class="gs">${G.map((x, i) => { const s = savedOf(x), q = x.items.reduce((a, y) => a + y.q, 0); return `<div class="gw"><button type="button" class="gc" data-a="go" data-k="${i}"><b>طلبية ${when(x.at)}</b><span>${esc(x.brs.join("، "))}</span><span class="mute small">${fm(x.items.length)} صنف، ${fm(q)} علبة. تغطية ${fm(x.cov)} يوم، ${esc(x.cats.join("، "))}</span><span>${s ? s.status === "done" ? '<span class="tag t-ok">✓ الترسية معتمدة</span>' : '<span class="tag t-warn">ترسية محفوظة لسه ما اعتمدتش</span>' : '<span class="tag t-inf">لسه ما اترستش</span>'}</span><i>افتح ←</i></button>${mayCancel(S) ? `<button type="button" class="xb rd" data-a="cancel" data-k="${i}">الغي الطلبية</button>` : ""}</div>`; }).join("")}</div>`;
 }
 
 // ---------- one order ----------
@@ -67,7 +68,7 @@ ${no.length ? `<div class="card"><div class="wn">${fm(no.length)} صنف من غ
 }
 function orderH() {
   const d = done(), n = dayNo(A.to) - dayNo(A.from) + 1, end = A.to === MAXD(), miss = T.n - T.set, dis = d ? "disabled" : "";
-  return `<div class="card"><div class="sum"><div><h2>طلبية ${when(g.at)}</h2><div class="small mute">${esc(g.brs.join("، "))}. ${fm(g.items.length)} صنف، تغطية ${fm(g.cov)} يوم.</div></div><div class="row">${d ? `<span class="tag t-ok">✓ معتمدة ${when(Date.parse(A.at))}${A.byName ? " · " + esc(A.byName) : ""}</span><button type="button" class="btn s" data-a="edit">عدّل الترسية</button>` : ""}<button type="button" class="btn s" data-a="back">كل الطلبيات</button></div></div></div>
+  return `<div class="card"><div class="sum"><div><h2>طلبية ${when(g.at)}</h2><div class="small mute">${esc(g.brs.join("، "))}. ${fm(g.items.length)} صنف، تغطية ${fm(g.cov)} يوم.</div></div><div class="row">${d ? `<span class="tag t-ok">✓ معتمدة ${when(Date.parse(A.at))}${A.byName ? " · " + esc(A.byName) : ""}</span><button type="button" class="btn s" data-a="edit">عدّل الترسية</button>` : ""}<button type="button" class="btn s" data-a="back">كل الطلبيات</button>${mayCancel(S) ? `<button type="button" class="btn s rd" data-a="cancel" data-k="${G.indexOf(g)}">الغي الطلبية</button>` : ""}</div></div></div>
 <div class="card opt"><div class="row"><span class="lab">أفضل مورد خلال</span>${[[30, "شهر"], [90, "3 شهور"], [180, "6 شهور"], [365, "سنة"]].map(([k, t]) => chip("per", k, end && n === k, t, d)).join("")}<label for="f" class="mute">من</label><input type="date" id="f" value="${A.from}" min="${X.from}" max="${MAXD()}" ${dis}><label for="t" class="mute">إلى</label><input type="date" id="t" value="${A.to}" min="${X.from}" max="${MAXD()}" ${dis}></div>
 <div class="row"><span class="lab">رتّب الموردين على</span>${chip("basis", "avg", A.basis === "avg", "متوسط سعره في الفترة", d)}${chip("basis", "last", A.basis === "last", "آخر سعر اشتريت بيه", d)}</div>
 <div class="small mute">السعر من فواتير الشراء في ICP: تكلفة العلبة الفعلية قبل الضريبة، بعد كل الخصومات ومحسوب فيها البونص والمجاني. الخصومات اللي بتيجي بعد الفاتورة والديلات مش محسوبة.</div></div>
@@ -103,6 +104,7 @@ const change = f => { f(); dirty = true; UI.max = Math.max(PAGE, UI.max); const 
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-a]"); if (!el || busy) return; const { a, k, s } = el.dataset;
   if (a === "go") open(G[+k]); else if (a === "back") { if (leave()) { g = null; dirty = false; render(); scrollTo(0, 0); } }
+  else if (a === "cancel") { const x = G[+k]; cancelDlg(S, x, ORD.filter(o => x.ids.includes(o.id)), () => { G = G.filter(y => y !== x); g = null; dirty = false; render(); scrollTo(0, 0); }); }
   else if (a === "per") change(() => { const to = MAXD(), f = dayStr(dayNo(to) - k + 1); A.to = to; A.from = f < X.from ? X.from : f; }); else if (a === "basis") change(() => { A.basis = k; });
   else if (a === "pick") change(() => { const r = ROWS.find(r => r.c === k); if (r.auto && r.auto.sup === s && !r.doubt) delete A.pick[k]; else A.pick[k] = s; });
   else if (a === "v") { UI.v = k; render(); } else if (a === "flt") { UI.v = "items"; UI.f = k; UI.max = PAGE; render(); }
@@ -126,7 +128,7 @@ addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
     const demo = window.EB_DEMO, [a, b, sales, pud, pur, saved, defs] = await Promise.all([openOrders(), doneOrders(60), loadAllSales(S), openDash(S, demo ? "awp" : "pud"), demo ? null : openDash(S, "pur"), loadSaved(), S.owner || S.can("payables") ? loadDefs(fs, db).catch(() => null) : null]);
     if (!pud || !demo && !pur || !sales) return msg("أسعار الموردين مش متاحة لحسابك.", "الشاشة دي محتاجة «كل الفروع» و«يرى التكلفة والأرباح». راجع الإدارة.");
     D = sales; X = { ...pud.data, sup: demo ? pud.data.sup : pur.data.sup }; SAVED = saved; TERMS = defs ? defs.map : {};
-    const cut = Date.now() - 60 * 864e5; G = groupOrders([...a, ...b].filter(o => o.at >= cut));
+    const cut = Date.now() - 60 * 864e5; ORD = [...a, ...b].filter(o => o.at >= cut); G = groupOrders(ORD);
   } catch (e) { return msg("تعذّر تحميل البيانات.", "اتأكد من الإنترنت وافتح الشاشة من جديد."); }
   logAct("فتح الترسية"); render();
 })();

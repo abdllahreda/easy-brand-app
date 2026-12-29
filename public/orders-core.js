@@ -78,8 +78,10 @@ export function roadTo(K, j) {   // boxes sent to pharmacy j in ICP and not rece
 }
 
 // ---------- orders and rates ----------
+// an order cancelled by the management is kept as handled and signed with this word: the rules let only the pharmacy side write «cancelled», and only while it is open
+const GONE = "ملغية · ";
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : null);
-const fix = (id, d) => { let lines = []; try { lines = JSON.parse(d.rows) || []; } catch (e) {} const o = { ...d, id, at: toMs(d.at), upd: toMs(d.upd), revAt: toMs(d.revAt), lines }; delete o.rows; return o; };
+const fix = (id, d) => { let lines = []; try { lines = JSON.parse(d.rows) || []; } catch (e) {} const o = { ...d, id, at: toMs(d.at), upd: toMs(d.upd), revAt: toMs(d.revAt), lines }; delete o.rows; if (o.status === "done" && String(o.revByName || "").startsWith(GONE)) o.status = "cancelled"; return o; };
 const stampId = ms => new Date(ms).toISOString().replace(/\D/g, "").slice(0, 14);   // document ids start with the time, so a range of days needs no extra index
 const newId = () => stampId(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
 const DK = "eb_demo_br_ord", DC = "eb_demo_ord_cfg", ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -101,12 +103,32 @@ const read = async (...w) => (await fs.getDocs(fs.query(col(), ...w))).docs.map(
 const demoAll = () => ls(DK, []).map(x => fix(x.id, x));
 export const branchOrders = async (br, days = 60) => window.EB_DEMO ? demoAll().filter(o => o.br === br) : read(fs.where("br", "==", br), fs.where(documentId(), ">=", since(days)));
 export const openOrders = async () => window.EB_DEMO ? demoAll().filter(o => o.status === "open") : read(fs.where("status", "==", "open"));
-export const doneOrders = async (days = 60) => window.EB_DEMO ? demoAll().filter(o => o.status === "done") : read(fs.where("status", "==", "done"), fs.where(documentId(), ">=", since(days)));
+export const doneOrders = async (days = 60) => (window.EB_DEMO ? demoAll() : await read(fs.where("status", "==", "done"), fs.where(documentId(), ">=", since(days)))).filter(o => o.status === "done");
 export async function setStatus(ids, status, byName) {
   if (window.EB_DEMO) { put(DK, ls(DK, []).map(o => ids.includes(o.id) ? { ...o, status, upd: Date.now(), ...(byName ? { revByName: byName, revAt: Date.now() } : {}) } : o)); return; }
   const b = fs.writeBatch(db), now = fs.serverTimestamp();
   for (const id of ids) b.update(fs.doc(col(), id), { status, upd: now, ...(byName ? { revBy: me(), revByName: byName, revAt: now } : {}) });
   await b.commit();
+}
+// ---------- cancelling a combined order (bulk-cancel.js) ----------
+// the transfer requests an order created: written in the same batch, so they carry exactly its time, sender and pharmacy
+export async function transfersOf(orders) {
+  if (window.EB_DEMO) return ls("eb_demo_tr", []).filter(t => orders.some(o => t.from === o.br && t.byName === o.byName && t.at >= o.at && t.at < o.at + 3000));
+  const T = fs.collection(db, "tr_req"), ms = v => fs.Timestamp.fromMillis(v);
+  return (await Promise.all(orders.map(async o => (await fs.getDocs(fs.query(T, fs.where("at", ">=", ms(o.at)), fs.where("at", "<", ms(o.at + 1))))).docs.map(x => ({ ...x.data(), id: x.id })).filter(t => t.from === o.br && t.by === o.by)))).flat();
+}
+async function inBatches(L, ref, patch) { for (let i = 0; i < L.length; i += 200) { const b = fs.writeBatch(db); for (const x of L.slice(i, i + 200)) b.update(ref(x), patch(x)); await b.commit(); } }
+export async function cancelTransfers(L) {
+  if (window.EB_DEMO) { for (const t of L) await EB_TR.update(t.id, { status: "cancelled" }); return; }
+  const now = fs.serverTimestamp(), ref = t => fs.doc(db, "tr_req", t.id);
+  // an approved one goes back to waiting first (the giving side's step), then it is cancelled (the asking side's step)
+  await inBatches(L.filter(t => t.status === "approved"), ref, () => ({ status: "pending", okBy: me(), okAt: now, upd: now }));
+  await inBatches(L, ref, () => ({ status: "cancelled", upd: now }));
+}
+export async function cancelOrders(orders, s) {
+  const L = orders.filter(o => o.status !== "cancelled"), byName = (GONE + (s.name || "الإدارة")).slice(0, 80);
+  if (window.EB_DEMO || s.owner || s.can("ord_rep", "e")) return setStatus(L.map(o => o.id), "done", byName);
+  return setStatus(L.map(o => o.id), "cancelled");
 }
 export async function loadRates() { if (window.EB_DEMO) return ls(DC, { st: {}, hi: false }); const d = await fs.getDoc(cfgDoc()), x = d.exists() ? d.data() : {}; return { st: x.st || {}, hi: !!x.hi }; }
 export async function saveRates(c, byName) { if (window.EB_DEMO) return put(DC, c); await fs.setDoc(cfgDoc(), { st: c.st, hi: !!c.hi, by: me(), byName, at: fs.serverTimestamp() }); }

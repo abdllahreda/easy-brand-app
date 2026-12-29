@@ -57,6 +57,7 @@ td{padding:11px 8px;border-top:1px solid var(--line);vertical-align:top}td b.big
 body.has-foot #ebme-b,body.has-foot #ebdev-b{bottom:calc(var(--fh,70px) + 10px)}   /* the floating buttons stay above the bar */
 dialog{border:0;border-radius:18px;padding:20px;width:min(520px,94vw);color:var(--ink)}dialog::backdrop{background:#0b1a3a88}
 dialog label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}dialog input,dialog select{width:100%}
+.ckl{display:flex!important;gap:9px;align-items:flex-start;color:inherit!important;font-size:13.5px!important}dialog .ckl input{width:22px;height:22px;flex:none;margin:0}
 .sg{border:1px solid var(--line);border-radius:12px;margin-top:6px;max-height:260px;overflow:auto}
 .sg button{display:block;width:100%;text-align:start;background:#fff;border:0;border-bottom:1px solid var(--line);padding:8px 11px}
 #toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#10231e;color:#fff;border-radius:12px;padding:10px 16px;z-index:90;display:none}
