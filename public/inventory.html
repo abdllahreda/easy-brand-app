@@ -626,11 +626,24 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="scan.js"></script>
+<script src="photo.js"></script>
 <script type="module" src="session.js"></script>
 <script type="module" src="transfers.js"></script>
 <script type="module" src="nearexpiry.js"></script>
 <script type="module" src="audit.js"></script>
 <script type="module" src="list.js"></script>
+<style>
+/* item photos (photo.js) */
+.phw{display:flex;gap:10px;align-items:center}.phw>div{flex:1;min-width:0}
+.ph{flex:none;width:52px;height:52px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}.ph svg{width:22px}.ph0{background:var(--g2);color:var(--mute);cursor:default;opacity:.6}
+.ph:focus-visible{outline:2px solid var(--gt);outline-offset:2px}
+#sug div.hp{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center}#sug .ph{width:44px;height:44px;grid-row:1/3}#sug .hp b{align-self:end}#sug .hp small{align-self:start}
+.phd{border:0;border-radius:18px;padding:16px;width:min(92vw,460px);background:#fff;color:#17302a;text-align:center;box-shadow:0 20px 60px #0006;position:fixed;margin:auto}.phd::backdrop{background:#0b1f1ab3}
+.phi{aspect-ratio:1;display:grid;place-items:center}.phi img{width:100%;height:100%;object-fit:contain;display:block}.phn{font-weight:700;direction:ltr;margin-top:8px}.phc{color:#5d6f69;font-size:13px}
+.phx{position:absolute;inset-inline-end:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#eef4f1;color:#17302a;font-size:18px;cursor:pointer;z-index:1}
+@media print{.ph{display:none}}
+</style>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -948,6 +961,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) live
 // ---------- helpers ----------
 const it = i => D.items[i];                      // [code, name, category, barcodes "a|b"]
 const tag = s => `<span class="tag t-${esc(String(s).split(' ')[0].replace('تشغيلة', 'متروكة'))}">${esc(s)}</span>`;
+window.EB_PHOTO_DATA = () => D && D.ph;          // key + list of the item photos, for photo.js
+const photoCell = i => window.EB_PHOTO ? EB_PHOTO.cell(it(i)[0], it(i)[1]) : '';
 const itemCell = i => `<span class="nm">${esc(it(i)[1])}</span><span class="cd">${esc(it(i)[0])} · ${esc(it(i)[2])}</span>`;
 const admin = () => D.scope === 'all';
 const hasCost = () => D.scope === 'all' && D.cost !== false;
@@ -987,7 +1002,7 @@ function suggest() {
   cand.sort((a, b) => a[1] - b[1] || a[2] - b[2]);
   const top = cand.slice(0, 10); if (!top.length) return hideSug();
   const hl = t => { let h = esc(t); for (const k of w) { const j = nrm(t).indexOf(k); if (j >= 0 && /^[\x20-\x7e]+$/.test(t)) { h = esc(t.slice(0, j)) + '<mark>' + esc(t.slice(j, j + k.length)) + '</mark>' + esc(t.slice(j + k.length)); break; } } return h; };
-  box.innerHTML = top.map(([i], j) => `<div role="option" data-i="${i}" aria-selected="false"><b>${hl(D.items[i][1])}</b><small>${esc(D.items[i][0])} · ${esc(D.items[i][2])}${tot.has(i) ? ' · رصيد الفروع ' + fq(tot.get(i)) : ''}</small></div>`).join('');
+  box.innerHTML = top.map(([i], j) => `<div role="option" data-i="${i}" aria-selected="false"${D.ph ? ' class="hp"' : ''}>${photoCell(i)}<b>${hl(D.items[i][1])}</b><small>${esc(D.items[i][0])} · ${esc(D.items[i][2])}${tot.has(i) ? ' · رصيد الفروع ' + fq(tot.get(i)) : ''}</small></div>`).join('');
   const r = q.getBoundingClientRect(); box.style.top = (r.bottom + 4) + 'px'; box.style.left = r.left + 'px'; box.style.width = r.width + 'px';
   box.classList.add('on'); SUGI = -1;
   box.querySelectorAll('div').forEach(d => d.onmousedown = e => { e.preventDefault(); pickSug(+d.dataset.i); });
@@ -4363,7 +4378,7 @@ function rStock() {
   };
   return tools({}, listBtn) + `<div class="card"><h2>أرصدة وأسعار الأصناف</h2><div class="note">ابحث باسم الصنف أو الكود أو الباركود. الرصيد بالعلبة، ويتحدث كل 5 دقائق تقريبًا${LIVE_T ? ` (حتى <span class="num">${esc(LIVE_T)}</span>)` : ''}${me >= 0 ? '، وعمود فرعك مظلل' : ''}. السعر: سعر التشغيلة من فاتورة الشراء (الأقرب انتهاءً تُباع أولًا)، ثم العرض الساري، ثم الضريبة إن كان الصنف خاضعًا لها، ثم السعر النهائي شامل الضريبة كما في جهاز البيع${hasCost() ? '، وتحته تكلفة العلبة قبل الضريبة في آخر 3 فواتير شراء بعد الخصم والبونص (الأحدث أولًا)، وتكلفة كل تشغيلة داخل «التشغيلات»' : ''}.</div>
   ${rows.length ? `<div class="scroll"><table class="stack stk"><thead><tr><th>الصنف</th><th>السعر</th>${BN.map((b, j) => `<th class="n" ${j === me ? 'style="background:var(--g2)"' : ''}>${esc(b)}</th>`).join('')}<th class="n">إجمالي الفروع</th><th class="n">بيع شهري (الكل)</th></tr></thead><tbody>
-  ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف">${itemCell(i)}${expTag(i)}</td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
+  ${lim('stk', rows).map(([i, st, mo]) => `<tr><td data-l="الصنف"><div class="phw">${photoCell(i)}<div>${itemCell(i)}${expTag(i)}</div></div></td><td data-l="السعر">${priceCell(i)}</td>${st.map((x, j) => `<td class="n" data-l="${esc(BN[j])}" ${j === me ? 'style="background:var(--g2)"' : ''}><b>${x ? fq(x) : '0'}</b>${mo[j] ? `<br><small class="mute">يبيع ${fq(mo[j])}/شهر</small>` : ''}</td>`).join('')}<td class="n" data-l="إجمالي الفروع"><b>${fq(tot([, st]))}</b></td><td class="n" data-l="بيع شهري (الكل)">${fq(mo.reduce((a, x) => a + x, 0))}</td></tr>`).join('')}
   </tbody></table></div>${more('stk', rows.length)}` : '<div class="empty">لا يوجد صنف مطابق.</div>'}</div>`;
 }
 
