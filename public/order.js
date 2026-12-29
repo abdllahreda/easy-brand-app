@@ -3,7 +3,7 @@
 // pressing it asks for it, and the ordered quantity changes only when the pharmacist changes it. Rules in orders-calc.js, data and saving in orders-core.js.
 import { getSession, logAct } from "./auth.js";
 import { CATS, catOf, dayNo, dayStr, line, asked, target, offered, needWhy, pack, transfer, FLAGS } from "./orders-calc.js";
-import { esc, fm, when, nrm, dq, toast, loadSales, loadStock, roadTo, sendOrder, branchOrders, setStatus, loadRates } from "./orders-core.js";
+import { esc, fm, when, nrm, dq, toast, loadSales, loadStock, roadTo, sendOrder, branchOrders, setStatus, goneText, loadRates } from "./orders-core.js";
 
 const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), PAGE = 60, MAX_TR = 400;
 let S, K, D, CFG, B = [], me = -1, IT = [], ROAD = new Map(), MINE = [], WAIT = new Map(), ROWS = null, busy = false;
@@ -87,10 +87,12 @@ function reviewH() {
 <div class="row"><button type="button" class="btn" data-a="send" ${busy ? "disabled" : ""}>${busy ? "جارٍ الإرسال…" : "ابعت الطلبية"}</button><button type="button" class="btn s" data-a="back">ارجع عدّل</button></div>`;
 }
 const ST = { open: ["t-inf", "وصلت للإدارة"], done: ["t-ok", "الإدارة تعاملت معاها"], cancelled: ["t-bad", "ملغية"] };
-const mineH = () => MINE.length ? [...MINE].sort((a, b) => b.at - a.at).map(o => `<div class="card"><div class="bar"><div><h3>${when(o.at)} <span class="tag ${(ST[o.status] || ST.open)[0]}">${(ST[o.status] || ST.open)[1]}</span></h3><div class="small mute">${esc(o.byName)} · ${fm(o.n)} صنف، ${fm(o.boxes)} علبة · تغطية ${esc(o.cov)} يوم · ${esc((o.cats || []).join("، "))}</div></div><div class="row"><button type="button" class="btn s" data-a="see" data-k="${esc(o.id)}">${UI.open === o.id ? "اقفل" : "شوف الأصناف"}</button>${o.status === "open" ? `<button type="button" class="btn s" data-a="redo" data-k="${esc(o.id)}">الغيها واعملها من جديد</button>` : ""}</div></div>${UI.open === o.id ? o.lines.filter(l => l.q > 0 || l.t).map(l => { const t = transfer(l); return liH(l, [l.w ? "صنف جديد" : FLAGS.up(l) ? `زيادة ${fm(l.q - l.e)} عن المعدل` : "", l.y ? "السبب: " + esc(l.y) : "", t && t.got ? `طلب تحويل ${fm(t.got)} من ${esc(t.from.join(" و"))}` : ""].filter(Boolean).join(". ")); }).join("") : ""}</div>`).join("") : '<div class="card empty mute">لسه مفيش طلبيات للفرع في آخر 60 يوم.</div>';
+let SPAN = 60;   // how far back the branch's own log goes (owner, 2026-12-29: the branch sees the orders it made)
+const mineH = () => `<div class="row" style="margin-bottom:12px"><span class="small mute">سجل كل طلبيات الفرع، حتى الملغية. آخر</span>${[[60, "شهرين"], [180, "6 شهور"], [365, "سنة"]].map(([n, t]) => `<button type="button" class="chip" data-a="span" data-k="${n}" aria-pressed="${SPAN === n}">${t}</button>`).join("")}</div>` + mineL();
+const mineL = () => MINE.length ? [...MINE].sort((a, b) => b.at - a.at).map(o => `<div class="card"><div class="bar"><div><h3>${when(o.at)} <span class="tag ${(ST[o.status] || ST.open)[0]}">${(ST[o.status] || ST.open)[1]}</span></h3><div class="small mute">${esc(o.byName)} · ${fm(o.n)} صنف، ${fm(o.boxes)} علبة · تغطية ${esc(o.cov)} يوم · ${esc((o.cats || []).join("، "))}${o.status === "cancelled" ? `<br>${esc(goneText(o))}` : o.status === "done" && o.revByName ? `<br>تعامل معاها ${esc(o.revByName)} ${when(o.revAt)}` : ""}</div></div><div class="row"><button type="button" class="btn s" data-a="see" data-k="${esc(o.id)}">${UI.open === o.id ? "اقفل" : "شوف الأصناف"}</button>${o.status === "open" ? `<button type="button" class="btn s" data-a="redo" data-k="${esc(o.id)}">الغيها واعملها من جديد</button>` : ""}</div></div>${UI.open === o.id ? o.lines.filter(l => l.q > 0 || l.t).map(l => { const t = transfer(l); return liH(l, [l.w ? "صنف جديد" : FLAGS.up(l) ? `زيادة ${fm(l.q - l.e)} عن المعدل` : "", l.y ? "السبب: " + esc(l.y) : "", t && t.got ? `طلب تحويل ${fm(t.got)} من ${esc(t.from.join(" و"))}` : ""].filter(Boolean).join(". ")); }).join("") : ""}</div>`).join("") : '<div class="card empty mute">مفيش طلبيات للفرع في الفترة دي.</div>';
 function render() {
   const pick = allBr() ? `<div class="card row"><label for="br"><b>الفرع</b></label><select id="br"><option value="">اختار الفرع</option>${K.branches.map((b, j) => `<option value="${j}" ${me >= 0 && b === B[me] ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>` : "";
-  $("tabs").innerHTML = me < 0 ? "" : [["new", "طلبية جديدة"], ["mine", `طلبيات الفرع (${MINE.length})`]].map(([k, t]) => `<button type="button" data-a="tab" data-k="${k}" aria-pressed="${UI.tab === k}">${t}</button>`).join("");
+  $("tabs").innerHTML = me < 0 ? "" : [["new", "طلبية جديدة"], ["mine", `سجل طلبيات الفرع (${MINE.length})`]].map(([k, t]) => `<button type="button" data-a="tab" data-k="${k}" aria-pressed="${UI.tab === k}">${t}</button>`).join("");
   $("hsub").textContent = me < 0 ? "ايزي براند · الصيدليات" : "فرع " + B[me];
   $("body").innerHTML = pick + (me < 0 || !D ? "" : UI.tab === "mine" ? mineH() : UI.v === "review" ? reviewH() : formH() + (ROWS ? listH() : ""));
   foot();
@@ -137,6 +139,7 @@ async function redo(id) {
 // ---------- events ----------
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || busy) return; const { a, k } = b.dataset, r = ROWS && ROWS[k];
+  if (a === "span") { SPAN = +k; return loadMine().then(render); }
   if (a === "per") { P.to = D.to; P.from = dayStr(dayNo(D.to) - k + 1); clampP(); again(); }
   else if (a === "cov") { P.cov = +k; again(); }
   else if (a === "cat") { P.cats = P.cats.includes(k) ? (P.cats.length > 1 ? P.cats.filter(c => c !== k) : P.cats) : [...P.cats, k]; again(); }
@@ -172,7 +175,7 @@ function clampP() { for (const k of ["from", "to"]) if (!P[k] || P[k] < D.from) 
 
 // ---------- opening ----------
 async function loadMine() {
-  try { MINE = await branchOrders(B[me]); } catch (e) { MINE = []; toast("تعذّر تحميل طلبيات الفرع السابقة. راجعها قبل ما تبعت، علشان ما تطلبش نفس الصنف مرتين."); }
+  try { MINE = await branchOrders(B[me], SPAN); } catch (e) { MINE = []; toast("تعذّر تحميل طلبيات الفرع السابقة. راجعها قبل ما تبعت، علشان ما تطلبش نفس الصنف مرتين."); }
   WAIT = new Map(); for (const o of MINE.filter(o => o.status === "open").sort((a, b) => a.at - b.at)) for (const l of o.lines) if (l.c && l.q > 0) WAIT.set(l.c, { q: l.q, on: when(o.at).slice(0, 10) });
 }
 async function openBranch() {

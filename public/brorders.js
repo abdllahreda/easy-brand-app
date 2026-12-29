@@ -13,7 +13,7 @@ const msg = (t, d = "") => { $("body").innerHTML = `<div class="card empty"><b>$
 // ---------- the two doors ----------
 const ICON = { set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6.2"/>' };
 const door = (v, ic, t, d) => `<a class="door" href="${dq("brorders.html?v=" + v)}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg></span><b>${t}</b><span>${d}</span><i>افتح ←</i></a>`;
-const hubH = () => `<div class="doors">${door("rates", "set", "التحكم في المعدلات", "لكل فرع ولكل فئة: يتحسب على بيع آخر كام يوم، ويسيب لنفسه تغطية كام يوم قبل ما يحوّل لفرع تاني.")}${door("all", "cart", "طلبيات الفروع", "كل فرع لوحده أو الفروع مجمعة، ومين زوّد عن المعدل وليه، ومين كان يقدر يطلب تحويل.")}</div>`;
+const hubH = () => `<div class="doors">${door("rates", "set", "التحكم في المعدلات", "لكل فرع ولكل فئة: يتحسب على بيع آخر كام يوم، ويسيب لنفسه تغطية كام يوم قبل ما يحوّل لفرع تاني.")}${door("all", "cart", "طلبيات الفروع", "كل فرع لوحده أو الفروع مجمعة، ومين زوّد عن المعدل وليه، ومين كان يقدر يطلب تحويل.")}<a class="door" href="${dq("orderlog.html")}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 9a9 9 0 1 1-.5 3M3 4v5h5"/></svg></span><b>سجل الطلبيات</b><span>كل الطلبيات اللي اتعملت، المفتوحة واللي خلصت والملغية.</span><i>افتح ←</i></a></div>`;
 
 // ---------- «التحكم في المعدلات» ----------
 function ratesH() {

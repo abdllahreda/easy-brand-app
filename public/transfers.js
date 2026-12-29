@@ -8,6 +8,9 @@ import { onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : null);
 const fix = (id, d) => ({ ...d, id, at: toMs(d.at), okAt: toMs(d.okAt), recAt: toMs(d.recAt), upd: toMs(d.upd) });
 
+// a request sent with an order says whose order it was (owner, 2026-12-29): the combined orders of the management are signed «طلبية مجمّعة · », and the older ones carried the pharmacy's wording
+const whose = r => r.note === "من طلبية الفرع" && String(r.byName || "").startsWith("طلبية مجمّعة · ") ? { ...r, note: "من طلبية مجمّعة (الإدارة)" } : r;
+
 // ---------- demo: this browser only ----------
 const DK = "eb_demo_tr", DBK = "eb_demo_tr_banner";
 const dLoad = () => { try { return JSON.parse(localStorage.getItem(DK)) || []; } catch (e) { return []; } };
@@ -15,7 +18,7 @@ const dSave = a => { try { localStorage.setItem(DK, JSON.stringify(a)); } catch 
 const demoUid = () => { try { return sessionStorage.getItem("eb_demo_user") || "demo"; } catch (e) { return "demo"; } };
 const DEMO = {
   watch(scope, cb) {
-    const go = () => cb(dLoad().filter(r => scope === "all" || r.from === scope || r.to === scope));
+    const go = () => cb(dLoad().filter(r => scope === "all" || r.from === scope || r.to === scope).map(whose));
     addEventListener("eb_tr", go); addEventListener("storage", go); setTimeout(go);
     return () => { removeEventListener("eb_tr", go); removeEventListener("storage", go); };
   },
@@ -57,7 +60,7 @@ const LIVE = {
       const parts = {}, ready = {}; let failed = false;
       const send = () => {
         const m = new Map(base); for (const p of Object.values(parts)) for (const r of p) m.set(r.id, r);
-        const list = [...m.values()]; cb(list.slice());
+        const list = [...m.values()].map(whose); cb(list.slice());
         if (F && uid && Object.keys(sides).every(k => ready[k])) { clearTimeout(timer); timer = setTimeout(() => keep(list), 1500); }
       };
       offs = Object.entries(sides).map(([k, w]) => onSnapshot(fs.query(col(), ...w, ...(since ? [fs.where("upd", ">=", since)] : [])), s => {

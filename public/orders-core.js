@@ -81,7 +81,7 @@ export function roadTo(K, j) {   // boxes sent to pharmacy j in ICP and not rece
 // an order cancelled by the management is kept as handled and signed with this word: the rules let only the pharmacy side write «cancelled», and only while it is open
 const GONE = "ملغية · ";
 const toMs = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : null);
-const fix = (id, d) => { let lines = []; try { lines = JSON.parse(d.rows) || []; } catch (e) {} const o = { ...d, id, at: toMs(d.at), upd: toMs(d.upd), revAt: toMs(d.revAt), lines }; delete o.rows; if (o.status === "done" && String(o.revByName || "").startsWith(GONE)) o.status = "cancelled"; return o; };
+const fix = (id, d) => { let lines = []; try { lines = JSON.parse(d.rows) || []; } catch (e) {} const o = { ...d, id, at: toMs(d.at), upd: toMs(d.upd), revAt: toMs(d.revAt), lines }; delete o.rows; if (o.status === "done" && String(o.revByName || "").startsWith(GONE)) { o.status = "cancelled"; o.goneBy = o.revByName.slice(GONE.length); } return o; };
 const stampId = ms => new Date(ms).toISOString().replace(/\D/g, "").slice(0, 14);   // document ids start with the time, so a range of days needs no extra index
 const newId = () => stampId(Date.now()) + "_" + Math.random().toString(36).slice(2, 8);
 const DK = "eb_demo_br_ord", DC = "eb_demo_ord_cfg", ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -91,7 +91,7 @@ const col = () => fs.collection(db, "br_ord"), cfgDoc = () => fs.doc(db, "br_ord
 // o = { br, cov, from, to, cats, lines (packed), byName }; tr = [{ to, code, name, qty }] transfer requests sent with it: all saved together or not at all
 export async function sendOrder(o, tr) {
   const { lines, ...head } = o, d = { ...head, n: lines.filter(l => l.q > 0).length, boxes: lines.reduce((a, l) => a + l.q, 0), rows: JSON.stringify(lines), by: me(), status: "open" };
-  const T = tr.map(t => ({ from: o.br, to: t.to, code: String(t.code).slice(0, 40), name: String(t.name).slice(0, 200), qty: t.qty, note: "من طلبية الفرع", byName: o.byName }));
+  const T = tr.map(t => ({ from: o.br, to: t.to, code: String(t.code).slice(0, 40), name: String(t.name).slice(0, 200), qty: t.qty, note: String(o.byName).startsWith("طلبية مجمّعة · ") ? "من طلبية مجمّعة (الإدارة)" : "من طلبية الفرع", byName: o.byName }));
   if (window.EB_DEMO) { const now = Date.now(); put(DK, [...ls(DK, []), { ...d, id: newId(), at: now, upd: now }]); for (const t of T) await EB_TR.create(t); return; }
   if (T.length > 480) throw new Error("too many transfers");
   const b = fs.writeBatch(db), now = fs.serverTimestamp();
@@ -102,6 +102,9 @@ export async function sendOrder(o, tr) {
 const read = async (...w) => (await fs.getDocs(fs.query(col(), ...w))).docs.map(x => fix(x.id, x.data())), since = days => stampId(Date.now() - days * 864e5);
 const demoAll = () => ls(DK, []).map(x => fix(x.id, x));
 export const branchOrders = async (br, days = 60) => window.EB_DEMO ? demoAll().filter(o => o.br === br) : read(fs.where("br", "==", br), fs.where(documentId(), ">=", since(days)));
+// every order whatever its state («سجل الطلبيات»)
+export const allOrders = async days => window.EB_DEMO ? demoAll() : read(fs.where(documentId(), ">=", since(days)));
+export const goneText = o => `ملغية${o.goneBy ? " · ألغاها " + o.goneBy : ""} · ${when(o.goneBy ? o.revAt : o.upd)}`;
 export const openOrders = async () => window.EB_DEMO ? demoAll().filter(o => o.status === "open") : read(fs.where("status", "==", "open"));
 export const doneOrders = async (days = 60) => (window.EB_DEMO ? demoAll() : await read(fs.where("status", "==", "done"), fs.where(documentId(), ">=", since(days)))).filter(o => o.status === "done");
 export async function setStatus(ids, status, byName) {

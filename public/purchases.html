@@ -87,18 +87,24 @@ main{padding:20px 16px 32px}
    <span>بعد ما تعتمد الطلبية المجمّعة: أفضل موردين لكل صنف في الفترة اللي تختارها، وإجمالي كل مورد وأمر الشراء بتاعه.</span>
    <i class="go">افتح ←</i>
   </a>
+  <a class="door" id="d_log" href="orderlog.html" style="--c1:#4fb3c8;--c2:#17667a" hidden>
+   <div class="dic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2"/><path d="M3.5 9a9 9 0 1 1-.5 3M3 4v5h5"/></svg></div>
+   <b>سجل الطلبيات</b>
+   <span>كل الطلبيات اللي اتعملت، المجمّعة وطلبيات الفروع: مين عملها وإمتى، وحالتها، حتى الملغية.</span>
+   <i class="go">افتح ←</i>
+  </a>
  </div>
 </div></main>
 <script type="module">
 import { getSession, getFastSession } from "./auth.js";
 const $ = id => document.getElementById(id);
 const dq = h => window.EB_DEMO ? h + (h.includes("?") ? "&" : "?") + "demo=1" : h;
-for (const id of ["d_po", "d_rep", "d_bo", "d_bulk", "d_awd", "home"]) $(id).href = dq($(id).getAttribute("href"));
+for (const id of ["d_po", "d_rep", "d_bo", "d_bulk", "d_awd", "d_log", "home"]) $(id).href = dq($(id).getAttribute("href"));
 // the same permission checks as the two screens themselves; a door the user may not open is not shown
 function show(s) {
   const po = ["po_rfq", "po_match", "po_award"].some(m => s.can(m)), rep = s.can("pur_rep"), bo = s.can("ord_rep"), bulk = s.can("ord_mgr"), awd = s.can("ord_awd"), ok = s.kind !== "blocked" && (po || rep || bo || bulk || awd);
   $("wait").hidden = true; $("denied").hidden = ok; $("doors").hidden = !ok;
-  $("d_po").hidden = !po; $("d_rep").hidden = !rep; $("d_bo").hidden = !bo; $("d_bulk").hidden = !bulk; $("d_awd").hidden = !awd;
+  $("d_po").hidden = !po; $("d_rep").hidden = !rep; $("d_bo").hidden = !bo; $("d_bulk").hidden = !bulk; $("d_awd").hidden = !awd; $("d_log").hidden = !(bo || bulk || awd) || s.kind === "branch" || s.scope !== "all";
 }
 const fast = getFastSession();
 if (fast) show(fast);

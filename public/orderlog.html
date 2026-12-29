@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- the sign-in files start together instead of one after the other (phones) -->
+<link rel="modulepreload" href="auth.js"><link rel="modulepreload" href="common.js"><link rel="modulepreload" href="firebase-config.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
+<title>سجل الطلبيات</title>
+<meta name="theme-color" content="#1d3c8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo-v2.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<link rel="stylesheet" href="orders.css">
+<script src="demo.js"></script>
+<script src="fast.js"></script>
+<script src="back.js"></script>
+<script src="sticky.js"></script>
+<link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div><small id="hsub">المشتريات وتقاريرها</small><h1 id="ttl">سجل الطلبيات</h1></div>
+  <div class="hb"><button type="button" data-back>رجوع</button><a href="./" id="home">الرئيسية</a></div>
+ </div>
+ <div class="tabs" id="tabs"></div>
+</div></header>
+<main><div class="wrap" id="body"><div class="card empty">جارٍ فتح الشاشة…</div></div></main>
+<div class="foot" id="foot" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="orderlog.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script type="module" src="devbox.js"></script>
+<script src="me-btn.js"></script>
+</body>
+</html>

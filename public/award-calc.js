@@ -6,14 +6,15 @@ export const BULK = "طلبية مجمّعة · ", GAP = 30 * 60e3, FREE = 45;  
 
 // the combined orders among the branch orders (`br_ord` keeps one per pharmacy): same sender, coverage and categories, sent together, each pharmacy once
 // -> newest first [{ id, ids, at, name, cov, cats, brs: [pharmacy], items: [{ c, n, k, q, b: { pharmacy: boxes } }] }]
-export function groupOrders(O) {
+// all = the log («سجل الطلبيات»): the cancelled ones too, each group with its state in `gone`
+export function groupOrders(O, all) {
   const out = [];
-  for (const o of O.filter(o => String(o.byName || "").startsWith(BULK) && o.status !== "cancelled").sort((a, b) => a.at - b.at)) {
-    const key = [o.by, o.cov, ...(o.cats || [])].join("|"), g = out.findLast(g => g.key === key && o.at - g.end <= GAP && !g.brs.includes(o.br)) || (out.push({ key, id: o.id, ids: [], at: o.at, name: o.byName.slice(BULK.length), cov: o.cov, cats: o.cats || [], brs: [], m: new Map() }), out.at(-1));
+  for (const o of O.filter(o => String(o.byName || "").startsWith(BULK) && (all || o.status !== "cancelled")).sort((a, b) => a.at - b.at)) {
+    const gone = o.status === "cancelled", key = [o.by, o.cov, ...(o.cats || []), gone].join("|"), g = out.findLast(g => g.key === key && o.at - g.end <= GAP && !g.brs.includes(o.br)) || (out.push({ key, id: o.id, ids: [], at: o.at, name: o.byName.slice(BULK.length), cov: o.cov, cats: o.cats || [], brs: [], gone, m: new Map() }), out.at(-1));
     g.end = o.at; g.ids.push(o.id); g.brs.push(o.br);
     for (const l of o.lines) if (l.c && l.q > 0) { const x = g.m.get(l.c) || { c: String(l.c), n: l.n, k: l.k, q: 0, b: {} }; x.q += l.q; x.b[o.br] = (x.b[o.br] || 0) + l.q; g.m.set(l.c, x); }
   }
-  return out.map(({ m, key, end, ...g }) => ({ ...g, items: [...m.values()] })).filter(g => g.items.length).reverse();
+  return out.map(({ m, key, end, ...g }) => ({ ...g, items: [...m.values()] })).filter(g => all || g.items.length).reverse();
 }
 
 // purchase invoices of the items, in pieces. X = dash/pud_* (shape in purreport-calc.js). Free goods on an invoice of their own join the nearest paid one
