@@ -301,15 +301,17 @@ function bindRev() {
     const c = el.dataset.pic, k = keyOf(c);
     try { if (!PIC.has(k)) PIC.set(k, STORE.image(c)); const u = await PIC.get(k); if (u) loaded(el, u, { orig: u }); else el.textContent = "الصورة مش موجودة"; } catch (e) { PIC.delete(k); el.textContent = "تعذّر تحميل الصورة"; }
   });
-  document.querySelectorAll("[data-cut]").forEach(async el => {
+  const cutPic = async el => {
+    if (!el.isConnected) return;
     const c = el.dataset.cut, m = META.get(c), k = "cut|" + keyOf(c), inp = el.closest("[data-duo]").querySelector("[value=cut]"); inp.disabled = true;
     try {
       if (!PIC.has(k)) PIC.set(k, STORE.cut(c, m.at)); const u = await PIC.get(k);
-      if (!u) { PIC.delete(k); el.textContent = "لسه بتتجهز على جهاز الإدارة"; return; }
+      if (!u) { PIC.delete(k); el.textContent = "لسه بتتجهز على جهاز الإدارة"; if (!DEMO) setTimeout(() => cutPic(el), 60000); return; }   // it appears by itself when the PC has made it
       inp.disabled = false; if (m.status === "new" && !PICK.has(keyOf(c))) PICK.set(keyOf(c), { v: u.ok[u.best] ? "cut" : "orig", n: u.best });   // the suggestion, unless he chose already
       loaded(el, u.u, { cut: u });
     } catch (e) { PIC.delete(k); el.textContent = "تعذّر تحميل الصورة"; }
-  });
+  };
+  document.querySelectorAll("[data-cut]").forEach(cutPic);
   document.querySelectorAll("[data-duo] input").forEach(i => i.onchange = () => { const c = i.closest("[data-duo]").dataset.duo; choose(i.closest(".card"), c, { v: i.value, n: chosen(c).n }); });
   const act = async (b, code, st, note) => { b.disabled = true; try { await STORE.review(code, st, note); toast(st === "ok" ? "اتوافق على الصورة ✓" : "اتطلب تصويرها تاني"); } catch (e) { b.disabled = false; toast("ما اتحفظش. حاول تاني."); } };
   document.querySelectorAll("[data-ok]").forEach(b => b.onclick = () => { const c = b.dataset.ok; act(b, c, "ok", META.get(c).status === "redo" ? "orig" : noteOf(chosen(c))); });
