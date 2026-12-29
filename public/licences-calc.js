@@ -6,7 +6,7 @@ export const DOCS = {
   ph: [["lic", "ترخيص الصيدلي", true], ["prac", "ترخيص مزاولة المهنة", true], ["iqama", "الإقامة", true]],
 };
 export const docName = (k, key) => (DOCS[k].find(d => d[0] === key) || [])[1] || "";
-export const FIELDS = [["mob", "رقم الجوال"], ["abs", "رقم جوال أبشر"], ["dob", "تاريخ الميلاد (ميلادي)"], ["mail", "الإيميل الشخصي"], ["iban", "رقم الآيبان"]];
+export const FIELDS = [["mob", "رقم الجوال"], ["abs", "رقم جوال أبشر"], ["dob", "تاريخ الميلاد"], ["mail", "الإيميل الشخصي"], ["iban", "رقم الآيبان"]];
 export const WARN = 30;   // days before the end when the red alert starts (owner, 2026-12-29: one month)
 
 // dates are "yyyy-mm-dd", Gregorian; today is the day in Riyadh whatever the device's time zone is
@@ -17,6 +17,16 @@ export const left = (s, t = today()) => Math.round((utc(s) - utc(t)) / 864e5);
 export const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 export const greg = s => { const [y, m, d] = s.split("-").map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
 export const hijri = s => new Intl.DateTimeFormat("ar-SA-u-nu-latn-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(utc(s));
+// Hijri entry (owner, 2026-12-29: each date can be typed in either calendar). Umm al-Qura, the official Saudi calendar; what is saved is always Gregorian.
+export const HMONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+const HF = new Intl.DateTimeFormat("en-u-nu-latn-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
+export const toH = s => { const o = {}; for (const p of HF.formatToParts(utc(s))) o[p.type] = parseInt(p.value, 10); return [o.year, o.month, o.day]; };
+// "yyyy-mm-dd" of a Hijri day, or "" when that month has no such day
+export function fromH(y, m, d) {
+  const near = Date.UTC(622, 6, 19) + Math.round((y - 1) * 354.367 + (m - 1) * 29.53 + d - 1) * 864e5;
+  for (let i = -4; i <= 4; i++) { const s = new Date(near + i * 864e5).toISOString().slice(0, 10), h = toH(s); if (h[0] === y && h[1] === m && h[2] === d) return s; }
+  return "";
+}
 export const days = n => n === 1 ? "يوم" : n === 2 ? "يومين" : n <= 10 ? n + " أيام" : n + " يوم";
 
 // none = nothing recorded, out = ended, soon = ends today or within WARN days, ok

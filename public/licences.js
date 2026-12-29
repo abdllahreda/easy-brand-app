@@ -3,7 +3,7 @@
 // it sees only the names and dates of pharmacists; photos and personal data open for the management only (owner's decision, 2026-12-29).
 import { getSession, logoutAll, logAct } from "./auth.js";
 import { STORE, roles } from "./licences-core.js";
-import { DOCS, FIELDS, MONTHS, BRANCHES, docName, valid, today, greg, hijri, state, label, alerts, counts, alertHtml, withBranches, personal, merge } from "./licences-calc.js";
+import { DOCS, FIELDS, MONTHS, BRANCHES, docName, valid, today, greg, hijri, HMONTHS, toH, fromH, state, label, alerts, counts, alertHtml, withBranches, personal, merge } from "./licences-calc.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -79,7 +79,7 @@ async function change(x, ch, ok) {
 async function personalView(x) {
   let m; try { m = merge(await STORE.data(x)); } catch (e) { if ($("pd")) $("pd").innerHTML = '<div class="n">البيانات الشخصية</div><div class="small">تعذّر تحميلها. حدّث الصفحة.</div>'; return; }
   if (!$("pd") || route()[1] !== x.id) return;   // moved to another view meanwhile
-  const show = (k, v) => k === "dob" ? esc(greg(v)) : `<span class="num">${esc(k === "iban" ? v.replace(/(.{4})/g, "$1 ").trim() : v)}</span>`;
+  const show = (k, v) => k === "dob" ? esc(`${greg(v)} م · ${hijri(v)}`) : `<span class="num">${esc(k === "iban" ? v.replace(/(.{4})/g, "$1 ").trim() : v)}</span>`;
   const when = a => a > 1 ? new Date(a).toLocaleDateString("en-GB", { timeZone: "Asia/Riyadh" }) : "";
   $("pd").innerHTML = `<div class="n" style="margin-bottom:8px">البيانات الشخصية</div><div class="kv">${FIELDS.map(([k, n]) => `<span>${n}</span><span>${m[k] ? show(k, m[k][0].v) + (m[k].length > 1 ? m[k].slice(1).map((o, i) => `<div class="small">اتغيّر ${when(m[k][i].at)} من ${esc(m[k][i].who)}، وكان ${show(k, o.v)}</div>`).join("") : "") : '<span class="tag z">لسه ما اتسجلش</span>'}</span>`).join("")}</div>${R.edit ? '<button class="btn sec" type="button" id="pd_e" style="margin-top:10px">إضافة أو تصحيح بيان</button>' : ""}`;
   if ($("pd_e")) $("pd_e").onclick = () => go("data", x.id);
@@ -101,16 +101,26 @@ async function see(x, k, all) {
   } catch (e) { box.textContent = "تعذّر فتح الصورة. اتأكد من الإنترنت وجرّب تاني."; }
 }
 
-// ---------- date: day, Arabic month, year (Gregorian) ----------
+// ---------- date: day, month, year in the calendar written on the paper (Gregorian or Hijri); dateVal() is always Gregorian ----------
 const Y = +today().slice(0, 4);
-const dateHtml = (v, from, to) => {
-  const [y, m, d] = v ? v.split("-").map(Number) : []; const op = (n, t, s) => `<option value="${n}" ${n === s ? "selected" : ""}>${t}</option>`;
-  const ys = []; for (let i = from; from < to ? i <= to : i >= to; from < to ? i++ : i--) ys.push(i);
-  return `<div class="dt"><select id="d_d" aria-label="اليوم"><option value="">اليوم</option>${Array.from({ length: 31 }, (_, i) => op(i + 1, i + 1, d)).join("")}</select><select id="d_m" aria-label="الشهر"><option value="">الشهر</option>${MONTHS.map((n, i) => op(i + 1, n, m)).join("")}</select><select id="d_y" aria-label="السنة"><option value="">السنة</option>${ys.map(n => op(n, n, y)).join("")}</select></div><div class="hj" id="d_h" aria-live="polite"></div>`;
+let CAL = "g", RANGE = [Y, Y];   // the calendar stays as he chose it for the next date
+const dateHtml = (from, to) => { RANGE = [from, to]; return `<div class="cal" role="group" aria-label="نوع التاريخ"><button type="button" data-cal="g">ميلادي</button><button type="button" data-cal="h">هجري</button></div><div class="dt"><select id="d_d" aria-label="اليوم"></select><select id="d_m" aria-label="الشهر"></select><select id="d_y" aria-label="السنة"></select></div><div class="hj" id="d_h" aria-live="polite"></div>`; };
+const p2 = n => String(n).padStart(2, "0"), parts = () => ["d_y", "d_m", "d_d"].map(i => +$(i).value);
+const dateVal = () => { const [y, m, d] = parts(); if (!y || !m || !d) return ""; const s = CAL === "h" ? fromH(y, m, d) : `${y}-${p2(m)}-${p2(d)}`; return valid(s) ? s : ""; };
+function fillDate([y, m, d]) {
+  const op = (n, t, s) => `<option value="${n}" ${n === s ? "selected" : ""}>${t}</option>`, h = CAL === "h", [a, b] = h ? RANGE.map((g, i) => toH(`${g}-${(RANGE[0] < RANGE[1]) === !i ? "01-01" : "12-31"}`)[0]) : RANGE, ys = [];
+  for (let i = a; a < b ? i <= b : i >= b; a < b ? i++ : i--) ys.push(i);
+  $("d_d").innerHTML = '<option value="">اليوم</option>' + Array.from({ length: h ? 30 : 31 }, (_, i) => op(i + 1, i + 1, d)).join("");
+  $("d_m").innerHTML = '<option value="">الشهر</option>' + (h ? HMONTHS : MONTHS).map((n, i) => op(i + 1, h ? `${i + 1} - ${n}` : n, m)).join("");
+  $("d_y").innerHTML = '<option value="">السنة</option>' + ys.map(n => op(n, n + (h ? " هـ" : ""), y)).join("");
+  $("body").querySelectorAll("[data-cal]").forEach(x => x.setAttribute("aria-pressed", x.dataset.cal === CAL));
+  const full = parts().every(Boolean), v = dateVal(); $("d_h").textContent = !full ? "" : v ? "يوافق " + (h ? greg(v) + " م" : hijri(v)) : h ? "الشهر ده 29 يوم بس، راجع اليوم." : "التاريخ ده مش موجود، راجع اليوم والشهر.";
+}
+const wireDate = () => {
+  ["d_d", "d_m", "d_y"].forEach(i => $(i).onchange = () => fillDate(parts()));
+  on("[data-cal]", ({ cal }) => { if (cal === CAL) return; const v = dateVal(); CAL = cal; fillDate(!v ? [0, 0, 0] : cal === "h" ? toH(v) : v.split("-").map(Number)); });
+  fillDate([0, 0, 0]);
 };
-const p2 = n => String(n).padStart(2, "0"), parts = () => ["d_y", "d_m", "d_d"].map(i => $(i).value);
-const dateVal = () => { const [y, m, d] = parts(); return y && m && d ? `${y}-${p2(m)}-${p2(d)}` : ""; };
-const wireDate = () => { const f = () => { const v = dateVal(); $("d_h").textContent = !v ? "" : valid(v) ? "يوافق " + hijri(v) : "التاريخ ده مش موجود، راجع اليوم والشهر."; }; ["d_d", "d_m", "d_y"].forEach(i => $(i).onchange = f); f(); };
 
 // ---------- adding or renewing a paper ----------
 // drawn again on a canvas, so no location or phone data goes with it; small enough for one document and still readable
@@ -128,7 +138,7 @@ function paperView(x, key) {
   $("body").innerHTML = `<div style="max-width:520px;margin:auto">${ph ? `<div class="card prev" id="pv"><div>صورة الورقة كاملة وواضحة، في إضاءة كويسة${phone ? "" : "<br>للتصوير بالكاميرا افتح البرنامج من الجوال"}</div></div>
     <div class="two" style="margin-bottom:12px">${phone ? '<button class="btn pri" type="button" id="b_c">صوّر بالكاميرا</button>' : ""}<button class="btn ${phone ? "sec" : "pri"}" type="button" id="b_f">اختار صورة من الجهاز</button></div>
     <input type="file" id="f_c" accept="image/*" capture="environment" hidden><input type="file" id="f_f" accept="image/*" hidden>` : ""}
-    <div class="dt-l">تاريخ الانتهاء (ميلادي)</div>${dateHtml("", Y - 1, Y + 12)}
+    <div class="dt-l">تاريخ الانتهاء، زي ما هو مكتوب على الورقة</div>${dateHtml(Y - 1, Y + 12)}
     <button class="btn pri wide" type="button" id="sv">حفظ</button></div>`;
   wireDate();
   if (ph) {
@@ -158,14 +168,14 @@ function formView(x) {
   const inp = (k, n, a = "") => `<label class="f">${n}<input id="i_${k}" autocomplete="off" ${a}></label>`;
   $("body").innerHTML = `<div style="max-width:520px;margin:auto"><div class="card">${x ? '<div class="small" style="margin-bottom:10px">اكتب البيان اللي عايز تضيفه أو تصححه بس، وسيب الباقي فاضي.</div>' : inp("name", "الاسم", 'maxlength="80"') + (R.mgr ? `<label class="f">الفرع<select id="i_br">${BRANCHES.map(b => `<option>${b}</option>`).join("")}</select></label>` : "")}
     ${inp("mob", "رقم الجوال", 'class="ltr" inputmode="tel" maxlength="20" placeholder="05XXXXXXXX"')}${inp("abs", "رقم جوال أبشر", 'class="ltr" inputmode="tel" maxlength="20" placeholder="05XXXXXXXX"')}
-    <div class="dt-l">تاريخ الميلاد (ميلادي)</div>${dateHtml("", Y - 18, Y - 80)}
+    <div class="dt-l">تاريخ الميلاد</div>${dateHtml(Y - 18, Y - 80)}
     ${inp("mail", "الإيميل الشخصي", 'class="ltr" type="email" maxlength="120" placeholder="name@example.com"')}${inp("iban", "رقم الآيبان", 'class="ltr" maxlength="40" placeholder="SA…"')}</div>
     <button class="btn pri wide" type="button" id="sv">${x ? "حفظ" : "حفظ وافتح ملفه"}</button><div class="small">بعد الحفظ البيانات دي تفتحها الإدارة بس.</div></div>`;
   wireDate();
   $("sv").onclick = async () => {
     if (BUSY) return;
     const name = x ? x.name : $("i_name").value.trim().replace(/\s+/g, " "); if (name.length < 3) return toast("اكتب اسم الصيدلي.");
-    if (!dateVal() && parts().some(Boolean)) return toast("كمّل تاريخ الميلاد: اليوم والشهر والسنة.");
+    if (!dateVal() && parts().some(Boolean)) return toast("راجع تاريخ الميلاد: اليوم والشهر والسنة.");
     const f = { dob: dateVal() }; for (const k of ["mob", "abs", "mail", "iban"]) f[k] = $("i_" + k).value;
     const { data, error } = personal(f); if (error) return toast(error);
     if (x ? !Object.keys(data).length : !data.mob) return toast(x ? "اكتب بيان واحد على الأقل." : "اكتب رقم الجوال.");
