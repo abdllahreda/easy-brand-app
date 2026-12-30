@@ -25,43 +25,17 @@
   }
   let src = null, keys = null, refs = null, fastPh = null, fastP = null;
   const FS = 'https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/';
-  const FS_KEY = 'AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s';
-  const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
-  // load D.ph for screens that do not fetch dash/inv_index themselves: checks EB_FAST cache first (0 network reads for branches),
-  // then falls back to reading inv_index in RAM only (never cached on device for cost sessions). No-op in demo mode.
+  // reads D.ph from the local EB_FAST cache only (0 Firestore reads, no network or decryption). No-op in demo mode.
   function init(sess, onReady) {
-    if (window.EB_DEMO || !sess) return Promise.resolve(null);
+    if (window.EB_DEMO || !sess || !sess.uid || !window.EB_FAST || typeof EB_FAST.getData !== 'function') return Promise.resolve(null);
     if (window.EB_PHOTO_DATA && window.EB_PHOTO_DATA()) return Promise.resolve(window.EB_PHOTO_DATA());
     if (fastPh) return Promise.resolve(fastPh);
     if (!fastP) {
-      fastP = (async () => {
-        try {
-          if (window.EB_FAST && sess.uid) {
-            const hit = await EB_FAST.getData(sess.uid, 'inv');
-            const ph = hit && hit.data && hit.data.ph;
-            if (ph && ph.k && Array.isArray(ph.c)) { fastPh = ph; return ph; }
-          }
-          if (!sess.keys || !sess.keys.length) return null;
-          const hdr = window.EB_HDR ? await EB_HDR() : (sess.user ? { Authorization: 'Bearer ' + await sess.user.getIdToken() } : {});
-          const getD = async id => { const r = await fetch(FS + id + '?key=' + FS_KEY, { cache: 'no-store', headers: hdr }); if (!r.ok) throw 0; return (await r.json()).fields || {}; };
-          const f = await getD('inv_index'), idx = JSON.parse(f.vault.stringValue);
-          for (const pw of sess.keys) {
-            const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey', 'deriveBits']);
-            for (const e of idx.entries) {
-              const key = window.EB_FAST
-                ? await EB_FAST.deriveKey(sess.uid, pw, e.s, idx.iter, base)
-                : await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(e.s), iterations: idx.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-              try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
-              const parts = await Promise.all(e.parts.map(id => getD(id).then(d => d.part.stringValue)));
-              const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.i) }, key, b64(parts.join('')));
-              const d = JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-              if (d && d.ph && d.ph.k && Array.isArray(d.ph.c)) { fastPh = d.ph; return d.ph; }
-              return null;
-            }
-          }
-        } catch (e) {}
+      fastP = EB_FAST.getData(sess.uid, 'inv').then(hit => {
+        const ph = hit && hit.data && hit.data.ph;
+        if (ph && ph.k && Array.isArray(ph.c)) { fastPh = ph; return ph; }
         return null;
-      })();
+      }).catch(() => null);
     }
     return fastP.then(ph => { if (ph && typeof onReady === 'function') onReady(ph); return ph; });
   }
