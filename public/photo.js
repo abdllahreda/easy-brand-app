@@ -5,6 +5,24 @@
 (() => {
   const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'), enc = new TextEncoder();
   const PILL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="m9.2 9.2 5.6 5.6"/></svg>';
+  // shared base styles (inserted first in <head> so page-level overrides still win)
+  if (!document.getElementById('ebph-css')) {
+    const st = document.createElement('style');
+    st.id = 'ebph-css';
+    st.textContent = `.phw{display:flex;gap:8px;align-items:center}.phw>div{flex:1;min-width:0}
+.phw-e{display:flex;gap:8px;align-items:center;justify-content:space-between}.phw-e>div{flex:1;min-width:0}
+.ph{flex:none;width:52px;height:52px;padding:3px;border:1px solid var(--line,#e3ebe8);border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+.ph.ph-sm{width:36px;height:36px;padding:2px;border-radius:8px}
+.ph.ph-md{width:42px;height:42px;padding:2px;border-radius:9px}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}.ph svg{width:22px}.ph.ph-sm svg{width:16px}
+.ph0{background:var(--g2,#e6eefb);color:var(--mute,#5b6f69);cursor:default;opacity:.6}
+.ph:focus-visible{outline:2px solid var(--gt,#1d3c8f);outline-offset:2px}
+.phd{border:0;border-radius:18px;padding:16px;width:min(92vw,460px);background:#fff;color:#17302a;text-align:center;box-shadow:0 20px 60px #0006;position:fixed;margin:auto}.phd::backdrop{background:#0b1f1ab3}
+.phi{aspect-ratio:1;display:grid;place-items:center}.phi img{width:100%;height:100%;object-fit:contain;display:block}.phn{font-weight:700;direction:ltr;margin-top:8px}.phc{color:#5d6f69;font-size:13px}
+.phx{position:absolute;inset-inline-end:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#eef4f1;color:#17302a;font-size:18px;cursor:pointer;z-index:1}
+@media print{.ph{display:none!important}}`;
+    document.head.prepend(st);
+  }
   let src = null, keys = null, refs = null;
   const FS = 'https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/';
   // «code.version.f» = a photo taken in a pharmacy («صوّر الأصناف»): sealed the same way, but in Firestore (dash/ph_*), so approving it needs
@@ -53,6 +71,14 @@
     const u = done.get('s' + ref);
     return `<button type="button" class="ph" data-ph="${esc(ref)}" data-nm="${esc(name)}" aria-label="تكبير صورة ${esc(name)}">${u ? img(u) : ''}</button>`;
   }
+  // compact thumbnail for dense tables/cards: renders nothing when the item has no photo yet (appears automatically once a photo is added to D.ph)
+  function thumb(code, name, cls = 'ph-sm') {
+    const m = use(); if (!m) return '';
+    const ref = m.get(String(code)); if (!ref) return '';
+    const u = done.get('s' + ref);
+    return `<button type="button" class="ph ${esc(cls)}" data-ph="${esc(ref)}" data-nm="${esc(name)}" aria-label="تكبير صورة ${esc(name)}">${u ? img(u) : ''}</button>`;
+  }
+  function has(code) { const m = use(); return !!(m && m.has(String(code))); }
   const box = document.createElement('dialog'); box.className = 'phd'; box.setAttribute('aria-label', 'صورة الصنف');   // joins the page at the first press
   function open(b) {
     const ref = b.dataset.ph, u = done.get('l' + ref) || done.get('s' + ref);
@@ -65,5 +91,5 @@
   const onPhoto = e => e.target.closest && e.target.closest('button.ph');
   document.addEventListener('mousedown', e => { if (onPhoto(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('click', e => { const b = onPhoto(e); if (b) { e.preventDefault(); e.stopPropagation(); open(b); } }, true);
-  window.EB_PHOTO = {cell, cutOf};
+  window.EB_PHOTO = {cell, thumb, has, cutOf};
 })();

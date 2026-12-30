@@ -963,7 +963,9 @@ const it = i => D.items[i];                      // [code, name, category, barco
 const tag = s => `<span class="tag t-${esc(String(s).split(' ')[0].replace('تشغيلة', 'متروكة'))}">${esc(s)}</span>`;
 window.EB_PHOTO_DATA = () => D && D.ph;          // key + list of the item photos, for photo.js
 const photoCell = i => window.EB_PHOTO ? EB_PHOTO.cell(it(i)[0], it(i)[1]) : '';
+const photoThumb = (code, name, cls) => window.EB_PHOTO ? EB_PHOTO.thumb(code, name, cls) : '';
 const itemCell = i => `<span class="nm">${esc(it(i)[1])}</span><span class="cd">${esc(it(i)[0])} · ${esc(it(i)[2])}</span>`;
+const itemCellPh = i => { const ph = photoThumb(it(i)[0], it(i)[1]); return ph ? `<div class="phw-e"><div>${itemCell(i)}</div>${ph}</div>` : itemCell(i); };
 const admin = () => D.scope === 'all';
 const hasCost = () => D.scope === 'all' && D.cost !== false;
 const money = (p, c) => `<span class="num">${fm(p)}</span>${hasCost() && c != null ? `<small class="mute"> · تكلفة <span class="num">${fm(c)}</span></small>` : ''}`;
@@ -1539,7 +1541,7 @@ function rShort(S) {
   const all = view === 'all';
   return tools() + `<div class="card"><h2>النواقص: أصناف تحت الحد الأدنى</h2><div class="note">الكمية المطلوبة تكمّل الرصيد حتى الحد الأعلى. تُغطّى أولًا بتحويل من صيدلية أخرى، والباقي من المستودع.</div>
   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${all ? '<th>الفرع</th>' : ''}<th>الصنف</th><th>الحركة</th><th class="n">بيع شهري</th><th class="n">الرصيد</th><th class="n">في الطريق</th><th class="n">أدنى / أعلى</th><th class="n">المطلوب</th><th>من أين</th></tr></thead><tbody>
-  ${lim('short', rows).map(([b, i, cls, st, inc, mn, mx, need, mo, tin, ord]) => `<tr>${all ? `<td data-l="الفرع">${esc(b)}</td>` : ''}<td data-l="الصنف">${itemCell(i)}</td><td data-l="الحركة">${tag(cls)}</td><td class="n" data-l="بيع شهري">${fq(mo)}</td><td class="n" data-l="الرصيد">${fq(st)}</td><td class="n" data-l="في الطريق">${inc ? fq(inc) : ''}</td><td class="n" data-l="أدنى / أعلى">${mn} / ${mx}</td><td class="n" data-l="المطلوب"><b>${fm(need)}</b></td>
+  ${lim('short', rows).map(([b, i, cls, st, inc, mn, mx, need, mo, tin, ord]) => `<tr>${all ? `<td data-l="الفرع">${esc(b)}</td>` : ''}<td data-l="الصنف">${itemCellPh(i)}</td><td data-l="الحركة">${tag(cls)}</td><td class="n" data-l="بيع شهري">${fq(mo)}</td><td class="n" data-l="الرصيد">${fq(st)}</td><td class="n" data-l="في الطريق">${inc ? fq(inc) : ''}</td><td class="n" data-l="أدنى / أعلى">${mn} / ${mx}</td><td class="n" data-l="المطلوب"><b>${fm(need)}</b></td>
    <td data-l="من أين">${tin.map(([f, q]) => `<div class="tin">تحويل من <b>${esc(f)}</b>: ${fm(q)}</div>`).join('')}${ord ? `<div class="small">من المستودع: <b>${fm(ord)}</b></div>` : ''}</td></tr>`).join('')}
   </tbody></table></div>${more('short', rows.length)}` : '<div class="empty">لا توجد نواقص مطابقة.</div>'}</div>`;
 }
@@ -2438,7 +2440,7 @@ function rInc() {
         const bc = barcodeOfCode(r.code), ts = r.okAt || r.upd || r.at;
         const brTxt = all ? `<span style="color:${brCol(r.to)}">${esc(brLbl(r.to))}</span> ← <span style="color:${brCol(r.from)}">${esc(brLbl(r.from))}</span>` : `<span style="color:${brCol(dir === 'out' ? r.from : r.to)}">${esc(brLbl(dir === 'out' ? r.from : r.to))}</span>`;
         return `<tr><td data-l="التاريخ" class="small">${dtStack(ts)}</td><td data-l="الفرع"><b>${brTxt}</b></td>
-          <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div></div></td>
+          <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div>${photoThumb(r.code, r.name)}</div></td>
           <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
           <td data-l="ملاحظة الطالب" class="small">${trRenderNote(r.note) || '—'}</td>
           <td data-l="سبب الرفض" class="small" style="color:var(--badt);font-weight:600">${esc(r.reply || '—')}</td></tr>`;
@@ -2560,7 +2562,7 @@ function rInc() {
           const stBtn = tbStBtn({code: itm.code, from: v.to, to: v.from});
           const batchTxt = (itm.batch || itm.exp) ? ` · ${esc(itm.batch || '—')}${itm.exp ? ' (' + esc(itm.exp) + ')' : ''}` : '';
           return `<tr>
-            <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}${stBtn}${batchTxt}</span></div>${itm.cat ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(itm.cat)}</span></div>` : ''}</div></td>
+            <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}${stBtn}${batchTxt}</span></div>${itm.cat ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(itm.cat)}</span></div>` : ''}${photoThumb(itm.code, itm.name)}</div></td>
             <td data-l="الكمية المحوّلة" class="n"><b class="num" style="font-size:16px">${fq(itm.qty)}</b></td>
             <td data-l="المطابقة مع الطلبات"><span class="inc-m ${m.cls}">${esc(m.lbl)}</span>${prepHtml}${m.sub ? `<div class="small mute" style="margin-top:2px">${esc(m.sub)}</div>` : ''}</td>
           </tr>`;
@@ -2999,7 +3001,7 @@ function rAuditBranch(branch) {
     const snapVal = String(Math.round(snapNum * 100) / 100);
     const isEq = hasBoth && diff === 0;
     return `<tr>
-      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}<span class="aud-role ${esc(itm.role || 'check')}">${esc(AUD_ROLE_LBL[itm.role] || 'جرد')}</span>${extraV > 0 ? `<span class="aud-role both">+ مكرر في ${extraV === 1 ? 'إذن آخر' : fm(extraV) + ' أذون'}</span>` : ''}${sentTag}</span></div>${cLbl ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(cLbl)}</span></div>` : ''}</div></td>
+      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}<span class="aud-role ${esc(itm.role || 'check')}">${esc(AUD_ROLE_LBL[itm.role] || 'جرد')}</span>${extraV > 0 ? `<span class="aud-role both">+ مكرر في ${extraV === 1 ? 'إذن آخر' : fm(extraV) + ' أذون'}</span>` : ''}${sentTag}</span></div>${cLbl ? `<div class="tb-itc-l"><span class="tb-itc-t">${esc(cLbl)}</span></div>` : ''}${photoThumb(itm.code, itm.name)}</div></td>
       <td data-l="رصيد السيستم (ICP)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-sys="${esc(itm.code)}" value="${esc(d.sys)}" placeholder="—" ${isOpen ? '' : 'disabled'}>${snapTxt}</td>
       <td data-l="الرصيد الفعلي (الرف)" style="text-align:center"><input type="number" step="any" min="0" inputmode="decimal" class="aud-inp num-i" data-aud-tid="${esc(cur.id)}" data-aud-act="${esc(itm.code)}" value="${esc(d.act)}" placeholder="—" ${isOpen ? '' : 'disabled'}></td>
       <td data-l="الفرق" style="text-align:center"><div class="aud-diff-c"><span class="aud-c ${diffCls}" data-aud-diff="${esc(itm.code)}"><b class="num">${diffTxt}</b></span>${isOpen ? `<button type="button" class="aud-eq${isEq ? ' on' : ''}" data-aud-eq="${esc(itm.code)}" data-aud-tid="${esc(cur.id)}" data-aud-snap="${esc(snapVal)}" title="مطابقة سريعة: تعبئة رصيد السيستم والفعلي بنفس الرقم (الفرق = 0)">✓ مطابق</button>` : ''}</div></td>
@@ -3108,7 +3110,7 @@ function rAuditAdmin() {
         const itm = r.itm, decAct = (r.dec && r.dec.act) || 'auto', decBr = (r.dec && r.dec.br) || r.effThird || '', decNt = (r.dec && r.dec.note) || '';
         const effMeta = AUD_DEC_META[r.effCode];
         return `<tr>
-          <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}</span></div></div></td>
+          <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(itm.name)}</span><span class="cd"><span class="num">${esc(itm.code)}</span>${itm.bc ? '<span class="cd-sep">|</span><span class="num">' + esc(itm.bc) + '</span>' : ''}</span></div>${photoThumb(itm.code, itm.name)}</div></td>
           <td data-l="المعلّق" class="n"><b class="num" style="font-size:15px">${fq(itm.qty)}</b></td>
           ${branches.map(b => {
             const c = r.brRes.get(b) || {has: false};
@@ -3404,7 +3406,7 @@ const stockNoteFor = (code, b) => { const j = itemIdxByCode(code); if (j < 0) re
 const tbStBtn = (r, fs) => itemIdxByCode(r.code) >= 0 ? `<button type="button" class="tb-stb${fs ? ' st-' + fs.lvl : ''}" data-stcode="${esc(r.code)}" data-stfrom="${esc(r.from || '')}" data-stto="${esc(r.to || '')}" aria-expanded="false" aria-label="عرض رصيد الفروع" title="${esc(fs && fs.tip ? fs.tip + ' — مرّر لعرض كل الفروع' : 'عرض رصيد كل الفروع ومعدل البيع والفائض')}">🧐</button>` : '';
 const itemCellSt = (i, fromB, toB) => {
   const x = it(i), bc = String(x[3] || '').split('|')[0];
-  return `<div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(x[1])}</span><span class="cd"><span class="num">${esc(x[0])}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn({code: x[0], from: fromB, to: toB})}</span></div><div class="tb-itc-l"><span class="tb-itc-t">${esc(x[2])}</span></div></div>`;
+  return `<div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(x[1])}</span><span class="cd"><span class="num">${esc(x[0])}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn({code: x[0], from: fromB, to: toB})}</span></div><div class="tb-itc-l"><span class="tb-itc-t">${esc(x[2])}</span>${photoThumb(x[0], x[1])}</div></div>`;
 };
 let _stBtn = null, _stPin = false, _stTm = null;
 function tbStHide(force) {
@@ -3854,7 +3856,7 @@ function rReqRow(r, mode, mdMap) {
   const stCell = `<td data-l="الأرصدة" style="text-align:center">${tbStBtn(r, fs)}</td>`;
   const dtCell = `<td data-l="وقت الطلب" style="text-align:center">${dtStack(r.at, isPen)}</td>`;
   return `<tr class="${rowCls}">${delCell}${stCell}${chkCell}${replyCell}${noteCell}${okQtyCell}${qtyCell}${dtCell}
-    <td class="tb-it-td" data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div>${mdHtml ? `<div class="tb-itc-l">${mdHtml}</div>` : ''}</div></td></tr>${raRow}${ngRow}`;
+    <td class="tb-it-td" data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}</span></div>${mdHtml ? `<div class="tb-itc-l">${mdHtml}</div>` : ''}${photoThumb(r.code, r.name)}</div></td></tr>${raRow}${ngRow}`;
 }
 
 function rReqLog(rows, base) {
@@ -3885,7 +3887,7 @@ function rReqLog(rows, base) {
      const badge = !brRef ? `${esc(brLbl(r.to))} ← ${esc(brLbl(r.from))}` : inc ? '<span class="rs rs-received">↙ وارد لك</span>' : '<span class="rs rs-pending">↗ صادر منك</span>';
      const other = !brRef ? '' : brLbl(inc ? r.to : r.from);
      return `<tr><td data-l="النوع">${badge}</td><td data-l="التاريخ" class="small">${dtStack(ts)}</td><td data-l="الفرع"><b>${esc(other || (r.from + ' ← ' + r.to))}</b></td>
-      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div></div></td>
+      <td data-l="الصنف"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn(r)}</span></div>${photoThumb(r.code, r.name)}</div></td>
       <td data-l="المطلوب" class="n"><span class="num">${fm(r.qty)}</span></td>
       <td data-l="المقبول" class="n"><b>${isRej ? '0' : fm(r.okQty ?? r.qty)}</b></td>
       <td data-l="الحالة"><span class="rs rs-${isRej ? 'rejected' : esc(r.status)}">${RS[r.status] || esc(r.status)}</span></td>
@@ -4471,8 +4473,9 @@ function rListOut() {
         ? `<span class="lo-dup">${dup.status === 'approved' ? '✓ تم اعتماده' : dup.status === 'rejected' ? 'مرفوض' : '⏳ مطلوب بالفعل'} (${fm(dup.qty)})</span>`
         : trCan(view) ? `<span class="lo-ask"><input type="number" min="1" inputmode="numeric" value="${q}" aria-label="الكمية" data-loq="${r.i}|${esc(x.b)}"><button type="button" class="lo-btn" data-lreq="${r.i}|${esc(x.b)}">اطلب تحويل</button></span>` : ''}</div>`;
     }).join('');
+    const ph = photoThumb(r.code, r.name, 'ph-md');
     return `<article class="pl-card" style="--hc:${m.c}">
-      <div class="pl-top"><div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">${m.i} ${esc(m.ar)} · كود <span class="num">${esc(r.code)}</span></span></div>
+      <div class="pl-top">${ph}<div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">${m.i} ${esc(m.ar)} · كود <span class="num">${esc(r.code)}</span></span></div>
         <div class="pl-inc"><b class="num">${f2(c.incVal)}</b><small>ر.س تحفيز</small><span class="pl-pct num">${fq(c.incPct)}%</span></div></div>
       ${status}
       <div class="pl-bot"><span class="pl-price"><b class="num">${f2(c.final)}</b> ر.س</span>${r.myMo > 0 ? `<span class="pl-pr">كان يُباع ${fq(r.myMo)} شهريًا في ${esc(view)}</span>` : '<span class="pl-st out">لا بيع شهري في الفرع</span>'}</div>
@@ -4560,8 +4563,9 @@ function rList() {
               ? (r.totSt > 0 ? `<span class="pl-st in" title="${esc(BN.map((b, j) => r.stArr[j] ? `${b} ${fq(r.stArr[j])}` : '').filter(Boolean).join(' · '))}">متوفر <b class="num">${fq(r.totSt)}</b> بالفروع</span>` : '<span class="pl-st out">غير متوفر</span>')
               : (r.mySt > 0 ? `<span class="pl-st in">متوفر عندك <b class="num">${fq(r.mySt)}</b></span>` : `<span class="pl-st out">غير متوفر عندك${r.totSt > 0 ? ` · بالفروع <b class="num">${fq(r.totSt)}</b>` : ''}</span>`);
             const edBtn = canEditCat ? `<button type="button" class="pl-ed" data-led="${esc(r.code)}" data-lnm="${esc(r.name)}" data-lcurc="${esc(r.cat)}" data-lcurs="${esc(r.sub)}" data-lman="${r.manual ? '1' : '0'}" title="تعديل التصنيف الصيدلاني">✎ تصنيف</button>` : '';
+            const ph = photoThumb(r.code, r.name, 'ph-md');
             return `<article class="pl-card">
-              <div class="pl-top"><div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">كود <span class="num">${esc(r.code)}</span>${r.bc ? ' · باركود <span class="num">' + esc(r.bc) + '</span>' : ''}${edBtn}</span></div>
+              <div class="pl-top">${ph}<div class="pl-nm"><span class="nm">${esc(r.name)}</span><span class="cd">كود <span class="num">${esc(r.code)}</span>${r.bc ? ' · باركود <span class="num">' + esc(r.bc) + '</span>' : ''}${edBtn}</span></div>
                 <div class="pl-inc"><b class="num">${f2(c.incVal)}</b><small>ر.س تحفيز</small><span class="pl-pct num">${fq(c.incPct)}%</span></div></div>
               <div class="pl-bot"><span class="pl-price"><b class="num">${f2(c.final)}</b> ر.س<small>${c.vat ? ` · شامل ${fq(c.vat)}% ضريبة` : c.known ? ' · معفى من الضريبة' : ''}</small></span>${stHtml}${c.cst != null && c.net > 0 && SESS && SESS.owner ? `<span class="pl-cst" title="للإدارة فقط: (السعر قبل الضريبة − تكلفة الشراء) ÷ السعر قبل الضريبة">خصم الشراء <b class="num">${fq((1 - c.cst / c.net) * 100)}%</b> · تكلفة <span class="num">${f2(c.cst)}</span></span>` : ''}${pr ? `<span class="pl-pr">🏷 ${esc(pr.t || 'عرض')} −${fq(pr.d)}%${pr.tq > 1 ? ` عند ${fq(pr.tq)}` : ''} · حتى <span class="num">${esc(pr.end)}</span></span>` : ''}</div>
             </article>`;
@@ -4694,7 +4698,7 @@ function rExp() {
   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${all ? '<th>الفرع</th>' : ''}<th>الصنف</th><th>التشغيلة</th><th>تاريخ الانتهاء</th><th class="n">الكمية على الرف</th><th class="n">القيمة</th><th>المورد</th></tr></thead><tbody>
   ${lim('exp', rows).map(r => {
     const ago = Math.max(1, -r.dx), ret = r.ty === 'شركة رئيسية' || r.ty === 'تحت التصريف';
-    return `<tr>${all ? `<td data-l="الفرع"><b>${esc(r.b)}</b></td>` : ''}<td data-l="الصنف">${itemCell(r.i)}</td><td data-l="التشغيلة"><span class="num">${esc(r.no || 'بدون رقم')}</span></td>
+    return `<tr>${all ? `<td data-l="الفرع"><b>${esc(r.b)}</b></td>` : ''}<td data-l="الصنف">${itemCellPh(r.i)}</td><td data-l="التشغيلة"><span class="num">${esc(r.no || 'بدون رقم')}</span></td>
       <td data-l="تاريخ الانتهاء"><span class="num" style="color:var(--badt);font-weight:700">${esc(r.exp || '—')}</span><br><span class="exp-days">منتهي منذ <span class="num">${fm(ago)}</span> ${ago === 1 ? 'يوم' : ago === 2 ? 'يومين' : ago <= 10 ? 'أيام' : 'يومًا'}</span></td>
       <td class="n" data-l="الكمية على الرف"><b class="num" style="color:var(--badt)">${fq(r.q)}</b></td>
       <td class="n" data-l="القيمة">${money(r.vp, r.vc)}</td>
@@ -4724,7 +4728,7 @@ function rStag(S) {
   return tools({st: ['منتهي الصلاحية', 'راكد', 'مهدد بالركود', 'فائض عن الحركة', 'تشغيلة متروكة'], ty: ['تحت التصريف', 'شركة رئيسية', 'مستودع', 'مورد غير معروف']}) +
   `<div class="card"><h2>الرواكد والإرجاع بالتشغيلة</h2><div class="note">بعد التحويلات المقترحة. المورد من فاتورة شراء التشغيلة. الإجمالي المعروض: <b class="num">${fm(sp)}</b> بسعر الجمهور${hasCost() ? ` · تكلفة <b class="num">${fm(sc)}</b>` : ''}، ${fm(rows.length)} سطر. فلتر «شركة رئيسية» أو «تحت التصريف» يعطيك قائمة الإرجاع للشركة.</div>
   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${all ? '<th>الفرع</th>' : ''}<th>الحالة</th><th>الصنف</th><th>التشغيلة</th><th>الانتهاء</th><th class="n">الكمية</th><th class="n">القيمة</th><th>المورد</th><th class="n">ركود</th></tr></thead><tbody>
-  ${lim('stag', rows).map(([b, st, i, no, exp, dx, sn, ty, src, q, vc, vp, dead, buy, ls, idle]) => `<tr>${all ? `<td data-l="الفرع">${esc(b)}</td>` : ''}<td data-l="الحالة">${tag(st)}${dead ? '<br><small style="color:var(--bad)">لم يُبع في أي فرع</small>' : ''}</td><td data-l="الصنف">${itemCell(i)}</td><td data-l="التشغيلة" class="num">${esc(no || 'بدون رقم')}</td>
+  ${lim('stag', rows).map(([b, st, i, no, exp, dx, sn, ty, src, q, vc, vp, dead, buy, ls, idle]) => `<tr>${all ? `<td data-l="الفرع">${esc(b)}</td>` : ''}<td data-l="الحالة">${tag(st)}${dead ? '<br><small style="color:var(--bad)">لم يُبع في أي فرع</small>' : ''}</td><td data-l="الصنف">${itemCellPh(i)}</td><td data-l="التشغيلة" class="num">${esc(no || 'بدون رقم')}</td>
    <td data-l="الانتهاء"><span class="num">${esc(exp)}</span>${dx != null ? `<br><small style="color:${dx < 0 ? 'var(--bad)' : dx <= 180 ? 'var(--warn)' : 'var(--mute)'}">${dx < 0 ? 'منتهي' : 'بعد ' + dx + ' يوم'}</small>` : ''}</td><td class="n" data-l="الكمية">${fq(q)}</td><td class="n" data-l="القيمة">${money(vp, vc)}</td>
    <td data-l="المورد" class="small">${esc(sn)}<br><span class="mute">${esc(ty)}${src === 'تشغيلة مشتركة' ? ' · تشغيلة مشتركة' : ''}</span></td><td class="n" data-l="ركود">${idle ?? ''}</td></tr>`).join('')}
   </tbody></table></div>${more('stag', rows.length)}` : '<div class="empty">لا يوجد.</div>'}</div>`;
@@ -4863,7 +4867,7 @@ function rOrder() {
   for (const rs of Object.values(byCat)) rs.sort((x, y) => (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0) || y[5] - x[5]);
   return tools() + Object.entries(byCat).sort((x, y) => co(x[0]) - co(y[0])).map(([c, rs]) => `<div class="card"><h2>طلبية ${esc(c)} <small class="mute">${fm(rs.length)} صنف · تكلفة <span class="num">${fm(rs.reduce((a, r) => a + r[5], 0))}</span></small></h2>
    <div class="scroll"><table class="stack"><thead><tr><th>المورد</th><th>الصنف</th>${BN.map(b => `<th class="n">${esc(b)}</th>`).join('')}<th class="n">الإجمالي</th><th class="n">التكلفة</th></tr></thead><tbody>
-   ${lim('o' + c, rs).map(([, sp, i, qs, t, v]) => `<tr><td data-l="المورد" class="small">${esc(sp)}</td><td data-l="الصنف">${itemCell(i)}</td>${qs.map((q, j) => `<td class="n" data-l="${esc(BN[j])}">${q || ''}</td>`).join('')}<td class="n" data-l="الإجمالي"><b>${fm(t)}</b></td><td class="n" data-l="التكلفة">${fm(v)}</td></tr>`).join('')}
+   ${lim('o' + c, rs).map(([, sp, i, qs, t, v]) => `<tr><td data-l="المورد" class="small">${esc(sp)}</td><td data-l="الصنف">${itemCellPh(i)}</td>${qs.map((q, j) => `<td class="n" data-l="${esc(BN[j])}">${q || ''}</td>`).join('')}<td class="n" data-l="الإجمالي"><b>${fm(t)}</b></td><td class="n" data-l="التكلفة">${fm(v)}</td></tr>`).join('')}
    </tbody></table></div>${more('o' + c, rs.length)}</div>`).join('') || '<div class="empty">لا توجد طلبية.</div>';
 }
 }

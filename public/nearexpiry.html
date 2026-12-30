@@ -105,6 +105,7 @@ body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 14px)
 #sug b{display:block;font-size:13.5px;direction:ltr;unicode-bidi:isolate;text-align:right}
 #sug small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}
 #sug mark{background:light-dark(#fef08a,#713f12);color:inherit;border-radius:3px;padding:0 2px}
+#sug>div.hp{display:grid;grid-template-columns:40px 1fr;column-gap:9px;align-items:center}#sug .ph{width:40px;height:40px;grid-row:1/3}#sug .hp b{align-self:end}#sug .hp small{align-self:start}
 
 /* Sticky filter bar (Layer 2) */
 .tb-bar{background:color-mix(in srgb,var(--card) 96%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;box-shadow:0 4px 16px #0001}
@@ -334,6 +335,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="scan.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -662,6 +664,8 @@ function applyLiveOverlay(live) {
 
 // ---------- App state ----------
 let SESS = null, D = null, ITEMS = [], NRM_ITEMS = [], CODE_MAP = new Map(), STOCK_MAP = new Map(), TOT_STOCK = new Map(), BRS = BR_ORD.slice();
+window.EB_PHOTO_DATA = () => D && D.ph;
+const nePh = (code, name, cls) => window.EB_PHOTO ? EB_PHOTO.thumb(code, name, cls) : "";
 let ROWS = [], SREV = {}, TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
 let LIVE_RS = null, LIVE_DAY = "", LIVE_T = "";
 const ALLOWED_YMS = upcomingMonths(12); // 12 months starting from current month
@@ -881,7 +885,8 @@ function suggest() {
   box.innerHTML = top.map(([i]) => {
     const x = ITEMS[i], bc = String(x[3] || "").split("|")[0], st = br ? stockOf(x[0], br) : null;
     const ex = br ? otherDatesFor(br, x[0]) : [];
-    return `<div role="option" data-i="${i}" aria-selected="false"><b>${hl(x[1])}</b><small><span class="num">${esc(x[0])}</span>${bc ? ` · <span class="num">${esc(bc)}</span>` : ""} · ${esc(x[2] || "أخرى")}${st ? ` · رصيد ${esc(br)}: <b class="num">${fq(st.st)}</b>` : ""}${ex.length ? ` · <span style="color:var(--warnt)">مسجّل: ${ex.map(e => fmtYm(e.exp) + " (" + fq(e.qty) + ")").join("، ")}</span>` : ""}</small></div>`;
+    const ph = nePh(x[0], x[1], "ph-md");
+    return `<div role="option" data-i="${i}" aria-selected="false"${ph ? ' class="hp"' : ""}>${ph}<b>${hl(x[1])}</b><small><span class="num">${esc(x[0])}</span>${bc ? ` · <span class="num">${esc(bc)}</span>` : ""} · ${esc(x[2] || "أخرى")}${st ? ` · رصيد ${esc(br)}: <b class="num">${fq(st.st)}</b>` : ""}${ex.length ? ` · <span style="color:var(--warnt)">مسجّل: ${ex.map(e => fmtYm(e.exp) + " (" + fq(e.qty) + ")").join("، ")}</span>` : ""}</small></div>`;
   }).join("");
   const vw = document.documentElement.clientWidth || innerWidth;
   const vh = document.documentElement.clientHeight || innerHeight;
@@ -1485,7 +1490,7 @@ function render() {
             ${all ? `<td data-l="الفرع"><span class="br-b" style="--bc:${brCol(p.br)}"><i class="tb-dot" style="background:${brCol(p.br)}"></i>${esc(p.br)}</span></td>` : ""}
             <td data-l="المباع للمراجعة" style="text-align:center"><b class="num" style="font-size:15px">${fq(p.unrev)}</b> <span class="small mute">علبة</span><div class="small mute">${esc(fmtDayLbl(p.saleDay, p.dayOffset))}${p.reviewed > 0 ? ` · <span style="color:var(--warnt)">+جديدة (مُراجَع ${fq(p.reviewed)})</span>` : ""}</div></td>
             <td data-l="أقرب باتش"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(b0.exp)} · ${fq(b0.qty)}</b><small>${p.batches.length > 1 ? `+${fm(p.batches.length - 1)} تواريخ (إجمالي ${fq(p.totNeQty)})` : esc(u.lbl)}</small></span>${p.sysSt != null ? `<div class="small mute" style="margin-top:2px">رصيد السيستم: <b class="num">${fq(p.sysSt)}</b></div>` : ""}</td>
-            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(p.name)}</span><span class="cd"><span class="num">${esc(p.code)}</span>${p.bc ? `<span class="cd-sep">|</span><span class="num">${esc(p.bc)}</span>` : ""}${tbStBtn(p.code, p.br, b0.exp, b0.qty)}</span></div></div></td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(p.name)}</span><span class="cd"><span class="num">${esc(p.code)}</span>${p.bc ? `<span class="cd-sep">|</span><span class="num">${esc(p.bc)}</span>` : ""}${tbStBtn(p.code, p.br, b0.exp, b0.qty)}</span></div>${nePh(p.code, p.name)}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>
       </section>`;
@@ -1511,7 +1516,7 @@ function render() {
             <td data-l="من البعيد" style="text-align:center"><b class="num" style="color:var(--warnt)">${fq(f.far)}</b>${f.ded > 0 ? `<div class="small mute">(+ ${fq(f.ded)} من القريب)</div>` : ""}</td>
             <td data-l="المتبقي قريب" style="text-align:center">${b0 ? `<span class="exp-p ${expUrgency(b0.exp).cls}"><b class="num">${fmtYm(b0.exp)}</b><small>${fq(f.remQty)} علبة</small></span>` : '<span class="small oktx">تم تصريفه ✓</span>'}</td>
             <td data-l="راجعه" class="small mute">${esc(f.byName || "—")}</td>
-            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(f.name)}</span><span class="cd"><span class="num">${esc(f.code)}</span></span></div></div></td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(f.name)}</span><span class="cd"><span class="num">${esc(f.code)}</span></span></div>${nePh(f.code, f.name)}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>
       </section>`;
@@ -1644,7 +1649,7 @@ function render() {
                 <td data-l="قدرة فرعك"><div class="cl-box" title="${esc(capTip)}"><div class="cl-meta"><span>رصيدك <b class="num">${fq(st.mySt)}</b></span><span class="cd-sep">·</span><span>بيع الفترة <b class="num">${fq(st.myPSell)}</b></span></div><span class="cl-b ${capCls}">${esc(capTxt)}</span></div></td>
                 <td data-l="الكمية لديه" style="text-align:center"><b class="num" style="font-size:15px">${fq(r.qty)}</b></td>
                 <td data-l="تاريخ الانتهاء" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)}</b><small>${esc(u.lbl)}</small></span></td>
-                <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}</span></div></div></td>
+                <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}</span></div>${nePh(r.code, r.name)}</div></td>
               </tr>`;
             }).join("")}</tbody></table></div>
           </section>`;
@@ -1682,7 +1687,7 @@ function render() {
         <button type="button" class="b2 tbf-go" style="background:var(--br)" id="ne_add_btn" ${ITEMS.length ? "" : "disabled"}>+ تسجيل</button>
       </div>
       ${pIt ? `<div class="ne-picked">
-        <div>
+        <div class="phw">${nePh(pIt[0], pIt[1], "ph-md")}<div>
           <span class="nm">${esc(pIt[1])}</span>
           <div class="meta-r">
             <span>كود: <b class="num">${esc(pIt[0])}</b></span>
@@ -1693,7 +1698,7 @@ function render() {
             ${tbStBtn(pIt[0], br, curYm, FORM.qty)}
           </div>
           ${pDates.length ? `<div class="ne-ex-chips"><span class="small mute">التواريخ المسجّلة لهذا الصنف في ${esc(br)}:</span>${pDates.map(e => `<span class="ne-ex-c"><span class="num">${fmtYm(e.exp)}</span> · ${fq(e.qty)} علبة</span>`).join("")}</div>` : ""}
-        </div>
+        </div></div>
         <button type="button" class="b2 gh sm" id="ne_unpick">تغيير الصنف</button>
       </div>` : ""}
       ${(FORM.dup || liveDup) ? (() => {
@@ -1830,7 +1835,7 @@ function render() {
             <td data-l="البيع والتصريف"><div class="cl-box" title="${esc(cl.tip)}"><div class="cl-meta">${st ? `<span>بيع <b class="num">${fq(st.mo)}</b>/شهر</span><span class="cd-sep">·</span><span>رصيد <b class="num">${fq(st.st)}</b></span>` : '<span class="mute">لا تتوفر بيانات بيع</span>'}</div><span class="cl-b ${cl.cls}">${esc(cl.badge)}</span></div></td>
             <td data-l="الكمية" style="text-align:center">${qtyCell}</td>
             <td data-l="تاريخ الانتهاء" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)}</b><small>${esc(u.lbl)}</small></span></td>
-            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}${mCnt > 1 ? `<button type="button" class="md-b" data-mdbr="${esc(r.br)}" data-mdcode="${esc(r.code)}" data-mdexp="${esc(r.exp)}" aria-expanded="false" title="مرّر أو اضغط لعرض كل التواريخ المسجّلة لهذا الصنف في ${esc(r.br)}">${fm(mCnt)} تواريخ بالفرع</button>` : ""}</span></div></div></td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}${mCnt > 1 ? `<button type="button" class="md-b" data-mdbr="${esc(r.br)}" data-mdcode="${esc(r.code)}" data-mdexp="${esc(r.exp)}" aria-expanded="false" title="مرّر أو اضغط لعرض كل التواريخ المسجّلة لهذا الصنف في ${esc(r.br)}">${fm(mCnt)} تواريخ بالفرع</button>` : ""}</span></div>${nePh(r.code, r.name)}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>
       </section>`;
