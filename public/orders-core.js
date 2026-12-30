@@ -61,10 +61,15 @@ export async function loadAllSales(s) {
   return null;
 }
 // items + today's stock of every pharmacy, with the 5-minute update on top. -> { branches, rules, cost (this user sees cost), px (prices as in «أرصدة وأسعار الأصناف», [item index, ...]), items: [{ c, n, k, bc, st, mo (sales a month), cl (movement), mn (minimum) }], time, inc: [open ICP transfers] }
+export const phThumb = (code, name, cls) => (code && window.EB_PHOTO) ? EB_PHOTO.thumb(code, name, cls) : "";
+export const phWrap = (code, name, html, cls) => (code && window.EB_PHOTO) ? EB_PHOTO.wrap(code, name, html, cls) : html;
+export const phInit = (s, onReady) => window.EB_PHOTO && EB_PHOTO.init ? EB_PHOTO.init(s, onReady) : Promise.resolve(null);
+
 export async function loadStock(s) {
   const f = await getDoc("inv_index"), stamp = val(f, "stamp"), hit = await EB_FAST.getData(s.uid, "inv");
   let D = hit && hit.stamp === stamp ? hit.data : null;
   if (!D) { D = await openStd(JSON.parse(val(f, "vault")), s.keys, s.uid); if (!D) return null; EB_FAST.setData(s.uid, "inv", { stamp, data: D }).catch(() => {}); }
+  if (D.ph) window.EB_PHOTO_DATA = () => D.ph;
   const st = new Map(D.stock.map(r => [r[0], r[1]])), more = new Map(D.stock.map(r => [r[0], r])); let L = null;
   try { const g = await getDoc("inv_live"); if (val(g, "base") === stamp && g.vault) L = await openStd(JSON.parse(val(g, "vault")), s.keys, s.uid); } catch (e) {}
   if (L) for (const [i, a] of L.s) st.set(i, a);

@@ -23,8 +23,48 @@
 @media print{.ph{display:none!important}}`;
     document.head.prepend(st);
   }
-  let src = null, keys = null, refs = null;
+  let src = null, keys = null, refs = null, fastPh = null, fastP = null;
   const FS = 'https://firestore.googleapis.com/v1/projects/easy-brand-pharmacy/databases/(default)/documents/dash/';
+  const FS_KEY = 'AIzaSyD96bvj4fblhHn5kb546xepydnPZ5-Kd8s';
+  const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+  // load D.ph for screens that do not fetch dash/inv_index themselves: checks EB_FAST cache first (0 network reads for branches),
+  // then falls back to reading inv_index in RAM only (never cached on device for cost sessions). No-op in demo mode.
+  function init(sess, onReady) {
+    if (window.EB_DEMO || !sess) return Promise.resolve(null);
+    if (window.EB_PHOTO_DATA && window.EB_PHOTO_DATA()) return Promise.resolve(window.EB_PHOTO_DATA());
+    if (fastPh) return Promise.resolve(fastPh);
+    if (!fastP) {
+      fastP = (async () => {
+        try {
+          if (window.EB_FAST && sess.uid) {
+            const hit = await EB_FAST.getData(sess.uid, 'inv');
+            const ph = hit && hit.data && hit.data.ph;
+            if (ph && ph.k && Array.isArray(ph.c)) { fastPh = ph; return ph; }
+          }
+          if (!sess.keys || !sess.keys.length) return null;
+          const hdr = window.EB_HDR ? await EB_HDR() : (sess.user ? { Authorization: 'Bearer ' + await sess.user.getIdToken() } : {});
+          const getD = async id => { const r = await fetch(FS + id + '?key=' + FS_KEY, { cache: 'no-store', headers: hdr }); if (!r.ok) throw 0; return (await r.json()).fields || {}; };
+          const f = await getD('inv_index'), idx = JSON.parse(f.vault.stringValue);
+          for (const pw of sess.keys) {
+            const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey', 'deriveBits']);
+            for (const e of idx.entries) {
+              const key = window.EB_FAST
+                ? await EB_FAST.deriveKey(sess.uid, pw, e.s, idx.iter, base)
+                : await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(e.s), iterations: idx.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+              try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.ci) }, key, b64(e.cc)); } catch (x) { continue; }
+              const parts = await Promise.all(e.parts.map(id => getD(id).then(d => d.part.stringValue)));
+              const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.i) }, key, b64(parts.join('')));
+              const d = JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+              if (d && d.ph && d.ph.k && Array.isArray(d.ph.c)) { fastPh = d.ph; return d.ph; }
+              return null;
+            }
+          }
+        } catch (e) {}
+        return null;
+      })();
+    }
+    return fastP.then(ph => { if (ph && typeof onReady === 'function') onReady(ph); return ph; });
+  }
   // «code.version.f» = a photo taken in a pharmacy («صوّر الأصناف»): sealed the same way, but in Firestore (dash/ph_*), so approving it needs
   // no new release of the app. One read per photo and device: the browser keeps it (cache eb-ph; still encrypted).
   async function stored(id) {
@@ -39,7 +79,7 @@
   async function cutOf(code, at) { if (!use()) return null; const d = await stored('phc_' + await hashed(`c${code}.${at}`)); return d && {u: await unseal(d.b), ok: [...d.f.ok.stringValue].map(x => x === '1'), best: +d.f.best.integerValue}; }
   const jobs = new Map(), done = new Map();   // ref -> promise of the picture's address / the address itself
   function use() {
-    const p = window.EB_PHOTO_DATA ? window.EB_PHOTO_DATA() : null; if (!p || !p.k || !Array.isArray(p.c)) return null;
+    const p = (window.EB_PHOTO_DATA ? window.EB_PHOTO_DATA() : null) || fastPh; if (!p || !p.k || !Array.isArray(p.c)) return null;
     if (src !== p) {
       if (!src || src.k !== p.k) { const raw = Uint8Array.from(p.k.match(/../g), x => parseInt(x, 16));
         keys = Promise.all([crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), crypto.subtle.importKey('raw', raw, {name: 'HMAC', hash: 'SHA-256'}, false, ['sign'])]); }
@@ -79,6 +119,7 @@
     return `<button type="button" class="ph ${esc(cls)}" data-ph="${esc(ref)}" data-nm="${esc(name)}" aria-label="تكبير صورة ${esc(name)}">${u ? img(u) : ''}</button>`;
   }
   function has(code) { const m = use(); return !!(m && m.has(String(code))); }
+  function wrap(code, name, html, cls = 'ph-sm') { const p = thumb(code, name, cls); return p ? `<div class="phw-e"><div>${html}</div>${p}</div>` : html; }
   const box = document.createElement('dialog'); box.className = 'phd'; box.setAttribute('aria-label', 'صورة الصنف');   // joins the page at the first press
   function open(b) {
     const ref = b.dataset.ph, u = done.get('l' + ref) || done.get('s' + ref);
@@ -91,5 +132,5 @@
   const onPhoto = e => e.target.closest && e.target.closest('button.ph');
   document.addEventListener('mousedown', e => { if (onPhoto(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('click', e => { const b = onPhoto(e); if (b) { e.preventDefault(); e.stopPropagation(); open(b); } }, true);
-  window.EB_PHOTO = {cell, thumb, has, cutOf};
+  window.EB_PHOTO = {cell, thumb, wrap, has, init, cutOf};
 })();

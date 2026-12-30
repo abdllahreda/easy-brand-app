@@ -111,6 +111,7 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(760px,calc(100vw - 20p
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -301,7 +302,8 @@ const months = c => c === Infinity ? "ما كانش بيتباع" : `<b class="n
 const WHY = { free: "بضاعة مجانية", early: "قبل سجل بيع كافي", new: "كان صنف جديد", none: "الرصيد يومها مش معروف" };
 const judge = r => r.why ? `<span class="mute">${WHY[r.why]}</span>` : r.extra ? '<span class="tg exp">ماكانش محتاج</span>' : r.big ? '<span class="tg">محتاج، بس الكمية كبيرة</span>' : '<span class="tg ok">كان محتاج</span>';
 const coming = r => { const p = r.place ?? ALL, q = (r.it.tr || []).filter(t => p === ALL || t[3] === p).reduce((s, t) => s + t[1], 0); return q > 0 && !r.d ? `<span class="tg way">في الطريق ${fq(q)}</span>` : ""; };
-const nameTd = (r, i) => `<td class="nmc" data-l="الصنف"><button class="nmb" type="button" data-d="${i}">${esc(r.it.n)}</button><span class="cd"><span class="num">${esc(r.it.c)}</span> · ${esc(r.it.k)}</span>${r.expired > 0 ? `<span class="tg exp">منتهي ${fq(r.expired)}</span>` : ""}${coming(r)}${r.after > 0 ? `<span class="tg ok">اتباع بعدها ${fq(r.after)}</span>` : ""}</td>`;
+const phWrap = (c, n, h) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h) : h;
+const nameTd = (r, i) => `<td class="nmc" data-l="الصنف">${phWrap(r.it.c, r.it.n, `<button class="nmb" type="button" data-d="${i}">${esc(r.it.n)}</button><span class="cd"><span class="num">${esc(r.it.c)}</span> · ${esc(r.it.k)}</span>${r.expired > 0 ? `<span class="tg exp">منتهي ${fq(r.expired)}</span>` : ""}${coming(r)}${r.after > 0 ? `<span class="tg ok">اتباع بعدها ${fq(r.after)}</span>` : ""}`)}</td>`;
 const COLS = { stag: ["الصنف", "آخر حركة", "*الكمية", "*التكلفة", "المورد", "المقترح"], over: ["الصنف", "البيع والكفاية", "*الزيادة", "*التكلفة", "المورد", "المقترح"], rebuy: ["الصنف", "راكد في", "*التكلفة", "اشتريناه في الفترة", "بيتباع في", "*كان ممكن نوفّره"], extra: ["الصنف", "الفاتورة", "*اشترينا", "*كان عندك يومها", "كان يكفي", "الحكم"] }; COLS.new = COLS.stag; COLS.move = ["الصنف", "الفرع المرسل", "الفرع المستلم", "*" + T("qty", "الكمية"), T("sale", "بيع المستلم"), T("lvl", "الحكم والملاحظات")];
 // how often one box is sold, in words; the sales of the last year, three months at a time, newest first
 const speed = v => v >= 1 ? `<b class="num">${fq(v)}</b> علبة في الشهر` : v > 0 ? `علبة كل <b class="num">${fq(1 / v)}</b> شهر` : "مفيش بيع";
@@ -513,6 +515,7 @@ async function excel(full) {
   if (S.owner || S.can("payables")) try { const x = await loadDefs(fs, db); TERMS = x.map; TYPE = x.type; KINDS = typesOf(x.defs); setGroups(KINDS); if (!TYPE) toast("افتح شاشة «الموردين وتعريفهم» مرة علشان تقسيمة الشركات المباشر تتسجل."); } catch (e) { toast("حالة الموردين المعدّلة من شاشة المستحقات غير متاحة الآن. المعروض من الشيت الأصلي."); }
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
   logAct("فتح حصر الرواكد والأوفر ستوك");
+  if (window.EB_PHOTO && EB_PHOTO.init) EB_PHOTO.init(S, render);
   render();
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };

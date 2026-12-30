@@ -102,6 +102,7 @@ nav.tabs a,nav.tabs b{flex:none;white-space:nowrap;font-size:15px;border-radius:
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -220,7 +221,8 @@ async function openDoc(id) {
   if (dlg.dataset.id !== id || !dlg.open) return;
   const ls = P && P.lines[id]; if (!ls) return show('<div class="empty">أصناف السند لسه ما وصلتش من جهاز الإدارة.</div>');
   const v = l => (l[3] + (U.vat ? l[4] : 0)) / 100;
-  show(`<div class="dt"><table class="stack"><thead><tr><th>الصنف</th><th>الباتش</th><th>الصلاحية</th><th class="n">الكمية</th><th class="n">تكلفة القطعة</th><th class="n">التكلفة ${taxT()}</th></tr></thead><tbody>${ls.map(l => { const t = P.it[l[0]], b = P.bl[l[1]] || ["", ""]; return `<tr><td data-l="الصنف"><b>${esc(t[1])}</b><br><small class="mute"><span class="num">${esc(t[0])}</span> · ${esc(D.cats[t[2]])}</small></td><td data-l="الباتش"><span class="num">${esc(b[0] || "—")}</span></td><td data-l="الصلاحية"><span class="num">${esc(b[1] || "—")}</span></td><td class="n" data-l="الكمية"><span class="num">${r1(l[2]).toLocaleString("en-US")}</span></td><td class="n" data-l="تكلفة القطعة"><span class="num">${l[2] ? n2(v(l) / l[2]) : "—"}</span>${l[5] ? '<br><span class="tg u">تقديري</span>' : ""}</td><td class="n" data-l="التكلفة">${N(n2(v(l)))}</td></tr>`; }).join("")}</tbody></table></div><div class="dsum"><span>عدد الأصناف <b class="num">${ls.length}</b></span><span>الإجمالي ${taxT()} <b class="num">${n2(ls.reduce((s, l) => s + v(l), 0))}</b></span></div>`);
+  const phW = (c, n, h) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h) : h;
+  show(`<div class="dt"><table class="stack"><thead><tr><th>الصنف</th><th>الباتش</th><th>الصلاحية</th><th class="n">الكمية</th><th class="n">تكلفة القطعة</th><th class="n">التكلفة ${taxT()}</th></tr></thead><tbody>${ls.map(l => { const t = P.it[l[0]], b = P.bl[l[1]] || ["", ""]; return `<tr><td data-l="الصنف">${phW(t[0], t[1], `<b>${esc(t[1])}</b><br><small class="mute"><span class="num">${esc(t[0])}</span> · ${esc(D.cats[t[2]])}</small>`)}</td><td data-l="الباتش"><span class="num">${esc(b[0] || "—")}</span></td><td data-l="الصلاحية"><span class="num">${esc(b[1] || "—")}</span></td><td class="n" data-l="الكمية"><span class="num">${r1(l[2]).toLocaleString("en-US")}</span></td><td class="n" data-l="تكلفة القطعة"><span class="num">${l[2] ? n2(v(l) / l[2]) : "—"}</span>${l[5] ? '<br><span class="tg u">تقديري</span>' : ""}</td><td class="n" data-l="التكلفة">${N(n2(v(l)))}</td></tr>`; }).join("")}</tbody></table></div><div class="dsum"><span>عدد الأصناف <b class="num">${ls.length}</b></span><span>الإجمالي ${taxT()} <b class="num">${n2(ls.reduce((s, l) => s + v(l), 0))}</b></span></div>`);
 }
 document.addEventListener("click", e => {
   const dlg = $("doc"); if (e.target === dlg || e.target.closest("[data-close]")) return dlg.close();
@@ -275,6 +277,7 @@ async function excel() {
   [, U.from, U.to] = presets()[1];
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
   logAct("فتح تقارير التحويلات");
+  if (window.EB_PHOTO && EB_PHOTO.init) EB_PHOTO.init(S);
   render();
 })();
 $("out").onclick = async () => { await logoutAll(); location.href = "./" + (window.EB_DEMO ? "?demo=1" : ""); };

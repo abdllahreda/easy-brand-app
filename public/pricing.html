@@ -95,6 +95,7 @@ details.how summary,td details summary{cursor:pointer;color:var(--g);font-size:1
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="sticky.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -235,9 +236,9 @@ function decision(x) {
 }
 const TH = (t, vat) => `<th>${t}<span class="tx">${vat ? "بالضريبة" : "بدون ضريبة"}</span></th>`;
 function row(x) {
-  const k = markOf(x);
+  const k = markOf(x), phW = (c, n, h) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h) : h;
   return `<tr class="${k && k.st !== "old" ? "done" : ""}">
-  <td class="nmc" data-l="الصنف"><span class="nm">${esc(x.it.n)}</span><span class="cd"><span class="num">${esc(x.it.c)}</span> · يبيع ${fq(x.mo)} في الشهر</span>${x.flags.map(f => `<span class="tg ${f}" title="${esc(FLAGS[f][1])}">${FLAGS[f][0]}</span>`).join("")}${x.idle ? '<span class="tg" title="لم يُبع منذ 90 يومًا وله رصيد">راكد 90 يوم</span>' : ""}</td>
+  <td class="nmc" data-l="الصنف">${phW(x.it.c, x.it.n, `<span class="nm">${esc(x.it.n)}</span><span class="cd"><span class="num">${esc(x.it.c)}</span> · يبيع ${fq(x.mo)} في الشهر</span>${x.flags.map(f => `<span class="tg ${f}" title="${esc(FLAGS[f][1])}">${FLAGS[f][0]}</span>`).join("")}${x.idle ? '<span class="tg" title="لم يُبع منذ 90 يومًا وله رصيد">راكد 90 يوم</span>' : ""}`)}</td>
   <td data-l="آخر 3 مشتريات (بالضريبة)">${purchases(x)}</td>
   <td data-l="سعر الجمهور (بدون ضريبة)">${prices(x)}</td>
   <td data-l="العرض">${offer(x)}</td>
@@ -395,6 +396,7 @@ async function todoSheet() {
   U.cat = D.cats[0]; [U.from, U.to] = range(U.cat);
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(D.data_time)}</span>`;
   logAct("فتح مراجعة التسعير");
+  if (window.EB_PHOTO && EB_PHOTO.init) EB_PHOTO.init(S, render);
   redraw();
   if (!MK_OK) toast("القرارات المحفوظة غير متاحة الآن. الأسعار والربحية تعمل عادي.");
 })();

@@ -4,7 +4,7 @@
 import { getSession, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { esc, fm, when, nrm, dq, BRS, allOrders, transfersOf, goneText } from "./orders-core.js";
+import { esc, fm, when, nrm, dq, BRS, allOrders, transfersOf, goneText, phWrap, phInit } from "./orders-core.js";
 import { groupOrders, BULK } from "./award-calc.js";
 import { cancelDlg, mayCancel } from "./bulk-cancel.js";
 
@@ -33,7 +33,7 @@ function trH(g) {
 }
 function detH(g) {
   const w = nrm(UI.q).split(" ").filter(Boolean), hit = x => w.length && w.every(y => nrm(x.n + " " + x.c).includes(y)), L = [...g.items].sort((a, b) => hit(b) - hit(a) || b.q - a.q), many = g.brs.length > 1;
-  return `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">${trH(g)}${L.length ? `<table class="L"><thead><tr><th>الصنف</th>${many ? g.brs.map(b => `<th>${esc(b)}</th>`).join("") : ""}<th>الكمية</th>${g.bulk ? "" : '<th style="width:34%">السبب</th>'}</tr></thead><tbody>${L.slice(0, UI.rows).map(x => `<tr><td class="w w0"><span class="nm">${esc(x.n)}</span><div class="small mute">${x.c ? esc(x.c) + " · " : ""}${esc(x.k)}${x.w ? ' <span class="tag t-warn">صنف جديد</span>' : ""}</div></td>${many ? g.brs.map(b => `<td class="n" data-l="${esc(b)}">${x.b[b] ? fm(x.b[b]) : "-"}</td>`).join("") : ""}<td class="n" data-l="الكمية"><b class="big">${fm(x.q)}</b></td>${g.bulk ? "" : `<td class="small" data-l="السبب">${esc(x.y || "-")}</td>`}</tr>`).join("")}</tbody></table>${L.length > UI.rows ? `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn s" data-a="rows">اعرض كمان (باقي ${fm(L.length - UI.rows)})</button></div>` : ""}` : '<p class="mute">مفيش أصناف للشراء، طلبات تحويل بس.</p>'}</div>`;
+  return `<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px">${trH(g)}${L.length ? `<table class="L"><thead><tr><th>الصنف</th>${many ? g.brs.map(b => `<th>${esc(b)}</th>`).join("") : ""}<th>الكمية</th>${g.bulk ? "" : '<th style="width:34%">السبب</th>'}</tr></thead><tbody>${L.slice(0, UI.rows).map(x => `<tr><td class="w w0">${phWrap(x.c, x.n, `<span class="nm">${esc(x.n)}</span><div class="small mute">${x.c ? esc(x.c) + " · " : ""}${esc(x.k)}${x.w ? ' <span class="tag t-warn">صنف جديد</span>' : ""}</div>`)}</td>${many ? g.brs.map(b => `<td class="n" data-l="${esc(b)}">${x.b[b] ? fm(x.b[b]) : "-"}</td>`).join("") : ""}<td class="n" data-l="الكمية"><b class="big">${fm(x.q)}</b></td>${g.bulk ? "" : `<td class="small" data-l="السبب">${esc(x.y || "-")}</td>`}</tr>`).join("")}</tbody></table>${L.length > UI.rows ? `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn s" data-a="rows">اعرض كمان (باقي ${fm(L.length - UI.rows)})</button></div>` : ""}` : '<p class="mute">مفيش أصناف للشراء، طلبات تحويل بس.</p>'}</div>`;
 }
 function rowH(g) {
   const op = UI.open === g.id, o = g.orders[0], d = g.st === "done" && o.revByName ? `. تعامل معاها ${o.revByName} ${when(o.revAt)}` : "";
@@ -68,5 +68,5 @@ document.addEventListener("input", e => { if (e.target.id === "sq") { UI.q = e.t
   $("home").href = dq("./"); S = await getSession();
   if (!S) return window.EB_FAST ? EB_FAST.redirectToLogin() : location.replace(dq("./"));
   if (S.kind === "blocked" || S.kind === "branch" || S.scope !== "all" || !["ord_rep", "ord_mgr", "ord_awd"].some(p => S.can(p))) return msg("ليس لديك صلاحية على هذه الشاشة.", "سجل طلبيات الفرع موجود في «اعمل طلبية الفرع».");
-  msg("جارٍ تحميل السجل…"); await load(); logAct("فتح سجل الطلبيات");
+  msg("جارٍ تحميل السجل…"); phInit(S, () => { if (UI.open) list(); }); await load(); logAct("فتح سجل الطلبيات");
 })();
