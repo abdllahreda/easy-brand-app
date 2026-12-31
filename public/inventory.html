@@ -248,15 +248,26 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .tbf-f label{font-size:12px;font-weight:700;color:var(--mute);margin:0}
 .tbf-f input,.tbf-f select{margin-top:0;min-height:38px;height:38px;padding:6px 10px;font-size:14px}
 .tbf-f select{padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tbf-br{flex:0 0 185px}.tbf-it{flex:1 1 260px}.tbf-qt{flex:0 0 76px}.tbf-nt{flex:0 0 205px;position:relative}
+.tbf-br{flex:0 0 170px}.tbf-it{flex:1 1 230px}.tbf-qt{flex:0 0 124px}.tbf-nt{flex:0 0 185px;position:relative}
 .tbf-go{flex:none;height:38px;min-height:38px;padding:0 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rq-qrow{display:flex;align-items:stretch;height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.rq-qrow:focus-within,.rq-qrow.hi{border-color:var(--br,var(--g));box-shadow:0 0 0 2px color-mix(in srgb,var(--br,var(--g)) 24%,transparent)}
+.rq-qrow input{flex:1 1 0;min-width:0;width:auto;height:100%;min-height:0;border:0;border-radius:0;padding:0 2px;background:transparent;text-align:center;font-weight:700;-moz-appearance:textfield}
+.rq-qrow input:focus{outline:none}
+.rq-qrow input::-webkit-outer-spin-button,.rq-qrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rq-qb{flex:none;width:36px;height:100%;border:0;background:color-mix(in srgb,var(--br,var(--g)) 9%,var(--bg));color:var(--br,var(--g));font:inherit;font-size:19px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s,transform .1s}
+.rq-qb:disabled{cursor:not-allowed;opacity:.45}
+.rq-qb:first-child{border-inline-end:1px solid var(--line)}
+.rq-qb:last-child{border-inline-start:1px solid var(--line)}
+@media(hover:hover){.rq-qb:hover:not(:disabled){background:color-mix(in srgb,var(--br,var(--g)) 18%,var(--bg))}}
+.rq-qb:active:not(:disabled){transform:scale(.92);background:color-mix(in srgb,var(--br,var(--g)) 24%,var(--bg))}
 .tbf-nt-pop{display:none;position:absolute;inset-inline-end:0;top:100%;padding-top:6px;z-index:45;width:min(295px,88vw)}
 .tbf-nt:hover .tbf-nt-pop,.tbf-nt:focus-within .tbf-nt-pop{display:block}
 .tbf-nt-box{background:light-dark(#fff,#172925);border:1.5px solid light-dark(var(--line),#355249);border-radius:12px;box-shadow:0 10px 28px light-dark(#0003,#0009);padding:8px;display:flex;flex-wrap:wrap;gap:5px}
 .tbf-nt-box .tb-qc{background:light-dark(color-mix(in srgb,var(--br,var(--g)) 11%,var(--card)),color-mix(in srgb,var(--br,var(--g)) 30%,#1b2f2a));color:var(--brt,var(--gt));border:1px solid light-dark(color-mix(in srgb,var(--br,var(--g)) 24%,transparent),color-mix(in srgb,var(--br,var(--g)) 55%,#ffffff28))}
 .tbf-nt-box .tb-qc:hover{filter:brightness(1.08)}
 .tbf-nt-box .tb-qc.on{background:var(--br,var(--g));color:#fff;border-color:var(--br,var(--g))}
-@media(max-width:640px){.tbf-br,.tbf-it,.tbf-nt,.tbf-go{flex:1 1 100%}.tbf-qt{flex:0 0 96px}.tbf-nt-pop{inset-inline-start:0;inset-inline-end:auto}.tb-ant,.tb-as{max-width:none;width:100%}}
+@media(max-width:640px){.tbf-br,.tbf-it,.tbf-nt,.tbf-go{flex:1 1 100%}.tbf-qt{flex:0 0 132px}.rq-qb{width:38px}.rq-qrow input{font-size:16px}.tbf-nt-pop{inset-inline-start:0;inset-inline-end:auto}.tb-ant,.tb-as{max-width:none;width:100%}}
 .tb-aq{width:70px;min-height:36px;height:36px;padding:4px 6px;text-align:center;font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 .tb-as{min-height:36px;height:36px;padding:4px 8px;font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb-usub{margin-top:3px;font-size:11px;line-height:1.35;color:var(--mute)}
@@ -1018,7 +1029,17 @@ function pickSug(i) {
       const best = branchOpts(i, forB).find(o => o.surplus);
       RQ.defTo = best ? best.b : ''; RQ.autoTo = true;
     }
-    render(); if ($('rq_def_qty')) $('rq_def_qty').focus(); return;
+    render();
+    const isTouch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || innerWidth <= 640;
+    if ($('rq_def_qty')) {
+      if (isTouch) {
+        const qr = $('rq_def_qty').closest('.rq-qrow');
+        if (qr) { qr.classList.add('hi'); setTimeout(() => qr.classList.remove('hi'), 1100); qr.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+      } else {
+        $('rq_def_qty').focus(); $('rq_def_qty').select && $('rq_def_qty').select();
+      }
+    }
+    return;
   }
   Q.q = D.items[i][1]; LIMIT = {}; render();
 }
@@ -1150,17 +1171,32 @@ function render() {
     keepFocus();
   };
   if ($('rq_def_to')) $('rq_def_to').onchange = e => { RQ.defTo = e.target.value; RQ.autoTo = !RQ.defTo; if (RQ.pick != null) render(); };
+  const syncRqQty = valStr => {
+    RQ.defQty = String(valStr);
+    const q = Math.floor(+RQ.defQty) || 0;
+    if ($('rq_q_dec')) $('rq_q_dec').disabled = !(q > 1);
+    const zw = $('rq_zwarn');
+    if (zw) {
+      const st = +zw.dataset.zst, zb = zw.dataset.zb;
+      zw.textContent = st <= 0 ? `⚠ رصيد ${zb} حاليًا 0.` : q >= st ? `⚠ تنبيه تصفير رصيد: طلب ${fm(q)} سيُصفّر رصيد ${zb} (رصيده الحالي ${fm(st)}).` : '';
+    }
+  };
   if ($('rq_def_qty')) {
-    $('rq_def_qty').oninput = e => {
-      RQ.defQty = e.target.value;
-      const zw = $('rq_zwarn');
-      if (zw) {
-        const st = +zw.dataset.zst, zb = zw.dataset.zb, q = Math.floor(+RQ.defQty) || 0;
-        zw.textContent = st <= 0 ? `⚠ رصيد ${zb} حاليًا 0.` : q >= st ? `⚠ تنبيه تصفير رصيد: طلب ${fm(q)} سيُصفّر رصيد ${zb} (رصيده الحالي ${fm(st)}).` : '';
-      }
-    };
+    $('rq_def_qty').oninput = e => syncRqQty(e.target.value);
     $('rq_def_qty').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trSend(); } };
   }
+  if ($('rq_q_inc')) $('rq_q_inc').onclick = () => {
+    const cur = Math.floor(+RQ.defQty);
+    const next = Math.min(100000, isFinite(cur) && cur > 0 ? cur + 1 : 1);
+    if ($('rq_def_qty')) $('rq_def_qty').value = String(next);
+    syncRqQty(next);
+  };
+  if ($('rq_q_dec')) $('rq_q_dec').onclick = () => {
+    const cur = Math.floor(+RQ.defQty);
+    const next = isFinite(cur) && cur > 1 ? cur - 1 : 1;
+    if ($('rq_def_qty')) $('rq_def_qty').value = String(next);
+    syncRqQty(next);
+  };
   if ($('rq_def_note')) { $('rq_def_note').oninput = e => { RQ.defNote = e.target.value; }; $('rq_def_note').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); trSend(); } }; }
   $('body').querySelectorAll('[data-rq-qn]').forEach(b => b.onmousedown = e => { e.preventDefault(); const v = b.dataset.rqQn; RQ.defNote = RQ.defNote === v ? '' : v; if ($('rq_def_note')) $('rq_def_note').value = RQ.defNote; render(); });
   if ($('rq_send')) $('rq_send').onclick = () => trSend();
@@ -3674,7 +3710,7 @@ function rqForm(forB) {
     ${view === 'all' ? `<div class="tbf-f tbf-br"><select id="rq_for" aria-label="الفرع الطالب"><option value="">الفرع الطالب...</option>${BN.map(b => `<option value="${esc(b)}" ${b === RQ.for ? 'selected' : ''}>${esc(brLbl(b))}</option>`).join('')}</select></div>` : ''}
     <div class="tbf-f tbf-br"><select id="rq_def_to" aria-label="الفرع الراسل"><option value="">${pi != null ? 'اختر الفرع الراسل...' : 'الفرع: تلقائي (★)'}</option>${pOpts.map(o => `<option value="${esc(o.b)}" ${o.b === RQ.defTo ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 26)}</option>`).join('')}</select></div>
     <div class="tbf-f tbf-it"><span class="srow"><input type="search" id="rq_q" placeholder="ابحث بالصنف أو الكود أو الباركود..." value="${esc(RQ.txt)}" aria-label="كود الصنف أو الباركود أو اسمه">${EB_SCAN.button('scan_rq')}</span></div>
-    <div class="tbf-f tbf-qt"><input type="number" id="rq_def_qty" min="1" step="1" inputmode="numeric" value="${esc(RQ.defQty)}" title="الكمية" aria-label="الكمية" style="text-align:center;font-weight:700"></div>
+    <div class="tbf-f tbf-qt"><div class="rq-qrow"><button type="button" class="rq-qb" id="rq_q_inc" aria-label="زيادة الكمية 1" title="زيادة 1">+</button><input type="number" id="rq_def_qty" min="1" max="100000" step="1" inputmode="numeric" value="${esc(RQ.defQty)}" title="الكمية" aria-label="الكمية"><button type="button" class="rq-qb" id="rq_q_dec" aria-label="إنقاص الكمية 1" title="إنقاص 1" ${!(Math.floor(+RQ.defQty) > 1) ? 'disabled' : ''}>−</button></div></div>
     <div class="tbf-f tbf-nt"><input type="text" id="rq_def_note" maxlength="300" placeholder="ملاحظة (اختياري)..." autocomplete="off" value="${esc(RQ.defNote)}" aria-label="ملاحظة"><div class="tbf-nt-pop" aria-label="ملاحظات سريعة"><div class="tbf-nt-box">${Q_NOTES.map(qn => `<button type="button" class="tb-qc${RQ.defNote === qn ? ' on' : ''}" data-rq-qn="${esc(qn)}">${esc(qn)}</button>`).join('')}</div></div></div>
     <button type="button" class="b2 tbf-go" style="background:var(--br)" id="rq_send">+ تسجيل الطلب</button>
    </div>
