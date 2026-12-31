@@ -22,10 +22,10 @@ export function slipModel(x, k, month) {
   return { m: month, name: e.name, code: e.code, place: v.place || e.br, groups: L, notes, dedNote: v.dedNote || "", total: x.total, ded: x.ded, net: x.net };
 }
 
-// where the «النسبة المستحقة» cells are on the drawn slip, as fractions of the picture (same order as x.parts: list, then commission)
-export function shareCells(M) {
+// where the cells the owner may edit are on the drawn slip, as fractions of the picture: «النسبة المستحقة» (same order as x.parts: list, then commission) and the admin allowance
+export function slipCells(M) {
   const W = 926, H = 34, all = 58 + 12 + 84 + M.groups.reduce((a, s) => a + s.rows.length, 0) * H + 3 * 40 + (M.notes.length ? 54 + M.notes.length * 27 : 0) + 8, out = []; let y = 58 + 12 + 84;
-  for (const s of M.groups) for (const r of s.rows) { if (r[0] === "النسبة المستحقة") out.push({ left: 175 / W, top: y / all, width: 175 / W, height: H / all }); y += H; }
+  for (const s of M.groups) for (const r of s.rows) { if (r[0] === "النسبة المستحقة" || (s.label === "أخرى" && r === s.rows[0])) out.push({ adm: s.label === "أخرى", left: s.label === "أخرى" ? 0 : 175 / W, top: y / all, width: 175 / W, height: H / all }); y += H; }
   return out;
 }
 
