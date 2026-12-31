@@ -65,7 +65,7 @@
     const id = size + ref; if (jobs.has(id)) return jobs.get(id);
     const j = (async () => {
       // the name is made from the code and its version («code» alone = version 1); f only says where the picture is
-      const far = ref.endsWith('.f'), name = await hashed(size + (far ? ref.slice(0, -2) : ref)); let b;
+      const far = ref.endsWith('.f'), name = await hashed(size + (far ? ref.slice(0, -2).replace(/\.1$/, '') : ref)); let b;
       if (far) { const d = await stored('ph_' + name); if (!d) throw new Error('photo 404'); b = d.b; }
       else { const r = await fetch('ph/' + name + '.bin'); if (!r.ok) throw new Error('photo ' + r.status); b = await r.arrayBuffer(); }
       const u = await unseal(b);
