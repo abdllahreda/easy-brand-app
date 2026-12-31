@@ -160,6 +160,13 @@ select optgroup option{font-weight:500;color:var(--ink);background:var(--card)}
 .srev-bat{height:30px;padding:0 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;max-width:130px}
 .b2.warn{background:light-dark(#c2410c,#ea580c);color:#fff}
 .srev-note{background:color-mix(in srgb,var(--br,var(--g)) 6%,var(--card));border:1px solid var(--line);border-inline-start:3px solid var(--br,var(--g));border-radius:12px;padding:9px 13px;margin-bottom:10px;font-size:12.5px;color:var(--ink);line-height:1.5}
+.srev-hint{margin-top:3px;font-size:10.5px;font-weight:700;color:var(--okt)}
+.srev-hint.wh{color:var(--mute)}
+.srev-vno{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:var(--bg);border:1px solid var(--line);color:var(--ink);margin-top:3px}
+.srev-vno.open{background:light-dark(#fef3c7,#3a2d0f);border-color:light-dark(#fcd34d,#7a5c14);color:light-dark(#92400e,#ffd97d)}
+.srev-vno.done{background:light-dark(#e6f4ea,#143022);border-color:light-dark(#a7f3d0,#1f5c3e);color:light-dark(#166534,#86efac)}
+.srev-add-h{margin-top:3px;font-size:11px;font-weight:700;color:light-dark(#6d28d9,#d8b4fe)}
+.wh-b{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:light-dark(#f3e8ff,#2a1842);color:light-dark(#6d28d9,#d8b4fe);border:1px solid light-dark(#d8b4fe,#6d28d9);white-space:nowrap}
 
 /* Group cards & tables (Layer 1 sticky headers — NO backdrop-filter on repeating cards for 60 FPS) */
 .tb-grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:13px;overflow:clip}
@@ -403,7 +410,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
         <ul>
           <li>اضغط على <b>الكمية</b> أو أزرار <b>+ / −</b> لتعديلها، وعلى <b>أيقونة القلم</b> لإضافة أو تعديل ملاحظة، وعلى <b>سلة الحذف</b> للإزالة (مع زر <b>تراجع</b> فوري).</li>
           <li>فلتر حسب <b>القسم</b> و<b>الشهر</b> أو اختر <b>«📅 فترة (من – إلى)»</b> لعرض مدى شهور محدد، مع إمكانية الترتيب بالأقرب انتهاءً أو الأبجدية أو الأكبر كمية.</li>
-          <li><b>🔔 مراجعة المبيعات:</b> يظهر الأصناف المسجّلة قريب صلاحية التي بِيع منها آخر 7 أيام — اختر <b>«✓ من القريب»</b> للخصم التلقائي (FEFO)، أو <b>«✗ من البعيد»</b> لإغلاق التنبيه حتى البيع القادم.</li>
+          <li><b>🔔 مراجعة المبيعات والتحويلات:</b> يعرض 3 أقسام واضحة: (1) <b>وارد قريب صلاحية من الفروع</b> لتأكيد إضافته لجردك بضغطة واحدة على نفس التاريخ، (2) <b>التحويلات الصادرة على ICP</b> لتحديد هل حوّلت من القريب (مع إمكانية تقسيم الكمية بين أكثر من تاريخ) أو من البعيد فيُخصم منك ويظهر تنبيه تسجيل للفرع المستلم (وللمستودعات يُخصم منك فقط)، (3) <b>المبيعات</b> لخصمها تلقائيًا (FEFO) أو تأكيد بيعها من البعيد.</li>
           <li><b>♻️ فرص التصريف (باقي الفروع):</b> يعرض الأصناف القريبة لدى الفروع الأخرى التي يستطيع فرعك تصريفها — اضغط <b>«♻️ اطلبه للتصريف»</b> لإرسال طلب تحويل فوري يظهر في «تحويلات الفروع».</li>
         </ul>
       </div>
@@ -415,7 +422,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 
 <script type="module">
 import { getSession, getFastSession, logoutAll, logAct } from "./auth.js";
-import { EB_NE, neKey, srevKey } from "./nearexpiry.js";
+import { EB_NE, neKey, srevKey, trOutKey, trInKey } from "./nearexpiry.js";
 import "./transfers.js";
 
 const $ = id => document.getElementById(id);
@@ -672,8 +679,9 @@ function applyLiveOverlay(live) {
   LIVE_T = live.data_time || "";
   LIVE_DAY = live.day || "";
   LIVE_RS = Array.isArray(live.rs) ? live.rs.slice() : null;
+  LIVE_INC = Array.isArray(live.inc) ? live.inc : (D && Array.isArray(D.inc) ? D.inc : null);
   if (D) D._liveTime = LIVE_T || D._liveTime || "";
-  // In DEMO mode, ensure seeded الزاهر items have realistic daily sales so Sales Review is immediately testable
+  // In DEMO mode, ensure seeded الزاهر items have realistic daily sales & ICP transfers so Review is immediately testable
   if (window.EB_DEMO && D.branches) {
     if (!LIVE_DAY) {
       const n = new Date();
@@ -686,6 +694,13 @@ function applyLiveOverlay(live) {
     if (zIdx >= 0 && i1 != null && !hasSale(i1, zIdx)) rs.push([i1, [[0, zIdx, 2]]]);
     if (zIdx >= 0 && i2 != null && !hasSale(i2, zIdx)) rs.push([i2, [[1, zIdx, 1]]]);
     LIVE_RS = rs;
+    if (!LIVE_INC) {
+      const nowMs = Date.now();
+      LIVE_INC = [
+        { no: "ICP-26-9101", from: "الزاهر", to: "جعرانة", at: nowMs - 2 * 3600000, by: "د. عبدالله", st: "open", items: [["9999999", 5]] },
+        { no: "ICP-26-9102", from: "الزاهر", to: "المستودع الرئيسي", at: nowMs - 26 * 3600000, by: "د. عبدالله", st: "done", items: [["9001099", 2]] },
+      ];
+    }
   }
 }
 
@@ -694,11 +709,11 @@ let SESS = null, D = null, ITEMS = [], NRM_ITEMS = [], CODE_MAP = new Map(), STO
 window.EB_PHOTO_DATA = () => D && D.ph;
 const nePh = (code, name, cls) => window.EB_PHOTO ? EB_PHOTO.thumb(code, name, cls) : "";
 let ROWS = [], SREV = {}, TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
-let LIVE_RS = null, LIVE_DAY = "", LIVE_T = "";
+let LIVE_RS = null, LIVE_INC = null, LIVE_DAY = "", LIVE_T = "";
 const ALLOWED_YMS = upcomingMonths(18, 2); // up to 18 months, capped at 2 calendar years (current + next)
 const FORM = { forBr: "", txt: "", pick: null, exp: "", expAuto: "", qty: "1", note: "", dup: null };
-const UI = { tab: "mine", oppMode: "fit", oppBr: "all", srevWin: 7, srevBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
-const OPP_QTY = {}, SREV_QTY = {}, SREV_BAT = {};
+const UI = { tab: "mine", oppMode: "fit", oppBr: "all", srevSec: "all", srevWin: 7, srevBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
+const OPP_QTY = {}, SREV_QTY = {}, SREV_BAT = {}, TRO_QTY = {}, TRO_BAT = {}, TRI_QTY = {};
 
 const isAllSess = () => !!(SESS && (SESS.owner || SESS.scope === "all"));
 const canEditBr = br => !!(SESS && (SESS.owner || SESS.scope === "all" || SESS.scope === br));
@@ -1346,7 +1361,7 @@ function salesReviewData(scopeView) {
   for (const br of branches) {
     const map = SREV[br] || {};
     for (const v of Object.values(map)) {
-      if (!v || !(v.far > 0) || (v.day && v.day < cut7)) continue;
+      if (!v || (v.kind && v.kind !== "sale") || !(v.far > 0) || (v.day && v.day < cut7)) continue;
       const info = byBrCode.get(br + "|" + String(v.code));
       farLog.push({
         br,
@@ -1364,6 +1379,254 @@ function salesReviewData(scopeView) {
   }
   farLog.sort((a, b) => b.day.localeCompare(a.day) || (b.at || 0) - (a.at || 0) || brRank(a.br) - brRank(b.br));
   return { pending, farLog };
+}
+
+function parseIncTs(v) {
+  if (typeof v === "number" && isFinite(v)) return v > 1e12 ? v : v * 1000;
+  if (typeof v === "string" && v.trim()) {
+    const p = Date.parse(v.trim().replace(" ", "T"));
+    if (isFinite(p)) return p;
+  }
+  return 0;
+}
+function parseIncBr(v) {
+  if (typeof v === "number" && D && D.branches && D.branches[v]) return D.branches[v];
+  return String(v || "").trim();
+}
+function parseLiveIncVouchers() {
+  if (!Array.isArray(LIVE_INC)) return [];
+  const out = [];
+  for (const v of LIVE_INC) {
+    if (!v) continue;
+    const isArr = Array.isArray(v);
+    const no = String(isArr ? (v[0] ?? "") : (v.no ?? v.id ?? "")).trim();
+    const from = parseIncBr(isArr ? v[1] : (v.from ?? v.f));
+    const to = parseIncBr(isArr ? v[2] : (v.to ?? v.t));
+    const at = parseIncTs(isArr ? v[3] : (v.at ?? v.date));
+    const rawItems = (isArr ? v[5] : v.items) || [];
+    const rawSt = isArr ? v[6] : (v.st ?? v.status ?? v.rec ?? v.received);
+    const recAt = parseIncTs(isArr ? v[7] : (v.recAt ?? v.rec_at));
+    const received = rawSt === true || rawSt === 1 || rawSt === "done" || rawSt === "received" || rawSt === "تم الاستلام" || !!recAt;
+    if (!no || !from || !to) continue;
+    const items = [];
+    for (const r of rawItems) {
+      if (!r) continue;
+      let idx = -1, code = "", name = "", qty = 0;
+      if (Array.isArray(r)) {
+        if (typeof r[0] === "number" && ITEMS[r[0]]) { idx = r[0]; code = String(ITEMS[idx][0]); name = String(ITEMS[idx][1]); }
+        else { code = String(r[0] ?? "").trim(); idx = CODE_MAP.has(code) ? CODE_MAP.get(code) : -1; name = String(r[2] || (idx >= 0 ? ITEMS[idx][1] : code)); }
+        qty = rq(r[1] || 0);
+      } else {
+        if (typeof r.i === "number" && ITEMS[r.i]) { idx = r.i; code = String(ITEMS[idx][0]); name = String(ITEMS[idx][1]); }
+        else { code = String(r.code ?? "").trim(); idx = CODE_MAP.has(code) ? CODE_MAP.get(code) : -1; name = String(r.name || (idx >= 0 ? ITEMS[idx][1] : code)); }
+        qty = rq(r.qty || 0);
+      }
+      if (!(qty > 0) || !code) continue;
+      items.push({ idx, code, name, qty });
+    }
+    if (items.length) out.push({ no, from, to, at, received, items });
+  }
+  return out;
+}
+
+function transferReviewData(scopeView) {
+  const branches = scopeView === "all" ? BRS : [scopeView];
+  const brSet = new Set(branches);
+  const allBrSet = new Set(BRS);
+  const byBrCode = new Map();
+  for (const r of ROWS) {
+    const k = r.br + "|" + String(r.code);
+    let e = byBrCode.get(k);
+    if (!e) { e = { batches: [], totQty: 0, minAtDay: "" }; byBrCode.set(k, e); }
+    e.batches.push(r);
+    e.totQty = rq(e.totQty + r.qty);
+    const ad = msToIsoDay(r.at);
+    if (ad && (!e.minAtDay || ad < e.minAtDay)) e.minAtDay = ad;
+  }
+  for (const e of byBrCode.values()) e.batches.sort((a, b) => a.exp.localeCompare(b.exp));
+
+  const baseDay = LIVE_DAY || isoDayOffset("", 0);
+  const cut14 = isoDayOffset(baseDay, 14);
+  const trOut = [];
+  for (const v of parseLiveIncVouchers()) {
+    if (!brSet.has(v.from)) continue;
+    const vDay = v.at ? msToIsoDay(v.at) : baseDay;
+    if (vDay && vDay < cut14) continue;
+    // Merge duplicate code lines within the same voucher
+    const byCode = new Map();
+    for (const x of v.items) {
+      const prev = byCode.get(x.code);
+      if (prev) prev.qty = rq(prev.qty + x.qty);
+      else byCode.set(x.code, { ...x });
+    }
+    for (const x of byCode.values()) {
+      const info = byBrCode.get(v.from + "|" + x.code);
+      if (!info) continue;
+      if (!window.EB_DEMO && info.minAtDay && vDay && vDay < info.minAtDay) continue;
+      const sk = trOutKey(v.no, x.code);
+      const rev = SREV[v.from] && SREV[v.from][sk];
+      const reviewed = rev ? rq(rev.reviewed || 0) : 0;
+      const unrev = rq(x.qty - reviewed);
+      if (!(unrev > 0.005)) continue;
+      const it = x.idx >= 0 ? ITEMS[x.idx] : null;
+      const st = stockOf(x.code, v.from);
+      trOut.push({
+        key: v.from + "|" + v.no + "|" + x.code,
+        br: v.from,
+        to: v.to,
+        toBr: allBrSet.has(v.to),
+        no: v.no,
+        day: vDay || baseDay,
+        at: v.at,
+        received: v.received,
+        code: x.code,
+        name: String((it && it[1]) || x.name || info.batches[0].name),
+        bc: String((it && it[3]) || "").split("|")[0] || info.batches[0].bc || "",
+        cat: String((it && it[2]) || info.batches[0].cat || "أخرى"),
+        qty: x.qty,
+        reviewed,
+        ded: rev ? rq(rev.ded || 0) : 0,
+        far: rev ? rq(rev.far || 0) : 0,
+        unrev,
+        batches: info.batches,
+        totNeQty: info.totQty,
+        sysSt: st ? st.st : null,
+      });
+    }
+  }
+  trOut.sort((a, b) => (b.at || 0) - (a.at || 0) || brRank(a.br) - brRank(b.br) || a.batches[0].exp.localeCompare(b.batches[0].exp));
+
+  // Incoming near-expiry handoffs confirmed by sending branches targeting branch(es) in scopeView
+  const trIn = [];
+  for (const [fromBr, map] of Object.entries(SREV || {})) {
+    if (!map || typeof map !== "object") continue;
+    for (const v of Object.values(map)) {
+      if (!v || v.kind !== "tro" || !v.toBr || !brSet.has(v.to) || !Array.isArray(v.batches) || !v.batches.length) continue;
+      if (v.to === fromBr) continue;
+      for (const b of v.batches) {
+        if (!b || !b.exp || !(b.qty > 0)) continue;
+        const ik = trInKey(fromBr, v.no, v.code, b.exp);
+        const rec = SREV[v.to] && SREV[v.to][ik];
+        const confirmed = rec ? rq(rec.confirmed || 0) : 0;
+        const unconf = rq(b.qty - confirmed);
+        if (!(unconf > 0.005)) continue;
+        const idx = CODE_MAP.has(String(v.code)) ? CODE_MAP.get(String(v.code)) : -1;
+        const it = idx >= 0 ? ITEMS[idx] : null;
+        const ex = existingFor(v.to, v.code, b.exp);
+        trIn.push({
+          key: v.to + "|" + fromBr + "|" + v.no + "|" + v.code + "|" + b.exp,
+          br: v.to,
+          from: fromBr,
+          no: v.no,
+          day: v.day,
+          at: v.at,
+          byName: v.byName || "",
+          code: String(v.code),
+          name: String((it && it[1]) || v.name || v.code),
+          bc: String((it && it[3]) || "").split("|")[0] || v.bc || "",
+          cat: String((it && it[2]) || v.cat || "أخرى"),
+          exp: b.exp,
+          sentQty: rq(b.qty),
+          confirmed,
+          unconf,
+          existingQty: ex ? rq(ex.qty) : 0,
+        });
+      }
+    }
+  }
+  trIn.sort((a, b) => (b.at || 0) - (a.at || 0) || brRank(a.br) - brRank(b.br) || a.exp.localeCompare(b.exp));
+  return { trOut, trIn };
+}
+
+async function trOutCommit(row, mode, btn) {
+  if (!row || !canEditBr(row.br)) return toast("لا توجد صلاحية للتعديل على هذا الفرع.");
+  const k = row.key;
+  let dedQty = 0, farQty = 0;
+  if (mode === "near") {
+    const rawIn = TRO_QTY[k] != null ? TRO_QTY[k] : Math.min(row.unrev, row.totNeQty);
+    const val = rq(rawIn);
+    if (!(isFinite(val) && val > 0)) return toast("اكتب كمية صحيحة أكبر من صفر.");
+    if (val > row.unrev + 0.005) return toast(`الكمية المدخلة أكبر من المتبقي في الإذن (${fq(row.unrev)}).`);
+    dedQty = rq(Math.min(val, row.totNeQty));
+  } else {
+    dedQty = 0;
+    farQty = row.unrev;
+  }
+  const batchId = mode === "near" ? (TRO_BAT[k] || "") : "";
+  const byName = String((SESS && SESS.name) || "").slice(0, 80);
+  if (btn) { btn.disabled = true; btn.textContent = "جارٍ الحفظ…"; }
+  try {
+    const snap = await EB_NE.reviewTransferOut(row.br, {
+      no: row.no,
+      day: row.day,
+      to: row.to,
+      toBr: row.toBr,
+      code: row.code,
+      name: row.name,
+      bc: row.bc,
+      cat: row.cat,
+      qty: row.qty,
+      dedQty,
+      farQty,
+      batchId,
+      byName,
+    });
+    delete TRO_QTY[k];
+    delete TRO_BAT[k];
+    logAct((mode === "near" ? "خصم تحويل قريب صلاحية: " : "تحويل من تاريخ بعيد: ") + row.code);
+    let msg = "";
+    if (mode === "near") {
+      const bLbl = (snap.dedBatches || []).map(x => `${fmtYm(x.exp)} (${fq(x.qty)})`).join(" + ");
+      const destMsg = row.toBr ? ` — وظهر تنبيه التسجيل عند فرع ${row.to} ✓` : " (مرتجع مستودع — خُصم من فرعك فقط) ✓";
+      msg = snap.remUnrev > 0.005
+        ? `تم خصم ${fq(snap.actualDed)} [${bLbl}] — متبقي ${fq(snap.remUnrev)} على الإذن للمراجعة${row.toBr ? ` (وظهر الوارد عند ${row.to})` : ""}.`
+        : `تم خصم ${fq(snap.actualDed)} [${bLbl}] من جردك${snap.autoFar > 0 ? ` (و${fq(snap.autoFar)} من البعيد)` : ""}${destMsg}`;
+    } else {
+      msg = `تم تسجيل تحويل «${row.name}» (${fq(row.unrev)}) من التاريخ البعيد — لن يُخصم من جردك.`;
+    }
+    toast(msg, () => EB_NE.restoreReview(row.br, snap));
+  } catch (e) {
+    toast("تعذّر حفظ مراجعة التحويل. تأكد من الاتصال بالإنترنت.");
+  }
+  render();
+}
+
+async function trInCommit(row, mode, btn) {
+  if (!row || !canEditBr(row.br)) return toast("لا توجد صلاحية للتعديل على هذا الفرع.");
+  const k = row.key;
+  let acceptQty = 0;
+  if (mode === "accept") {
+    const rawIn = TRI_QTY[k] != null ? TRI_QTY[k] : row.unconf;
+    const val = rq(rawIn);
+    if (!(isFinite(val) && val > 0)) return toast("اكتب كمية صحيحة أكبر من صفر.");
+    acceptQty = val;
+  }
+  const byName = String((SESS && SESS.name) || "").slice(0, 80);
+  if (btn) { btn.disabled = true; btn.textContent = "جارٍ الحفظ…"; }
+  try {
+    const snap = await EB_NE.confirmTransferIn(row.br, {
+      from: row.from,
+      no: row.no,
+      day: row.day,
+      code: row.code,
+      name: row.name,
+      bc: row.bc,
+      cat: row.cat,
+      exp: row.exp,
+      sentQty: row.sentQty,
+      acceptQty,
+      byName,
+    });
+    delete TRI_QTY[k];
+    logAct((mode === "accept" ? "تأكيد وارد قريب صلاحية: " : "تجاهل وارد قريب صلاحية: ") + row.code);
+    const msg = mode === "accept"
+      ? `تم إضافة ${fq(snap.accepted)} علبة من «${row.name}» (${fmtYm(row.exp)}) إلى جرد ${row.br} ✓`
+      : `تم تجاهل تنبيه وارد «${row.name}» (${fmtYm(row.exp)}).`;
+    toast(msg, () => EB_NE.restoreReview(row.br, snap));
+  } catch (e) {
+    toast("تعذّر حفظ تأكيد الوارد. تأكد من الاتصال بالإنترنت.");
+  }
+  render();
 }
 
 async function srevCommit(row, mode, btn) {
@@ -1434,15 +1697,16 @@ function render() {
   const isOpps = !all && UI.tab === "opps";
   const isSrev = UI.tab === "srev";
   $("title").textContent = all
-    ? (isSrev ? "مراجعة مبيعات قريب الصلاحية: كل الفروع" : "جرد قريب الصلاحية: كل الفروع")
-    : (isOpps ? `فرص تصريف قريب الصلاحية: صيدلية ${view}` : isSrev ? `مراجعة مبيعات قريب الصلاحية: صيدلية ${view}` : `جرد قريب الصلاحية: صيدلية ${view}`);
+    ? (isSrev ? "مراجعة مبيعات وتحويلات قريب الصلاحية: كل الفروع" : "جرد قريب الصلاحية: كل الفروع")
+    : (isOpps ? `فرص تصريف قريب الصلاحية: صيدلية ${view}` : isSrev ? `مراجعة مبيعات وتحويلات قريب الصلاحية: صيدلية ${view}` : `جرد قريب الصلاحية: صيدلية ${view}`);
   $("meta").innerHTML = D ? `بيانات الأصناف <span class="num">${esc(D._liveTime || D.data_time || "")}</span> · <span class="num">${fm(ITEMS.length)}</span> صنف` : "";
 
   const scoped = scopedRows(), rows = filteredRows();
   const oppAll = !all ? allOppRows(view) : [];
   const oppFitCnt = oppAll.filter(x => x.st.canAbsorb).length;
   const srevData = salesReviewData(view);
-  const srevPendingCnt = srevData.pending.length;
+  const trRevData = transferReviewData(view);
+  const srevPendingCnt = srevData.pending.length + trRevData.trOut.length + trRevData.trIn.length;
   const br = activeBr();
 
   // Multi-date count per (branch, code) so rows with >1 date get a helpful badge
@@ -1457,7 +1721,7 @@ function render() {
 
   h += `<div class="tb-mode"><div class="tb-seg" role="tablist" aria-label="وضع الشاشة">
     <button type="button" data-netab="mine" aria-pressed="${!isOpps && !isSrev}">${all ? "جرد كل الفروع" : `جرد ${esc(view)}`}<i>${fm(scoped.length)}</i></button>
-    <button type="button" data-netab="srev" aria-pressed="${isSrev}">🔔 مراجعة المبيعات<i${srevPendingCnt > 0 ? ' class="warn-c"' : ""}>${fm(srevPendingCnt)}</i></button>
+    <button type="button" data-netab="srev" aria-pressed="${isSrev}">🔔 مراجعة المبيعات والتحويلات<i${srevPendingCnt > 0 ? ' class="warn-c"' : ""}>${fm(srevPendingCnt)}</i></button>
     ${!all ? `<button type="button" data-netab="opps" aria-pressed="${isOpps}">♻️ فرص التصريف (باقي الفروع)<i>${fm(oppFitCnt)}</i></button>` : ""}
   </div></div>`;
 
@@ -1465,7 +1729,15 @@ function render() {
 
   if (isSrev) {
     const wq = nrm(UI.q).trim().split(/\s+/).filter(Boolean);
-    const matchQ = (name, code, bc, b) => !wq.length || wq.every(k => (nrm(name) + " " + code + " " + bc + " " + nrm(b)).includes(k));
+    const matchQ = (...parts) => !wq.length || wq.every(k => parts.map(x => nrm(x)).join(" ").includes(k));
+    const trInList = trRevData.trIn.filter(x =>
+      (!all || UI.srevBr === "all" || x.br === UI.srevBr)
+      && matchQ(x.name, x.code, x.bc, x.br, x.from, x.no)
+    );
+    const trOutList = trRevData.trOut.filter(x =>
+      (!all || UI.srevBr === "all" || x.br === UI.srevBr)
+      && matchQ(x.name, x.code, x.bc, x.br, x.to, x.no)
+    );
     const pend = srevData.pending.filter(p =>
       p.dayOffset < UI.srevWin
       && (!all || UI.srevBr === "all" || p.br === UI.srevBr)
@@ -1473,18 +1745,27 @@ function render() {
     );
     const far = srevData.farLog.filter(f =>
       (!all || UI.srevBr === "all" || f.br === UI.srevBr)
-      && matchQ(f.name, f.code, "", f.br)
+      && matchQ(f.name, f.code, f.br)
     );
     const todayCnt = srevData.pending.filter(p => p.dayOffset === 0).length;
+    const secMode = UI.srevSec || "all";
+    const showIn = secMode === "all" || secMode === "trin";
+    const showOut = secMode === "all" || secMode === "trout";
+    const showSales = secMode === "all" || secMode === "sales";
     const srchEl = (UI.srch || UI.q)
-      ? `<div class="tb-sbox"><input type="search" id="ne_fq" placeholder="بحث في المبيعات..." value="${esc(UI.q)}" aria-label="بحث في المبيعات"><button type="button" class="tb-scls" id="ne_fq_x" title="مسح البحث">×</button></div>`
-      : `<button type="button" class="tb-sbtn" id="ne_fq_open" title="بحث في المبيعات" aria-label="بحث">🔍</button>`;
+      ? `<div class="tb-sbox"><input type="search" id="ne_fq" placeholder="بحث في المبيعات والتحويلات..." value="${esc(UI.q)}" aria-label="بحث"><button type="button" class="tb-scls" id="ne_fq_x" title="مسح البحث">×</button></div>`
+      : `<button type="button" class="tb-sbtn" id="ne_fq_open" title="بحث في المبيعات والتحويلات" aria-label="بحث">🔍</button>`;
 
-    h += `<div class="srev-note">مبيعات الأصناف المسجّلة قريب صلاحية خلال آخر 7 أيام${LIVE_T ? ` (تحديث حي حتى <b class="num">${esc(LIVE_T)}</b> — كل 5 دقائق)` : ""}. اختر <b>«✓ من القريب»</b> لخصم الكمية تلقائيًا من أقرب تاريخ (FEFO)، أو <b>«✗ من البعيد»</b> لإغلاق التنبيه وعدم إظهاره مجددًا إلا عند بيع كمية جديدة.</div>`;
+    h += `<div class="srev-note">مراجعة حية لمبيعات آخر 7 أيام وتحويلات ICP آخر 14 يومًا${LIVE_T ? ` (تحديث حي حتى <b class="num">${esc(LIVE_T)}</b> — كل 5 دقائق)` : ""}. عند خصم تحويل صادر من القريب لفرع آخر، يظهر للفرع المستلم تنبيه فوري في <b>«📥 وارد للتسجيل»</b> ليؤكد إضافته لجرده بضغطة واحدة.</div>`;
     h += `<div class="tb-bar flt-stick"><div class="tb-bar-row">
-      <div class="tb-pills" role="tablist" aria-label="فترة مراجعة المبيعات">
-        <button type="button" class="tb-pill" data-srwin="7" aria-pressed="${UI.srevWin === 7}">آخر 7 أيام (${fm(srevData.pending.length)})</button>
-        <button type="button" class="tb-pill" data-srwin="1" aria-pressed="${UI.srevWin === 1}">اليوم فقط (${fm(todayCnt)})</button>
+      <div class="tb-pills" role="tablist" aria-label="تصفية مراجعة الحركة">
+        <button type="button" class="tb-pill" data-srsec="all" aria-pressed="${secMode === "all"}">الكل (${fm(trInList.length + trOutList.length + pend.length)})</button>
+        <button type="button" class="tb-pill" data-srsec="trin" aria-pressed="${secMode === "trin"}" style="--pc:#0f766e">📥 وارد للتسجيل (${fm(trInList.length)})</button>
+        <button type="button" class="tb-pill" data-srsec="trout" aria-pressed="${secMode === "trout"}" style="--pc:#1d4ed8">🔄 تحويلات صادرة (${fm(trOutList.length)})</button>
+        <button type="button" class="tb-pill" data-srsec="sales" aria-pressed="${secMode === "sales"}" style="--pc:#c2410c">🛒 مبيعات (${fm(pend.length)})</button>
+        ${showSales ? `<span class="cd-sep" style="flex:none">|</span>
+        <button type="button" class="tb-pill" data-srwin="7" aria-pressed="${UI.srevWin === 7}">آخر 7 أيام</button>
+        <button type="button" class="tb-pill" data-srwin="1" aria-pressed="${UI.srevWin === 1}">اليوم (${fm(todayCnt)})</button>` : ""}
       </div>
       <div class="tb-bar-e">
         ${all ? `<select id="ne_sr_br" class="tb-sel${UI.srevBr !== "all" ? " on" : ""}" aria-label="فلترة حسب الفرع"><option value="all" ${UI.srevBr === "all" ? "selected" : ""}>كل الفروع</option>${BRS.map(b => `<option value="${esc(b)}" ${UI.srevBr === b ? "selected" : ""}>${esc(b)}</option>`).join("")}</select>` : ""}
@@ -1492,13 +1773,86 @@ function render() {
       </div>
     </div></div>`;
 
-    if (!LIVE_RS) {
-      h += `<div class="card empty">جارٍ انتظار بيانات المبيعات الحية (<code>inv_live</code>)… اضغط «تحديث» بعد قليل إذا لم تظهر.</div>`;
-    } else if (!pend.length) {
-      h += `<div class="card empty" style="color:var(--okt);font-weight:700">✓ كل مبيعات أصناف قريب الصلاحية مُراجَعة — لا توجد مبيعات جديدة بانتظار المراجعة.</div>`;
-    } else {
+    let shownAny = false;
+
+    // 1) Incoming near-expiry handoffs from other branches (awaiting receiver confirmation)
+    if (showIn && trInList.length) {
+      shownAny = true;
       h += `<section class="tb-grp">
-        <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:#c2410c;width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:#c2410c">مبيعات بانتظار التأكيد (${fm(pend.length)})</span><span class="tb-gh-c">هل بعتها من علب قريب الصلاحية أم من التاريخ البعيد؟</span></div></div></div>
+        <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:#0f766e;width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:#0f766e">📥 وارد قريب صلاحية من الفروع — بانتظار تسجيلك (${fm(trInList.length)})</span><span class="tb-gh-c">أصناف قريب صلاحية حوّلها لك فرع آخر وخصمها من جرده — اضغط «✓ تأكيد وإضافة لجردي» لتسجيلها فورًا</span></div></div></div>
+        <div class="scroll"><table class="stack"><thead><tr>
+          <th style="width:240px;text-align:center">القرار (إضافة لجردك)</th>
+          ${all ? '<th style="width:92px">المستلم</th>' : ""}
+          <th style="width:126px">الفرع الراسل / الإذن</th>
+          <th style="text-align:center;width:155px">التاريخ والكمية المحوّلة</th>
+          <th class="tb-it-th">الصنف</th>
+        </tr></thead><tbody>
+        ${trInList.map((r, idx) => {
+          const u = expUrgency(r.exp);
+          const qVal = TRI_QTY[r.key] != null ? TRI_QTY[r.key] : r.unconf;
+          const canE = canEditBr(r.br);
+          const actCell = canE ? `<div class="srev-act">
+            <input type="number" class="srev-qi" min="0.01" max="100000" step="any" inputmode="decimal" value="${esc(qVal)}" data-triq="${esc(r.key)}" title="الكمية التي ستُضاف لجردك" aria-label="كمية التسجيل">
+            <button type="button" class="b2 ok sm" data-triok="${idx}" title="إضافة الكمية لجردك على نفس التاريخ">✓ تأكيد وإضافة لجردي</button>
+            <button type="button" class="b2 gh sm" data-triign="${idx}" title="تجاهل هذا التنبيه دون إضافة للجرد">✗ تجاهل</button>
+          </div>` : '<span class="small mute">—</span>';
+          return `<tr>
+            <td data-l="القرار" style="text-align:center">${actCell}</td>
+            ${all ? `<td data-l="المستلم"><span class="br-b" style="--bc:${brCol(r.br)}"><i class="tb-dot" style="background:${brCol(r.br)}"></i>${esc(r.br)}</span></td>` : ""}
+            <td data-l="الراسل"><span class="br-b" style="--bc:${brCol(r.from)}"><i class="tb-dot" style="background:${brCol(r.from)}"></i>من ${esc(r.from)}</span><div class="srev-vno">#${esc(r.no)}</div></td>
+            <td data-l="التاريخ والكمية" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)} · ${fq(r.unconf)} علبة</b><small>${esc(u.lbl)}</small></span>${r.existingQty > 0 ? `<div class="srev-add-h">مسجّل لديك ${fq(r.existingQty)} ← سيصبح ${fq(rq(r.existingQty + r.unconf))}</div>` : '<div class="small mute" style="margin-top:2px">تاريخ جديد في جردك</div>'}</td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.unconf)}</span></div>${nePh(r.code, r.name)}</div></td>
+          </tr>`;
+        }).join("")}</tbody></table></div>
+      </section>`;
+    }
+
+    // 2) Outgoing ICP transfers of near-expiry items (sender decides near vs far, supports multi-batch split)
+    if (showOut && trOutList.length) {
+      shownAny = true;
+      h += `<section class="tb-grp">
+        <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:#1d4ed8;width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:#1d4ed8">🔄 تحويلات صادرة لأصناف قريب صلاحية (${fm(trOutList.length)})</span><span class="tb-gh-c">حدّد الكمية والتاريخ المسحوب من القريب ليُخصم منك (وإذا كانت لفرع آخر يظهر له تنبيه لتسجيلها)</span></div></div></div>
+        <div class="scroll"><table class="stack"><thead><tr>
+          <th style="width:260px;text-align:center">القرار (من القريب أم البعيد؟)</th>
+          ${all ? '<th style="width:92px">الراسل</th>' : ""}
+          <th style="width:130px">إلى / الإذن</th>
+          <th style="text-align:center;width:128px">المحوّل للمراجعة</th>
+          <th style="text-align:center;width:146px">أقرب باتش قريب صلاحية</th>
+          <th class="tb-it-th">الصنف</th>
+        </tr></thead><tbody>
+        ${trOutList.map((r, idx) => {
+          const b0 = r.batches[0], u = expUrgency(b0.exp);
+          const defQ = rq(Math.min(r.unrev, r.totNeQty));
+          const qVal = TRO_QTY[r.key] != null ? TRO_QTY[r.key] : defQ;
+          const selBat = TRO_BAT[r.key] || "";
+          const canE = canEditBr(r.br);
+          const farLbl = r.reviewed > 0 ? "✗ الباقي من البعيد" : "✗ من البعيد";
+          const actCell = canE ? `<div class="srev-act">
+            <input type="number" class="srev-qi" min="0.01" max="${rq(Math.min(r.unrev, r.totNeQty))}" step="any" inputmode="decimal" value="${esc(qVal)}" data-troq="${esc(r.key)}" title="الكمية المسحوبة من قريب الصلاحية" aria-label="كمية الخصم">
+            ${r.batches.length > 1 ? `<select class="srev-bat" data-trobat="${esc(r.key)}" aria-label="اختيار التاريخ"><option value="">الأقرب (FEFO)</option>${r.batches.map(b => `<option value="${esc(b.id)}" ${selBat === b.id ? "selected" : ""}>${fmtYm(b.exp)} (${fq(b.qty)})</option>`).join("")}</select>` : ""}
+            <button type="button" class="b2 ok sm" data-trook="${idx}" title="خصم الكمية من جردك وإشعار الفرع المستلم">✓ من القريب</button>
+            <button type="button" class="b2 gh sm" data-trofar="${idx}" title="التحويل من تاريخ بعيد — إغلاق التنبيه">${farLbl}</button>
+          </div><div class="srev-hint${r.toBr ? "" : " wh"}">${r.toBr ? `سيظهر تنبيه تسجيل عند ${esc(r.to)}` : "مرتجع مستودع — خصم من فرعك فقط"}</div>` : '<span class="small mute">—</span>';
+          const toBadge = r.toBr
+            ? `<span class="br-b" style="--bc:${brCol(r.to)}"><i class="tb-dot" style="background:${brCol(r.to)}"></i>إلى ${esc(r.to)}</span>`
+            : `<span class="wh-b">🏭 ${esc(r.to)}</span>`;
+          return `<tr>
+            <td data-l="القرار" style="text-align:center">${actCell}</td>
+            ${all ? `<td data-l="الراسل"><span class="br-b" style="--bc:${brCol(r.br)}"><i class="tb-dot" style="background:${brCol(r.br)}"></i>${esc(r.br)}</span></td>` : ""}
+            <td data-l="إلى / الإذن">${toBadge}<div class="srev-vno ${r.received ? "done" : "open"}">#${esc(r.no)} · ${r.received ? "تم الاستلام" : "قيد الاستلام"}</div></td>
+            <td data-l="المحوّل للمراجعة" style="text-align:center"><b class="num" style="font-size:15px">${fq(r.unrev)}</b> <span class="small mute">علبة</span><div class="small mute">${r.reviewed > 0 ? `<span style="color:var(--warnt)">متبقي من ${fq(r.qty)} (مُراجَع ${fq(r.reviewed)})</span>` : esc(fmtDayLbl(r.day, r.day === (LIVE_DAY || isoDayOffset("", 0)) ? 0 : -1))}</div></td>
+            <td data-l="أقرب باتش"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(b0.exp)} · ${fq(b0.qty)}</b><small>${r.batches.length > 1 ? `+${fm(r.batches.length - 1)} تواريخ (إجمالي ${fq(r.totNeQty)})` : esc(u.lbl)}</small></span>${r.sysSt != null ? `<div class="small mute" style="margin-top:2px">رصيد السيستم: <b class="num">${fq(r.sysSt)}</b></div>` : ""}</td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, b0.exp, b0.qty)}</span></div>${nePh(r.code, r.name)}</div></td>
+          </tr>`;
+        }).join("")}</tbody></table></div>
+      </section>`;
+    }
+
+    // 3) Daily sales awaiting review
+    if (showSales && pend.length) {
+      shownAny = true;
+      h += `<section class="tb-grp">
+        <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:#c2410c;width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:#c2410c">🛒 مبيعات بانتظار التأكيد (${fm(pend.length)})</span><span class="tb-gh-c">هل بعتها من علب قريب الصلاحية أم من التاريخ البعيد؟</span></div></div></div>
         <div class="scroll"><table class="stack"><thead><tr>
           <th style="width:245px;text-align:center">القرار (من القريب أم البعيد؟)</th>
           ${all ? '<th style="width:92px">الفرع</th>' : ""}
@@ -1529,7 +1883,15 @@ function render() {
       </section>`;
     }
 
-    if (far.length) {
+    if (!shownAny) {
+      if (!LIVE_RS && !LIVE_INC && secMode !== "trin") {
+        h += `<div class="card empty">جارٍ انتظار بيانات المبيعات والتحويلات الحية (<code>inv_live</code>)… اضغط «تحديث» بعد قليل إذا لم تظهر.</div>`;
+      } else {
+        h += `<div class="card empty" style="color:var(--okt);font-weight:700">✓ كل مبيعات وتحويلات أصناف قريب الصلاحية مُراجَعة — لا توجد عناصر جديدة بانتظار المراجعة.</div>`;
+      }
+    }
+
+    if (showSales && far.length) {
       h += `<section class="tb-grp" style="margin-top:14px">
         <div class="tb-gh"><div class="tb-gh-t"><i class="tb-dot" style="background:var(--warn);width:11px;height:11px"></i><div class="tb-gh-s"><span style="color:var(--warnt)">⚠ مبيعات من تاريخ بعيد رغم وجود قريب صلاحية (آخر 7 أيام)</span><span class="tb-gh-c">${fm(far.length)} حالة — للتنبيه بترتيب الرف وإخراج الأقرب أولًا (FEFO)</span></div></div></div>
         <div class="scroll"><table class="stack"><thead><tr>
@@ -1559,7 +1921,7 @@ function render() {
     syncSticky();
     watchStickySizes();
     requestAnimationFrame(syncSticky);
-    wire(pend);
+    wire({ pend, trOut: trOutList, trIn: trInList });
     return;
   }
 
@@ -1883,7 +2245,10 @@ function render() {
   wire();
 }
 
-function wire(srevPend) {
+function wire(srevCtx) {
+  const srevPend = srevCtx && srevCtx.pend;
+  const trOutList = srevCtx && srevCtx.trOut;
+  const trInList = srevCtx && srevCtx.trIn;
   if ($("ne_for")) $("ne_for").onchange = e => { FORM.forBr = e.target.value; FORM.dup = null; render(); };
   if ($("ne_q")) {
     const q = $("ne_q");
@@ -1982,12 +2347,20 @@ function wire(srevPend) {
     render();
   });
   $("body").querySelectorAll("[data-oppm]").forEach(b => b.onclick = () => { UI.oppMode = b.dataset.oppm; render(); });
+  $("body").querySelectorAll("[data-srsec]").forEach(b => b.onclick = () => { UI.srevSec = b.dataset.srsec; render(); });
   $("body").querySelectorAll("[data-srwin]").forEach(b => b.onclick = () => { UI.srevWin = Number(b.dataset.srwin) || 7; render(); });
   if ($("ne_sr_br")) $("ne_sr_br").onchange = e => { UI.srevBr = e.target.value; render(); };
   $("body").querySelectorAll("[data-srq]").forEach(el => { el.oninput = () => { SREV_QTY[el.dataset.srq] = el.value; }; });
   $("body").querySelectorAll("[data-srbat]").forEach(el => { el.onchange = () => { SREV_BAT[el.dataset.srbat] = el.value; }; });
   $("body").querySelectorAll("[data-srok]").forEach(b => b.onclick = () => srevPend && srevCommit(srevPend[+b.dataset.srok], "near", b));
   $("body").querySelectorAll("[data-srfar]").forEach(b => b.onclick = () => srevPend && srevCommit(srevPend[+b.dataset.srfar], "far", b));
+  $("body").querySelectorAll("[data-troq]").forEach(el => { el.oninput = () => { TRO_QTY[el.dataset.troq] = el.value; }; });
+  $("body").querySelectorAll("[data-trobat]").forEach(el => { el.onchange = () => { TRO_BAT[el.dataset.trobat] = el.value; }; });
+  $("body").querySelectorAll("[data-trook]").forEach(b => b.onclick = () => trOutList && trOutCommit(trOutList[+b.dataset.trook], "near", b));
+  $("body").querySelectorAll("[data-trofar]").forEach(b => b.onclick = () => trOutList && trOutCommit(trOutList[+b.dataset.trofar], "far", b));
+  $("body").querySelectorAll("[data-triq]").forEach(el => { el.oninput = () => { TRI_QTY[el.dataset.triq] = el.value; }; });
+  $("body").querySelectorAll("[data-triok]").forEach(b => b.onclick = () => trInList && trInCommit(trInList[+b.dataset.triok], "accept", b));
+  $("body").querySelectorAll("[data-triign]").forEach(b => b.onclick = () => trInList && trInCommit(trInList[+b.dataset.triign], "ignore", b));
   if ($("ne_opp_br")) $("ne_opp_br").onchange = e => { UI.oppBr = e.target.value; render(); };
   $("body").querySelectorAll("[data-oppq]").forEach(el => {
     el.oninput = () => { OPP_QTY[el.dataset.oppq] = el.value; };
@@ -2138,7 +2511,7 @@ function startWatch() {
     if (srevMap && typeof srevMap === "object") SREV = srevMap;
     ERR = "";
     const a = document.activeElement;
-    if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq") || a.hasAttribute("data-srq"))) return;
+    if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq") || a.hasAttribute("data-srq") || a.hasAttribute("data-troq") || a.hasAttribute("data-triq"))) return;
     render();
   };
   // Watch all 5 branch docs (only 5 reads total!) so branches can see Clearance Opportunities;
@@ -2161,7 +2534,7 @@ function startWatch() {
     OFF_TR = window.EB_TR.watch(trSc, list => {
       TR = list;
       const a = document.activeElement;
-      if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq") || a.hasAttribute("data-srq"))) return;
+      if (a && (a.id === "ne_q" || a.id === "ne_qty" || a.id === "ne_note" || a.id === "ne_qi" || a.id === "ne_ni" || a.hasAttribute("data-oppq") || a.hasAttribute("data-srq") || a.hasAttribute("data-troq") || a.hasAttribute("data-triq"))) return;
       render();
     }, () => {});
   }
