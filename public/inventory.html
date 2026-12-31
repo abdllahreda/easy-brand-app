@@ -294,8 +294,22 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 .urg-xbtn{border:1px solid var(--line);background:var(--card);color:var(--brt,var(--gt));border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;margin-top:4px;display:inline-flex;align-items:center;gap:3px;transition:background .15s,border-color .15s,color .15s}
 @media(hover:hover){.urg-xbtn:hover{background:var(--br,var(--g));border-color:var(--br,var(--g));color:#fff}}
 .urg-tag-ok{background:light-dark(#e6f4ea,#143022);color:light-dark(#166534,#86efac)}
+.urg-dlbl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.urg-dlbl select{cursor:pointer}
+.urg-mo{font-size:11.5px;color:var(--mute);margin-bottom:3px;white-space:nowrap}
+.urg-need{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:light-dark(#fff3e0,#3b260c);color:light-dark(#b45309,#fdba74);border:1px solid light-dark(#fcd34d,#92400e)}
+.urg-need.zero{background:light-dark(#fdecea,#3f1b18);color:light-dark(#b3402c,#fca5a5);border-color:light-dark(#f5b7b1,#991b1b)}
+.urg-need.ok{background:light-dark(#e6f4ea,#143022);color:light-dark(#166534,#86efac);border-color:light-dark(#a7f3d0,#1f5c3e)}
+.urg-sub{background:light-dark(#f8fafc,#111d1a)}
+.urg-sub.urg-sub-z{background:light-dark(#fff5f4,#2e1714)}
+.urg-sub td{border-top:1px dashed color-mix(in srgb,var(--line) 85%,transparent);padding-top:7px;padding-bottom:7px}
+.urg-sub-hd{display:flex;flex-wrap:wrap;align-items:center;gap:5px;direction:ltr;justify-content:flex-start;text-align:left;padding-left:10px;border-left:3px solid var(--br,var(--g))}
+.urg-sub-tag{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--br,var(--g)) 12%,var(--card));color:var(--brt,var(--gt));white-space:nowrap;direction:rtl}
+.urg-sub-nm{font-size:12px;color:var(--mute);direction:ltr;unicode-bidi:isolate;font-weight:600}
+.urg-part-bar{margin-bottom:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.urg-rem-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:light-dark(#fff3e0,#3b260c);color:light-dark(#b45309,#fdba74);border:1px solid light-dark(#fcd34d,#92400e);white-space:nowrap}
 .urg-empty-act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
-@media(max-width:640px){.tb-ant,.tb-as{max-width:100%;width:100%;min-width:0;box-sizing:border-box}.tb-qrow{width:126px;height:38px}.tb-qrow .tb-aq{font-size:16px}.tb-qrow .tb-qb{width:36px}.urg-flt{gap:5px;margin-top:6px}.urg-flt-row{width:100%}.urg-flt-row .tb-pills{flex:1;min-width:0}}
+@media(max-width:640px){.tb-ant,.tb-as{max-width:100%;width:100%;min-width:0;box-sizing:border-box}.tb-qrow{width:126px;height:38px}.tb-qrow .tb-aq{font-size:16px}.tb-qrow .tb-qb{width:36px}.urg-flt{gap:5px;margin-top:6px}.urg-flt-row{width:100%}.urg-flt-row .tb-pills{flex:1;min-width:0}.urg-sub{margin-inline-start:12px;border-inline-start:3px solid var(--br,var(--g));border-radius:0 10px 10px 0}.urg-sub td{border-top:0}.urg-sub-hd{direction:rtl;text-align:right;padding-left:0;border-left:0;padding-inline-start:10px;border-inline-start:3px solid var(--br,var(--g))}}
 .tb-ne-b{display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:light-dark(#fff7ed,#3c220c);color:light-dark(#c2410c,#fdba74);border:1px solid light-dark(#fdba74,#9a3412);white-space:nowrap;vertical-align:middle}
 .tb-wh-b{display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:999px;font-size:10.5px;font-weight:700;background:light-dark(#f3e8ff,#2a1842);color:light-dark(#6d28d9,#d8b4fe);border:1px solid light-dark(#d8b4fe,#6d28d9);white-space:nowrap;vertical-align:middle}
 .tb-wh-al{margin-top:6px;padding:7px 10px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:1.45;background:light-dark(#f5f3ff,#241738);color:light-dark(#5b21b6,#ddd6fe);border:1px solid light-dark(#c4b5fd,#6d28d9)}
@@ -1139,7 +1153,7 @@ function render() {
   if (ONLY) {
     const ck = `${DATA_VER}|${TR_VER}|${INC_VER}|${view}|${URG_DAYS}|${Q.q}|${Q.cat}`;
     if (_tabCntCache.k !== ck) {
-      _tabCntCache = {k: ck, tc: transLiveCount(), uc: LIVE_RS ? urgentRows().filter(r => r.pri < 2 && !r.ordered).length : null};
+      _tabCntCache = {k: ck, tc: transLiveCount(), uc: LIVE_RS ? urgentRows().filter(r => r.pri < 2 && !r.doneForBranches).length : null};
     }
     secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', _tabCntCache.tc], ['urgent', 'تحويلات عاجلة', _tabCntCache.uc]);
     if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req';
@@ -1237,7 +1251,7 @@ function render() {
   };
   $('body').querySelectorAll('.tb-ant').forEach(w => { w.addEventListener('mouseenter', () => posAntPop(w)); w.addEventListener('focusin', () => posAntPop(w)); });
   const syncAskQty = (el, dk) => {
-    if (TR_ASK[dk]) TR_ASK[dk].qty = el.value;
+    if (TR_ASK[dk]) { TR_ASK[dk].qty = el.value; TR_ASK[dk]._qtyEdited = true; }
     const zw = $('body').querySelector(`[data-azw="${CSS.escape(dk)}"]`);
     if (zw && el.dataset.ast) {
       const st = +el.dataset.ast, q = Math.floor(+el.value) || 0;
@@ -1277,6 +1291,7 @@ function render() {
     if (!TR_ASK[dk]) return;
     TR_ASK[dk].to = el.value;
     TR_ASK[dk]._picked = true;
+    TR_ASK[dk]._qtyEdited = false;
     const opt = el.selectedOptions[0];
     if (opt && opt.dataset.defq) TR_ASK[dk].qty = opt.dataset.defq;
     render();
@@ -1915,7 +1930,7 @@ function urgReqStateMap() {
   for (const e of m.values()) e.rejs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
   return m;
 }
-function urgentRows() {   // -> [{b, i, sold, st, mo, mn, covDays, pri, zero, lowReason, from, low, ask, req, ordered, rejs}]
+function urgentRows() {   // -> [{b, i, sold, st, mo, mn, covDays, covM, need1m, pri, zero, from, low, ask, req, ordered, rejs}]
   if (!LIVE_RS) return [];
   const BN = D.branches, rows = [], reqM = urgReqStateMap();
   for (const [i, a] of LIVE_RS) {
@@ -1925,19 +1940,33 @@ function urgentRows() {   // -> [{b, i, sold, st, mo, mn, covDays, pri, zero, lo
       const j = BN.indexOf(b), sold = a.reduce((x, [d, k, q]) => x + (k === j && urgDayOk(d) ? q : 0), 0);
       if (!(sold > 0)) continue;
       const st = row ? row[1][j] || 0 : 0, mo = row ? row[2][j] || 0 : 0, mn = row && row[4] ? row[4][j] || 0 : 0;
-      const covDays = st <= 0 ? 0 : (mo > 0 ? (st / mo) * 30 : Infinity);
-      let pri = 2, lowReason = '';
-      if (st <= 0) { pri = 0; }
-      else if (mn > 0 && st < mn) { pri = 1; lowReason = 'أقل من الحد'; }
-      else if ((mn <= 0 && (st <= 1 || st <= sold)) || (mo > 0 && covDays < 14)) { pri = 1; lowReason = 'قرب ينفد'; }
+      const covM = st <= 0 ? 0 : (mo > 0 ? st / mo : Infinity);
+      const covDays = covM * 30;
+      // 1-month cover need: how many boxes needed to cover 1 full month ahead
+      let need1m = 0;
+      if (mo > 0) need1m = Math.max(0, Math.ceil(mo - st));
+      else if (st <= 0) need1m = Math.max(1, Math.ceil(sold));
+      else if (mn > 0 && st < mn) need1m = Math.max(1, Math.ceil(mn - st));
+      else if (st <= 1) need1m = Math.max(1, Math.ceil(sold));
+      if (st <= 0) need1m = Math.max(need1m, Math.max(1, Math.ceil(sold)));
+      let pri = 2;
+      if (st <= 0) pri = 0;
+      else if (need1m > 0 || (mn > 0 && st < mn)) pri = 1;
       const allFrom = branchOpts(i, b).filter(o => o.st > 0);
       const from = allFrom.filter(o => Math.floor(o.st) >= 2);
       const low = allFrom.filter(o => Math.floor(o.st) < 2);
       const req = reqM.get(b + '__' + cd) || null;
       const ordered = !!(req && req.ordered);
+      const actQty = req ? req.actQty : 0;
       const rejs = req ? req.rejs : [];
-      const ask = mn > st ? Math.max(1, Math.ceil(Math.max(mn - st, sold))) : Math.max(1, Math.ceil(sold));
-      rows.push({b, i, sold, st, mo, mn, covDays, pri, zero: pri === 0, lowReason, from, low, ask, req, ordered, rejs});
+      const remNeed = need1m > 0 ? Math.max(0, need1m - actQty) : 0;
+      const actBrs = req ? req.actBrs : null;
+      const rejBrs = req ? req.rejBrs : null;
+      const openFrom = actBrs ? from.filter(o => !actBrs.has(o.b)) : from;
+      const cand = rejBrs && openFrom.some(o => !rejBrs.has(o.b)) ? openFrom.filter(o => !rejBrs.has(o.b)) : openFrom;
+      const doneForBranches = ordered && (need1m <= 0 || remNeed <= 0 || cand.length === 0);
+      const ask = remNeed > 0 ? remNeed : (need1m > 0 ? need1m : Math.max(1, Math.ceil(sold)));
+      rows.push({b, i, sold, st, mo, mn, covDays, covM, need1m, remNeed, pri, zero: pri === 0, from, openFrom, cand, low, ask, req, ordered, doneForBranches, rejs});
     }
   }
   return rows.sort((x, y) => (x.pri - y.pri) || (y.sold - x.sold) || (x.st - y.st));
@@ -1953,11 +1982,11 @@ function urgActBadges(req) {
 }
 function rUrgent() {
   const all = view === 'all';
-  const sel = `<select id="urgd" aria-label="فترة البيع">${URG_OPT.map(([d, l]) => `<option value="${d}" ${d === URG_DAYS ? 'selected' : ''}>الفترة: ${l}</option>`).join('')}</select>`;
+  const sel = `<label class="urg-dlbl"><span>الفترة</span><select id="urgd" aria-label="فترة البيع">${URG_OPT.map(([d, l]) => `<option value="${d}" ${d === URG_DAYS ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
   if (!LIVE_RS) return tools({raw: sel}) + `<div class="card empty">تظهر التحويلات العاجلة مع أول تحديث للأرصدة من جهاز الإدارة (كل 5 دقائق تقريبًا). حدّث الصفحة بعد قليل.</div>`;
   const allRows = urgentRows();
   const stMode = (all && !URG_UI._stSet) ? 'all' : URG_UI.st;
-  const matchSt = (r, st) => st === 'all' ? true : st === 'ordered' ? r.ordered : st === 'unavail' ? (!r.ordered && !r.from.length) : (!r.ordered && r.from.length > 0);
+  const matchSt = (r, st) => st === 'all' ? true : st === 'ordered' ? r.doneForBranches : st === 'unavail' ? (!r.ordered && !r.from.length) : (!r.doneForBranches && r.openFrom.length > 0);
   const cAvail = allRows.filter(r => matchSt(r, 'avail')).length;
   const cOrd = allRows.filter(r => matchSt(r, 'ordered')).length;
   const cUnav = allRows.filter(r => matchSt(r, 'unavail')).length;
@@ -1969,6 +1998,34 @@ function rUrgent() {
   const canAsk = r => ONLY && !all && trMe() && trCan(r.b) && r.from.length > 0;
   const anyAsk = rows.some(r => canAsk(r) || (ONLY && !all && r.ordered));
   const safeQ = (ask, st) => Math.min(ask, Math.max(1, Math.floor(st) - 1));
+  const urgSplitLegs = (r, baseDk, isExtra) => {
+    const pool = isExtra ? r.openFrom : (r.cand.length ? r.cand : r.openFrom);
+    if (!pool.length) return [];
+    const target = isExtra ? Math.max(1, r.remNeed || Math.ceil(r.sold)) : (r.need1m > 0 ? r.remNeed : Math.max(1, Math.ceil(r.sold)));
+    // Respect manual branch pick on primary row by placing it first in cascade
+    const d0 = TR_ASK[baseDk];
+    let orderedPool = pool.slice();
+    if (d0 && d0._picked && orderedPool.some(o => o.b === d0.to)) {
+      orderedPool = [orderedPool.find(o => o.b === d0.to), ...orderedPool.filter(o => o.b !== d0.to)];
+    }
+    if (isExtra || !(r.need1m > 0)) {
+      const o = orderedPool[0], take = safeQ(target, o.st);
+      return [{o, dk: baseDk, take, needForLeg: target, opts: r.openFrom, remAfter: Math.max(0, target - take)}];
+    }
+    const legs = [], used = new Set();
+    let rem = target;
+    for (let idx = 0; idx < orderedPool.length && rem > 0; idx++) {
+      const o = orderedPool[idx];
+      const maxGive = Math.max(1, Math.floor(o.st) - 1);
+      const take = Math.min(rem, maxGive);
+      const dk = idx === 0 ? baseDk : `${baseDk}_${o.b}`;
+      const opts = r.openFrom.filter(x => !used.has(x.b));
+      legs.push({o, dk, take, needForLeg: rem, opts, remAfter: Math.max(0, rem - take)});
+      used.add(o.b);
+      rem -= take;
+    }
+    return legs;
+  };
   const extraBar = `<div class="urg-flt">
     <div class="urg-flt-row"><div class="tb-pills" role="group" aria-label="حالة الطلب">
       <button type="button" class="tb-pill" data-urgs="avail" aria-pressed="${stMode === 'avail'}" style="--pc:var(--g)">🛒 لم يُطلب (متاح) <b>${fm(cAvail)}</b></button>
@@ -1979,15 +2036,25 @@ function rUrgent() {
     <div class="urg-flt-row"><div class="tb-pills" role="group" aria-label="الأولوية">
       <button type="button" class="tb-pill" data-urgp="all" aria-pressed="${URG_UI.pri === 'all'}">كل الأولويات <b>${fm(stRows.length)}</b></button>
       <button type="button" class="tb-pill" data-urgp="zero" aria-pressed="${URG_UI.pri === 'zero'}" style="--pc:#b3402c">🔴 نفد <b>${fm(cZero)}</b></button>
-      <button type="button" class="tb-pill" data-urgp="low" aria-pressed="${URG_UI.pri === 'low'}" style="--pc:#c2410c">🟠 قرب ينفد <b>${fm(cLow)}</b></button>
-      <button type="button" class="tb-pill" data-urgp="ok" aria-pressed="${URG_UI.pri === 'ok'}" style="--pc:#15803d">🟢 متوفر <b>${fm(cOk)}</b></button>
+      <button type="button" class="tb-pill" data-urgp="low" aria-pressed="${URG_UI.pri === 'low'}" style="--pc:#c2410c">🟠 محتاج لشهر <b>${fm(cLow)}</b></button>
+      <button type="button" class="tb-pill" data-urgp="ok" aria-pressed="${URG_UI.pri === 'ok'}" style="--pc:#15803d">🟢 يكفي شهر+ <b>${fm(cOk)}</b></button>
     </div></div>
   </div>`;
   const stCell = r => r.pri === 0
     ? '<span class="tag" style="background:#b3402c;color:#fff">نفد · 0</span>'
     : r.pri === 1
-      ? `<b>${fq(r.st)}</b> <span class="tag t-مهدد">${esc(r.lowReason)}</span>${r.mo > 0 && isFinite(r.covDays) && r.covDays < 30 ? `<div class="small mute" style="font-size:10.5px">يكفي ~${fm(Math.max(1, Math.round(r.covDays)))} يوم</div>` : ''}`
-      : `<b>${fq(r.st)}</b> <span class="tag urg-tag-ok">متوفر</span>`;
+      ? `<b>${fq(r.st)}</b>${r.mo > 0 && isFinite(r.covDays) ? `<div class="small mute" style="font-size:10.5px">يكفي ~${fm(Math.max(1, Math.round(r.covDays)))} يوم</div>` : ''}`
+      : `<b>${fq(r.st)}</b>`;
+  const needCell = r => {
+    const moLine = `<div class="urg-mo">${r.mo > 0 ? `بيع <b class="num">${fq(r.mo)}</b>/شهر` : 'بدون معدل شهري'}</div>`;
+    if (r.need1m > 0) {
+      return `${moLine}<span class="urg-need${r.zero ? ' zero' : ''}">محتاج <b class="num">${fm(r.need1m)}</b> لشهر</span>`;
+    }
+    const covLbl = r.mo > 0
+      ? (r.covM >= 12 ? '+12 شهر' : `${fq(Math.round(r.covM * 10) / 10)} شهر`)
+      : '';
+    return `${moLine}<span class="urg-need ok">✓ ${covLbl ? `يكفي ${covLbl}` : 'متوفر'} · غير محتاج</span>`;
+  };
   const emptyBox = () => {
     if (!allRows.length) {
       return `<div class="empty">لا توجد أصناف بِيعت ${all ? 'في الصيدليات' : 'في صيدلية ' + esc(view)} خلال ${URG_LBL[URG_DAYS]}.${URG_DAYS === '1' ? '<div class="urg-empty-act"><button type="button" class="b2 sm" data-urg-yest>📅 عرض مبيعات أمس فقط</button></div>' : ''}</div>`;
@@ -1997,50 +2064,59 @@ function rUrgent() {
     }
     return `<div class="empty">لا توجد أصناف مطابقة للفلاتر المختارة.<div class="urg-empty-act"><button type="button" class="b2 sm gh" data-urgp="all">عرض كل الأولويات</button><button type="button" class="b2 sm gh" data-urgs="all">عرض كل الحالات</button></div></div>`;
   };
-  return tools({raw: sel}, extraBar) + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">تحويلات عاجلة · مبيعات ${URG_LBL[URG_DAYS]} <small class="mute">${fm(rows.length)} صنف${cZero ? ` · <span style="color:var(--bad)">${fm(cZero)} نفد</span>` : ''}${cLow ? ` · <span style="color:var(--warnt)">${fm(cLow)} قرب ينفد</span>` : ''}</small></h2><small class="mute">حتى <span class="num">${esc(LIVE_T)}</span></small></div>
-   ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الصنف</th>${all ? '<th>الفرع</th>' : ''}<th class="n">بيع ${URG_LBL[URG_DAYS]}</th><th class="n">الرصيد الآن</th><th class="n">الحد الأدنى</th><th>متوفر عند / حالة الطلب</th>${anyAsk ? '<th class="n">الكمية</th><th>ملاحظة</th><th>طلب</th>' : ''}</tr></thead><tbody>
+  return tools({raw: sel}, extraBar) + `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">تحويلات عاجلة · مبيعات ${URG_LBL[URG_DAYS]} <small class="mute">${fm(rows.length)} صنف${cZero ? ` · <span style="color:var(--bad)">${fm(cZero)} نفد</span>` : ''}${cLow ? ` · <span style="color:var(--warnt)">${fm(cLow)} محتاج لشهر</span>` : ''}</small></h2><small class="mute">حتى <span class="num">${esc(LIVE_T)}</span></small></div>
+   ${rows.length ? `<div class="scroll"><table class="stack tb-tbl tb-rev"><thead><tr>${anyAsk ? '<th>طلب</th><th>ملاحظة</th><th class="n">الكمية</th>' : ''}<th>متوفر عند / حالة الطلب</th><th>البيع والاحتياج (شهر)</th><th class="n">الرصيد الآن</th><th class="n">بيع ${URG_LBL[URG_DAYS]}</th>${all ? '<th>الفرع</th>' : ''}<th class="tb-it-th">الصنف</th></tr></thead><tbody>
    ${lim('urg', rows).map(r => {
      const dk = 'u_' + r.b + '_' + r.i, ok = canAsk(r), isExtra = !!URG_EXTRA[dk];
-     const rowCls = r.ordered && !isExtra ? ' class="urg-done"' : (r.zero ? ' style="background:light-dark(#fdecea,#3a1a16)"' : '');
-     // Already ordered / in-transit across ANY branch/warehouse (unless user explicitly unlocked "+ طلب إضافي")
-     if (r.ordered && !isExtra) {
+     const rowCls = r.doneForBranches && !isExtra ? ' class="urg-done"' : (r.zero ? ' style="background:light-dark(#fdecea,#3a1a16)"' : '');
+     // Fully satisfied across branches / no remaining branches to order from (unless user opened "+ طلب إضافي")
+     if (r.doneForBranches && !isExtra) {
        const firstNote = (r.req.act.find(a => a.note) || {}).note || '';
        const hasPending = r.req.act.some(a => a.kind === 'pending');
-       const cd0 = String(it(r.i)[0]), canExtra = ok && r.from.some(o => !trBlockMatch(r.b, o.b, cd0));
-       return `<tr${rowCls}><td data-l="الصنف">${itemCellSt(r.i, r.b, r.req.act[0] ? r.req.act[0].to : '')}</td>${all ? `<td data-l="الفرع">${esc(r.b)}</td>` : ''}<td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
-         <td class="n" data-l="الرصيد الآن">${stCell(r)}</td>
-         <td class="n" data-l="الحد الأدنى">${r.mn ? fm(r.mn) : '—'}</td>
-         <td data-l="حالة الطلب">${urgActBadges(r.req)}${r.from.length ? `<div class="tb-usub">متاح بالفروع: ${r.from.slice(0, 3).map(o => `${esc(o.b)} ${fq(o.st)}`).join(' · ')}</div>` : ''}</td>
-         ${anyAsk ? `<td class="n" data-l="الكمية"><b class="num">${fm(r.req.actQty)}</b></td>
+       const cd0 = String(it(r.i)[0]), canExtra = ok && r.openFrom.some(o => !trBlockMatch(r.b, o.b, cd0));
+       return `<tr${rowCls}>${anyAsk ? `<td data-l="طلب"><span class="rs rs-received">${hasPending ? `✓ تم الطلب (${fm(r.req.actQty)})` : `🚚 في الطريق (${fm(r.req.actQty)})`}</span>${canExtra ? `<div><button type="button" class="urg-xbtn" data-urgx="${esc(dk)}">+ طلب إضافي</button></div>` : ''}</td>
          <td data-l="ملاحظة"><span class="small mute">${firstNote ? esc(firstNote) : '—'}</span></td>
-         <td data-l="طلب"><span class="rs rs-received">${hasPending ? `✓ تم الطلب (${fm(r.req.actQty)})` : `🚚 في الطريق (${fm(r.req.actQty)})`}</span>${canExtra ? `<div><button type="button" class="urg-xbtn" data-urgx="${esc(dk)}">+ طلب إضافي</button></div>` : ''}</td>` : ''}</tr>`;
+         <td class="n" data-l="الكمية"><b class="num">${fm(r.req.actQty)}</b></td>` : ''}
+         <td data-l="حالة الطلب">${urgActBadges(r.req)}${r.remNeed > 0 ? `<div class="tb-usub" style="color:var(--warnt);font-weight:700">متبقي ${fm(r.remNeed)} غير متاح ببقية الفروع</div>` : r.from.length ? `<div class="tb-usub">متاح بالفروع: ${r.from.slice(0, 3).map(o => `${esc(o.b)} ${fq(o.st)}`).join(' · ')}</div>` : ''}</td>
+         <td data-l="الاحتياج (شهر)">${needCell(r)}</td>
+         <td class="n" data-l="الرصيد الآن">${stCell(r)}</td>
+         <td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
+         ${all ? `<td data-l="الفرع">${esc(r.b)}</td>` : ''}<td class="tb-it-td" data-l="الصنف">${itemCellSt(r.i, r.b, r.req.act[0] ? r.req.act[0].to : '')}</td></tr>`;
      }
      if (!ok) {
-       return `<tr${rowCls}><td data-l="الصنف">${itemCellSt(r.i, r.b, r.from[0] ? r.from[0].b : '')}</td>${all ? `<td data-l="الفرع">${esc(r.b)}</td>` : ''}<td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
-         <td class="n" data-l="الرصيد الآن">${stCell(r)}</td>
-         <td class="n" data-l="الحد الأدنى">${r.mn ? fm(r.mn) : '—'}</td>
+       return `<tr${rowCls}>${anyAsk ? '<td></td><td></td><td></td>' : ''}
          <td data-l="متوفر عند" class="small">${r.ordered ? urgActBadges(r.req) : ''}${r.from.length ? r.from.slice(0, 4).map(o => `${o.surplus ? '<span style="color:var(--okt);font-weight:700">★ </span>' : ''}${esc(o.b)} <b class="num">${fq(o.st)}</b>${o.surplus ? ` <small style="color:var(--okt)">(فائض ${fq(o.extra)})</small>` : ''}`).join(' · ') : r.low.length ? `<span class="mute">رصيد 1 فقط عند ${r.low.map(o => esc(o.b)).join('، ')} (لا يُرشّح لتجنّب التصفير)</span>` : '<span class="mute">غير متوفر في الفروع</span>'}</td>
-         ${anyAsk ? '<td></td><td></td><td></td>' : ''}</tr>`;
+         <td data-l="الاحتياج (شهر)">${needCell(r)}</td>
+         <td class="n" data-l="الرصيد الآن">${stCell(r)}</td>
+         <td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
+         ${all ? `<td data-l="الفرع">${esc(r.b)}</td>` : ''}<td class="tb-it-td" data-l="الصنف">${itemCellSt(r.i, r.b, r.from[0] ? r.from[0].b : '')}</td></tr>`;
      }
-     // Smart default branch: skip previously rejected branches (and already-ordered branches when requesting extra)
-     const skipBrs = new Set([...(r.req ? r.req.rejBrs : []), ...(isExtra && r.req ? r.req.actBrs : [])]);
-     const top = r.from.find(o => !skipBrs.has(o.b)) || r.from[0];
-     const defQ0 = safeQ(r.ask, top.st);
-     const d = trAskDraft(dk, top.b, defQ0);
-     if (!r.from.some(o => o.b === d.to) || (skipBrs.has(d.to) && !d._picked && top.b !== d.to)) { d.to = top.b; d.qty = String(defQ0); }
-     const cd = String(it(r.i)[0]), ex = trActiveMatch(r.b, d.to, cd);
-     const {otherByTo, rejByTo} = trBranchSignals(cd, r.b), selO = r.from.find(o => o.b === d.to) || top;
-     const od = otherByTo.get(selO.b) || 0, rj = rejByTo.get(selO.b);
-     const selNe = neInfo(selO.b, cd), whQ = whStockOf(r.i);
-     const zWarn = !ex && (+d.qty || 0) >= Math.floor(selO.st);
+     // Multi-branch split cascade: if 1st branch cannot cover full 1-month need, automatically append continuation sub-rows for next branches
+     const legs = urgSplitLegs(r, dk, isExtra);
+     const cd = String(it(r.i)[0]), {otherByTo, rejByTo} = trBranchSignals(cd, r.b), whQ = whStockOf(r.i);
      const lastRej = !r.ordered && r.rejs.length ? r.rejs[0] : null;
-     return `<tr${rowCls}><td data-l="الصنف">${itemCellSt(r.i, r.b, d.to)}</td><td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td>
-       <td class="n" data-l="الرصيد الآن">${stCell(r)}</td>
-       <td class="n" data-l="الحد الأدنى">${r.mn ? fm(r.mn) : '—'}</td>
-       <td data-l="متوفر عند">${isExtra ? `<div style="margin-bottom:4px">${urgActBadges(r.req)}</div>` : ''}<select class="tb-as" data-as="${esc(dk)}" aria-label="الفرع الراسل">${r.from.map(o => `<option value="${esc(o.b)}" data-defq="${safeQ(r.ask, o.st)}" ${o.b === d.to ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : '<span class="nosur">بدون فائض</span> · '}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${whQ > 0 ? ` · <span class="tb-wh-b">🏭 بالمستودع ${fq(whQ)}</span>` : ''}${selNe ? ` · ${neBadge(selNe)}` : ''}${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(dk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div>${lastRej && lastRej.to !== selO.b ? `<div class="urg-rej">✕ رُفض سابقًا من ${esc(brLbl(lastRej.to))}${lastRej.reply ? ' (' + esc(lastRej.reply.slice(0, 24)) + (lastRej.reply.length > 24 ? '…' : '') + ')' : ''} — مقترح بديل: ${esc(brLbl(selO.b))}</div>` : ''}</td>
-       <td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(ex.qty)}</b>` : `<div class="tb-qrow"><button type="button" class="tb-qb" data-aqd="1" data-aqk="${esc(dk)}" aria-label="زيادة الكمية">+</button><input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(dk)}" data-ast="${Math.floor(selO.st)}" data-ab="${esc(selO.b)}" aria-label="الكمية"><button type="button" class="tb-qb" data-aqd="-1" data-aqk="${esc(dk)}" aria-label="إنقاص الكمية">−</button></div>`}</td>
-       <td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(dk, d.note)}</td>
-       <td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(dk)}" data-di="${r.i}" data-df="${esc(r.b)}" data-dt="${esc(d.to)}" data-dq="${esc(d.qty)}">${isExtra ? `طلب إضافي من ${esc(d.to)}` : `طلب من ${esc(d.to)}`}</button>`}${isExtra ? `<div><button type="button" class="urg-xbtn" data-urgxc="${esc(dk)}">إلغاء الإضافي</button></div>` : ''}</td></tr>`;
+     return legs.map((leg, lIdx) => {
+       const isSub = lIdx > 0, ldk = leg.dk, lOpts = leg.opts.length ? leg.opts : r.from;
+       const d = trAskDraft(ldk, leg.o.b, leg.take);
+       if (!lOpts.some(o => o.b === d.to) || (!d._picked && d.to !== leg.o.b)) { d.to = leg.o.b; d.qty = String(leg.take); d._qtyEdited = false; }
+       else if (!d._qtyEdited) { d.qty = String(leg.take); }
+       const selO = lOpts.find(o => o.b === d.to) || leg.o;
+       const ex = trActiveMatch(r.b, selO.b, cd);
+       const od = otherByTo.get(selO.b) || 0, rj = rejByTo.get(selO.b);
+       const selNe = neInfo(selO.b, cd);
+       const zWarn = !ex && (+d.qty || 0) >= Math.floor(selO.st);
+       const subCls = isSub ? ` class="urg-sub${r.zero ? ' urg-sub-z' : ''}"` : rowCls;
+       const showPartHdr = !isSub && r.ordered;
+       const isLastShort = lIdx === legs.length - 1 && leg.remAfter > 0 && r.need1m > 0;
+       const brCell = `<td data-l="متوفر عند">${showPartHdr ? `<div class="urg-part-bar">${urgActBadges(r.req)}${r.remNeed > 0 ? `<span class="urg-rem-tag">متبقي ${fm(r.remNeed)} لشهر</span>` : ''}</div>` : ''}<select class="tb-as" data-as="${esc(ldk)}" aria-label="الفرع الراسل">${lOpts.map(o => `<option value="${esc(o.b)}" data-defq="${safeQ(leg.needForLeg, o.st)}" ${o.b === selO.b ? 'selected' : ''}>${trBrOptLbl(o, otherByTo, rejByTo, 22)}</option>`).join('')}</select><div class="tb-usub${selO.surplus ? ' sur' : ''}">${selO.surplus ? `★ فائض <b class="num">${fq(selO.extra)}</b> · ` : '<span class="nosur">بدون فائض</span> · '}رصيد <b class="num">${fq(selO.st)}</b> · بيع <span class="num">${fq(selO.mo)}</span>/شهر${!isSub && whQ > 0 ? ` · <span class="tb-wh-b">🏭 بالمستودع ${fq(whQ)}</span>` : ''}${selNe ? ` · ${neBadge(selNe)}` : ''}${od ? ` · <span style="color:var(--warnt)">⚠ مطلوب منه ${fm(od)}</span>` : ''}${rj ? ` · <span style="color:var(--badt)">✕ رُفض${rj.r.reply ? ' (' + esc(rj.r.reply.slice(0, 20)) + (rj.r.reply.length > 20 ? '…' : '') + ')' : ' مؤخرًا'}</span>` : ''}<span data-azw="${esc(ldk)}" style="color:var(--badt);font-weight:700">${zWarn ? ` · ⚠ سيُصفّر رصيد ${esc(selO.b)}!` : ''}</span></div>${!isSub && lastRej && lastRej.to !== selO.b ? `<div class="urg-rej">✕ رُفض سابقًا من ${esc(brLbl(lastRej.to))}${lastRej.reply ? ' (' + esc(lastRej.reply.slice(0, 24)) + (lastRej.reply.length > 24 ? '…' : '') + ')' : ''} — مقترح بديل: ${esc(brLbl(selO.b))}</div>` : ''}${isLastShort ? `<div class="tb-usub" style="color:var(--warnt);font-weight:700">⚠ بعد تغطية الفروع سيبقى ${fm(leg.remAfter)} علبة غير متاحة بالفروع</div>` : ''}</td>`;
+       const qtyCell = `<td class="n" data-l="الكمية">${ex ? `<b class="num">${fm(ex.qty)}</b>` : `<div class="tb-qrow"><button type="button" class="tb-qb" data-aqd="1" data-aqk="${esc(ldk)}" aria-label="زيادة الكمية">+</button><input type="number" class="tb-aq" min="1" step="1" inputmode="numeric" value="${esc(d.qty)}" data-aq="${esc(ldk)}" data-ast="${Math.floor(selO.st)}" data-ab="${esc(selO.b)}" aria-label="الكمية"><button type="button" class="tb-qb" data-aqd="-1" data-aqk="${esc(ldk)}" aria-label="إنقاص الكمية">−</button></div>`}</td>`;
+       const noteCell = `<td data-l="ملاحظة">${ex ? `<span class="small mute">${ex.note ? esc(ex.note) : '—'}</span>` : trAskNoteCell(ldk, d.note)}</td>`;
+       const actCell = `<td data-l="طلب">${ex ? trAskDoneTag(ex) : `<button type="button" class="b2 sm" data-dsend="${esc(ldk)}" data-di="${r.i}" data-df="${esc(r.b)}" data-dt="${esc(selO.b)}" data-dq="${esc(d.qty)}">${isExtra ? `طلب إضافي من ${esc(selO.b)}` : `طلب من ${esc(selO.b)}`}</button>`}${isExtra && !isSub ? `<div><button type="button" class="urg-xbtn" data-urgxc="${esc(dk)}">إلغاء الإضافي</button></div>` : ''}</td>`;
+       if (isSub) {
+         return `<tr${subCls}>${actCell}${noteCell}${qtyCell}${brCell}<td></td><td></td><td></td><td class="tb-it-td" data-l="تكملة"><div class="urg-sub-hd"><span class="urg-sub-tag">↳ تكملة الاحتياج · متبقي ${fm(leg.needForLeg)}</span><span class="urg-sub-nm">${esc(it(r.i)[1])}</span></div></td></tr>`;
+       }
+       return `<tr${subCls}>${actCell}${noteCell}${qtyCell}${brCell}<td data-l="الاحتياج (شهر)">${needCell(r)}</td><td class="n" data-l="الرصيد الآن">${stCell(r)}</td><td class="n" data-l="البيع"><b>${fq(r.sold)}</b></td><td class="tb-it-td" data-l="الصنف">${itemCellSt(r.i, r.b, selO.b)}</td></tr>`;
+     }).join('');
    }).join('')}
    </tbody></table></div>${more('urg', rows.length)}` : emptyBox()}</div>`;
 }
@@ -3660,8 +3736,8 @@ const catOfCode = code => { const j = itemIdxByCode(code); return j >= 0 && D.it
 const stockNoteFor = (code, b) => { const j = itemIdxByCode(code); if (j < 0) return ''; const r = stockRow(j), bi = D.branches.indexOf(b); if (!r || bi < 0) return ''; return `رصيد ${b}: ${fq(r[1][bi] || 0)} · بيع ${fq(r[2][bi] || 0)}/شهر`; };
 const tbStBtn = (r, fs) => itemIdxByCode(r.code) >= 0 ? `<button type="button" class="tb-stb${fs ? ' st-' + fs.lvl : ''}" data-stcode="${esc(r.code)}" data-stfrom="${esc(r.from || '')}" data-stto="${esc(r.to || '')}" aria-expanded="false" aria-label="عرض رصيد الفروع" title="${esc(fs && fs.tip ? fs.tip + ' — مرّر لعرض كل الفروع' : 'عرض رصيد كل الفروع ومعدل البيع والفائض')}">🧐</button>` : '';
 const itemCellSt = (i, fromB, toB) => {
-  const x = it(i), bc = String(x[3] || '').split('|')[0];
-  return `<div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(x[1])}</span><span class="cd"><span class="num">${esc(x[0])}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn({code: x[0], from: fromB, to: toB})}</span></div><div class="tb-itc-l"><span class="tb-itc-t">${esc(x[2])}</span>${photoThumb(x[0], x[1])}</div></div>`;
+  const x = it(i), bc = String(x[3] || '').split('|')[0], ph = photoThumb(x[0], x[1]);
+  return `<div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(x[1])}</span><span class="cd"><span class="num">${esc(x[0])}</span>${bc ? '<span class="cd-sep">|</span><span class="num">' + esc(bc) + '</span>' : ''}${tbStBtn({code: x[0], from: fromB, to: toB})}</span></div>${ph ? `<div class="tb-itc-l">${ph}</div>` : ''}</div>`;
 };
 let _stBtn = null, _stPin = false, _stTm = null;
 function tbStHide(force) {
@@ -4390,7 +4466,7 @@ async function trSendOne(p, skipRecent, btn) {
     const newId = await EB_TR.create({from, to, code: cd.slice(0, 40), name: String(item[1]).slice(0, 200), qty: qVal, note: String(note || '').trim().slice(0, 300), byName: nm});
     let dismissedOk = false;
     if (dismissId) { try { await EB_TR.update(dismissId, {status: 'dismissed'}); dismissedOk = true; } catch (e) {} }
-    if (dk) { if (dk.startsWith('u_') || dk.startsWith('t_')) TR_ASK[dk] = {to, qty: String(qVal), note: ''}; else delete TR_ASK[dk]; delete URG_EXTRA[dk]; }
+    if (dk) { if (dk.startsWith('t_')) TR_ASK[dk] = {to, qty: String(qVal), note: ''}; else delete TR_ASK[dk]; delete URG_EXTRA[dk]; }
     if (window.EB_LOG) EB_LOG('طلب تحويل: ' + cd);
     toast(
       dismissId ? `تم تسجيل الطلب من ${brLbl(to)} وحذف الطلب المرفوض تلقائيًا.` : dk ? `تم تسجيل طلب "${item[1]}" من ${brLbl(to)} — ظهر في «طلباتي».` : `تم تسجيل طلب "${item[1]}" من ${brLbl(to)}.`,
@@ -5068,8 +5144,8 @@ function sheetsFor() {
     rows.sort((x, y) => (x[ad ? 11 : 10] < y[ad ? 11 : 10] ? -1 : x[ad ? 11 : 10] > y[ad ? 11 : 10] ? 1 : 0) || y[9] - x[9]);
     add('الرواكد والإرجاع', head, rows);
   } else if (sec === 'urgent') {
-    add('تحويلات عاجلة', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'البيع (' + URG_LBL[URG_DAYS] + ')', 'الرصيد الآن', 'الحد الأدنى', 'الأولوية', 'حالة الطلب', 'متوفر عند'],
-      urgentRows().map(r => [r.b, ...I3(r.i), r.sold, r.st, r.mn || '', r.pri === 0 ? 'نفد' : r.pri === 1 ? r.lowReason : 'رصيد متوفر',
+    add('تحويلات عاجلة', ['الفرع', 'كود الصنف', 'الصنف', 'التصنيف', 'البيع (' + URG_LBL[URG_DAYS] + ')', 'الرصيد الآن', 'بيع شهري', 'الاحتياج لشهر', 'الأولوية', 'حالة الطلب', 'متوفر عند'],
+      urgentRows().map(r => [r.b, ...I3(r.i), r.sold, r.st, r.mo || 0, r.need1m || 0, r.pri === 0 ? 'نفد' : r.pri === 1 ? 'محتاج لشهر' : 'يكفي شهر+ (غير محتاج)',
         r.ordered ? r.req.act.map(a => (a.kind === 'pending' ? 'مطلوب من ' : 'في الطريق من ') + a.to + ' (' + a.qty + ')').join(' · ') : 'لم يُطلب',
         r.from.length ? r.from.map(o => (o.surplus ? '★ ' : '') + o.b + ' ' + o.st + (o.surplus ? ' (فائض ' + fq(o.extra) + ')' : '')).join(' · ') : r.low.length ? 'رصيد 1 فقط: ' + r.low.map(o => o.b).join('، ') : '']));
   } else if (sec === 'req' && TR_UI.mode === 'audit') {
