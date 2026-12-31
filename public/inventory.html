@@ -69,6 +69,11 @@ nav.sub button[aria-pressed=true] i{background:#ffffff33;color:#fff}
 nav.sub button.sub-exp i{background:light-dark(#fdecea,#3f1c19);color:var(--badt)}
 nav.sub button.sub-exp[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
 nav.sub button.sub-exp[aria-pressed=true] i{background:#ffffff33;color:#fff}
+nav.sub button.sub-alert i{background:#dc2626;color:#fff}
+nav.sub button.sub-alert[aria-pressed=true] i{background:#ffffff33;color:#fff}
+.sub-sep{flex:none;width:1px;align-self:stretch;margin:5px 4px;background:var(--line)}
+@media(min-width:900px){.sub-sep{display:none}}
+.tb-cfg-row{display:flex;justify-content:flex-end;margin-bottom:8px}
 .exp-badge{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:light-dark(#fdecea,#3a1b19);color:var(--badt);white-space:nowrap}
 .exp-days{display:inline-block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--badt)}
 .exp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
@@ -1178,7 +1183,15 @@ function render() {
     if (_tabCntCache.k !== ck) {
       _tabCntCache = {k: ck, tc: transLiveCount(), uc: LIVE_RS ? urgentRows().filter(r => r.pri < 2 && !r.doneForBranches).length : null};
     }
-    secs.splice(0, secs.length, ['req', 'طلبات الفروع', TR.length ? trWaiting() : null], ['trans', 'اقتراحات التحويل', _tabCntCache.tc], ['urgent', 'راجع مبيعاتك', _tabCntCache.uc]);
+    const trkCnt = trTrackOpen(), waitCnt = trWaiting(), audCnt = audPendingCount();
+    secs.splice(0, secs.length,
+      ['req', 'طلباتي', trkCnt || null, {tmode: 'track'}],
+      ['req', 'المطلوب مني', waitCnt || null, {tmode: 'fulfill', alert: waitCnt > 0}],
+      ['urgent', 'راجع مبيعاتك', _tabCntCache.uc],
+      ['req', 'السجل', null, {tmode: 'log', title: `آخر ${INC_DAYS} يومًا`}],
+      ['req', '🔍 تحقيق المعلّق', audCnt || null, {tmode: 'audit', alert: view !== 'all' && audCnt > 0, end: true}],
+      ['trans', 'اقتراحات التحويل', _tabCntCache.tc]
+    );
     if (!['req', 'trans', 'urgent'].includes(sec)) sec = 'req';
   }
   else if (STOCK) { secs.splice(0, secs.length, ['stock', 'أرصدة وأسعار الأصناف']); sec = 'stock'; }
@@ -1187,9 +1200,25 @@ function render() {
   if (ONLY && SESS && !SESS.can('transfers')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على تحويلات الفروع. راجع الإدارة.</div>'; return; }
   if (LIST && SESS && !SESS.can('list')) { $('body').innerHTML = '<div class="empty">ليس لديك صلاحية على أصناف الليستة. راجع الإدارة.</div>'; return; }
   if (!secs.some(s => s[0] === sec)) sec = 'sum';
-  $('stabs').innerHTML = secs.map(([k, l, n]) => `<button data-s="${k}"${ONLY && k === 'trans' ? ' class="sub-end"' : k === 'exp' && n > 0 ? ' class="sub-exp"' : ''} aria-pressed="${k === sec}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`).join('') + (!ONLY && !STOCK && !LIST && SESS && SESS.can('stagnant') ? '<button type="button" id="stgo">حصر الرواكد والأوفر ستوك ←</button>' : '');
+  const curTMode = TR_UI.mode === 'icp' ? 'log' : TR_UI.mode;
+  $('stabs').innerHTML = secs.map(([k, l, n, opt]) => {
+    const o = opt || {};
+    const act = o.tmode ? (sec === 'req' && curTMode === o.tmode) : (k === sec);
+    const cls = [o.end ? 'sub-end' : '', o.alert ? 'sub-alert' : '', k === 'exp' && n > 0 ? 'sub-exp' : ''].filter(Boolean).join(' ');
+    return (o.end ? '<span class="sub-sep" aria-hidden="true"></span>' : '')
+      + `<button data-s="${k}"${o.tmode ? ` data-tmode="${o.tmode}"` : ''}${cls ? ` class="${cls}"` : ''}${o.title ? ` title="${esc(o.title)}"` : ''} aria-pressed="${act}">${l}${n != null ? `<i>${fm(n)}</i>` : ''}</button>`;
+  }).join('') + (!ONLY && !STOCK && !LIST && SESS && SESS.can('stagnant') ? '<button type="button" id="stgo">حصر الرواكد والأوفر ستوك ←</button>' : '');
   if ($('stgo')) $('stgo').onclick = () => { location.href = 'stagnant.html' + (window.EB_DEMO ? '?demo=1' : ''); };
-  $('stabs').querySelectorAll('button[data-s]').forEach(b => b.onclick = () => { sec = b.dataset.s; LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = ''; render(); const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0); window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'}); });
+  $('stabs').querySelectorAll('button[data-s]').forEach(b => b.onclick = () => {
+    sec = b.dataset.s;
+    if (b.dataset.tmode) {
+      TR_UI.mode = b.dataset.tmode; TR_UI.cp = 'all'; TR_UI.st = 'all'; TR_UI.logDir = 'all'; TR_UI.fcat = {}; TR_UI.ed = null; TR_UI.reask = null; TR_UI.pop = null; TR_UI.srch = false; RQS = '';
+    }
+    LIMIT = {}; Q.st = ''; Q.kind = ''; Q.ty = ''; Q.ob = ''; Q.dir = '';
+    render();
+    const off = ($('sbar') ? $('sbar').offsetHeight : 0) + (document.querySelector('nav.sub') ? document.querySelector('nav.sub').offsetHeight : 0);
+    window.scrollTo({top: Math.max(0, $('body').offsetTop - off - 12), behavior: 'smooth'});
+  });
   $('body').innerHTML = xbar() + ({sum: rSum, stock: rStock, list: rList, short: rShort, exp: rExp, trans: rTrans, req: rReq, urgent: rUrgent, alerts: rAlerts, stag: rStag, order: rOrder}[sec])(S) + trWarnModal();
   syncSticky();
   $('xl').onclick = () => exportXlsx(); $('pd').onclick = () => exportPdf();
@@ -4308,15 +4337,9 @@ function rReq() {
   let h = `<div class="tbw" style="--br:${accent}">`;
   if (banTxt && !banHide) {
     h += `<div class="tb-info"><p>${esc(banTxt)}</p><div class="tb-info-act">${canEditBan ? '<button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt" title="تعديل الإعلام وحدود التنبيهات للجميع">تعديل</button>' : ''}<button type="button" class="b2 gh sm" id="tb_info_x" title="إغلاق (لن يظهر مجددًا إلا عند نشر إعلام جديد)">×</button></div></div>`;
+  } else if (canEditBan) {
+    h += `<div class="tb-cfg-row"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">⚙ الإعلام والحدود</button></div>`;
   }
-  const waitCnt = trWaiting(), trkCnt = trTrackOpen(), icpCnt = incBadgeCount(), audCnt = audPendingCount();
-  h += `<div class="tb-mode"><div class="tb-seg" role="tablist">
-    <button type="button" data-tmode="track" aria-pressed="${mode === 'track'}">طلباتي${trkCnt ? `<i>${fm(trkCnt)}</i>` : ''}</button>
-    <button type="button" data-tmode="fulfill" aria-pressed="${mode === 'fulfill'}">المطلوب مني${waitCnt ? `<i style="background:#dc2626;color:#fff">${fm(waitCnt)}</i>` : ''}</button>
-   </div><div class="tb-mode-e"><div class="tb-seg" role="tablist">
-    <button type="button" class="tb-log-btn" data-tmode="log" aria-pressed="${mode === 'log' || mode === 'icp'}">السجل<span class="tb-tip" role="tooltip">آخر ${INC_DAYS} يومًا</span></button>
-    <button type="button" data-tmode="audit" aria-pressed="${mode === 'audit'}">🔍 تحقيق المعلّق${audCnt ? `<i${!all ? ' style="background:#dc2626;color:#fff"' : ''}>${fm(audCnt)}</i>` : ''}</button>
-   </div>${canEditBan && (!banTxt || banHide) ? '<div class="tb-info-act"><button type="button" class="b2 gh sm" data-tb-ban="tb_ban_txt">الإعلام والحدود</button></div>' : ''}</div></div>`;
 
   // Smart urgent pending (>=urgLim) & heavy cleanup (>=clnLim) banners with dynamic live counts
   const urgLim = trUrgLim(), clnLim = trClnLim();
