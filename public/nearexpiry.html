@@ -73,6 +73,8 @@ body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 14px)
 .tbf-f select{padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbf-f select.is-empty{color:var(--mute)}
 .tbf-f select.is-empty option:not([disabled]){color:var(--ink)}
+select optgroup{font-weight:700;color:var(--gt,var(--g));background:light-dark(#e9f0fd,#182947);font-style:normal}
+select optgroup option{font-weight:500;color:var(--ink);background:var(--card)}
 .tbf-f select.auto-on{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 22%,transparent)}
 .tbf-f select.err-ring{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent)}
 .tbf-f input:focus,.tbf-f select:focus{outline:2px solid color-mix(in srgb,var(--br,var(--g)) 35%,transparent);border-color:var(--br,var(--g))}
@@ -518,13 +520,27 @@ function clearanceInfo(r, st) {
   return { cls: "warn", badge: `🎯 ${needTxt}`, tip: `${scopeNote}بمعدل بيعك (${fq(mo)}/شهر) المتوقع تصريفه ~${fq(expSell)} علبة فقط من ${fq(p.effQty)} — تحتاج رفع البيع إلى ${needTxt} قبل نهاية ${fmtYm(p.bottleneckExp)}` };
 }
 
-function upcomingMonths(count = 6) {
-  const now = new Date(), out = [];
+function upcomingMonths(count = 18, maxYears = 2) {
+  const now = new Date(), maxYr = now.getFullYear() + maxYears - 1, out = [];
   for (let i = 0; i < count; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    if (d.getFullYear() > maxYr) break;
     out.push(`${d.getFullYear()}-${p2(d.getMonth() + 1)}`);
   }
   return out;
+}
+function ymOptGroups(list, curVal, fmtFn) {
+  const byYr = new Map();
+  for (const item of list) {
+    const ym = Array.isArray(item) ? item[0] : item;
+    const yr = String(ym || "").slice(0, 4) || "—";
+    if (!byYr.has(yr)) byYr.set(yr, []);
+    byYr.get(yr).push(item);
+  }
+  const years = [...byYr.keys()];
+  const opt = item => { const ym = Array.isArray(item) ? item[0] : item; return `<option value="${esc(ym)}" ${ym === curVal ? "selected" : ""}>${esc(fmtFn(item))}</option>`; };
+  if (years.length <= 1) return list.map(opt).join("");
+  return years.map(yr => `<optgroup label="─── سنة ${esc(yr)} ───">${byYr.get(yr).map(opt).join("")}</optgroup>`).join("");
 }
 
 // Parse GS1 (17)YYMMDD expiry date from SFDA DataMatrix / GS1 QR / Digital Link / handheld scanner
@@ -679,7 +695,7 @@ window.EB_PHOTO_DATA = () => D && D.ph;
 const nePh = (code, name, cls) => window.EB_PHOTO ? EB_PHOTO.thumb(code, name, cls) : "";
 let ROWS = [], SREV = {}, TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
 let LIVE_RS = null, LIVE_DAY = "", LIVE_T = "";
-const ALLOWED_YMS = upcomingMonths(18); // 18 months starting from current month
+const ALLOWED_YMS = upcomingMonths(18, 2); // up to 18 months, capped at 2 calendar years (current + next)
 const FORM = { forBr: "", txt: "", pick: null, exp: "", expAuto: "", qty: "1", note: "", dup: null };
 const UI = { tab: "mine", oppMode: "fit", oppBr: "all", srevWin: 7, srevBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
 const OPP_QTY = {}, SREV_QTY = {}, SREV_BAT = {};
@@ -939,7 +955,7 @@ function pickSug(i, scannedExp) {
     } else {
       FORM.exp = "";
       FORM.expAuto = "";
-      expNote = ` · التاريخ في الكود ${fmtYm(scannedExp)} (أبعد من 18 شهرًا — اختر يدويًا إذا لزم)`;
+      expNote = ` · التاريخ في الكود ${fmtYm(scannedExp)} (أبعد من النطاق المتاح حتى ${fmtYm(ALLOWED_YMS[ALLOWED_YMS.length - 1])} — اختر يدويًا إذا لزم)`;
     }
   } else {
     FORM.expAuto = "";
@@ -1588,7 +1604,7 @@ function render() {
             <select id="ne_ym" class="tb-sel${UI.ym !== "all" ? " on" : ""}" aria-label="فلترة حسب الشهر أو الفترة">
               <option value="all" ${UI.ym === "all" ? "selected" : ""}>كل الشهور (${fm(ymAllCnt)})</option>
               <option value="range" ${UI.ym === "range" ? "selected" : ""}>📅 فترة (من – إلى)…</option>
-              ${ymList.map(([ym, n]) => `<option value="${esc(ym)}" ${UI.ym === ym ? "selected" : ""}>${fmtYm(ym)} — ${MO_AR[parseInt(ym.slice(5), 10)] || ""} (${fm(n)})</option>`).join("")}
+              ${ymOptGroups(ymList, UI.ym, ([ym, n]) => `${fmtYm(ym)} — ${MO_AR[parseInt(ym.slice(5), 10)] || ""} (${fm(n)})`)}
             </select>
             <select id="ne_sort" class="tb-sel" aria-label="ترتيب الفرص">
               <option value="exp" ${UI.sort === "exp" ? "selected" : ""}>الأقرب انتهاءً</option>
@@ -1600,8 +1616,8 @@ function render() {
           </div>
         </div>
         ${UI.ym === "range" ? `<div class="ne-rng" aria-label="نطاق الأشهر">
-          <label>من:<select id="ne_ym_f" class="tb-sel" aria-label="من شهر"><option value="">الآن / البداية</option>${fromChoices.map(ym => `<option value="${ym}" ${UI.ymFrom === ym ? "selected" : ""}>${fmtYmLong(ym)}</option>`).join("")}</select></label>
-          <label>إلى:<select id="ne_ym_t" class="tb-sel" aria-label="إلى شهر"><option value="">النهاية</option>${toChoices.map(ym => `<option value="${ym}" ${UI.ymTo === ym ? "selected" : ""}>${fmtYmLong(ym)}</option>`).join("")}</select></label>
+          <label>من:<select id="ne_ym_f" class="tb-sel" aria-label="من شهر"><option value="">الآن / البداية</option>${ymOptGroups(fromChoices, UI.ymFrom, fmtYmLong)}</select></label>
+          <label>إلى:<select id="ne_ym_t" class="tb-sel" aria-label="إلى شهر"><option value="">النهاية</option>${ymOptGroups(toChoices, UI.ymTo, fmtYmLong)}</select></label>
           <button type="button" class="tb-scls" id="ne_rng_x" title="إلغاء الفترة">×</button>
         </div>` : ""}
       </div>`;
@@ -1698,7 +1714,7 @@ function render() {
       <div class="tbf-row">
         ${all ? `<div class="tbf-f tbf-br"><label for="ne_for">الفرع</label><select id="ne_for" aria-label="الفرع">${BRS.map(b => `<option value="${esc(b)}" ${b === br ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>` : ""}
         <div class="tbf-f tbf-it"><label for="ne_q">الصنف</label><span class="srow"><input type="search" id="ne_q" autocomplete="off" placeholder="${ITEMS.length ? "ابحث بالصنف أو الكود أو الباركود..." : "جارٍ تحميل قائمة الأصناف..."}" value="${esc(FORM.txt)}" aria-label="كود الصنف أو الباركود أو اسمه" ${ITEMS.length ? "" : "disabled"}>${window.EB_SCAN ? EB_SCAN.button("ne_scan") : ""}</span></div>
-        <div class="tbf-f tbf-exp"><label for="ne_exp"><span>تاريخ الانتهاء</span>${FORM.expAuto && FORM.expAuto === curYm ? '<span class="auto-b">✓ من الكود</span>' : ""}</label><select id="ne_exp" class="${FORM.expAuto && FORM.expAuto === curYm ? "auto-on" : ""}${!curYm ? " is-empty" : ""}" title="تاريخ الانتهاء" aria-label="تاريخ الانتهاء"><option value="" disabled ${!curYm ? "selected" : ""}>اضغط لاختيار التاريخ</option>${expOpts.map(ym => `<option value="${ym}" ${ym === curYm ? "selected" : ""}>${fmtYmLong(ym)}${!ALLOWED_YMS.includes(ym) ? " — منتهي" : ""}</option>`).join("")}</select></div>
+        <div class="tbf-f tbf-exp"><label for="ne_exp"><span>تاريخ الانتهاء</span>${FORM.expAuto && FORM.expAuto === curYm ? '<span class="auto-b">✓ من الكود</span>' : ""}</label><select id="ne_exp" class="${FORM.expAuto && FORM.expAuto === curYm ? "auto-on" : ""}${!curYm ? " is-empty" : ""}" title="تاريخ الانتهاء" aria-label="تاريخ الانتهاء"><option value="" disabled ${!curYm ? "selected" : ""}>اضغط لاختيار التاريخ</option>${ymOptGroups(expOpts, curYm, ym => `${fmtYmLong(ym)}${!ALLOWED_YMS.includes(ym) ? " — منتهي" : ""}`)}</select></div>
         <div class="tbf-f tbf-qt"><label for="ne_qty">الكمية</label><div class="ne-qrow"><button type="button" class="ne-qb" id="ne_q_inc" aria-label="زيادة الكمية 1" title="زيادة 1">+</button><input type="number" id="ne_qty" min="0.01" max="100000" step="any" inputmode="decimal" value="${esc(FORM.qty)}" title="الكمية" aria-label="الكمية" placeholder="1"><button type="button" class="ne-qb" id="ne_q_dec" aria-label="إنقاص الكمية 1" title="إنقاص 1" ${!(rq(FORM.qty) > 1) ? "disabled" : ""}>−</button></div></div>
         <div class="tbf-f tbf-nt"><label for="ne_note">ملاحظة</label><input type="text" id="ne_note" maxlength="300" placeholder="اختياري..." autocomplete="off" value="${esc(FORM.note)}" aria-label="ملاحظة"></div>
         <button type="button" class="b2 tbf-go" style="background:var(--br)" id="ne_add_btn" ${ITEMS.length ? "" : "disabled"}>+ تسجيل</button>
@@ -1771,7 +1787,7 @@ function render() {
         <select id="ne_ym" class="tb-sel${UI.ym !== "all" ? " on" : ""}" aria-label="فلترة حسب الشهر أو الفترة">
           <option value="all" ${UI.ym === "all" ? "selected" : ""}>كل الشهور (${fm(ymAllCnt)})</option>
           <option value="range" ${UI.ym === "range" ? "selected" : ""}>📅 فترة (من – إلى)…</option>
-          ${ymList.map(([ym, n]) => `<option value="${esc(ym)}" ${UI.ym === ym ? "selected" : ""}>${fmtYm(ym)} — ${MO_AR[parseInt(ym.slice(5), 10)] || ""} (${fm(n)})</option>`).join("")}
+          ${ymOptGroups(ymList, UI.ym, ([ym, n]) => `${fmtYm(ym)} — ${MO_AR[parseInt(ym.slice(5), 10)] || ""} (${fm(n)})`)}
         </select>
         ${all ? `<div class="seg-s" role="tablist" aria-label="تجميع القائمة"><button type="button" data-grp="ym" aria-pressed="${UI.grp === "ym"}">حسب الشهر</button><button type="button" data-grp="br" aria-pressed="${UI.grp === "br"}">حسب الفرع</button></div>` : ""}
         <select id="ne_sort" class="tb-sel" aria-label="ترتيب القائمة">
@@ -1784,8 +1800,8 @@ function render() {
       </div>
     </div>
     ${UI.ym === "range" ? `<div class="ne-rng" aria-label="نطاق الأشهر">
-      <label>من:<select id="ne_ym_f" class="tb-sel" aria-label="من شهر"><option value="">الآن / البداية</option>${fromChoices.map(ym => `<option value="${ym}" ${UI.ymFrom === ym ? "selected" : ""}>${fmtYmLong(ym)}</option>`).join("")}</select></label>
-      <label>إلى:<select id="ne_ym_t" class="tb-sel" aria-label="إلى شهر"><option value="">النهاية</option>${toChoices.map(ym => `<option value="${ym}" ${UI.ymTo === ym ? "selected" : ""}>${fmtYmLong(ym)}</option>`).join("")}</select></label>
+      <label>من:<select id="ne_ym_f" class="tb-sel" aria-label="من شهر"><option value="">الآن / البداية</option>${ymOptGroups(fromChoices, UI.ymFrom, fmtYmLong)}</select></label>
+      <label>إلى:<select id="ne_ym_t" class="tb-sel" aria-label="إلى شهر"><option value="">النهاية</option>${ymOptGroups(toChoices, UI.ymTo, fmtYmLong)}</select></label>
       <button type="button" class="tb-scls" id="ne_rng_x" title="إلغاء الفترة">×</button>
     </div>` : ""}
   </div>`;
