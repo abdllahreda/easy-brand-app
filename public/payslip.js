@@ -13,13 +13,20 @@ export function slipModel(x, k, month) {
   g("بدل سكن", "#a9d08e", "#e2efda", [["قيمة بدل السكن الشهري", m(e.housing)], [`أيام العمل الأساسية (من ${k.days})`, String(v.c || 0), m(x.housing)]]);
   g("بدل 4 ساعات", "#f4b084", "#fce4d6", [["قيمة بدل 4 ساعات الشهري", m(e.h4)], [`أيام عمل 12 ساعة (من ${k.days})`, String(v.d || 0), m(x.h4)]]);
   g("بدل الجمعة", "#b4a7d6", "#e4dfec", [["قيمة الجمعة الواحدة", m(k.friday)], ["عدد الجمع", String(v.fri || 0), m(x.friday)]]);
-  for (const q of x.parts) g(t("لستة تحفيز", q), "#76c7c0", "#ddf1ef", [["جمهور الليستة", m(q.list)], ["قيمة التحفيز", m(q.inc)], ["تارجيت الليستة للفرع", m(q.b.ltarget)], ["جمهور الليستة للفرع", m(q.b.list)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.lach)], ["نسبة التحقيق المعتمدة", p(q.lOk), null, q.lEx], ["النسبة المستحقة", p(q.lShare), m(q.listPay)]]);
-  for (const q of x.parts) g(t(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q), "#ffd966", "#fff2cc", [["صافي مبيعات الصيدلي بدون ضريبة ونقاط", m(q.net)], ["مبيعات الحليب والحفايض", m(q.md)], ["جمهور الليستة", m(q.list)], ["الإجمالي بدون الحليب والحفايض والليستة", m(q.base)], ["إجمالي مبيعات الفرع بدون نقاط", m(q.b.net)], ["تارجيت إجمالي المبيعات للفرع", m(q.b.target)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.ach)], ["نسبة التحقيق المعتمدة", p(q.sOk), null, q.sEx], ["النسبة المستحقة", p(q.sShare), m(q.comm)]]);
+  for (const q of x.parts) g(t("لستة تحفيز", q), "#76c7c0", "#ddf1ef", [["جمهور الليستة", m(q.list)], ["قيمة التحفيز", m(q.inc)], ["تارجيت الليستة للفرع", m(q.b.ltarget)], ["جمهور الليستة للفرع", m(q.b.list)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.lach)], ["نسبة التحقيق المعتمدة", p(q.lOk), null, q.lEx], ["النسبة المستحقة", p(q.lShare), m(q.listPay), q.lpEx]]);
+  for (const q of x.parts) g(t(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q), "#ffd966", "#fff2cc", [["صافي مبيعات الصيدلي بدون ضريبة ونقاط", m(q.net)], ["مبيعات الحليب والحفايض", m(q.md)], ["جمهور الليستة", m(q.list)], ["الإجمالي بدون الحليب والحفايض والليستة", m(q.base)], ["إجمالي مبيعات الفرع بدون نقاط", m(q.b.net)], ["تارجيت إجمالي المبيعات للفرع", m(q.b.target)], ["نسبة التحقيق الدقيقة من التارجيت", p(q.b.ach)], ["نسبة التحقيق المعتمدة", p(q.sOk), null, q.sEx], ["النسبة المستحقة", p(q.sShare), m(q.comm), q.spEx]]);
   g("أوفر تايم", "#f4a6b7", "#fbe5ea", [["عدد ساعات العمل الإضافية", String(v.ot || 0)], ["سعر الساعة", m(x.hourRate), m(x.ot)]]);
   g("أخرى", "#bfbfbf", "#ededed", [["بدل إداري", "", m(x.adm)], [v.extraNote || "إضافات أخرى", "", m(x.extra)]]);
-  const notes = x.parts.flatMap(q => { const b = multi ? ` (${q.br})` : "", n = (l, a, z, r0, r1) => `• ${l}${b}: نسبة التحقيق من ${p(a)} إلى ${p(z)} | قبل الاستثناء ${f2(r0)} وبعده ${f2(r1)} | مقدار الاستثناء ${f2(r1 - r0)}`;
-    return [q.lEx && n("لستة التحفيز", q.b.lOk, q.lOk, q.list0, q.listPay), q.sEx && n(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q.b.sOk, q.sOk, q.comm0, q.comm)].filter(Boolean); });
+  const notes = x.parts.flatMap(q => { const b = multi ? ` (${q.br})` : "", n = (l, ex, a, z, px, s0, s1, r0, r1) => (ex || px) && `• ${l}${b}: ${[ex && `نسبة التحقيق من ${p(a)} إلى ${p(z)}`, px && `النسبة المستحقة من ${p(s0)} إلى ${p(s1)}`].filter(Boolean).join("، ")} | قبل الاستثناء ${f2(r0)} وبعده ${f2(r1)} | مقدار الاستثناء ${f2(r1 - r0)}`;
+    return [n("لستة التحفيز", q.lEx, q.b.lOk, q.lOk, q.lpEx, q.b.lShare, q.lShare, q.list0, q.listPay), n(`عمولة ${+(k.comm * 100).toFixed(2)}%`, q.sEx, q.b.sOk, q.sOk, q.spEx, q.b.sShare, q.sShare, q.comm0, q.comm)].filter(Boolean); });
   return { m: month, name: e.name, code: e.code, place: v.place || e.br, groups: L, notes, dedNote: v.dedNote || "", total: x.total, ded: x.ded, net: x.net };
+}
+
+// where the «النسبة المستحقة» cells are on the drawn slip, as fractions of the picture (same order as x.parts: list, then commission)
+export function shareCells(M) {
+  const W = 926, H = 34, all = 58 + 12 + 84 + M.groups.reduce((a, s) => a + s.rows.length, 0) * H + 3 * 40 + (M.notes.length ? 54 + M.notes.length * 27 : 0) + 8, out = []; let y = 58 + 12 + 84;
+  for (const s of M.groups) for (const r of s.rows) { if (r[0] === "النسبة المستحقة") out.push({ left: 175 / W, top: y / all, width: 175 / W, height: H / all }); y += H; }
+  return out;
 }
 
 export function drawSlip(M) {

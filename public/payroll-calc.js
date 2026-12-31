@@ -24,7 +24,7 @@ const has = v => v !== null && v !== undefined && v !== "" && isFinite(v);
 
 /* set   = { emps:[{id,name,code,user,br,basic,housing,h4,adm,contract,off}], tiers, k }
    month = { targets:{branch:{t,lp}}, rows:[{user,br,net_vat,tax,points,milk,diap,list,inc}], vars:{empId:{c,d,fri,ot,adm,extra,ded,...}},
-             ovr:{"empId|branch":{l,s}}, brOvr:{branch:{l,s}}, admins:[{name,total,ded,contract}] } */
+             ovr:{"empId|branch":{l,s,lp,sp}}, brOvr:{branch:{l,s}}, admins:[{name,total,ded,contract}] } */
 export function compute(set, month) {
   const k = { ...DEFAULTS.k, ...(set.k || {}) }, T = set.tiers || DEFAULTS.tiers;
   const rows = month.rows || [], names = [];
@@ -51,9 +51,10 @@ export function compute(set, month) {
       const rs = mine.filter(r => norm(r.br) === norm(br)), sum = f => rs.reduce((a, r) => a + n0(r[f]), 0), b = B(br), o = pick2(month.ovr, e.id, br);
       const list = sum("list"), inc = sum("inc"), gross = sum("net_vat"), tax = sum("tax"), points = sum("points"), md = sum("milk") + sum("diap");
       const net = gross - tax - points, base = net - md - list;
-      const lOk = has(o.l) ? o.l : b.lOk, sOk = has(o.s) ? o.s : b.sOk, lShare = tier(T.list, lOk), sShare = tier(T.sales, sOk);
+      const lOk = has(o.l) ? o.l : b.lOk, sOk = has(o.s) ? o.s : b.sOk, lAuto = tier(T.list, lOk), sAuto = tier(T.sales, sOk);
+      const lShare = has(o.lp) ? o.lp : lAuto, sShare = has(o.sp) ? o.sp : sAuto;   // the owner may also type the paid share itself; it wins over the step
       const listPay = inc * lShare, comm = base * k.comm * sShare, list0 = inc * b.lShare, comm0 = base * k.comm * b.sShare;
-      return { br: b.name, b, list, inc, gross, tax, points, net, md, base, lOk, sOk, lShare, sShare, listPay, comm, list0, comm0, lEx: Math.abs(lOk - b.lOk) > 1e-9, sEx: Math.abs(sOk - b.sOk) > 1e-9 };
+      return { br: b.name, b, list, inc, gross, tax, points, net, md, base, lOk, sOk, lAuto, sAuto, lShare, sShare, lpEx: Math.abs(lShare - lAuto) > 1e-9, spEx: Math.abs(sShare - sAuto) > 1e-9, listPay, comm, list0, comm0, lEx: Math.abs(lOk - b.lOk) > 1e-9, sEx: Math.abs(sOk - b.sOk) > 1e-9 };
     });
     const s = f => parts.reduce((a, p) => a + p[f], 0);
     const c = Math.min(n0(v.c), days), d = Math.min(n0(v.d), days);

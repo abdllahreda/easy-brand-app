@@ -47,6 +47,8 @@ details.emp>summary b{font-size:16px}details.emp[open]>summary{border-bottom:1px
 @media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:18px}header{padding-inline:12px}header small{display:none}.flds .wide{grid-column:1/-1}.card{padding:13px}
  .stack thead{display:none}.stack tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;align-items:center;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td:first-child{font-weight:700}.stack td:first-child::before{content:none}.stack td.z{display:none}.stack input.w{width:60%}}
 @media print{header,main,#toast,#ebdev-b{display:none!important}body{background:#fff!important}#print{display:block}#print img{display:block;height:270mm;max-width:100%;object-fit:contain;margin:auto;break-after:page}#print .card{border:0!important;box-shadow:none!important}@page{margin:8mm}}
+.slipw{position:relative;width:fit-content;max-width:100%}.slipw img{display:block}
+.cell{position:absolute;border:2px dashed #1d4ed8;background:transparent;cursor:pointer;padding:0;min-height:0;border-radius:4px}.cell::after{content:"";position:absolute;inset:-12px -4px}
 </style>
 <script src="demo.js"></script>
 <script src="fast.js"></script>
@@ -70,7 +72,7 @@ details.emp>summary b{font-size:16px}details.emp[open]>summary{border-bottom:1px
 import { getSession } from "./auth.js";
 import { db, fs, ADMIN_EMAIL } from "./common.js";
 import { compute, attendance, pairPunches, salesRows, readAttendance, readPayrollSheet, DEFAULTS, norm, r2 } from "./payroll-calc.js";
-import { slipModel, drawSlip, mName } from "./payslip.js";
+import { slipModel, drawSlip, shareCells, mName } from "./payslip.js";
 import { meAdmin } from "./me-admin.js";
 import { demoBackend } from "./me-core.js";
 
@@ -233,13 +235,13 @@ const V_ = {
   emp() {
     const al = R.emps.filter(x => x.e.adm || x.adm);
     return warnings() + (al.length ? `<div class="card"><h2>البدل الإداري لشهر ${mName(MON)}</h2><p class="mute small">اكتب مبلغ هذا الشهر، أو اتركه فارغًا ليُصرف المبلغ الثابت من الإعدادات. لإضافة بدل لصيدلي آخر افتحه من القائمة.</p><div class="flds">${al.map(x => fld(`${esc(x.e.name)} (الثابت ${f2(x.e.adm || 0)})`, inp("m", ["vars", x.e.id, "adm"], x.v.adm, "n", "", String(x.e.adm || 0)))).join("")}</div></div>` : "") + R.emps.map(x => {
-      const e = x.e, id = e.id, v = x.v, exn = x.parts.some(p => p.lEx || p.sEx);
-      const line = (t, a, b, s, r0, r1, key, ex, p, ok) => `<tr><td data-l="">${t} · ${esc(p.br)}</td>${td("المبلغ قبل النسبة", nm(a))}${td("تحقيق الفرع", pc(b))}${td("التحقيق المعتمد %", inp("m", ["ovr", id + "|" + p.br, key], O(id, p.br)[key], "p", ex ? "ex" : "", (ok * 100).toFixed(2)))}${td("النسبة المستحقة", pc(s))}${td("قبل الاستثناء", nm(r0))}${td("المستحق", `<b>${nm(r1)}</b>`)}</tr>`;
+      const e = x.e, id = e.id, v = x.v, exn = x.parts.some(p => p.lEx || p.sEx || p.lpEx || p.spEx);
+      const line = (t, a, b, auto, r0, r1, key, ex, p, ok, px) => `<tr><td data-l="">${t} · ${esc(p.br)}</td>${td("المبلغ قبل النسبة", nm(a))}${td("تحقيق الفرع", pc(b))}${td("التحقيق المعتمد %", inp("m", ["ovr", id + "|" + p.br, key], O(id, p.br)[key], "p", ex ? "ex" : "", (ok * 100).toFixed(2)))}${td("النسبة المستحقة %", inp("m", ["ovr", id + "|" + p.br, key + "p"], O(id, p.br)[key + "p"], "p", px ? "ex" : "", (auto * 100).toFixed(2)))}${td("قبل الاستثناء", nm(r0))}${td("المستحق", `<b>${nm(r1)}</b>`)}</tr>`;
       return `<details class="card emp" data-id="${esc(id)}"${OPEN.has(id) ? " open" : ""}><summary><span><b>${esc(e.name)}</b> <span class="mute small">${esc(e.br)}</span> ${exn ? '<span class="tag w">استثناء</span>' : ""}</span><span>الإجمالي ${nm(x.total)} · الصافي <b>${nm(x.net)}</b></span></summary>
-      ${OPEN.has(id) ? `<h3>المبيعات</h3><div class="scroll"><table class="stack"><thead><tr><th>الفرع</th><th class="n">المبيعات بالضريبة وبالنقاط</th><th class="n">النقاط</th><th class="n">بالضريبة وبدون نقاط</th><th class="n">الضريبة</th><th class="n">بدون ضريبة ونقاط</th><th class="n">حليب وحفايض بدون ضريبة</th><th class="n">الليستة بدون ضريبة</th><th class="n">الخاضع للعمولة</th></tr></thead><tbody>${x.parts.map(p => `<tr><td data-l="">${esc(p.br)}</td>${[["المبيعات بالضريبة وبالنقاط", p.gross], ["النقاط", p.points], ["بالضريبة وبدون نقاط", p.gross - p.points], ["الضريبة", p.tax], ["بدون ضريبة ونقاط", p.net], ["حليب وحفايض بدون ضريبة", p.md], ["الليستة بدون ضريبة", p.list], ["الخاضع للعمولة", p.base]].map(([l, v]) => td(l, nm(v))).join("")}</tr>`).join("")}</tbody></table></div><p class="mute small">نسبة التحقيق = مبيعات الفرع بالضريبة وبدون نقاط ÷ التارجت بالضريبة. العمولة تُحسب على المبيعات بدون ضريبة وبدون نقاط.</p><h3>نسب التحقيق المعتمدة (اتركها فارغة لتُحسب تلقائيًا من تحقيق الفرع)</h3><div class="scroll"><table class="stack"><thead><tr><th>البند</th><th class="n">المبلغ قبل النسبة</th><th class="n">تحقيق الفرع</th><th class="n">التحقيق المعتمد %</th><th class="n">النسبة المستحقة</th><th class="n">قبل الاستثناء</th><th class="n">المستحق</th></tr></thead><tbody>
-       ${x.parts.map(p => line("حافز الليستة", p.inc, p.b.lach, p.lShare, p.list0, p.listPay, "l", p.lEx, p, p.b.lOk) + line("عمولة المبيعات", p.base * R.k.comm, p.b.ach, p.sShare, p.comm0, p.comm, "s", p.sEx, p, p.b.sOk)).join("")}</tbody></table></div>
+      ${OPEN.has(id) ? `<h3>المبيعات</h3><div class="scroll"><table class="stack"><thead><tr><th>الفرع</th><th class="n">المبيعات بالضريبة وبالنقاط</th><th class="n">النقاط</th><th class="n">بالضريبة وبدون نقاط</th><th class="n">الضريبة</th><th class="n">بدون ضريبة ونقاط</th><th class="n">حليب وحفايض بدون ضريبة</th><th class="n">الليستة بدون ضريبة</th><th class="n">الخاضع للعمولة</th></tr></thead><tbody>${x.parts.map(p => `<tr><td data-l="">${esc(p.br)}</td>${[["المبيعات بالضريبة وبالنقاط", p.gross], ["النقاط", p.points], ["بالضريبة وبدون نقاط", p.gross - p.points], ["الضريبة", p.tax], ["بدون ضريبة ونقاط", p.net], ["حليب وحفايض بدون ضريبة", p.md], ["الليستة بدون ضريبة", p.list], ["الخاضع للعمولة", p.base]].map(([l, v]) => td(l, nm(v))).join("")}</tr>`).join("")}</tbody></table></div><p class="mute small">نسبة التحقيق = مبيعات الفرع بالضريبة وبدون نقاط ÷ التارجت بالضريبة. العمولة تُحسب على المبيعات بدون ضريبة وبدون نقاط.</p><h3>الاستثناءات</h3><p class="mute small">عدّل «التحقيق المعتمد» لتُحسب النسبة المستحقة من الشرائح، أو اكتب «النسبة المستحقة» نفسها. النسبة المكتوبة هي التي تُصرف. الخانة الفارغة تُحسب تلقائيًا. التعديل لهذا الصيدلي في هذا الشهر فقط.</p><div class="scroll"><table class="stack"><thead><tr><th>البند</th><th class="n">المبلغ قبل النسبة</th><th class="n">تحقيق الفرع</th><th class="n">التحقيق المعتمد %</th><th class="n">النسبة المستحقة %</th><th class="n">قبل الاستثناء</th><th class="n">المستحق</th></tr></thead><tbody>
+       ${x.parts.map(p => line("حافز الليستة", p.inc, p.b.lach, p.lAuto, p.list0, p.listPay, "l", p.lEx, p, p.b.lOk, p.lpEx) + line("عمولة المبيعات", p.base * R.k.comm, p.b.ach, p.sAuto, p.comm0, p.comm, "s", p.sEx, p, p.b.sOk, p.spEx)).join("")}</tbody></table></div>
        <h3>الإضافات والخصومات</h3><div class="flds">${fld("بدل إداري هذا الشهر", inp("m", ["vars", id, "adm"], v.adm, "n", "", String(e.adm || 0)))}${fld("إضافات أخرى", inp("m", ["vars", id, "extra"], v.extra))}${fld("بيان الإضافات", inp("m", ["vars", id, "extraNote"], v.extraNote, "x"), "wide")}${fld("سلف وخصومات", inp("m", ["vars", id, "ded"], v.ded))}${fld("بيان الخصومات", inp("m", ["vars", id, "dedNote"], v.dedNote, "x"), "wide")}</div>
-       <h3>القسيمة</h3><div class="row"><button class="btn pri" data-a="share" data-id="${esc(id)}">مشاركة / حفظ صورة القسيمة</button></div><img class="slip" alt="قسيمة ${esc(e.name)}" data-slip="${esc(id)}">` : ""}</details>`;
+       <h3>القسيمة</h3><div class="row"><button class="btn pri" data-a="share" data-id="${esc(id)}">مشاركة / حفظ صورة القسيمة</button></div><p class="mute small">اضغط على خانة «النسبة المستحقة» في القسيمة لتعديلها.</p><div class="slipw"><img class="slip" alt="قسيمة ${esc(e.name)}" data-slip="${esc(id)}">${M.closed ? "" : cells(x)}</div>` : ""}</details>`;
     }).join("");
   },
   att() {
@@ -298,6 +300,8 @@ function draw() {
 
 /* ---------- the salary slip (payslip.js) ---------- */
 const slip = x => drawSlip(slipModel(x, R.k, MON));
+// a tap on a «النسبة المستحقة» cell of the slip goes to its field in the table above
+const cells = x => shareCells(slipModel(x, R.k, MON)).map((c, i) => { const n = x.parts.length, p = x.parts[i % n], list = i < n, z = v => (v * 100).toFixed(3) + "%"; return `<button type="button" class="cell" data-a="cell" data-f="${esc(JSON.stringify(["ovr", x.e.id + "|" + p.br, list ? "lp" : "sp"]))}" aria-label="تعديل النسبة المستحقة: ${list ? "لستة التحفيز" : "العمولة"} ${esc(p.br)}" style="left:${z(c.left)};top:${z(c.top)};width:${z(c.width)};height:${z(c.height)}"></button>`; }).join("");
 async function shareSlip(id) {
   const x = R.emps.find(e => e.e.id === id), b = await new Promise(r => slip(x).toBlob(r, "image/png")), n = `قسيمة ${x.e.name} ${mName(MON)}.png`, file = new File([b], n, { type: "image/png" });
   if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} return; }
@@ -366,6 +370,7 @@ const blank = rows => { const seen = {}; for (const r of rows) (seen[r.user] ||=
 let FILE = null; const choose = fn => { FILE = fn; $("file").value = ""; $("file").click(); };
 $("file").onchange = async () => { const f = $("file").files[0]; if (!f) return; try { await FILE(f); } catch (e) { toast(why(e)); } };
 const ACT = {
+  cell(b) { const f = [...document.querySelectorAll("input[data-k]")].find(e => e.dataset.k === b.dataset.f); if (f) { f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); f.select(); } },
   imp: () => choose(importSheet), attx: () => choose(attFile), attp: attPunches, xls: excel, slips: printSlips, share: b => shareSlip(b.dataset.id),
   async start() { SET = { emps: blank(salesRows(await dash("current"))), tiers: structuredClone(DEFAULTS.tiers), k: { ...DEFAULTS.k }, admins: [] }; await store("settings", SET); TAB = "set"; await openMonth(MONTHS[0]); },
   async close() {
