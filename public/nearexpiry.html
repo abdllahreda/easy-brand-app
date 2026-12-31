@@ -76,8 +76,18 @@ body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 14px)
 .tbf-f select.auto-on{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 22%,transparent)}
 .tbf-f select.err-ring{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent)}
 .tbf-f input:focus,.tbf-f select:focus{outline:2px solid color-mix(in srgb,var(--br,var(--g)) 35%,transparent);border-color:var(--br,var(--g))}
-.tbf-br{flex:0 0 155px}.tbf-it{flex:1 1 260px}.tbf-exp{flex:0 0 196px}.tbf-qt{flex:0 0 82px}.tbf-nt{flex:0 0 205px}
+.tbf-br{flex:0 0 150px}.tbf-it{flex:1 1 230px}.tbf-exp{flex:0 0 192px}.tbf-qt{flex:0 0 128px}.tbf-nt{flex:0 0 185px}
 .tbf-go{flex:none;height:38px;min-height:38px;padding:0 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ne-qrow{display:flex;align-items:stretch;height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.ne-qrow:focus-within,.ne-qrow.hi{border-color:var(--br,var(--g));box-shadow:0 0 0 2px color-mix(in srgb,var(--br,var(--g)) 24%,transparent)}
+.ne-qrow input{flex:1 1 0;min-width:0;width:auto;height:100%;min-height:0;border:0;border-radius:0;padding:0 2px;background:transparent;text-align:center;font-weight:700;-moz-appearance:textfield}
+.ne-qrow input:focus{outline:none}
+.ne-qrow input::-webkit-outer-spin-button,.ne-qrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ne-qb{flex:none;width:36px;height:100%;border:0;background:color-mix(in srgb,var(--br,var(--g)) 9%,var(--bg));color:var(--br,var(--g));font:inherit;font-size:19px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s,transform .1s}
+.ne-qb:first-child{border-inline-end:1px solid var(--line)}
+.ne-qb:last-child{border-inline-start:1px solid var(--line)}
+@media(hover:hover){.ne-qb:hover:not(:disabled){background:color-mix(in srgb,var(--br,var(--g)) 18%,var(--bg))}}
+.ne-qb:active:not(:disabled){transform:scale(.92);background:color-mix(in srgb,var(--br,var(--g)) 24%,var(--bg))}
 .srow{display:flex;gap:6px;align-items:center;width:100%}
 .srow input{flex:1;min-width:0}
 .srow .ebscan-b{min-height:38px;height:38px;padding:0 10px;font-size:13px}
@@ -105,6 +115,7 @@ body.hdr-hide .flt-stick{transform:translateY(calc(-100% - var(--sh,0px) - 14px)
 #sug b{display:block;font-size:13.5px;direction:ltr;unicode-bidi:isolate;text-align:right}
 #sug small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}
 #sug mark{background:light-dark(#fef08a,#713f12);color:inherit;border-radius:3px;padding:0 2px}
+#sug>div.hp{display:grid;grid-template-columns:40px 1fr;column-gap:9px;align-items:center}#sug .ph{width:40px;height:40px;grid-row:1/3}#sug .hp b{align-self:end}#sug .hp small{align-self:start}
 
 /* Sticky filter bar (Layer 2) */
 .tb-bar{background:color-mix(in srgb,var(--card) 96%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;box-shadow:0 4px 16px #0001}
@@ -311,7 +322,8 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
   .sbar .tabs::-webkit-scrollbar{display:none}
   .tbf-br,.tbf-it,.tbf-nt,.tbf-go{flex:1 1 100%}
   .tbf-exp{flex:1 1 160px}
-  .tbf-qt{flex:0 0 96px}
+  .tbf-qt{flex:0 0 132px}
+  .ne-qb{width:38px}
   .tbf-f input,.tbf-f select,.tb-sbox input,.qstep input.qi,.nt-ed input,.opp-qi,.srev-qi{font-size:16px}
   .tb-pills{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;flex:1 1 100%;width:100%;padding-bottom:4px}
   .tb-bar-e{width:100%;margin-inline-start:0;justify-content:space-between;flex-wrap:wrap}
@@ -334,6 +346,7 @@ body:has(.tb-inst-f) .xbar{bottom:calc(108px + env(safe-area-inset-bottom))}
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="scan.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -662,9 +675,11 @@ function applyLiveOverlay(live) {
 
 // ---------- App state ----------
 let SESS = null, D = null, ITEMS = [], NRM_ITEMS = [], CODE_MAP = new Map(), STOCK_MAP = new Map(), TOT_STOCK = new Map(), BRS = BR_ORD.slice();
+window.EB_PHOTO_DATA = () => D && D.ph;
+const nePh = (code, name, cls) => window.EB_PHOTO ? EB_PHOTO.thumb(code, name, cls) : "";
 let ROWS = [], SREV = {}, TR = [], OFF_WATCH = null, OFF_TR = null, READ_ALL_OK = true, ERR = "", view = "all";
 let LIVE_RS = null, LIVE_DAY = "", LIVE_T = "";
-const ALLOWED_YMS = upcomingMonths(12); // 12 months starting from current month
+const ALLOWED_YMS = upcomingMonths(18); // 18 months starting from current month
 const FORM = { forBr: "", txt: "", pick: null, exp: "", expAuto: "", qty: "1", note: "", dup: null };
 const UI = { tab: "mine", oppMode: "fit", oppBr: "all", srevWin: 7, srevBr: "all", cat: "all", ym: "all", ymFrom: "", ymTo: "", q: "", srch: false, sort: "exp", grp: "ym", edQty: null, edNt: null };
 const OPP_QTY = {}, SREV_QTY = {}, SREV_BAT = {};
@@ -881,7 +896,8 @@ function suggest() {
   box.innerHTML = top.map(([i]) => {
     const x = ITEMS[i], bc = String(x[3] || "").split("|")[0], st = br ? stockOf(x[0], br) : null;
     const ex = br ? otherDatesFor(br, x[0]) : [];
-    return `<div role="option" data-i="${i}" aria-selected="false"><b>${hl(x[1])}</b><small><span class="num">${esc(x[0])}</span>${bc ? ` · <span class="num">${esc(bc)}</span>` : ""} · ${esc(x[2] || "أخرى")}${st ? ` · رصيد ${esc(br)}: <b class="num">${fq(st.st)}</b>` : ""}${ex.length ? ` · <span style="color:var(--warnt)">مسجّل: ${ex.map(e => fmtYm(e.exp) + " (" + fq(e.qty) + ")").join("، ")}</span>` : ""}</small></div>`;
+    const ph = nePh(x[0], x[1], "ph-md");
+    return `<div role="option" data-i="${i}" aria-selected="false"${ph ? ' class="hp"' : ""}>${ph}<b>${hl(x[1])}</b><small><span class="num">${esc(x[0])}</span>${bc ? ` · <span class="num">${esc(bc)}</span>` : ""} · ${esc(x[2] || "أخرى")}${st ? ` · رصيد ${esc(br)}: <b class="num">${fq(st.st)}</b>` : ""}${ex.length ? ` · <span style="color:var(--warnt)">مسجّل: ${ex.map(e => fmtYm(e.exp) + " (" + fq(e.qty) + ")").join("، ")}</span>` : ""}</small></div>`;
   }).join("");
   const vw = document.documentElement.clientWidth || innerWidth;
   const vh = document.documentElement.clientHeight || innerHeight;
@@ -923,16 +939,22 @@ function pickSug(i, scannedExp) {
     } else {
       FORM.exp = "";
       FORM.expAuto = "";
-      expNote = ` · التاريخ في الكود ${fmtYm(scannedExp)} (أبعد من 12 شهرًا — اختر يدويًا إذا لزم)`;
+      expNote = ` · التاريخ في الكود ${fmtYm(scannedExp)} (أبعد من 18 شهرًا — اختر يدويًا إذا لزم)`;
     }
   } else {
     FORM.expAuto = "";
   }
   render();
+  const isTouch = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || innerWidth <= 640;
   if (!FORM.exp && $("ne_exp")) {
     $("ne_exp").focus();
   } else if ($("ne_qty")) {
-    $("ne_qty").focus(); $("ne_qty").select && $("ne_qty").select();
+    if (isTouch) {
+      const qr = $("ne_qty").closest(".ne-qrow");
+      if (qr) { qr.classList.add("hi"); setTimeout(() => qr.classList.remove("hi"), 1100); qr.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    } else {
+      $("ne_qty").focus(); $("ne_qty").select && $("ne_qty").select();
+    }
   }
   return expNote;
 }
@@ -1485,7 +1507,7 @@ function render() {
             ${all ? `<td data-l="الفرع"><span class="br-b" style="--bc:${brCol(p.br)}"><i class="tb-dot" style="background:${brCol(p.br)}"></i>${esc(p.br)}</span></td>` : ""}
             <td data-l="المباع للمراجعة" style="text-align:center"><b class="num" style="font-size:15px">${fq(p.unrev)}</b> <span class="small mute">علبة</span><div class="small mute">${esc(fmtDayLbl(p.saleDay, p.dayOffset))}${p.reviewed > 0 ? ` · <span style="color:var(--warnt)">+جديدة (مُراجَع ${fq(p.reviewed)})</span>` : ""}</div></td>
             <td data-l="أقرب باتش"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(b0.exp)} · ${fq(b0.qty)}</b><small>${p.batches.length > 1 ? `+${fm(p.batches.length - 1)} تواريخ (إجمالي ${fq(p.totNeQty)})` : esc(u.lbl)}</small></span>${p.sysSt != null ? `<div class="small mute" style="margin-top:2px">رصيد السيستم: <b class="num">${fq(p.sysSt)}</b></div>` : ""}</td>
-            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(p.name)}</span><span class="cd"><span class="num">${esc(p.code)}</span>${p.bc ? `<span class="cd-sep">|</span><span class="num">${esc(p.bc)}</span>` : ""}${tbStBtn(p.code, p.br, b0.exp, b0.qty)}</span></div></div></td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(p.name)}</span><span class="cd"><span class="num">${esc(p.code)}</span>${p.bc ? `<span class="cd-sep">|</span><span class="num">${esc(p.bc)}</span>` : ""}${tbStBtn(p.code, p.br, b0.exp, b0.qty)}</span></div>${nePh(p.code, p.name)}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>
       </section>`;
@@ -1511,7 +1533,7 @@ function render() {
             <td data-l="من البعيد" style="text-align:center"><b class="num" style="color:var(--warnt)">${fq(f.far)}</b>${f.ded > 0 ? `<div class="small mute">(+ ${fq(f.ded)} من القريب)</div>` : ""}</td>
             <td data-l="المتبقي قريب" style="text-align:center">${b0 ? `<span class="exp-p ${expUrgency(b0.exp).cls}"><b class="num">${fmtYm(b0.exp)}</b><small>${fq(f.remQty)} علبة</small></span>` : '<span class="small oktx">تم تصريفه ✓</span>'}</td>
             <td data-l="راجعه" class="small mute">${esc(f.byName || "—")}</td>
-            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(f.name)}</span><span class="cd"><span class="num">${esc(f.code)}</span></span></div></div></td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(f.name)}</span><span class="cd"><span class="num">${esc(f.code)}</span></span></div>${nePh(f.code, f.name)}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>
       </section>`;
@@ -1644,7 +1666,7 @@ function render() {
                 <td data-l="قدرة فرعك"><div class="cl-box" title="${esc(capTip)}"><div class="cl-meta"><span>رصيدك <b class="num">${fq(st.mySt)}</b></span><span class="cd-sep">·</span><span>بيع الفترة <b class="num">${fq(st.myPSell)}</b></span></div><span class="cl-b ${capCls}">${esc(capTxt)}</span></div></td>
                 <td data-l="الكمية لديه" style="text-align:center"><b class="num" style="font-size:15px">${fq(r.qty)}</b></td>
                 <td data-l="تاريخ الانتهاء" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)}</b><small>${esc(u.lbl)}</small></span></td>
-                <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}</span></div></div></td>
+                <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}</span></div>${nePh(r.code, r.name)}</div></td>
               </tr>`;
             }).join("")}</tbody></table></div>
           </section>`;
@@ -1677,12 +1699,12 @@ function render() {
         ${all ? `<div class="tbf-f tbf-br"><label for="ne_for">الفرع</label><select id="ne_for" aria-label="الفرع">${BRS.map(b => `<option value="${esc(b)}" ${b === br ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>` : ""}
         <div class="tbf-f tbf-it"><label for="ne_q">الصنف</label><span class="srow"><input type="search" id="ne_q" autocomplete="off" placeholder="${ITEMS.length ? "ابحث بالصنف أو الكود أو الباركود..." : "جارٍ تحميل قائمة الأصناف..."}" value="${esc(FORM.txt)}" aria-label="كود الصنف أو الباركود أو اسمه" ${ITEMS.length ? "" : "disabled"}>${window.EB_SCAN ? EB_SCAN.button("ne_scan") : ""}</span></div>
         <div class="tbf-f tbf-exp"><label for="ne_exp"><span>تاريخ الانتهاء</span>${FORM.expAuto && FORM.expAuto === curYm ? '<span class="auto-b">✓ من الكود</span>' : ""}</label><select id="ne_exp" class="${FORM.expAuto && FORM.expAuto === curYm ? "auto-on" : ""}${!curYm ? " is-empty" : ""}" title="تاريخ الانتهاء" aria-label="تاريخ الانتهاء"><option value="" disabled ${!curYm ? "selected" : ""}>اضغط لاختيار التاريخ</option>${expOpts.map(ym => `<option value="${ym}" ${ym === curYm ? "selected" : ""}>${fmtYmLong(ym)}${!ALLOWED_YMS.includes(ym) ? " — منتهي" : ""}</option>`).join("")}</select></div>
-        <div class="tbf-f tbf-qt"><label for="ne_qty">الكمية</label><input type="number" id="ne_qty" min="0.01" max="100000" step="any" inputmode="decimal" value="${esc(FORM.qty)}" title="الكمية" aria-label="الكمية" placeholder="الكمية" style="text-align:center;font-weight:700"></div>
+        <div class="tbf-f tbf-qt"><label for="ne_qty">الكمية</label><div class="ne-qrow"><button type="button" class="ne-qb" id="ne_q_inc" aria-label="زيادة الكمية 1" title="زيادة 1">+</button><input type="number" id="ne_qty" min="0.01" max="100000" step="any" inputmode="decimal" value="${esc(FORM.qty)}" title="الكمية" aria-label="الكمية" placeholder="1"><button type="button" class="ne-qb" id="ne_q_dec" aria-label="إنقاص الكمية 1" title="إنقاص 1" ${!(rq(FORM.qty) > 1) ? "disabled" : ""}>−</button></div></div>
         <div class="tbf-f tbf-nt"><label for="ne_note">ملاحظة</label><input type="text" id="ne_note" maxlength="300" placeholder="اختياري..." autocomplete="off" value="${esc(FORM.note)}" aria-label="ملاحظة"></div>
         <button type="button" class="b2 tbf-go" style="background:var(--br)" id="ne_add_btn" ${ITEMS.length ? "" : "disabled"}>+ تسجيل</button>
       </div>
       ${pIt ? `<div class="ne-picked">
-        <div>
+        <div class="phw">${nePh(pIt[0], pIt[1], "ph-md")}<div>
           <span class="nm">${esc(pIt[1])}</span>
           <div class="meta-r">
             <span>كود: <b class="num">${esc(pIt[0])}</b></span>
@@ -1693,7 +1715,7 @@ function render() {
             ${tbStBtn(pIt[0], br, curYm, FORM.qty)}
           </div>
           ${pDates.length ? `<div class="ne-ex-chips"><span class="small mute">التواريخ المسجّلة لهذا الصنف في ${esc(br)}:</span>${pDates.map(e => `<span class="ne-ex-c"><span class="num">${fmtYm(e.exp)}</span> · ${fq(e.qty)} علبة</span>`).join("")}</div>` : ""}
-        </div>
+        </div></div>
         <button type="button" class="b2 gh sm" id="ne_unpick">تغيير الصنف</button>
       </div>` : ""}
       ${(FORM.dup || liveDup) ? (() => {
@@ -1830,7 +1852,7 @@ function render() {
             <td data-l="البيع والتصريف"><div class="cl-box" title="${esc(cl.tip)}"><div class="cl-meta">${st ? `<span>بيع <b class="num">${fq(st.mo)}</b>/شهر</span><span class="cd-sep">·</span><span>رصيد <b class="num">${fq(st.st)}</b></span>` : '<span class="mute">لا تتوفر بيانات بيع</span>'}</div><span class="cl-b ${cl.cls}">${esc(cl.badge)}</span></div></td>
             <td data-l="الكمية" style="text-align:center">${qtyCell}</td>
             <td data-l="تاريخ الانتهاء" style="text-align:center"><span class="exp-p ${u.cls}"><b class="num">${fmtYm(r.exp)}</b><small>${esc(u.lbl)}</small></span></td>
-            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}${mCnt > 1 ? `<button type="button" class="md-b" data-mdbr="${esc(r.br)}" data-mdcode="${esc(r.code)}" data-mdexp="${esc(r.exp)}" aria-expanded="false" title="مرّر أو اضغط لعرض كل التواريخ المسجّلة لهذا الصنف في ${esc(r.br)}">${fm(mCnt)} تواريخ بالفرع</button>` : ""}</span></div></div></td>
+            <td data-l="الصنف" class="tb-it-td"><div class="tb-itc"><div class="tb-itc-r"><span class="nm">${esc(r.name)}</span><span class="cd"><span class="num">${esc(r.code)}</span>${r.bc ? `<span class="cd-sep">|</span><span class="num">${esc(r.bc)}</span>` : ""}${tbStBtn(r.code, r.br, r.exp, r.qty)}${mCnt > 1 ? `<button type="button" class="md-b" data-mdbr="${esc(r.br)}" data-mdcode="${esc(r.code)}" data-mdexp="${esc(r.exp)}" aria-expanded="false" title="مرّر أو اضغط لعرض كل التواريخ المسجّلة لهذا الصنف في ${esc(r.br)}">${fm(mCnt)} تواريخ بالفرع</button>` : ""}</span></div>${nePh(r.code, r.name)}</div></td>
           </tr>`;
         }).join("")}</tbody></table></div>
       </section>`;
@@ -1895,24 +1917,38 @@ function wire(srevPend) {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setTimeout(() => { if ($("ne_q")) $("ne_q").focus(); }, 280);
   };
+  const syncQtyUi = valStr => {
+    FORM.qty = String(valStr);
+    const rawQ = rq(FORM.qty);
+    const addQ = isFinite(rawQ) && rawQ > 0 ? rawQ : 1;
+    if ($("ne_q_dec")) $("ne_q_dec").disabled = !(isFinite(rawQ) && rawQ > 1);
+    const pkSt = document.querySelector(".ne-picked .tb-stb");
+    if (pkSt) pkSt.dataset.stqty = String(addQ);
+    if (FORM.dup) FORM.dup.addQty = addQ;
+    const box = $("ne_dup_box");
+    if (box) {
+      const exQ = Number(box.dataset.exqty) || 0, tot = rq(exQ + addQ);
+      if ($("ne_dup_q")) $("ne_dup_q").textContent = "+" + fq(addQ);
+      if ($("ne_dup_tot")) $("ne_dup_tot").textContent = fq(tot);
+      if ($("ne_dup_add")) $("ne_dup_add").textContent = `+ إضافة (${fq(addQ)}) ليصبح الإجمالي (${fq(tot)})`;
+    }
+  };
   if ($("ne_qty")) {
-    $("ne_qty").oninput = e => {
-      FORM.qty = e.target.value;
-      const rawQ = rq(e.target.value);
-      const addQ = isFinite(rawQ) && rawQ > 0 ? rawQ : 1;
-      const pkSt = document.querySelector(".ne-picked .tb-stb");
-      if (pkSt) pkSt.dataset.stqty = String(addQ);
-      if (FORM.dup) FORM.dup.addQty = addQ;
-      const box = $("ne_dup_box");
-      if (box) {
-        const exQ = Number(box.dataset.exqty) || 0, tot = rq(exQ + addQ);
-        if ($("ne_dup_q")) $("ne_dup_q").textContent = "+" + fq(addQ);
-        if ($("ne_dup_tot")) $("ne_dup_tot").textContent = fq(tot);
-        if ($("ne_dup_add")) $("ne_dup_add").textContent = `+ إضافة (${fq(addQ)}) ليصبح الإجمالي (${fq(tot)})`;
-      }
-    };
+    $("ne_qty").oninput = e => syncQtyUi(e.target.value);
     $("ne_qty").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); neSubmit(false); } };
   }
+  if ($("ne_q_inc")) $("ne_q_inc").onclick = () => {
+    const cur = Number(FORM.qty);
+    const next = Math.min(100000, isFinite(cur) && cur > 0 ? rq(cur + 1) : 1);
+    if ($("ne_qty")) $("ne_qty").value = String(next);
+    syncQtyUi(next);
+  };
+  if ($("ne_q_dec")) $("ne_q_dec").onclick = () => {
+    const cur = Number(FORM.qty);
+    const next = isFinite(cur) && cur > 1 ? rq(Math.max(1, cur - 1)) : 1;
+    if ($("ne_qty")) $("ne_qty").value = String(next);
+    syncQtyUi(next);
+  };
   if ($("ne_note")) {
     $("ne_note").oninput = e => { FORM.note = e.target.value; };
     $("ne_note").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); neSubmit(false); } };

@@ -120,6 +120,7 @@ td.n.num{text-align:start}
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <script src="scan.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -340,7 +341,8 @@ function resultProfit(views) {
   if (!P) return `<div class="card">${title}<div class="empty">${PERR ? 'بيانات البيع والتكلفة غير متاحة الآن. <button type="button" class="lnk" id="again">جرّب تاني</button>' : "جارٍ تحميل قيمة البيع والتكلفة…"}</div></div>`;
   const R = profits(); if (R.none) return `<div class="card">${title}<div class="empty">قيمة البيع والمكسب متاحين من ${num(P.from)}. للفترات الأقدم افتح «حركة الرصيد».</div></div>`;
   const a = R.all, m = margins(a);
-  const line = r => { const { x, o } = r, t = margins(o), on = IOPEN.has(x.i); return `<tr class="r${on ? " on" : ""}" data-it="${x.i}"><td><button type="button" class="nm" aria-expanded="${on}" dir="auto">${esc(x.name)}</button><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td><td data-l="المباع"><b class="num">${fq(o.q)}</b></td><td data-l="الرصيد المتبقي"><b class="num${x.now < -.004 ? " neg" : ""}">${fq(x.now)}</b></td><td data-l="قيمة المباع"><b class="num">${fm(o.net + o.vat)}</b>${o.vat > .005 ? `<span class="cd hm">قبل الضريبة ${num(fm(o.net))}</span>` : ""}</td><td class="hm" data-l="تكلفته">${num(fm(t.cost))}</td><td data-l="المكسب">${money(t.profit)}</td><td data-l="ربح من الجمهور">${num(pc(t.onPub))}</td><td data-l="ربح من البيع"><span class="num${t.onSale < 0 ? " neg" : ""}">${pc(t.onSale)}</span></td><td data-l="الفرق">${gapOf(o)}</td><td class="ip-a" aria-hidden="true">${on ? "▴" : "▾"}</td></tr>${on ? `<tr class="d"><td colspan="10">${detail(r, R)}</td></tr>` : ""}`; };
+  const phW = (c, n, h) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h) : h;
+  const line = r => { const { x, o } = r, t = margins(o), on = IOPEN.has(x.i); return `<tr class="r${on ? " on" : ""}" data-it="${x.i}"><td>${phW(x.code, x.name, `<button type="button" class="nm" aria-expanded="${on}" dir="auto">${esc(x.name)}</button><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span>`)}</td><td data-l="المباع"><b class="num">${fq(o.q)}</b></td><td data-l="الرصيد المتبقي"><b class="num${x.now < -.004 ? " neg" : ""}">${fq(x.now)}</b></td><td data-l="قيمة المباع"><b class="num">${fm(o.net + o.vat)}</b>${o.vat > .005 ? `<span class="cd hm">قبل الضريبة ${num(fm(o.net))}</span>` : ""}</td><td class="hm" data-l="تكلفته">${num(fm(t.cost))}</td><td data-l="المكسب">${money(t.profit)}</td><td data-l="ربح من الجمهور">${num(pc(t.onPub))}</td><td data-l="ربح من البيع"><span class="num${t.onSale < 0 ? " neg" : ""}">${pc(t.onSale)}</span></td><td data-l="الفرق">${gapOf(o)}</td><td class="ip-a" aria-hidden="true">${on ? "▴" : "▾"}</td></tr>${on ? `<tr class="d"><td colspan="10">${detail(r, R)}</td></tr>` : ""}`; };
   return `<div class="kp kp5"><div class="k"><b class="num">${fm(a.net + a.vat)}</b><span>قيمة المباع من الفواتير، شامل الضريبة</span></div><div class="k"><b class="num ${m.profit < 0 ? "neg" : "pos"}">${fm(m.profit)}</b><span>المكسب</span></div><div class="k"><b class="num">${fm(Math.max(0, a.pub - a.net))}</b><span>خصومات للعملاء</span></div><div class="k"><b class="num">${pc(m.onPub)}</b><span>ربح من سعر الجمهور</span></div><div class="k"><b class="num">${pc(m.onSale)}</b><span>ربح من سعر البيع</span></div></div>
    <div class="card">${title}${R.from > RES.d0 ? `<div class="miss">قيمة البيع والمكسب متاحين من ${num(P.from)}، فالأرقام دي من أول اليوم ده.</div>` : ""}
    <div class="note">قيمة المباع من فواتير البيع بعد الخصومات والمرتجع. المكسب والنسب قبل الضريبة، بتكلفة التشغيلة اللي اتباعت، من غير تعويضات أو ديلات الموردين. بيانات البيع حتى ${num(esc(P.data_time))}، وبتتحدث كل 3 ساعات. اضغط على الصنف لتفاصيله.</div>
@@ -355,7 +357,8 @@ function result() {
   const r = RES.rows, sum = k => r.reduce((a, x) => a + (x[k] || 0), 0), val = (k, p) => r.reduce((a, x) => a + (x[k] || 0) * (x[p] || 0), 0);
   const brn = BR < 0 ? "كل الفروع" : C.branches[BR];
   const head = `<tr><th>الصنف</th><th class="n">السعر</th>${hasCost() ? '<th class="n">التكلفة</th>' : ""}<th class="n">رصيد أول الفترة</th><th class="n">المباع</th><th class="n">وارد وتحويلات وتسويات</th><th class="n">رصيد آخر الفترة</th><th class="n">الرصيد الحالي</th><th class="n">قيمة المباع بالسعر الحالي</th></tr>`;
-  const line = x => `<tr><td data-l="الصنف"><span class="nm">${esc(x.name)}</span><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
+  const phW = (c, n, h) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h) : h;
+  const line = x => `<tr><td data-l="الصنف">${phW(x.code, x.name, `<span class="nm">${esc(x.name)}</span><span class="cd">${esc(x.code)} · ${esc(x.cat)}</span>`)}</td>
     <td class="n" data-l="السعر"><span class="num">${f2(x.price)}</span><span class="cd">${esc(x.psrc)}${x.vat ? ` · قبل الضريبة ${f2(x.net)} + ${fq(x.vat)}%` : x.vknown ? " · معفى من الضريبة" : ""}</span></td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
     <td class="n num" data-l="رصيد أول الفترة">${fq(x.open)}</td><td class="n num" data-l="المباع"><b>${fq(x.sold)}</b>${x.ret ? `<span class="cd">بيع ${fq(x.gross)} − مرتجع ${fq(x.ret)}</span>` : ""}</td>
     <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b></td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}</td>
@@ -445,7 +448,8 @@ function dealCard() {
 const worth = (cost, pub, pPub) => hasCost() ? `${fm(cost)} <span class="cd" style="display:inline" title="بسعر الجمهور">(${fm(pub)})</span>` : fm(pub) + br2(pub, pPub, fm);
 function resultSup() {
   const all = RES.rows, r = shown(), sum = k => tot(r, k), brn = BR < 0 ? "كل الفروع" : D.branches[BR], multi = all.filter(x => x.others.length).length, cols = hasCost() ? 10 : 9;
-  const line = x => `<tr class="has"><td data-l="الصنف"><span class="nm">${esc(x.name)}</span>${x.est ? ' <span class="est">فيه تقديري</span>' : ""}<span class="cd">${esc(x.code)} · ${esc(x.cat)}</span></td>
+  const phW = (c, n, h) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h) : h;
+  const line = x => `<tr class="has"><td data-l="الصنف">${phW(x.code, x.name, `<span class="nm">${esc(x.name)}</span>${x.est ? ' <span class="est">فيه تقديري</span>' : ""}<span class="cd">${esc(x.code)} · ${esc(x.cat)}</span>`)}</td>
     <td class="n" data-l="السعر"><span class="num">${f2(x.price)}</span>${x.vat ? `<span class="cd">قبل الضريبة ${f2(x.net)} + ${fq(x.vat)}%</span>` : x.vknown ? '<span class="cd">معفى من الضريبة</span>' : ""}</td>${hasCost() ? `<td class="n num" data-l="التكلفة">${f2(x.cost)}</td>` : ""}
     <td class="n num" data-l="اشتريناه منه">${fq(x.bought)}${x.back ? `<span class="cd">رجّعنا له ${fq(x.back)}</span>` : ""}</td><td class="n num" data-l="رصيد أول الفترة">${fq(x.open)}</td><td class="n num" data-l="المباع"><b>${fq(x.sold)}</b>${br2(x.sold, x.pSold)}${x.ret > 0.004 ? `<span class="cd">بيع ${fq(x.gross)} − مرتجع ${fq(x.ret)}</span>` : ""}</td>
     <td class="n num" data-l="وارد وتحويلات وتسويات">${fq(x.other)}</td><td class="n num" data-l="رصيد آخر الفترة"><b>${fq(x.close)}</b>${br2(x.close, x.pClose)}</td><td class="n num" data-l="الرصيد الحالي">${fq(x.now)}${br2(x.now, x.pNow)}</td><td class="n num" data-l="قيمة المباع">${worth(x.cSold, x.value, x.pValue)}</td></tr>
@@ -589,6 +593,7 @@ function applyC(data) {
   if (!S) { window.EB_FAST ? EB_FAST.redirectToLogin() : (location.href = "./" + (window.EB_DEMO ? "?demo=1" : "")); return; }
   window.EB_TOKEN = S.user ? () => S.user.getIdToken() : window.EB_TOKEN;
   if (S.kind === "blocked" || !S.can("count")) { $("btabs").innerHTML = ""; $("meta").textContent = ""; $("body").innerHTML = '<div class="card empty">' + TITLE + ' غير مفتوح لحسابك. راجع الإدارة.</div>'; return; }
+  if (window.EB_PHOTO && EB_PHOTO.init) EB_PHOTO.init(S, () => { if (RES) render(); });
   if (F.mode === "sup") startSup();
   if (!fromCache && window.EB_FAST && S.uid) {
     const c = await EB_FAST.getData(S.uid, "cnt");

@@ -102,6 +102,7 @@ td.n,th.n{text-align:end}
 <script src="fast.js"></script>
 <script src="back.js"></script>
 <script src="scan.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -196,6 +197,9 @@ async function loadItems(keys, uid) {
 
 // ---------- state ----------
 let S = null, D = null, ITEMS = [], STOCK = new Map(), BRS = [], REP = false, REP_E = false;
+window.EB_PHOTO_DATA = () => D && D.ph;
+const phThumb = (c, n, cls) => (c && window.EB_PHOTO) ? EB_PHOTO.thumb(c, n, cls) : "";
+const phWrap = (c, n, h, cls) => (c && window.EB_PHOTO) ? EB_PHOTO.wrap(c, n, h, cls) : h;
 let MY = [], ALL = [], offMy = null, offAll = null, ERR = "";
 const UI = { tab: "new", mode: "reg", pick: null, br: "", q: "", sg: -1, reason: "", rv: "sum", from: dStr(Date.now() - 30 * 864e5), to: dStr(Date.now()), fbr: "", fcat: "", fst: "open", fty: "", fq: "", mine: "open" };
 const myBranch = () => S.scope && S.scope !== "all" ? S.scope : UI.br;
@@ -226,7 +230,7 @@ function newHtml() {
      <div class="srch"><input id="f_q" autocomplete="off" placeholder="${ITEMS.length ? "اكتب جزءًا من الاسم…" : "قائمة الأصناف غير متاحة، استخدم «صنف جديد»"}" value="${esc(UI.q)}" ${ITEMS.length ? "" : "disabled"}>${window.EB_SCAN ? EB_SCAN.button("f_sc") : ""}</div>
      <ul class="sugg" id="f_sg" hidden></ul>
     </label>
-    ${p != null ? `<div class="picked"><div><b>${esc(ITEMS[p][1])}</b><div class="sub"><span class="num">${esc(ITEMS[p][0])}</span>${catTag(ITEMS[p][2])}${st ? `<span>رصيد الفرع: <b class="num">${fm(st.st)}</b></span><span>بيع شهري: <b class="num">${fm(st.mo)}</b></span>` : ""}</div></div><button class="btn gh sm" type="button" id="f_unpick">تغيير الصنف</button></div>` : ""}
+    ${p != null ? `<div class="picked"><div class="phw">${phThumb(ITEMS[p][0], ITEMS[p][1], "ph-md")}<div><b>${esc(ITEMS[p][1])}</b><div class="sub"><span class="num">${esc(ITEMS[p][0])}</span>${catTag(ITEMS[p][2])}${st ? `<span>رصيد الفرع: <b class="num">${fm(st.st)}</b></span><span>بيع شهري: <b class="num">${fm(st.mo)}</b></span>` : ""}</div></div></div><button class="btn gh sm" type="button" id="f_unpick">تغيير الصنف</button></div>` : ""}
     ${dup ? `<div class="warn">هذا الصنف مطلوب بالفعل لهذا الفرع يوم <span class="num">${dtStr(dup.at)}</span> (${esc(ST[dup.status])}) بكمية <b class="num">${fm(dup.qty)}</b>. لو أرسلته سيُسجَّل كطلب إضافي.</div>` : ""}`
    : `<div class="grid">
      <label class="fld"><span class="req">اسم الصنف</span><input id="n_name" maxlength="150" placeholder="الاسم التجاري كما في العلبة"></label>
@@ -267,7 +271,7 @@ function bindNew() {
     const show = () => {
       const r = search(q.value); UI.q = q.value; UI.sg = -1;
       if (!q.value.trim()) { sg.hidden = true; return; }
-      sg.innerHTML = r.map(i => `<li role="option" data-i="${i}"><span>${esc(ITEMS[i][1])}</span><small><span class="num">${esc(ITEMS[i][0])}</span> · ${esc(ITEMS[i][2] || "")}</small></li>`).join("")
+      sg.innerHTML = r.map(i => `<li role="option" data-i="${i}">${phWrap(ITEMS[i][0], ITEMS[i][1], `<span>${esc(ITEMS[i][1])}</span><small><span class="num">${esc(ITEMS[i][0])}</span> · ${esc(ITEMS[i][2] || "")}</small>`)}</li>`).join("")
         + `<li class="new" data-new="1">لم تجده؟ سجّله كصنف جديد غير مسجّل ←</li>`;
       sg.hidden = false;
       sg.querySelectorAll("[data-i]").forEach(li => li.onmousedown = e => { e.preventDefault(); pick(+li.dataset.i); });
@@ -314,8 +318,8 @@ async function submit() {
 
 // ---------- the branch's own requests ----------
 function itemCell(r) {
-  return `<div class="it">${esc(r.name)}${r.conc ? ` <span class="mute" style="font-weight:500">${esc(r.conc)}</span>` : ""}</div>
-   <div class="sub">${r.isNew ? '<span class="newtag">صنف جديد</span>' : `<span class="num">${esc(r.code || "")}</span>`}${catTag(r.cat)}</div>`;
+  return phWrap(r.isNew ? "" : r.code, r.name, `<div class="it">${esc(r.name)}${r.conc ? ` <span class="mute" style="font-weight:500">${esc(r.conc)}</span>` : ""}</div>
+   <div class="sub">${r.isNew ? '<span class="newtag">صنف جديد</span>' : `<span class="num">${esc(r.code || "")}</span>`}${catTag(r.cat)}</div>`);
 }
 function mineHtml() {
   const open = ["new", "ordered"];

@@ -5,7 +5,7 @@ import { getSession, logAct } from "./auth.js";
 import { db, fs } from "./common.js";
 import { documentId } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { dayNo, dayStr } from "./orders-calc.js";
-import { esc, fm, when, nrm, dq, toast, loadAllSales, openOrders, doneOrders, openDash } from "./orders-core.js";
+import { esc, fm, when, nrm, dq, toast, loadAllSales, openOrders, doneOrders, openDash, phWrap, phInit } from "./orders-core.js";
 import { groupOrders, buysOf, ratios, award, totals, costOf } from "./award-calc.js";
 import { cancelDlg, mayCancel } from "./bulk-cancel.js";
 import { loadDefs, defName, isTerm } from "./supplier-def.js";
@@ -53,7 +53,7 @@ const offH = (r, o) => `<button type="button" class="${o.old ? "ol" : ""}" data-
 function rowH(r) {
   const op = UI.open === r.c, L = op ? r.list : r.list.slice(0, 3); if (!op && r.sel && !L.includes(r.sel)) L[L.length - 1] = r.sel;
   const warn = r.doubt === "low" ? "سعر أول مورد أقل من اللي بعده بكتير. اتأكد إنه سعر طبيعي مش تصفية أو تبديل" : r.doubt === "few" ? "اتشرى من المورد ده مرة واحدة وبكمية أقل بكتير من الطلبية" : "";
-  return `<div class="aw"><div class="nmc"><span class="nm">${esc(r.n)}</span><div class="small mute">${esc(r.c)} · ${esc(r.k)}${r.list[0] && r.u ? `<br>سعر الجمهور ${m2(r.list[0].pub)} قبل الضريبة${r.u > 1 ? ` (العلبة ${r.u} وحدات)` : ""}` : ""}</div></div>
+  return `<div class="aw"><div class="nmc">${phWrap(r.c, r.n, `<span class="nm">${esc(r.n)}</span><div class="small mute">${esc(r.c)} · ${esc(r.k)}${r.list[0] && r.u ? `<br>سعر الجمهور ${m2(r.list[0].pub)} قبل الضريبة${r.u > 1 ? ` (العلبة ${r.u} وحدات)` : ""}` : ""}</div>`)}</div>
 <div class="qt"><b>${fm(r.q)}</b><span class="small mute">علبة</span></div>
 <div class="ofs">${!r.auto ? `<div class="wn">${why(r)}.</div>` : warn && !done() ? `<div class="wn">${warn}.</div>` : ""}<div class="of">${L.map(o => offH(r, o)).join("")}</div>${r.list.length > 3 ? `<button type="button" class="xb" data-a="open" data-k="${esc(r.c)}">${op ? "اعرض أقل" : `كل الموردين (${r.list.length})`}</button>` : ""}</div>
 <div class="tt">${r.sel ? `<b>${m0(r.val)}</b><span class="small mute">ريال</span>` : '<span class="tag t-bad">من غير مورد</span>'}</div></div>`;
@@ -63,7 +63,7 @@ const itemsH = () => `<div class="card"><div class="bar"><div class="row">${Obje
 function supsH() {
   const no = ROWS.filter(r => !r.sel);
   return `<div class="card"><div class="bar"><h2>كل مورد هياخد إيه <span class="mute small">دوس على المورد تشوف أصنافه</span></h2><button type="button" class="btn s" data-a="xls">نزّل الترسية كلها Excel</button></div>${T.sups.map(s => `<details class="sp"><summary><span><b>${esc(name(s.sup))}</b> ${term(s.sup)}<span class="bar2" style="display:block"><i style="width:${T.val ? s.val / T.val * 100 : 0}%"></i></span></span><span class="n">${fm(s.rows.length)} صنف<br><span class="small mute">${fm(s.q)} علبة</span></span><span class="n"><b>${m0(s.val)}</b> ريال<br><span class="small mute">${m0(s.val + s.vat)} بالضريبة</span></span><button type="button" class="btn s" data-a="po" data-k="${esc(s.sup)}">أمر الشراء</button></summary>
-<table><thead><tr><th>الصنف</th><th class="e">الكمية</th><th class="e">السعر المتوقع</th><th class="e">الإجمالي</th></tr></thead><tbody>${s.rows.map(r => `<tr><td><span class="nm">${esc(r.n)}</span> <span class="small mute">${esc(r.c)}</span></td><td class="e n">${fm(r.q)}</td><td class="e n">${m2(costOf(r.sel, A.basis))}</td><td class="e n">${m0(r.val)}</td></tr>`).join("")}</tbody></table></details>`).join("") || '<p class="empty mute">لسه مفيش مورد متحدد.</p>'}</div>
+<table><thead><tr><th>الصنف</th><th class="e">الكمية</th><th class="e">السعر المتوقع</th><th class="e">الإجمالي</th></tr></thead><tbody>${s.rows.map(r => `<tr><td>${phWrap(r.c, r.n, `<span class="nm">${esc(r.n)}</span> <span class="small mute">${esc(r.c)}</span>`)}</td><td class="e n">${fm(r.q)}</td><td class="e n">${m2(costOf(r.sel, A.basis))}</td><td class="e n">${m0(r.val)}</td></tr>`).join("")}</tbody></table></details>`).join("") || '<p class="empty mute">لسه مفيش مورد متحدد.</p>'}</div>
 ${no.length ? `<div class="card"><div class="wn">${fm(no.length)} صنف من غير مورد ومش داخلين في الإجمالي ولا في أوامر الشراء.</div><button type="button" class="xb" data-a="flt" data-k="chk">اعرضهم</button></div>` : ""}`;
 }
 function orderH() {
@@ -130,5 +130,5 @@ addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
     D = sales; X = { ...pud.data, sup: demo ? pud.data.sup : pur.data.sup }; SAVED = saved; TERMS = defs ? defs.map : {};
     const cut = Date.now() - 60 * 864e5; ORD = [...a, ...b].filter(o => o.at >= cut); G = groupOrders(ORD);
   } catch (e) { return msg("تعذّر تحميل البيانات.", "اتأكد من الإنترنت وافتح الشاشة من جديد."); }
-  logAct("فتح الترسية"); render();
+  logAct("فتح الترسية"); phInit(S, () => { if (g) render(); }); render();
 })();

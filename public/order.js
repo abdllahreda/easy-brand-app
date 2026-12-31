@@ -3,7 +3,7 @@
 // pressing it asks for it, and the ordered quantity changes only when the pharmacist changes it. Rules in orders-calc.js, data and saving in orders-core.js.
 import { getSession, logAct } from "./auth.js";
 import { CATS, catOf, dayNo, dayStr, line, asked, target, offered, needWhy, pack, transfer, FLAGS } from "./orders-calc.js";
-import { esc, fm, when, nrm, dq, toast, loadSales, loadStock, roadTo, sendOrder, branchOrders, setStatus, goneText, loadRates } from "./orders-core.js";
+import { esc, fm, when, nrm, dq, toast, loadSales, loadStock, roadTo, sendOrder, branchOrders, setStatus, goneText, loadRates, phWrap, phThumb } from "./orders-core.js";
 
 const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), PAGE = 60, MAX_TR = 400;
 let S, K, D, CFG, B = [], me = -1, IT = [], ROAD = new Map(), MINE = [], WAIT = new Map(), ROWS = null, busy = false;
@@ -55,7 +55,7 @@ function rowH(r) {
   const k = ROWS.indexOf(r), inp = `<input class="q" type="number" inputmode="numeric" min="0" max="99999" value="${r.q}" data-q="${k}" aria-label="الكمية المطلوبة من ${esc(r.n)}"><span data-ask="${k}">${askH(r, k)}</span>`;
   if (r.w) return `<tr data-r="${k}"><td class="w w0"><span class="nm">${esc(r.n)}</span>${r.x ? ` <span class="small">${esc(r.x)}</span>` : ""}<div><span class="tag t-warn">صنف جديد مش على السيستم</span> <span class="small mute">${esc(r.k)}</span></div></td><td class="w w0" colspan="3"><button type="button" class="btn s" data-a="del" data-k="${k}">شيله من الطلبية</button></td><td class="w" data-l="هتطلب كام">${inp}</td><td class="w w0"></td></tr>`;
   const st = Math.max(0, r.st), cv = r.rate ? Math.floor((st + r.road) / r.rate) : null, w = WAIT.get(r.c), t = trH(r, k);
-  return `<tr data-r="${k}"><td class="w w0"><span class="nm">${esc(r.n)}</span><div class="small mute">${esc(r.c)} · ${esc(r.k)}</div>${r.man ? `<span class="tag t-inf">ضفته بنفسك</span> <button type="button" class="chip small" data-a="del" data-k="${k}">شيله</button> ` : ""}${w ? `<span class="tag t-warn">طالبه يوم ${esc(w.on)}: ${fm(w.q)}</span> ` : ""}${r.out ? `<span class="tag t-warn">كان خلصان ${r.out} يوم في الفترة</span>` : ""}</td>
+  return `<tr data-r="${k}"><td class="w w0">${phWrap(r.c, r.n, `<span class="nm">${esc(r.n)}</span><div class="small mute">${esc(r.c)} · ${esc(r.k)}</div>${r.man ? `<span class="tag t-inf">ضفته بنفسك</span> <button type="button" class="chip small" data-a="del" data-k="${k}">شيله</button> ` : ""}${w ? `<span class="tag t-warn">طالبه يوم ${esc(w.on)}: ${fm(w.q)}</span> ` : ""}${r.out ? `<span class="tag t-warn">كان خلصان ${r.out} يوم في الفترة</span>` : ""}`)}</td>
 <td data-l="بيعك في الفترة"><b class="big n">${fm(r.s)}</b><div class="small mute">${fm(r.rate * 30)} في الشهر</div></td>
 <td data-l="رصيدك"><b class="big n">${fm(r.st)}</b>${r.road ? `<div class="small mute">+${fm(r.road)} في الطريق</div>` : ""}<div>${!st && !r.road ? '<span class="tag t-bad">خلصان</span>' : cv != null ? `<span class="tag ${cv < 7 ? "t-bad" : cv < P.cov ? "t-warn" : "t-ok"}">يكفي ${fm(cv)} يوم</span>` : ""}</div></td>
 <td data-l="المعدل مطلّع"><b class="big n">${fm(r.need)}</b></td><td class="w" data-l="هتطلب كام">${inp}</td><td class="w ${t ? "" : "w0"}" data-l="تنبيه تحويل" data-tr="${k}">${t}</td></tr>`;
@@ -77,7 +77,7 @@ function foot() {
   const L = ROWS.filter(inOrder), bad = L.filter(needWhy).length, tr = sum(L, r => Object.keys(r.t).length);
   $("foot").innerHTML = `<div class="wrap"><span><b class="n">${fm(L.filter(r => r.q > 0).length)}</b> صنف، <b class="n">${fm(sum(L, r => r.q))}</b> علبة${tr ? `، و<b class="n">${tr}</b> طلب تحويل` : ""}${bad ? ` <span class="tag t-bad">${bad} ناقصه سبب</span>` : ""}</span><button type="button" class="btn" data-a="review">راجع وابعت</button></div>`; document.documentElement.style.setProperty("--fh", $("foot").offsetHeight + "px");
 }
-const liH = (r, d) => `<div class="li"><span><span class="nm">${esc(r.n)}</span>${d ? `<div class="small mute">${d}</div>` : ""}</span><b class="n">${fm(r.q)}</b></div>`;
+const liH = (r, d) => `<div class="li"><div style="flex:1;min-width:0">${phWrap(r.c, r.n, `<span class="nm">${esc(r.n)}</span>${d ? `<div class="small mute">${d}</div>` : ""}`)}</div><b class="n">${fm(r.q)}</b></div>`;
 function reviewH() {
   const L = ROWS.filter(r => r.q > 0), up = L.filter(r => r.w || r.q > r.need), T = ROWS.flatMap(r => Object.entries(r.t).map(([j, q]) => ({ ...r, q, j }))), low = ROWS.filter(r => !r.w && r.q < target(r)).length, same = ROWS.filter(r => asked(r) && r.q > target(r)).length;
   return `<div class="card"><h2>طلبية فرع ${esc(B[me])}</h2><p style="margin:4px 0">${fm(L.length)} صنف، ${fm(sum(L, r => r.q))} علبة. المعدل من ${P.from} إلى ${P.to}، وتغطية ${P.cov} يوم.</p>${low ? `<div class="small mute">${low} صنف كميته أقل من المعدل.</div>` : ""}${same ? `<div class="wn">${same} صنف طلبت له تحويل ولسه كميته زي ما هي. الإدارة هتشوف ده.</div>` : ""}</div>
@@ -104,7 +104,7 @@ const setQ = (r, q) => { r.q = q; if (r.w) r.src.q = q; else if (q === r.need &&
 // ---------- adding items ----------
 function addDlg() {
   const d = $("dlg"); d.innerHTML = `<h2>ضيف صنف للطلبية</h2><label for="aq">ابحث بالاسم أو الكود أو الباركود (من أي فئة)</label><input id="aq" autocomplete="off"><div class="sg" id="sg"></div><div class="row" style="margin-top:14px"><button type="button" class="btn s" data-a="close">إلغاء</button></div>`;
-  const go = () => { const q = nrm($("aq").value).split(" ").filter(Boolean), L = q.length ? IT.filter(x => q.every(w => x.key.includes(w))).slice(0, 25) : []; $("sg").innerHTML = L.map(x => `<button type="button" data-a="pick" data-k="${esc(x.c)}"><span class="nm">${esc(x.n)}</span><div class="small mute">${esc(x.c)} · ${esc(x.k)} · رصيدك ${fm(x.st[me])}</div></button>`).join("") || `<div style="padding:10px" class="mute">${q.length ? "مفيش صنف بالاسم ده. لو مش على السيستم استخدم «صنف جديد»." : "اكتب جزء من الاسم."}</div>`; };
+  const go = () => { const q = nrm($("aq").value).split(" ").filter(Boolean), L = q.length ? IT.filter(x => q.every(w => x.key.includes(w))).slice(0, 25) : []; $("sg").innerHTML = L.map(x => { const p = phThumb(x.c, x.n, "ph-sm"), btn = `<button type="button" data-a="pick" data-k="${esc(x.c)}"${p ? ' style="flex:1;min-width:0"' : ""}><span class="nm">${esc(x.n)}</span><div class="small mute">${esc(x.c)} · ${esc(x.k)} · رصيدك ${fm(x.st[me])}</div></button>`; return p ? `<div class="phw" style="gap:6px">${p}${btn}</div>` : btn; }).join("") || `<div style="padding:10px" class="mute">${q.length ? "مفيش صنف بالاسم ده. لو مش على السيستم استخدم «صنف جديد»." : "اكتب جزء من الاسم."}</div>`; };
   d.showModal(); go(); $("aq").oninput = go; $("aq").focus();
 }
 function newDlg() {

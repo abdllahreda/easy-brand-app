@@ -191,6 +191,7 @@ body.ro .add-card,body.ro #b_bulk,body.ro [data-ed],body.ro [data-ar],body.ro [d
 <script src="back.js"></script>
 <script src="sticky.js"></script>
 <script src="scan.js"></script>
+<script src="photo.js"></script>
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
@@ -688,14 +689,14 @@ function render() {
       const progCls = r.pct >= 100 ? "ok" : r.pct >= 60 ? "warn" : "";
       const rowHtml = `<tr class="mrow${r.entry.active === false ? " arch" : ""}${isExp ? " det-open" : ""}">
         <td class="td-it" data-l="الصنف">
-          <div class="it-nm">${esc(r.name)}</div>
+          ${((h) => (r.code && window.EB_PHOTO) ? EB_PHOTO.wrap(r.code, r.name, h) : h)(`<div class="it-nm">${esc(r.name)}</div>
           <div class="it-cd">
             <span class="num">${esc(r.code)}</span>
             <span>· ${esc(r.cat)}</span>
             ${r.entry.tag ? `<span class="tag-b" style="--tc:${tagCol(r.entry.tag)}">${esc(r.entry.tag)}</span>` : ""}
             ${r.entry.active === false ? `<span class="tag-b" style="--tc:#5b6f69">مؤرشف</span>` : ""}
           </div>
-          ${r.entry.note ? `<div class="it-note">📌 ${esc(r.entry.note)}</div>` : ""}
+          ${r.entry.note ? `<div class="it-note">📌 ${esc(r.entry.note)}</div>` : ""}`)}
         </td>
         <td class="n" data-l="المباع">
           <div><b class="num" style="font-size:15.5px">${fq(r.sold)}</b> ${deltaBadge(r.sold, r.prevSold, r.hasPrev)}</div>
@@ -1035,6 +1036,7 @@ $("out").onclick = async () => { await logoutAll(); location.href = "./" + (wind
   });
   $("meta").innerHTML = `بيانات حتى <span class="num">${esc(C.data_time)}</span> · التتبع متاح من <span class="num">${esc(C.from)}</span> إلى <span class="num">${esc(C.to)}</span>`;
   logAct("فتح تتبع أصناف التركيز");
+  if (window.EB_PHOTO && EB_PHOTO.init) EB_PHOTO.init(S, render);
   render();
 })();
 </script>
